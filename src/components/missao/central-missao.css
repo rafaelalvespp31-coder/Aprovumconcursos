@@ -209,3 +209,4 @@ html[data-menu-inferior="recolhido"] .hm-col { padding-bottom: calc(40px + env(s
 @media (prefers-reduced-motion: reduce) { .hm-esfera-video, .hm-esfera-video::before { animation: none; } }
 .hm-esfera-fundo { display: none; }
 .hm-heroi-frente { z-index: 1; }
+.hm-esfera-video video { -webkit-mask-image: radial-gradient(circle, #000 50%, rgb(0 0 0 / 0.5) 57%, transparent 64%); mask-image: radial-gradient(circle, #000 50%, rgb(0 0 0 / 0.5) 57%, transparent 64%); }
