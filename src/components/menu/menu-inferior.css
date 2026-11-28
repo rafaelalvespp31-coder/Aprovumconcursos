@@ -36,16 +36,18 @@
 .hm:not([data-intro="fim"]) ~ .mentor-flut { display: none; }
 
 /* botões ao vivo (Área do Aluno e Meu Plano): ícone e rótulo em HTML, pois mudam de cor por página/plano */
-.hm-mb-rot, .hm-mb-plano { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(10 * var(--u)); text-decoration: none; font: 500 max(9.5px, calc(19 * var(--u)))/1 "Roboto", system-ui, sans-serif; letter-spacing: -0.01em; white-space: nowrap; color: #f4f4f6; text-shadow: 0 1px 3px #000; }
-.hm-mb-rot svg, .hm-mb-plano svg { width: calc(56 * var(--u)); height: auto; aspect-ratio: 1; stroke-width: 1.8; }
+.hm-mb-rot, .hm-mb-plano { text-decoration: none; font: 400 max(8.5px, calc(17 * var(--u)))/1 "Roboto", system-ui, sans-serif; letter-spacing: -0.012em; white-space: nowrap; color: #f2f2f4; }
+/* ícone e rótulo nas mesmas posições e proporções dos botões desenhados na arte (ícone grosso com brilho, rótulo fino) */
+.hm-mb-rot svg, .hm-mb-plano svg { position: absolute; left: 50%; top: calc(27 * var(--u)); translate: -50% 0; width: calc(56 * var(--u)); height: auto; aspect-ratio: 1; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 0 calc(5 * var(--u)) rgb(255 255 255 / 0.35)); }
+.hm-mb-rot span, .hm-mb-plano span { position: absolute; left: 50%; top: calc(103 * var(--u)); translate: -50% -50%; }
 .hm-mb-rot[aria-current="page"] { color: #ff3b46; }
 .hm-mb-rot[aria-current="page"] svg { filter: drop-shadow(0 0 calc(8 * var(--u)) rgb(255 37 45 / 0.8)); }
 .hm-mb-plano { left: 60.5%; top: 18%; width: 17%; height: 60%; --g: linear-gradient(100deg, #8a5d00 0%, #d9a31a 18%, #fff1a8 34%, #f4c430 50%, #b07a00 64%, #ffe27a 80%, #8a5d00 100%); }
 .hm-mb-plano[data-plano="pago"] { --g: linear-gradient(100deg, #8a0d17 0%, #ff3b46 30%, #ff9a90 48%, #e0202c 66%, #8a0d17 100%); }
 .hm-mb-plano[data-plano="gratuito"] { --g: linear-gradient(100deg, #9aa0a8 0%, #f4f6f8 35%, #c3c8ce 55%, #ffffff 78%, #9aa0a8 100%); }
 /* mesmo desenho dos outros botões; só o ícone (preenchido) e o rótulo ganham a cor do plano, com brilho de barra de ouro */
-.hm-mb-plano span { background: var(--g); background-size: 220% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; text-shadow: none; font-weight: 600; animation: mi-brilho 3.6s ease-in-out infinite; }
-.hm-mb-plano svg { filter: drop-shadow(0 0 calc(6 * var(--u)) rgb(255 200 60 / 0.55)); }
+.hm-mb-plano span { background: var(--g); background-size: 220% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; text-shadow: none; font-weight: 500; animation: mi-brilho 3.6s ease-in-out infinite; }
+.hm-mb-plano svg { stroke-width: 2.2; filter: drop-shadow(0 0 calc(6 * var(--u)) rgb(255 200 60 / 0.55)); }
 .hm-mb-plano[data-plano="pago"] svg { filter: drop-shadow(0 0 calc(6 * var(--u)) rgb(255 50 60 / 0.6)); }
 .hm-mb-plano[data-plano="gratuito"] svg { filter: none; }
 .hm-mb-plano[aria-current="page"] svg { filter: drop-shadow(0 0 calc(10 * var(--u)) rgb(255 255 255 / 0.55)); }
