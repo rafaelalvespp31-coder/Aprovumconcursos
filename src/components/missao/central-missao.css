@@ -43,7 +43,7 @@
 
 /* topo */
 .hm-topo { position: absolute; left: 0; right: 0; top: 0; height: calc(180 * var(--u)); z-index: 3; }
-.hm-logo { position: absolute; left: calc(24 * var(--u)); top: calc(88 * var(--u)); width: calc(410 * var(--u)); height: auto; display: block; }
+.hm-logo { position: absolute; left: calc(24 * var(--u)); top: calc(96 * var(--u)); width: calc(300 * var(--u)); height: auto; display: block; }
 .hm-conta { position: absolute; right: calc(16 * var(--u)); top: calc(96 * var(--u)); display: flex; align-items: center; gap: calc(14 * var(--u)); }
 .hm-sino, .hm-perfil { display: flex; align-items: center; justify-content: center; text-decoration: none; color: #121216; -webkit-tap-highlight-color: transparent; background: rgb(205 205 210 / 0.88); backdrop-filter: blur(6px); box-shadow: 0 calc(3 * var(--u)) calc(12 * var(--u)) rgb(0 0 0 / 0.5); transition: transform 0.2s var(--hm-ease), background 0.2s; }
 .hm-sino { width: max(36px, calc(62 * var(--u))); height: max(36px, calc(62 * var(--u))); border-radius: 50%; }
@@ -111,7 +111,7 @@
 @keyframes hm-giro { to { rotate: 360deg; } }
 
 /* seis cards: moldura preta com contorno vermelho, face clara, arte à esquerda */
-.hm-cards { position: relative; z-index: 2; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: calc(222 * var(--u)) calc(214 * var(--u)) calc(196 * var(--u)); gap: calc(12 * var(--u)) calc(14 * var(--u)); padding: 0 calc(12 * var(--u)); margin-top: auto; }
+.hm-cards { position: relative; z-index: 2; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: minmax(calc(222 * var(--u)), 1.08fr) minmax(calc(214 * var(--u)), 1fr) minmax(calc(196 * var(--u)), 0.95fr); gap: calc(12 * var(--u)) calc(14 * var(--u)); padding: 0 calc(12 * var(--u)); margin-top: calc(8 * var(--u)); flex: 1 1 auto; }
 .hm-card { --c: calc(22 * var(--u)); position: relative; display: block; width: 100%; height: 100%; padding: 0; font: inherit; color: #0a0a0c; text-align: left; text-decoration: none; cursor: pointer; background: none; border: 0; -webkit-tap-highlight-color: transparent; touch-action: manipulation;
   filter: drop-shadow(0 0 calc(7 * var(--u)) rgb(255 31 45 / 0.5)) drop-shadow(0 calc(6 * var(--u)) calc(10 * var(--u)) rgb(0 0 0 / 0.7)); transition: transform 0.3s var(--hm-ease), filter 0.3s; animation: hm-card-entra 0.7s var(--hm-ease) both; animation-delay: calc(var(--k) * 70ms + 250ms); }
 .hm-card-borda, .hm-card-face { position: absolute; clip-path: polygon(var(--c) 0, 100% 0, 100% calc(100% - var(--c)), calc(100% - var(--c)) 100%, 0 100%, 0 var(--c)); }
@@ -125,9 +125,9 @@
 .hm-card[data-card="redacao"] .hm-card-texto, .hm-card[data-card="questoes"] .hm-card-texto { top: 33%; }
 .hm-card[data-card="aulas"] .hm-card-texto { top: 34%; }
 .hm-card[data-card="jogo"] .hm-card-texto { top: 32%; }
-.hm-card-titulo { font-size: max(10px, calc(22 * var(--u))); line-height: 1.04; font-weight: 800; letter-spacing: -0.03em; color: #060608; overflow-wrap: normal; hyphens: none; white-space: pre-line; }
+.hm-card-titulo { font-size: max(11.5px, calc(25 * var(--u))); line-height: 1.04; font-weight: 800; letter-spacing: -0.03em; color: #060608; overflow-wrap: normal; hyphens: none; white-space: pre-line; }
 .hm-card-titulo::after { content: ""; display: block; width: calc(34 * var(--u)); height: calc(4 * var(--u)); margin-top: calc(8 * var(--u)); border-radius: 2px; background: #e11d2a; box-shadow: 0 0 calc(8 * var(--u)) rgb(255 31 45 / 0.7); }
-.hm-card-desc { padding-right: calc(40 * var(--u)); font-size: max(8.5px, calc(15 * var(--u))); line-height: 1.22; font-weight: 400; color: #25252b; }
+.hm-card-desc { padding-right: calc(34 * var(--u)); font-size: max(9.5px, calc(17 * var(--u))); line-height: 1.22; font-weight: 400; color: #25252b; }
 .hm-card-seta { position: absolute; z-index: 2; right: calc(14 * var(--u)); bottom: calc(12 * var(--u)); display: grid; place-items: center; width: max(24px, calc(40 * var(--u))); aspect-ratio: 1; border-radius: 50%; color: #fff; background: radial-gradient(circle at 35% 30%, #ff4650, #b30f19); box-shadow: 0 0 calc(12 * var(--u)) rgb(255 31 45 / 0.55); transition: transform 0.25s var(--hm-ease), background 0.25s; }
 .hm-card-seta svg { width: 62%; height: auto; aspect-ratio: 1; stroke-width: 3; }
 .hm-card-chip { position: absolute; z-index: 2; left: calc(12 * var(--u)); top: calc(12 * var(--u)); padding: calc(4 * var(--u)) calc(11 * var(--u)); font-size: max(8px, calc(13 * var(--u))); font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; color: #fff; background: rgb(8 8 10 / 0.85); border-radius: 999px; }
@@ -181,3 +181,6 @@
 .hm-aviso-sim:disabled, .hm-aviso-nao:disabled { opacity: 0.6; }
 .hm-aviso .hm-aviso-ok { margin: 0; font-weight: 700; color: #6ee7a0; }
 .hm-aviso-guia { text-align: left; font-size: 13px; }
+
+/* menu recolhido: a faixa do menu some e os cards crescem para ocupar a tela (só fica a alça de reabrir) */
+html[data-menu-inferior="recolhido"] .hm-col { padding-bottom: calc(40px + env(safe-area-inset-bottom)); }
