@@ -5472,3 +5472,20 @@ dialog[data-testid="feedback-aula"]::backdrop { background: rgb(10 10 10 / 0.5);
 .tr-it[data-peca="feito"] .tr-card::after { background: #a6dcbf; box-shadow: 0 0 0 3px #fff, 0 0 0 4px #e4f6ec; }
 
 
+
+/* abas do Mentor: controle segmentado de 4 colunas (ícone + rótulo); o CHAT com a Equipe fica em destaque */
+.is-escuro .mentor-abas { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; padding: 4px 12px 12px; border-bottom: 1px solid rgb(255 255 255 / 0.07); flex-wrap: nowrap; align-items: stretch; }
+.is-escuro .mentor-abas button { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 58px; padding: 8px 4px 7px; border: 1px solid rgb(255 255 255 / 0.09); border-radius: 14px; background: linear-gradient(180deg, rgb(255 255 255 / 0.05), rgb(255 255 255 / 0.015)); color: #a3a8b2; font-size: 11.5px; font-weight: 700; letter-spacing: 0.01em; line-height: 1; transition: color 0.18s, background 0.18s, border-color 0.18s, transform 0.18s; }
+.is-escuro .mentor-abas button:active { transform: scale(0.96); }
+.is-escuro .mentor-abas button.is-on { color: #fff; border-color: rgb(255 58 70 / 0.7); background: linear-gradient(180deg, rgb(255 37 45 / 0.22), rgb(255 37 45 / 0.07)); box-shadow: 0 0 14px rgb(255 37 45 / 0.25), inset 0 -2px 0 #ff2a36; }
+.mentor-aba-ico { position: relative; display: grid; place-items: center; width: 22px; height: 22px; }
+.mentor-aba-ico svg { width: 20px; height: 20px; stroke-width: 2; }
+.mentor-aba-n { position: absolute; top: -6px; right: -10px; min-width: 16px; height: 16px; padding: 0 4px; display: grid; place-items: center; font: 800 10px/1 inherit; font-style: normal; color: #fff; background: #e50914; border-radius: 999px; box-shadow: 0 0 0 2px #0b0b0d; }
+.mentor-aba-ponto { position: absolute; top: -3px; right: -6px; width: 10px; height: 10px; background: #ff2a36; border-radius: 50%; box-shadow: 0 0 0 2px #0b0b0d; animation: mentor-aba-ponto 1.4s ease-out infinite; }
+@keyframes mentor-aba-ponto { 0% { box-shadow: 0 0 0 2px #0b0b0d, 0 0 0 2px rgb(255 42 54 / 0.7); } 100% { box-shadow: 0 0 0 2px #0b0b0d, 0 0 0 9px rgb(255 42 54 / 0); } }
+/* CHAT: sempre vermelho, com a legenda "Fale com a Equipe" abaixo para ninguém perder */
+.is-escuro .mentor-abas button.is-chat { color: #fff; border-color: rgb(255 58 70 / 0.55); background: linear-gradient(180deg, #d4121d, #7e0a12); box-shadow: 0 0 12px rgb(255 37 45 / 0.3); }
+.is-escuro .mentor-abas button.is-chat .mentor-aba-txt { font-weight: 900; letter-spacing: 0.08em; font-size: 12px; }
+.is-escuro .mentor-abas button.is-chat.is-on { border-color: #fff; box-shadow: 0 0 16px rgb(255 58 70 / 0.6), inset 0 -2px 0 #fff; }
+.mentor-abas button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .mentor-aba-ponto { animation: none; } }

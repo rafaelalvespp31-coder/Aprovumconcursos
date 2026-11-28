@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
-import { ArrowRight, Bell, BellRing, Compass, GripHorizontal, Maximize2, Minus, RotateCcw } from "lucide-react";
+import { ArrowRight, Bell, BellRing, Compass, GripHorizontal, ListChecks, Maximize2, MessagesSquare, Mic, Minus, RotateCcw, Target } from "lucide-react";
 import { usePush } from "@/components/push/use-push";
 import { GuiaInstalar } from "@/components/push/guia-instalar";
 import { mentorPanelAction } from "@/app/(app)/mentor/actions";
@@ -437,11 +437,21 @@ export function MentorFloat({ base = "", demos, loginId }: { base?: string; /** 
 
           {data?.state === "ok" && (
             <div className="mentor-abas" role="tablist" aria-label="Seções do Mentor">
-              {(["plano", "prioridades", "voz", "equipe"] as const).map((t) => (
-                <button key={t} type="button" role="tab" id={`mentor-aba-${t}`} aria-selected={tab === t} aria-controls={`mentor-sec-${t}`} onClick={() => setTabSaved(t)} className={tab === t ? "is-on" : ""}>
-                  {t === "plano" ? "Meu plano" : t === "prioridades" ? `Prioridades${pending ? ` (${pending})` : ""}` : t === "voz" ? "Voz" : "Equipe"}
-                </button>
-              ))}
+              {(["plano", "prioridades", "voz", "equipe"] as const).map((t) => {
+                const Ic = t === "plano" ? Target : t === "prioridades" ? ListChecks : t === "voz" ? Mic : MessagesSquare;
+                const rotulo = t === "plano" ? "Meu plano" : t === "prioridades" ? "Prioridades" : t === "voz" ? "Voz" : "CHAT";
+                const n = t === "prioridades" ? pending : 0;
+                return (
+                  <button key={t} type="button" role="tab" id={`mentor-aba-${t}`} aria-selected={tab === t} aria-controls={`mentor-sec-${t}`} onClick={() => setTabSaved(t)} className={`${tab === t ? "is-on" : ""} ${t === "equipe" ? "is-chat" : ""}`} aria-label={t === "equipe" ? "CHAT com a Equipe APROVUM" : t === "prioridades" && n ? `Prioridades (${n})` : undefined}>
+                    <span className="mentor-aba-ico" aria-hidden>
+                      <Ic />
+                      {n > 0 && <i className="mentor-aba-n">{n}</i>}
+                      {t === "equipe" && equipeAviso && <i className="mentor-aba-ponto" />}
+                    </span>
+                    <span className="mentor-aba-txt">{rotulo}</span>
+                  </button>
+                );
+              })}
               {refreshing && <span className="ml-auto self-center pr-1 text-[11px] text-[#64666D]">Atualizando…</span>}
             </div>
           )}
