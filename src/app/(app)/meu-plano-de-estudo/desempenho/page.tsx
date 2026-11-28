@@ -1,9 +1,10 @@
 import Link from "next/link";
 import { requireUser } from "@/server/auth";
-import { carregarLogs, diagnosticoDoPlano, historicoVersoes, resumoDoPlano, topicosDoPlano } from "@/server/services/inteligencia";
+import { carregarLogs, diagnosticoDoPlano, diasParaProvaDoAluno, historicoVersoes, resumoDoPlano, topicosDoPlano } from "@/server/services/inteligencia";
 import { brDay } from "@/domain/plans/limits";
 import { diaDaSemana, somaDias } from "@/domain/inteligencia/agendador";
 import { classificar, ROTULO_NIVEL } from "@/domain/inteligencia/dominio";
+import { montarRota } from "@/domain/inteligencia/rota";
 import { calcularProntidao } from "@/domain/inteligencia/prontidao";
 import { IniciarDiagnostico } from "@/components/inteligencia/diagnostico";
 import { NavInteligencia } from "@/components/inteligencia/nav";
@@ -17,7 +18,7 @@ const h = (m: number) => (m >= 60 ? `${Math.floor(m / 60)}h${m % 60 ? String(m %
 export default async function DesempenhoPage() {
   const user = await requireUser("/meu-plano-de-estudo/desempenho");
   const hoje = brDay().day;
-  const [plano, logs, totalTopicos, versoes, diag] = await Promise.all([resumoDoPlano(user.id), carregarLogs(user.id, somaDias(hoje, -365)), topicosDoPlano(user.id), historicoVersoes(user.id), diagnosticoDoPlano(user.id).catch(() => null)]);
+  const [plano, logs, totalTopicos, versoes, diag, diasProva] = await Promise.all([resumoDoPlano(user.id), carregarLogs(user.id, somaDias(hoje, -365)), topicosDoPlano(user.id), historicoVersoes(user.id), diagnosticoDoPlano(user.id).catch(() => null), diasParaProvaDoAluno(user.id).catch(() => null)]);
   if (!plano) {
     return (
       <div className="mx-auto max-w-xl"><NavInteligencia ativa="evolucao" />
@@ -57,6 +58,8 @@ export default async function DesempenhoPage() {
     revisaoQuestoes: soma(q28.filter((l) => l.kind === "revisao"), "questions"), revisaoAcertos: soma(q28.filter((l) => l.kind === "revisao"), "correct"),
     simuladoQuestoes: soma(q28.filter((l) => l.kind === "simulado"), "questions"), simuladoAcertos: soma(q28.filter((l) => l.kind === "simulado"), "correct"),
   });
+  const cob = pr.componentes.find((c) => c.id === "cobertura")?.valor ?? null;
+  const rota = montarRota({ diasParaProva: diasProva, cobertura: cob, dominio: pr.componentes.find((c) => c.id === "dominio")?.valor ?? null, questoes: soma(q28, "questions"), criticas: criticas.length, simuladoQuestoes: soma(q28.filter((l) => l.kind === "simulado"), "questions") });
   return (
     <div className="mx-auto max-w-2xl">
       <NavInteligencia ativa="evolucao" />
@@ -83,6 +86,21 @@ export default async function DesempenhoPage() {
           ))}
         </ul>
         {pr.melhorar.length > 0 && <div className="mt-3 rounded-xl bg-[#FAFAFA] p-3"><p className="text-[12.5px] font-extrabold">O que ainda precisa melhorar</p><ul className="mt-1 list-disc pl-5 text-[12.5px] text-[#3F3F46]">{pr.melhorar.map((m) => <li key={m}>{m}</li>)}</ul></div>}
+      </section>
+
+      <section className="mt-4 rounded-2xl border border-[#E4E4E7] bg-white p-4" aria-label="Rota da Aprovação" data-testid="rota">
+        <h2 className="text-[13px] font-extrabold uppercase tracking-wide text-[#71717A]">Rota da Aprovação</h2>
+        <p className="mt-1 text-[12.5px] text-[#52525B]">{rota.diasParaProva !== null ? `Faltam ${rota.diasParaProva} dias para a prova. ` : "Data da prova ainda não conhecida: a fase vem do seu progresso. "}A rota mostra onde você está, não garante resultado.</p>
+        <ol className="mt-3 flex flex-col gap-2">
+          {rota.fases.map((f, i) => (
+            <li key={f.id} aria-current={f.estado === "atual" ? "step" : undefined} className={`rounded-xl border p-3 ${f.estado === "atual" ? "border-[#E10600] bg-[#FFF7F6]" : "border-[#E4E4E7] bg-[#FAFAFA]"} ${f.estado === "proxima" ? "opacity-75" : ""}`}>
+              <p className="flex items-center justify-between text-[14px] font-extrabold"><span>{i + 1}. {f.nome}</span><span className="text-[11px] font-bold uppercase text-[#71717A]">{f.estado === "atual" ? "Você está aqui" : f.estado === "concluida" ? "Etapa passada" : "Próxima"}</span></p>
+              <p className="text-[12.5px] text-[#3F3F46]">{f.objetivo}</p>
+              <ul className="mt-1.5 flex flex-col gap-0.5 text-[12px] text-[#52525B]">{f.criterios.map((c) => <li key={c.texto}>{c.ok === null ? "○" : c.ok ? "✓" : "✗"} {c.texto}{c.ok === null ? " (sem dados)" : ""}</li>)}</ul>
+            </li>
+          ))}
+        </ol>
+        <p className="mt-3 rounded-xl bg-[#FAFAFA] p-3 text-[13px] font-semibold">Próximo passo: {rota.proximoPasso}</p>
       </section>
 
       {diag && (

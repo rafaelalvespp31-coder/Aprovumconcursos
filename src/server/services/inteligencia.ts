@@ -297,3 +297,9 @@ export async function criarCadernoDiagnostico(userId: string): Promise<string> {
   if (!ids.length) throw new UserFacingError("Ainda não há questões publicadas para as disciplinas deste edital.", "not_found");
   return createNotebook(userId, { title: `Diagnóstico — ${d.concurso}`.slice(0, 80), filters: { subjects: [...new Set(ids)] } });
 }
+
+/** Dias até a prova do concurso escolhido (null se a data não é conhecida). */
+export async function diasParaProvaDoAluno(userId: string): Promise<number | null> {
+  const m = await computeMentor(userId);
+  return m.plan?.daysToExam ?? null;
+}

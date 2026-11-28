@@ -190,3 +190,22 @@ describe("caderno de erros", () => {
     expect(s[0]?.ajustes.reforcar).toEqual(["Português|Crase"]);
   });
 });
+
+import { montarRota } from "./rota";
+describe("rota da aprovação", () => {
+  const base = { diasParaProva: null, cobertura: 30, dominio: null, questoes: 0, criticas: 0, simuladoQuestoes: 0 };
+  it("começa na base e avança por cobertura", () => {
+    expect(montarRota(base).atual).toBe("base");
+    expect(montarRota({ ...base, cobertura: 75 }).atual).toBe("consolidacao");
+  });
+  it("reta final por data da prova, independentemente do progresso", () => {
+    const r = montarRota({ ...base, diasParaProva: 20 });
+    expect(r.atual).toBe("reta_final");
+    expect(r.fases.map((f) => f.estado)).toEqual(["concluida", "concluida", "atual"]);
+  });
+  it("sem dados, critérios ficam indeterminados (null), nunca falso positivo", () => {
+    const r = montarRota({ ...base, cobertura: null });
+    expect(r.fases[0]!.criterios[0]!.ok).toBeNull();
+    expect(r.fases[2]!.criterios[0]!.ok).toBeNull();
+  });
+});
