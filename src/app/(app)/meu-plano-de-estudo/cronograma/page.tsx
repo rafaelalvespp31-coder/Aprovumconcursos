@@ -1,11 +1,12 @@
 import Link from "next/link";
 import { requireUser } from "@/server/auth";
-import { atividadesDoPeriodo, resumoDoPlano } from "@/server/services/inteligencia";
+import { atividadesDoPeriodo, resumoDoPlano, sugestoesPendentes } from "@/server/services/inteligencia";
 import { brDay } from "@/domain/plans/limits";
 import { diaDaSemana, somaDias } from "@/domain/inteligencia/agendador";
 import { DIAS } from "@/domain/inteligencia/disponibilidade";
 import { fmtMin, NavInteligencia, ROTULO_TIPO } from "@/components/inteligencia/nav";
 import { GerarPlano } from "@/components/inteligencia/gerar-plano";
+import { SugestaoCard } from "@/components/inteligencia/sugestao";
 
 export const metadata = { title: "Cronograma semanal" };
 export const dynamic = "force-dynamic";
@@ -19,7 +20,7 @@ export default async function CronogramaPage({ searchParams }: { searchParams: P
   const hoje = brDay().day;
   const segunda = somaDias(hoje, -((diaDaSemana(hoje) + 6) % 7) + off * 7);
   const dias = Array.from({ length: 7 }, (_, i) => somaDias(segunda, i));
-  const [plano, lista] = await Promise.all([resumoDoPlano(user.id), atividadesDoPeriodo(user.id, dias[0]!, dias[6]!)]);
+  const [plano, lista, sugestoes] = await Promise.all([resumoDoPlano(user.id), atividadesDoPeriodo(user.id, dias[0]!, dias[6]!), sugestoesPendentes(user.id).catch(() => [])]);
   const fmtDia = (d: string) => `${d.slice(8, 10)}/${d.slice(5, 7)}`;
   return (
     <div className="mx-auto max-w-2xl">
@@ -33,6 +34,7 @@ export default async function CronogramaPage({ searchParams }: { searchParams: P
         </div>
       ) : (
         <>
+          {sugestoes.length > 0 && <div className="my-3 flex flex-col gap-3">{sugestoes.map((x) => <SugestaoCard key={x.chave} s={x} />)}</div>}
           <div className="mb-3 mt-2 flex items-center justify-between gap-2">
             <Link href={`?s=${off - 1}`} className="inline-flex min-h-11 items-center rounded-xl border border-[#D4D4D8] px-4 text-[14px] font-bold" aria-label="Semana anterior">← Anterior</Link>
             <p className="text-center text-[13px] font-bold">{fmtDia(dias[0]!)} a {fmtDia(dias[6]!)}{off === 0 ? " (esta semana)" : ""}</p>

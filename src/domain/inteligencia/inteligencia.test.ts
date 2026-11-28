@@ -91,7 +91,8 @@ describe("cronograma", () => {
     const r = gerarCronograma({ hoje: HOJE, dias: 21, disp: semana40h, topicos: topicos(9), diasParaProva: null });
     const rev = r.atividades.filter((a) => a.kind === "revisao");
     expect(rev.length).toBeGreaterThan(0);
-    expect(new Set(rev.map((a) => a.reviewStep))).toContain(0);
+    expect(new Set(rev.map((a) => a.reviewStep))).toContain(1);
+    expect(new Set(rev.map((a) => a.reviewStep))).toContain(7);
     for (const dia of new Set(r.atividades.map((a) => a.day))) {
       const doDia = r.atividades.filter((a) => a.day === dia);
       expect(doDia.filter((a) => a.kind === "revisao").length).toBeLessThanOrEqual(Math.max(1, Math.ceil(doDia.length * 0.5)));
@@ -106,5 +107,71 @@ describe("cronograma", () => {
   it("T8: não passa por cima de horário ocupado (decisão manual)", () => {
     const r = gerarCronograma({ hoje: HOJE, dias: 7, disp: semana40h, topicos: topicos(10), diasParaProva: null, ocupados: { [HOJE]: [{ start: 18 * 60 + 30, end: 20 * 60 }] } });
     expect(r.atividades.filter((a) => a.day === HOJE).every((a) => a.endMin <= 18 * 60 + 30 || a.startMin >= 20 * 60)).toBe(true);
+  });
+});
+
+import { analisarExecucao, evidenciaPorTopico, type LogAtividade } from "./adaptacao";
+import { calcularProntidao } from "./prontidao";
+
+const log = (o: Partial<LogAtividade>): LogAtividade => ({ day: "2026-12-05", kind: "questoes", subject: "Português", topic: "Crase", status: "concluido", plannedMin: 30, actualMin: 30, questions: 10, correct: 8, difficulty: "nenhuma", ...o });
+
+describe("replanejamento adaptativo", () => {
+  it("A: dificuldade registrada gera sugestão de reforço, com explicação completa", () => {
+    const s = analisarExecucao([log({ difficulty: "alta" })], "2026-12-08");
+    expect(s).toHaveLength(1);
+    expect(s[0]!.cenario).toBe("dificuldade");
+    expect(s[0]!.oQueMudou.length).toBeGreaterThan(0);
+    expect(s[0]!.porQue).toBeTruthy();
+    expect(s[0]!.beneficio).toBeTruthy();
+    expect(s[0]!.ajustes.reforcar).toEqual(["Português|Crase"]);
+  });
+  it("A: aproveitamento baixo com 10+ questões também reforça; com poucas questões, não", () => {
+    expect(analisarExecucao([log({ questions: 10, correct: 5 })], "2026-12-08")[0]?.cenario).toBe("dificuldade");
+    expect(analisarExecucao([log({ questions: 4, correct: 1 })], "2026-12-08")).toHaveLength(0);
+  });
+  it("B: alto desempenho consistente alivia; amostra pequena não", () => {
+    const fortes = [log({ questions: 12, correct: 11 }), log({ day: "2026-12-06", questions: 12, correct: 11 })];
+    expect(analisarExecucao(fortes, "2026-12-08")[0]?.cenario).toBe("alto_desempenho");
+    expect(analisarExecucao([log({ questions: 5, correct: 5 }), log({ day: "2026-12-06", questions: 5, correct: 5 })], "2026-12-08")).toHaveLength(0);
+  });
+  it("C: 3+ atividades atrasadas sugerem redistribuir (T5)", () => {
+    const at = [1, 2, 3].map((i) => log({ day: `2026-12-0${i + 2}`, status: "pendente", questions: 0, correct: null, topic: `T${i}` }));
+    const s = analisarExecucao(at, "2026-12-08");
+    expect(s.find((x) => x.cenario === "atraso")?.ajustes.redistribuir).toBe(true);
+    expect(analisarExecucao(at.slice(0, 2), "2026-12-08")).toHaveLength(0);
+  });
+  it("evidência por assunto soma questões e acertos registrados", () => {
+    const m = evidenciaPorTopico([log({}), log({ questions: 20, correct: 10 })]);
+    expect(m.get("Português|Crase")).toMatchObject({ valid: 30, correct: 18 });
+  });
+  it("reforço sobe a prioridade e antecipa revisões; alívio vira manutenção", () => {
+    const t = topicos(6, () => ({ valid: 30, correct: 24 }));
+    const base = gerarCronograma({ hoje: HOJE, dias: 21, disp: semana40h, topicos: t, diasParaProva: null });
+    const ref = gerarCronograma({ hoje: HOJE, dias: 21, disp: semana40h, topicos: t, diasParaProva: null, reforcar: ["Constitucional|Assunto 3"] });
+    const idx = (r: typeof base) => r.atividades.findIndex((a) => a.topic === "Assunto 3");
+    expect(idx(ref)).toBeLessThanOrEqual(idx(base));
+    expect(ref.atividades.some((a) => a.kind === "revisao" && a.topic === "Assunto 3" && a.reviewStep === 3)).toBe(true);
+    const ali = gerarCronograma({ hoje: HOJE, dias: 21, disp: semana40h, topicos: t, diasParaProva: null, aliviar: ["Português|Assunto 1"] });
+    expect(ali.atividades.some((a) => a.topic === "Assunto 1" && a.kind === "teoria")).toBe(false);
+  });
+});
+
+describe("índice de prontidão", () => {
+  const base = { topicosTotal: 100, topicosComTeoria: 40, questoes: 200, acertos: 140, minutosPlanejados: 1200, minutosFeitos: 960, diasPlanejados: 14, diasComEstudo: 10, revisaoQuestoes: 60, revisaoAcertos: 42, simuladoQuestoes: 40, simuladoAcertos: 28 };
+  it("com dados suficientes calcula e lista o que melhorar", () => {
+    const p = calcularProntidao(base);
+    expect(p.indice).toBeGreaterThan(0);
+    expect(p.confianca).toBe("razoavel");
+    expect(p.melhorar.some((m) => m.startsWith("Cobertura"))).toBe(true);
+  });
+  it("T7: sem questões suficientes não afirma prontidão", () => {
+    const p = calcularProntidao({ ...base, questoes: 12, acertos: 12 });
+    expect(p.indice).toBeNull();
+    expect(p.confianca).toBe("insuficiente");
+  });
+  it("componente sem dado sai da conta", () => {
+    const p = calcularProntidao({ ...base, simuladoQuestoes: 0, simuladoAcertos: 0 });
+    expect(p.componentes.find((c) => c.id === "simulados")?.valor).toBeNull();
+    expect(p.indice).not.toBeNull();
   });
 });

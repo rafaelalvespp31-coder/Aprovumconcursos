@@ -28,6 +28,9 @@ export interface EntradaCronograma {
   ocupados?: Record<string, Ocupado[]>;
   /** Assuntos cuja teoria o aluno já concluiu ("Disciplina|Assunto"): não voltam como teoria nova, só como questões e revisões. */
   teoriaFeita?: string[];
+  /** Ajustes aceitos pelo aluno: assuntos a reforçar (mais prioridade e revisões antecipadas) ou aliviar (manutenção e revisões espaçadas). */
+  reforcar?: string[];
+  aliviar?: string[];
 }
 export interface AtividadeGerada {
   day: string;
@@ -46,6 +49,8 @@ export interface ResultadoCronograma { atividades: AtividadeGerada[]; prioridade
 const MIN_POR_QUESTAO = 2.5;
 const META_ACERTO = 70;
 const REVISOES = [1, 7, 15, 30] as const;
+const REVISOES_REFORCO = [1, 3, 7, 15, 30] as const;
+const REVISOES_ALIVIO = [3, 14, 30] as const;
 const r5 = (n: number) => Math.max(5, Math.round(n / 5) * 5);
 
 export const somaDias = (dia: string, n: number): string => new Date(Date.parse(`${dia}T00:00:00Z`) + n * 86_400_000).toISOString().slice(0, 10);
@@ -61,10 +66,15 @@ export function gerarCronograma(e: EntradaCronograma): ResultadoCronograma {
   if (!e.topicos.length) return { atividades: [], prioridades: [], avisos: ["Não há tópicos de edital para distribuir."] };
 
   const urg = urgencia(e.diasParaProva);
+  const reforcar = new Set(e.reforcar ?? []);
+  const aliviar = new Set(e.aliviar ?? []);
   const unidades: Unidade[] = e.topicos.map((t) => {
+    const k = `${t.disciplina}|${t.topico}`;
     const d = deficit(t.valid, t.correct);
     const c = classificar(t.valid, t.correct);
-    return { t, nivel: c.nivel, prio: prioridade({ peso: t.pesoDisciplina, deficit: d.valor, urgencia: urg }, pesos) };
+    const def = reforcar.has(k) ? Math.min(100, d.valor + 30) : aliviar.has(k) ? Math.round(d.valor * 0.4) : d.valor;
+    const nivel: Nivel = aliviar.has(k) && c.nivel !== "critico" ? "avancado" : reforcar.has(k) && (c.nivel === "avancado" || c.nivel === "consolidado") ? "intermediario" : c.nivel;
+    return { t, nivel, prio: prioridade({ peso: t.pesoDisciplina, deficit: def, urgencia: urg }, pesos) };
   });
   const prioridades: PrioridadeTopico[] = unidades.map((u) => ({ disciplina: u.t.disciplina, topico: u.t.topico, prioridade: u.prio, nivel: u.nivel, provisorio: u.nivel === "nao_diagnosticado" }));
   const semDiag = unidades.filter((u) => u.nivel === "nao_diagnosticado").length;
@@ -97,7 +107,7 @@ export function gerarCronograma(e: EntradaCronograma): ResultadoCronograma {
     if (melhor && minutosDoDia(melhor) >= 90) diaSimulado.add(melhor);
   }
 
-  const revisoes: Array<{ due: string; u: Unidade; step: number }> = [];
+  const revisoes: Array<{ due: string; u: Unidade; dias: number }> = [];
   const atividades: AtividadeGerada[] = [];
   const pendentes: AtividadeGerada[] = []; // 2ª atividade da unidade (questões) quando a janela acaba no meio
 
@@ -135,7 +145,7 @@ export function gerarCronograma(e: EntradaCronograma): ResultadoCronograma {
         if (rv >= 0) {
           const r = revisoes[rv]!;
           const dur = Math.min(25, e.disp.blockMin);
-          if (!colocar(dur, (s, f) => ({ day: dia, startMin: s, endMin: f, kind: "revisao", subject: r.u.t.disciplina, topic: r.u.t.topico, goal: `Revisão D${REVISOES[r.step]}: responda de memória 10 questões de ${r.u.t.topico} antes de reler o material; anote o que errou.`, questions: 10, reviewStep: r.step }))) break;
+          if (!colocar(dur, (s, f) => ({ day: dia, startMin: s, endMin: f, kind: "revisao", subject: r.u.t.disciplina, topic: r.u.t.topico, goal: `Revisão D${r.dias}: responda de memória 10 questões de ${r.u.t.topico} antes de reler o material; anote o que errou.`, questions: 10, reviewStep: r.dias }))) break;
           revisoes.splice(rv, 1);
           revHoje++;
           continue;
@@ -158,7 +168,8 @@ export function gerarCronograma(e: EntradaCronograma): ResultadoCronograma {
           if (!ok) { fila.unshift(u); break; }
           const q = mkQ(0, r5(e.disp.blockMin * 0.6));
           if (!colocar(q.endMin, (s, f) => ({ ...mkQ(s, f) }))) pendentes.push(q);
-          REVISOES.forEach((d, step) => { const due = somaDias(dia, d); if (due <= horizonte[horizonte.length - 1]!) revisoes.push({ due, u, step }); });
+          const k = `${u.t.disciplina}|${u.t.topico}`;
+          (reforcar.has(k) ? REVISOES_REFORCO : aliviar.has(k) ? REVISOES_ALIVIO : REVISOES).forEach((d) => { const due = somaDias(dia, d); if (due <= horizonte[horizonte.length - 1]!) revisoes.push({ due, u, dias: d }); });
         } else if (!colocar(r5(e.disp.blockMin * 0.6), mkQ)) { fila.unshift(u); break; }
       }
     }

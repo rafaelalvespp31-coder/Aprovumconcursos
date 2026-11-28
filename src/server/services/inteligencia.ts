@@ -6,6 +6,7 @@ import { computeMentor } from "./mentor";
 import { topicosDe } from "./edital-topicos";
 import { brDay } from "@/domain/plans/limits";
 import { normalizarJanelas, PADRAO, deMin, type Disponibilidade, type Janela } from "@/domain/inteligencia/disponibilidade";
+import { analisarExecucao, chaveTopico, evidenciaPorTopico, type Ajustes, type LogAtividade, type Sugestao } from "@/domain/inteligencia/adaptacao";
 import { gerarCronograma, somaDias, type Ocupado, type PrioridadeTopico, type TopicoEntrada } from "@/domain/inteligencia/agendador";
 
 /** Cada ação confere o dono pela sessão (user_id nas consultas): o aluno só enxerga e altera o que é dele. */
@@ -67,7 +68,7 @@ async function estruturaDoEdital(userId: string, editalId: string): Promise<{ no
 export interface ResultadoGeracao { avisos: string[]; prioridades: PrioridadeTopico[]; total: number }
 
 /** Gera (ou refaz) o cronograma: desativa o plano anterior (guardado como histórico) e mantém o que o aluno já fez ou definiu à mão. */
-export async function gerarPlano(userId: string, dias = 28): Promise<ResultadoGeracao> {
+export async function gerarPlano(userId: string, dias = 28, ajustes?: Ajustes & { motivo?: string; mudancas?: string[] }): Promise<ResultadoGeracao> {
   const disp = await carregarDisponibilidade(userId);
   if (!normalizarJanelas(disp.windows).ok.length) throw new UserFacingError("Configure primeiro a sua disponibilidade semanal.", "invalid_input");
   const m = await computeMentor(userId);
@@ -94,7 +95,15 @@ export async function gerarPlano(userId: string, dias = 28): Promise<ResultadoGe
   const contagem = new Map<string, number>();
   est.topicos.forEach((t) => contagem.set(t.disciplina, (contagem.get(t.disciplina) ?? 0) + 1));
   const maior = Math.max(...contagem.values());
-  const topicos: TopicoEntrada[] = est.topicos.map((t) => ({ disciplina: t.disciplina, topico: t.topico, pesoDisciplina: Math.round(((contagem.get(t.disciplina) ?? 0) / maior) * 100), ...desempenho(t.disciplina) }));
+  // Evidência por ASSUNTO a partir do que o aluno registrou nas atividades (histórico de todos os planos); com 10+ questões do assunto vale só ela.
+  const logs = await carregarLogs(userId, somaDias(brDay().day, -60));
+  const evid = evidenciaPorTopico(logs);
+  const topicos: TopicoEntrada[] = est.topicos.map((t) => {
+    const disc = desempenho(t.disciplina);
+    const own = evid.get(chaveTopico(t.disciplina, t.topico));
+    const dados = own && own.valid >= 10 ? { valid: own.valid, correct: own.correct } : { valid: disc.valid + (own?.valid ?? 0), correct: disc.correct + (own?.correct ?? 0) };
+    return { disciplina: t.disciplina, topico: t.topico, pesoDisciplina: Math.round(((contagem.get(t.disciplina) ?? 0) / maior) * 100), ...dados };
+  });
 
   const db = createAdminClient();
   const hoje = brDay().day;
@@ -114,11 +123,11 @@ export async function gerarPlano(userId: string, dias = 28): Promise<ResultadoGe
       }
     }
   }
-  const r = gerarCronograma({ hoje, dias, disp, topicos, diasParaProva: m.plan?.daysToExam ?? null, ocupados, teoriaFeita });
+  const r = gerarCronograma({ hoje, dias, disp, topicos, diasParaProva: m.plan?.daysToExam ?? null, ocupados, teoriaFeita, reforcar: ajustes?.reforcar, aliviar: ajustes?.aliviar });
   if (!r.atividades.length) return { avisos: r.avisos, prioridades: r.prioridades, total: 0 };
 
   if (ativo.data) await db.from("study_schedules").update({ active: false }).eq("id", (ativo.data as { id: string }).id).eq("user_id", userId);
-  const novo = await db.from("study_schedules").insert({ user_id: userId, edital_id: m.goal.editalId, contest_name: est.nome, version: ((ultima.data as { version: number } | null)?.version ?? 0) + 1, active: true, params: { dias, hoje, topicos: topicos.length, bloco: disp.blockMin, pausa: disp.breakMin } }).select("id").single();
+  const novo = await db.from("study_schedules").insert({ user_id: userId, edital_id: m.goal.editalId, contest_name: est.nome, version: ((ultima.data as { version: number } | null)?.version ?? 0) + 1, active: true, params: { dias, hoje, topicos: topicos.length, bloco: disp.blockMin, pausa: disp.breakMin, ...(ajustes?.motivo ? { motivo: ajustes.motivo, mudancas: ajustes.mudancas ?? [] } : {}) } }).select("id").single();
   if (novo.error || !novo.data) throw new Error(novo.error?.message ?? "plano");
   const id = (novo.data as { id: string }).id;
   const linhas = [
@@ -169,3 +178,53 @@ export async function reprogramarAtividade(userId: string, id: string) {
 }
 
 export { somaDias };
+
+/** Atividades do aluno (de TODAS as versões do plano) desde uma data: base do diagnóstico, do replanejamento e do painel. */
+export async function carregarLogs(userId: string, desde: string): Promise<LogAtividade[]> {
+  const { data, error } = await createAdminClient().from("study_activities").select("day, kind, subject, topic, status, start_min, end_min, actual_min, questions, correct, difficulty").eq("user_id", userId).gte("day", desde).order("day").limit(3000);
+  if (error) throw new Error(error.message);
+  const vistos = new Set<string>();
+  const out: LogAtividade[] = [];
+  for (const r of (data ?? []) as Row[]) {
+    // o mesmo horário pode existir em planos antigos e no novo (cópia do que foi feito): conta uma vez
+    const k = `${r.day}|${r.start_min}|${r.topic}|${r.status}`;
+    if (vistos.has(k)) continue;
+    vistos.add(k);
+    out.push({ day: r.day as string, kind: r.kind as string, subject: r.subject as string, topic: r.topic as string, status: r.status as LogAtividade["status"], plannedMin: (r.end_min as number) - (r.start_min as number), actualMin: (r.actual_min as number | null) ?? null, questions: (r.questions as number) ?? 0, correct: (r.correct as number | null) ?? null, difficulty: (r.difficulty as LogAtividade["difficulty"]) ?? null });
+  }
+  return out;
+}
+
+/** Sugestões de ajuste ainda não decididas pelo aluno. */
+export async function sugestoesPendentes(userId: string): Promise<Sugestao[]> {
+  const hoje = brDay().day;
+  const logs = await carregarLogs(userId, somaDias(hoje, -21));
+  const todas = analisarExecucao(logs, hoje);
+  if (!todas.length) return [];
+  const { data } = await createAdminClient().from("study_recommendations").select("chave").eq("user_id", userId).in("chave", todas.map((x) => x.chave));
+  const decididas = new Set(((data ?? []) as Array<{ chave: string }>).map((r) => r.chave));
+  return todas.filter((x) => !decididas.has(x.chave));
+}
+
+/** O aluno aceita ou rejeita. A sugestão é recalculada no servidor (o cliente só informa a chave). Aceitar refaz o cronograma com o ajuste. */
+export async function decidirSugestao(userId: string, chave: string, aceitar: boolean): Promise<ResultadoGeracao | null> {
+  const s = (await sugestoesPendentes(userId)).find((x) => x.chave === chave);
+  if (!s) throw new UserFacingError("Esta sugestão não está mais disponível.", "not_found");
+  let r: ResultadoGeracao | null = null;
+  if (aceitar) r = await gerarPlano(userId, 28, { ...s.ajustes, motivo: s.titulo, mudancas: s.oQueMudou });
+  const { error } = await createAdminClient().from("study_recommendations").upsert({ user_id: userId, chave, cenario: s.cenario, status: aceitar ? "aceita" : "rejeitada", payload: { titulo: s.titulo, oQueMudou: s.oQueMudou, porQue: s.porQue, beneficio: s.beneficio }, decided_at: new Date().toISOString() }, { onConflict: "user_id,chave" });
+  if (error) throw new Error(error.message);
+  return r;
+}
+
+export interface VersaoPlano { version: number; active: boolean; criadoEm: string; motivo: string | null; mudancas: string[] }
+export async function historicoVersoes(userId: string): Promise<VersaoPlano[]> {
+  const { data } = await createAdminClient().from("study_schedules").select("version, active, created_at, params").eq("user_id", userId).order("version", { ascending: false }).limit(20);
+  return ((data ?? []) as Array<{ version: number; active: boolean; created_at: string; params: { motivo?: string; mudancas?: string[] } | null }>).map((v) => ({ version: v.version, active: v.active, criadoEm: v.created_at, motivo: v.params?.motivo ?? null, mudancas: v.params?.mudancas ?? [] }));
+}
+
+/** Total de assuntos do plano ativo (para a cobertura do edital). */
+export async function topicosDoPlano(userId: string): Promise<number> {
+  const { data } = await createAdminClient().from("study_schedules").select("params").eq("user_id", userId).eq("active", true).maybeSingle();
+  return Number((data as { params?: { topicos?: number } } | null)?.params?.topicos ?? 0);
+}

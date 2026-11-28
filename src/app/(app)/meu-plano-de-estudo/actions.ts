@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { requireUser } from "@/server/auth";
 import { UserFacingError } from "@/server/services/trails";
-import { concluirAtividade, gerarPlano, iniciarAtividade, reprogramarAtividade, salvarDisponibilidade, type ResultadoGeracao } from "@/server/services/inteligencia";
+import { concluirAtividade, decidirSugestao, gerarPlano, iniciarAtividade, reprogramarAtividade, salvarDisponibilidade, type ResultadoGeracao } from "@/server/services/inteligencia";
 import type { Disponibilidade } from "@/domain/inteligencia/disponibilidade";
 
 export type Resp<T = object> = ({ ok: true } & T) | { ok: false; error: string };
@@ -53,4 +53,10 @@ export async function reprogramarAtividadeAction(id: string): Promise<Resp<{ res
     atualizar();
     return { ok: true, resultado };
   } catch (e) { return falha(e); }
+}
+
+export async function decidirSugestaoAction(chave: string, aceitar: boolean): Promise<Resp> {
+  const user = await requireUser("/meu-plano-de-estudo/meu-dia");
+  if (typeof chave !== "string" || chave.length > 400) return { ok: false, error: "Sugestão inválida." };
+  try { await decidirSugestao(user.id, chave, !!aceitar); atualizar(); return { ok: true }; } catch (e) { return falha(e); }
 }

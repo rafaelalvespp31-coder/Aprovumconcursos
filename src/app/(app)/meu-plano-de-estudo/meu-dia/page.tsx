@@ -1,11 +1,12 @@
 import Link from "next/link";
 import { requireUser } from "@/server/auth";
-import { atividadesDoPeriodo, resumoDoPlano } from "@/server/services/inteligencia";
+import { atividadesDoPeriodo, resumoDoPlano, sugestoesPendentes } from "@/server/services/inteligencia";
 import { brDay } from "@/domain/plans/limits";
 import { somaDias } from "@/domain/inteligencia/agendador";
 import { NavInteligencia } from "@/components/inteligencia/nav";
 import { CartaoAtividade } from "@/components/inteligencia/cartao-atividade";
 import { GerarPlano } from "@/components/inteligencia/gerar-plano";
+import { SugestaoCard } from "@/components/inteligencia/sugestao";
 
 export const metadata = { title: "Meu dia de estudos" };
 export const dynamic = "force-dynamic";
@@ -13,7 +14,7 @@ export const dynamic = "force-dynamic";
 export default async function MeuDiaPage() {
   const user = await requireUser("/meu-plano-de-estudo/meu-dia");
   const hoje = brDay().day;
-  const [plano, lista, atrasadas] = await Promise.all([resumoDoPlano(user.id), atividadesDoPeriodo(user.id, hoje, hoje), atividadesDoPeriodo(user.id, somaDias(hoje, -7), somaDias(hoje, -1))]);
+  const [plano, lista, atrasadas, sugestoes] = await Promise.all([resumoDoPlano(user.id), atividadesDoPeriodo(user.id, hoje, hoje), atividadesDoPeriodo(user.id, somaDias(hoje, -7), somaDias(hoje, -1)), sugestoesPendentes(user.id).catch(() => [])]);
   const pendAtrasadas = atrasadas.filter((a) => a.status === "pendente" || a.status === "em_andamento");
   const prog = lista.reduce((s, a) => s + (a.endMin - a.startMin), 0);
   const feito = lista.filter((a) => a.status === "concluido").reduce((s, a) => s + (a.actualMin ?? a.endMin - a.startMin), 0);
@@ -36,6 +37,7 @@ export default async function MeuDiaPage() {
             <div className="flex items-end justify-between"><p className="text-[13px] font-bold text-[#52525B]">Hoje: {h(feito)} de {h(prog)}</p><p className="text-[20px] font-extrabold tabular-nums">{pct}%</p></div>
             <div className="mt-2 h-2 overflow-hidden rounded-full bg-[#F4F4F5]" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label="Progresso do dia"><div className="h-full rounded-full bg-[#E10600] transition-[width] duration-500" style={{ width: `${pct}%` }} /></div>
           </div>
+          {sugestoes.length > 0 && <div className="my-3 flex flex-col gap-3">{sugestoes.map((x) => <SugestaoCard key={x.chave} s={x} />)}</div>}
           {pendAtrasadas.length > 0 && <p className="mt-3 rounded-xl bg-[#FFF1F0] px-3.5 py-2.5 text-[13px] font-semibold text-[#C40500]">{pendAtrasadas.length} {pendAtrasadas.length === 1 ? "atividade atrasada" : "atividades atrasadas"} desta semana. Use “Reprogramar” e eu redistribuo sem sobrecarregar.</p>}
           {lista.length === 0 ? <p className="mt-4 rounded-2xl border border-dashed border-[#D4D4D8] p-5 text-center text-[14px] font-semibold text-[#52525B]">Hoje é dia de descanso no seu plano.</p> : (
             <ul className="mt-4 flex flex-col gap-3">{lista.map((a) => <CartaoAtividade key={a.id} a={a} />)}</ul>
