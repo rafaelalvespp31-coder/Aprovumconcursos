@@ -242,3 +242,28 @@ describe("simulado estratégico", () => {
   });
   it("sem questões disponíveis não monta nada", () => expect(compor([d("A", 50, 0, 0, 0)], 20)).toEqual([]));
 });
+
+describe("rodízio entre disciplinas", () => {
+  const DISC = ["Português", "Matemática", "Informática", "Constitucional", "Administrativo", "Penal", "Processo Penal", "Humanos"];
+  const base = Array.from({ length: 48 }, (_, i) => ({ disciplina: DISC[i % 8]!, topico: `T${i + 1}`, pesoDisciplina: i % 8 === 0 || i % 8 === 5 ? 100 : 40, valid: 0, correct: 0 }));
+  const tresHoras = disp([1, 2, 3, 4, 5].map((d) => [d, "18:00", "21:00"] as [number, string, string]));
+  const r = gerarCronograma({ hoje: HOJE, dias: 14, disp: tresHoras, topicos: base, diasParaProva: null });
+  const porDia = new Map<string, string[]>();
+  for (const a of r.atividades) porDia.set(a.day, [...(porDia.get(a.day) ?? []), a.subject]);
+
+  it("cada dia mistura várias disciplinas e não repete a mesma no dia", () => {
+    for (const [, subs] of porDia) {
+      expect(new Set(subs).size).toBe(subs.length);
+      expect(subs.length).toBeGreaterThanOrEqual(3);
+    }
+  });
+  it("todas as disciplinas aparecem em cada semana de estudo", () => {
+    const sem1 = new Set(r.atividades.filter((a) => a.day < "2026-12-14").map((a) => a.subject));
+    expect(sem1.size).toBe(8);
+  });
+  it("disciplinas de maior prioridade aparecem mais, sem excluir as outras", () => {
+    const n = (d: string) => r.atividades.filter((a) => a.subject === d).length;
+    expect(n("Português")).toBeGreaterThanOrEqual(n("Humanos"));
+    expect(n("Humanos")).toBeGreaterThan(0);
+  });
+});

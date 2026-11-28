@@ -83,17 +83,22 @@ export function gerarCronograma(e: EntradaCronograma): ResultadoCronograma {
   const perto = e.diasParaProva !== null && e.diasParaProva >= 0 && e.diasParaProva <= 30;
   if (perto) avisos.push(`Faltam ${e.diasParaProva} dias para a prova: o cronograma trabalha reta final, com simulado semanal e mais questões.`);
 
-  // Fila de passagens: 1ª passagem cobre o edital inteiro (teoria nos que precisam, manutenção nos já dominados); as seguintes fixam com questões.
-  const ordenados = [...unidades].sort((a, b) => b.prio - a.prio || a.t.topico.localeCompare(b.t.topico, "pt-BR"));
-  let passagem = 0;
-  let fila: Unidade[] = [...ordenados];
-  let ultimaDisc = "";
-  const proximo = (): { u: Unidade; primeira: boolean } => {
-    if (!fila.length) { passagem++; fila = [...ordenados]; }
-    const i = Math.max(0, fila.findIndex((x) => x.t.disciplina !== ultimaDisc));
-    const u = fila.splice(i, 1)[0]!;
-    ultimaDisc = u.t.disciplina;
-    return { u, primeira: passagem === 0 };
+  // Rodízio ponderado entre TODAS as disciplinas: cada janela vai para a disciplina com mais "crédito" (peso = prioridade média dos assuntos dela,
+  // com piso para as já fortes não sumirem), sem repetir disciplina no mesmo dia enquanto houver outra. Dentro da disciplina, assuntos por prioridade.
+  interface FilaDisc { disc: string; topicos: Unidade[]; ptr: number; passe: number; peso: number; credito: number; ultimoDia: string; fix: Unidade[] }
+  const porDisc = new Map<string, Unidade[]>();
+  for (const u of [...unidades].sort((x, y) => y.prio - x.prio || x.t.topico.localeCompare(y.t.topico, "pt-BR"))) porDisc.set(u.t.disciplina, [...(porDisc.get(u.t.disciplina) ?? []), u]);
+  const medias = [...porDisc].map(([disc, us]) => ({ disc, us, m: us.reduce((acc, x) => acc + x.prio, 0) / us.length }));
+  const maiorMedia = Math.max(1, ...medias.map((x) => x.m));
+  const filas: FilaDisc[] = medias.map((x) => ({ disc: x.disc, topicos: x.us, ptr: 0, passe: 0, peso: Math.max(x.m, maiorMedia * 0.4), credito: 0, ultimoDia: "", fix: [] }));
+  const somaPesos = filas.reduce((acc, f) => acc + f.peso, 0);
+  const escolher = (usadosHoje: Set<string>): FilaDisc => {
+    for (const f of filas) f.credito += f.peso / somaPesos;
+    let cand = filas.filter((f) => !usadosHoje.has(f.disc));
+    if (!cand.length) cand = filas;
+    const f = [...cand].sort((x, y) => y.credito - x.credito || x.ultimoDia.localeCompare(y.ultimoDia) || x.disc.localeCompare(y.disc, "pt-BR"))[0]!;
+    f.credito -= 1;
+    return f;
   };
 
   const feitos = new Set(e.teoriaFeita ?? []);
@@ -109,13 +114,13 @@ export function gerarCronograma(e: EntradaCronograma): ResultadoCronograma {
 
   const revisoes: Array<{ due: string; u: Unidade; dias: number }> = [];
   const atividades: AtividadeGerada[] = [];
-  const pendentes: AtividadeGerada[] = []; // 2ª atividade da unidade (questões) quando a janela acaba no meio
 
   for (const dia of horizonte) {
     const doDia = janelas.filter((j) => j.weekday === diaDaSemana(dia));
     const ocupados = (e.ocupados?.[dia] ?? []).slice().sort((a, b) => a.start - b.start);
     const capRev = Math.max(1, Math.floor((minutosDoDia(dia) / (e.disp.blockMin + e.disp.breakMin)) * 0.3));
     let revHoje = 0;
+    const usadosHoje = new Set<string>();
     let simuladoFeito = !diaSimulado.has(dia);
     for (const j of doDia as JanelaMin[]) {
       let cursor = j.start;
@@ -147,30 +152,33 @@ export function gerarCronograma(e: EntradaCronograma): ResultadoCronograma {
           const dur = Math.min(25, e.disp.blockMin);
           if (!colocar(dur, (s, f) => ({ day: dia, startMin: s, endMin: f, kind: "revisao", subject: r.u.t.disciplina, topic: r.u.t.topico, goal: `Revisão D${r.dias}: responda de memória 10 questões de ${r.u.t.topico} antes de reler o material; anote o que errou.`, questions: 10, reviewStep: r.dias }))) break;
           revisoes.splice(rv, 1);
+          usadosHoje.add(r.u.t.disciplina);
           revHoje++;
           continue;
         }
-        if (pendentes.length) {
-          const p = pendentes.shift()!;
-          if (!colocar(p.endMin - p.startMin, (s, f) => ({ ...p, day: dia, startMin: s, endMin: f, questions: Math.max(5, Math.round((f - s) / MIN_POR_QUESTAO)) }))) { pendentes.unshift(p); break; }
-          continue;
-        }
-        // 2) próximo assunto do edital
-        const { u, primeira } = proximo();
-        const precisaTeoria = primeira && !feitos.has(`${u.t.disciplina}|${u.t.topico}`) && (!perto || ["critico", "basico", "nao_diagnosticado"].includes(u.nivel)) && !["avancado", "consolidado"].includes(u.nivel);
-        const mkQ = (s: number, f: number): AtividadeGerada => {
-          const n = Math.max(5, Math.round((f - s) / MIN_POR_QUESTAO));
+        // 2) próxima disciplina do rodízio
+        const f = escolher(usadosHoje);
+        const antes = { ptr: f.ptr, passe: f.passe };
+        const fixado = f.fix.shift();
+        let u: Unidade, primeira = false;
+        if (fixado) u = fixado;
+        else { u = f.topicos[f.ptr]!; primeira = f.passe === 0; f.ptr++; if (f.ptr >= f.topicos.length) { f.ptr = 0; f.passe++; } }
+        const desfazer = () => { f.credito += 1; if (fixado) f.fix.unshift(fixado); else { f.ptr = antes.ptr; f.passe = antes.passe; } };
+        const precisaTeoria = !fixado && primeira && !feitos.has(`${u.t.disciplina}|${u.t.topico}`) && (!perto || ["critico", "basico", "nao_diagnosticado"].includes(u.nivel)) && !["avancado", "consolidado"].includes(u.nivel);
+        const mkQ = (s: number, f2: number): AtividadeGerada => {
+          const n = Math.max(5, Math.round((f2 - s) / MIN_POR_QUESTAO));
           const manut = ["avancado", "consolidado"].includes(u.nivel);
-          return { day: dia, startMin: s, endMin: f, kind: "questoes", subject: u.t.disciplina, topic: u.t.topico, goal: manut ? `Manutenção: ${n} questões de ${u.t.topico}; mantenha acima de ${META_ACERTO}% e registre os erros.` : `Resolver ${n} questões de ${u.t.topico}; meta de ${META_ACERTO}% de acertos; registrar cada erro.`, questions: n, reviewStep: null };
+          return { day: dia, startMin: s, endMin: f2, kind: "questoes", subject: u.t.disciplina, topic: u.t.topico, goal: manut ? `Manutenção: ${n} questões de ${u.t.topico}; mantenha acima de ${META_ACERTO}% e registre os erros.` : `Resolver ${n} questões de ${u.t.topico}; meta de ${META_ACERTO}% de acertos; registrar cada erro.`, questions: n, reviewStep: null };
         };
         if (precisaTeoria) {
-          const ok = colocar(e.disp.blockMin, (s, f) => ({ day: dia, startMin: s, endMin: f, kind: "teoria", subject: u.t.disciplina, topic: u.t.topico, goal: `Estudar ${u.t.topico}: assistir à aula correspondente, ler o resumo e anotar 3 pontos-chave.`, questions: 0, reviewStep: null }));
-          if (!ok) { fila.unshift(u); break; }
-          const q = mkQ(0, r5(e.disp.blockMin * 0.6));
-          if (!colocar(q.endMin, (s, f) => ({ ...mkQ(s, f) }))) pendentes.push(q);
+          const ok = colocar(e.disp.blockMin, (s, f2) => ({ day: dia, startMin: s, endMin: f2, kind: "teoria", subject: u.t.disciplina, topic: u.t.topico, goal: `Estudar ${u.t.topico}: assistir à aula correspondente, ler o resumo e anotar 3 pontos-chave.`, questions: 0, reviewStep: null }));
+          if (!ok) { desfazer(); break; }
+          f.fix.push(u); // questões de fixação desse assunto entram na próxima vez da disciplina (prática espaçada, outra matéria entre uma e outra)
           const k = `${u.t.disciplina}|${u.t.topico}`;
           (reforcar.has(k) ? REVISOES_REFORCO : aliviar.has(k) ? REVISOES_ALIVIO : REVISOES).forEach((d) => { const due = somaDias(dia, d); if (due <= horizonte[horizonte.length - 1]!) revisoes.push({ due, u, dias: d }); });
-        } else if (!colocar(r5(e.disp.blockMin * 0.6), mkQ)) { fila.unshift(u); break; }
+        } else if (!colocar(r5(e.disp.blockMin * 0.6), mkQ)) { desfazer(); break; }
+        usadosHoje.add(f.disc);
+        f.ultimoDia = dia;
       }
     }
   }
