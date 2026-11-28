@@ -54,11 +54,11 @@
 .hm-sino:active, .hm-perfil:active { transform: scale(0.94); background: rgb(235 235 240 / 0.95); }
 .hm-sino:focus-visible, .hm-perfil:focus-visible, .hm-card:focus-visible, .hm-mb:focus-visible, .hm-falar:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
 
-/* painel escuro (recorte chanfrado, filete vermelho) que agrupa saudação e números: o texto nunca se mistura com a arte da caveira.
-   É um bloco em fluxo (não posições soltas), então cresce junto com o texto em qualquer largura de tela. */
-.hm-painel { position: absolute; z-index: 2; left: calc(10 * var(--u)); top: calc(160 * var(--u)); width: calc(398 * var(--u)); box-sizing: border-box; padding: calc(24 * var(--u)) calc(22 * var(--u)) calc(34 * var(--u)) calc(24 * var(--u));
-  --c: calc(26 * var(--u)); clip-path: polygon(0 0, calc(100% - var(--c)) 0, 100% var(--c), 100% 100%, var(--c) 100%, 0 calc(100% - var(--c)));
-  background: linear-gradient(90deg, rgb(4 2 3 / 0.95), rgb(6 3 4 / 0.9) 70%, rgb(8 3 4 / 0.78)); box-shadow: inset calc(3 * var(--u)) 0 0 #ff2433, inset 0 0 calc(30 * var(--u)) rgb(255 31 45 / 0.16); }
+/* saudação e números direto sobre a arte, sem caixa: bloco em fluxo (cresce junto com o texto em qualquer largura) e sombras de texto para manter a leitura sem escurecer a imagem */
+.hm-painel { position: absolute; z-index: 2; left: calc(22 * var(--u)); top: calc(172 * var(--u)); width: calc(380 * var(--u)); box-sizing: border-box; }
+.hm-painel :is(.hm-ola, .hm-frase, .hm-anel-txt, .hm-numeros) { text-shadow: 0 1px 2px rgb(0 0 0 / 1), 0 0 8px rgb(0 0 0 / 0.95), 0 0 18px rgb(0 0 0 / 0.9), 0 0 32px rgb(0 0 0 / 0.6); }
+.hm-painel .hm-numeros svg { filter: drop-shadow(0 0 4px rgb(0 0 0 / 0.95)) drop-shadow(0 0 10px rgb(0 0 0 / 0.8)); }
+.hm-painel .hm-numeros span { color: #fff; }
 /* saudação */
 .hm-saudacao { position: relative; }
 .hm-ola { margin: 0; font-size: max(21px, calc(44 * var(--u))); line-height: 1.02; font-weight: 900; letter-spacing: -0.01em; color: #fff; text-shadow: 0 2px 10px rgb(0 0 0 / 0.6); }
