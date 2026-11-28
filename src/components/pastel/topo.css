@@ -56,3 +56,31 @@
 .ph-resto { display: none; }
 @media (min-width: 560px) { .ph-resto { display: inline; } }
 .ph-tit { padding: 2px 0; }
+
+/* ===== Fundo: caveira em chamas, viva e interativa ===== */
+.ph { background: #08080b !important; overflow: visible; --px: 0; --py: 0; }
+.ph-fundo { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.ph-fundo i { position: absolute; inset: 0; display: block; }
+.ph-img { inset: -14% -4% !important; background: url(/images/topo-caveira.webp) 50% 45% / cover no-repeat; transform: translate3d(calc(var(--px) * -10px), calc(var(--py) * -5px), 0) scale(1.06); transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1), filter 0.4s; filter: saturate(1.1) brightness(0.9); }
+.ph[data-ativo] .ph-img { filter: saturate(1.25) brightness(1.02); }
+.ph[data-rolou] .ph-img { transform: translate3d(calc(var(--px) * -10px), calc(var(--py) * -5px - 6px), 0) scale(1.14); }
+/* brilho dos olhos: pulsa devagar e acende mais perto do ponteiro */
+.ph-olhos { mix-blend-mode: screen; opacity: 0.55; transform: translate3d(calc(var(--px) * -16px), calc(var(--py) * -8px), 0);
+  background: radial-gradient(circle at 37% 50%, rgb(255 190 90 / 0.9), rgb(255 80 20 / 0.45) 3.2%, transparent 9%), radial-gradient(circle at 74% 50%, rgb(255 190 90 / 0.9), rgb(255 80 20 / 0.45) 3.2%, transparent 9%);
+  animation: ph-olhar 4.8s ease-in-out infinite; transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1); }
+.ph[data-ativo] .ph-olhos { animation-duration: 2.2s; }
+@keyframes ph-olhar { 0%, 100% { opacity: 0.4; } 45% { opacity: 1; } 60% { opacity: 0.75; } }
+/* brasas subindo */
+.ph-brasas { opacity: 0.8; background-image: radial-gradient(circle, #ffb15a 0 1.2px, transparent 2px), radial-gradient(circle, #ff6a2a 0 1px, transparent 2px), radial-gradient(circle, #ffd9a0 0 0.8px, transparent 1.6px); background-size: 140px 90px, 210px 120px, 90px 70px; background-position: 10px 0, 70px 30px, 40px 10px; animation: ph-brasa 9s linear infinite; mix-blend-mode: screen; }
+@keyframes ph-brasa { to { background-position: 10px -90px, 70px -90px, 40px -70px; } }
+/* leitura: escurece o lado do título e a base */
+.ph-escuro { background: linear-gradient(90deg, rgb(7 7 9 / 0.9) 0%, rgb(7 7 9 / 0.62) 38%, rgb(7 7 9 / 0.18) 62%, rgb(7 7 9 / 0.5) 100%), linear-gradient(180deg, transparent 55%, rgb(7 7 9 / 0.75)); }
+.ph-barra { position: relative; z-index: 1; }
+.ph::after { z-index: 2; }
+@media (min-width: 1024px) { .ph-escuro { background: linear-gradient(90deg, rgb(7 7 9 / 0.88) 0%, rgb(7 7 9 / 0.5) 30%, rgb(7 7 9 / 0.12) 55%, rgb(7 7 9 / 0.55) 100%), linear-gradient(180deg, transparent 60%, rgb(7 7 9 / 0.7)); } }
+.ph-h { filter: drop-shadow(0 2px 10px rgb(0 0 0 / 0.9)); }
+@media (prefers-reduced-motion: reduce) { .ph-olhos, .ph-brasas { animation: none; } .ph-img { transition: none; } }
+@media (min-width: 1024px) {
+  .ph-img { background-size: 125% auto; background-position: 6% 45%; }
+  .ph-olhos { background: radial-gradient(circle at 41% 50%, rgb(255 190 90 / 0.9), rgb(255 80 20 / 0.45) 3.2%, transparent 9%), radial-gradient(circle at 83.5% 50%, rgb(255 190 90 / 0.9), rgb(255 80 20 / 0.45) 3.2%, transparent 9%); }
+}

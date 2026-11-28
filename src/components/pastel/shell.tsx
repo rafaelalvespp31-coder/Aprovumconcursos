@@ -254,6 +254,7 @@ export function PastelShell({
                 {isAula && <EstudosHeader summary={summary} basePath={basePath} items={items} searchRef={searchRef} menuRef={menuRef} mobileOnly />}
                 {isNotebookRun && <RunHeader summary={summary} basePath={basePath} menuRef={menuRef} />}
                 <div className={isAula || isNotebookRun ? "hidden lg:block" : undefined}>
+              <div className="ph-fundo" aria-hidden><i className="ph-img" /><i className="ph-olhos" /><i className="ph-brasas" /><i className="ph-escuro" /></div>
               <div className="ph-barra">
                 <MenuButton menuRef={menuRef} dark premium />
                 <Link href={`${basePath}/painel`} aria-label="APROVUM — ir para o painel" className="ph-marca">
