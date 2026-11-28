@@ -7,7 +7,11 @@ import type { FaseMentor } from "./falar-mentor";
 type Pt = { x: number; y: number };
 type Raio = { pts: Pt[]; forks: Pt[][]; nasc: number; vida: number; forca: number; tipo: "superficie" | "radial" | "interno" };
 
-const R = 0.57; // raio do aro da esfera em relação à metade da caixa
+const R = 0.57; // raio do aro da esfera grande em relação à metade da caixa
+const RI = 0.255; // raio da esfera pequena (o núcleo de fogo): os raios nascem na parede grande e terminam na borda dela
+
+/** Mantém qualquer ponto fora da esfera pequena (nenhum raio a atravessa). */
+const fora = (p: Pt): Pt => { const d = Math.hypot(p.x, p.y); return d < RI * 1.04 ? { x: (p.x / (d || 1)) * RI * 1.04, y: (p.y / (d || 1)) * RI * 1.04 } : p; };
 const rnd = (a: number, b: number) => a + Math.random() * (b - a);
 
 /** Deslocamento do ponto médio: o traço torto de um raio de verdade. */
@@ -41,18 +45,18 @@ function novoRaio(tipo: Raio["tipo"], agora: number, energia: number): Raio {
     const forks: Pt[][] = [];
     for (let k = 0; k < 2; k++) {
       const i = Math.floor(rnd(3, n - 3)), p = base[i]!, ang = Math.atan2(p.y, p.x) + rnd(-0.5, 0.5);
-      forks.push(torto(p, { x: p.x + Math.cos(ang) * rnd(0.1, 0.2), y: p.y + Math.sin(ang) * rnd(0.1, 0.2) }, 0.03, 3));
+      forks.push(torto(p, { x: p.x + Math.cos(ang) * rnd(0.06, 0.13), y: p.y + Math.sin(ang) * rnd(0.06, 0.13) }, 0.03, 3).map(fora));
     }
     return { pts: base, forks, nasc: agora, vida: rnd(420, 700), forca, tipo };
   }
   if (tipo === "radial") {
-    const ang = rnd(0, Math.PI * 2), a = noAro(ang, R * 0.92), b = noAro(ang + rnd(-1.2, 1.2) + (Math.random() < 0.5 ? Math.PI : 0), R * rnd(0.05, 0.6));
-    const pts = torto(a, b, 0.05, 4);
+    const ang = rnd(0, Math.PI * 2), a = noAro(ang, R * 0.92), b = noAro(ang + rnd(-0.35, 0.35), RI * 1.06);
+    const pts = torto(a, b, 0.045, 4).map(fora);
     const forks: Pt[][] = [];
     const nf = Math.random() < 0.6 ? 2 : 1;
     for (let k = 0; k < nf; k++) {
       const p = pts[Math.floor(rnd(pts.length * 0.3, pts.length * 0.8))]!, d = Math.atan2(p.y, p.x) + rnd(-0.9, 0.9);
-      forks.push(torto(p, { x: p.x + Math.cos(d) * rnd(0.05, 0.14), y: p.y + Math.sin(d) * rnd(0.05, 0.14) }, 0.03, 3));
+      forks.push(torto(p, { x: p.x + Math.cos(d) * rnd(0.05, 0.12), y: p.y + Math.sin(d) * rnd(0.05, 0.12) }, 0.03, 3).map(fora));
     }
     return { pts, forks, nasc: agora, vida: rnd(440, 720), forca, tipo };
   }
@@ -119,7 +123,7 @@ export function RaiosEsfera({ fonte, fase }: { fonte: RefObject<(() => Bands) | 
         proximo = agora + rnd(1500, 3800) * (1 - energia * 0.6);
       }
       ctx.clearRect(0, 0, w, w);
-      ctx.save(); ctx.beginPath(); ctx.arc(w / 2, w / 2, (w / 2) * R * 0.97, 0, Math.PI * 2); ctx.clip();
+      ctx.save(); ctx.beginPath(); ctx.arc(w / 2, w / 2, (w / 2) * R * 0.97, 0, Math.PI * 2); ctx.arc(w / 2, w / 2, (w / 2) * RI, 0, Math.PI * 2, true); ctx.clip("evenodd");
       ctx.globalCompositeOperation = "lighter";
       ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.shadowColor = "rgb(255 0 50)"; ctx.shadowBlur = 5;
       const cx = w / 2, cy = w / 2, S = w / 2;
@@ -128,7 +132,7 @@ export function RaiosEsfera({ fonte, fase }: { fonte: RefObject<(() => Bands) | 
         if (agora - fl.tj > 70) {
           fl.tj = agora; fl.ang += rnd(-0.12, 0.12);
           const alvo = noAro(fl.ang, R * 0.97);
-          fl.pts = torto({ x: rnd(-0.04, 0.04), y: rnd(-0.04, 0.04) }, alvo, 0.09, 4);
+          fl.pts = torto(noAro(fl.ang + rnd(-0.1, 0.1), RI * 1.06), alvo, 0.05, 4).map(fora);
         }
         // só de vez em quando: uma onda lenta que acende o filamento e o apaga
         const onda = Math.sin(agora / 2300 + fl.seed * 2.1);
@@ -139,6 +143,7 @@ export function RaiosEsfera({ fonte, fase }: { fonte: RefObject<(() => Bands) | 
         traco(ctx, fl.pts, cx, cy, S, 1.1, "rgb(255 20 60)", a * 0.4);
         traco(ctx, fl.pts, cx, cy, S, 0.4, "rgb(255 190 200)", a * 0.55);
       }
+      let flash = 0;
       for (let i = raios.length - 1; i >= 0; i--) {
         const r = raios[i]!;
         const t = (agora - r.nasc) / r.vida;
@@ -151,14 +156,7 @@ export function RaiosEsfera({ fonte, fase }: { fonte: RefObject<(() => Bands) | 
         // estrondo natural: subida rápida, queda longa e suave, e dois ecos irregulares (como um relâmpago de verdade)
         const eco = (c: number, k: number, amp: number) => (t < c ? 0 : amp * Math.exp(-(t - c) * k) * Math.min(1, (t - c) / 0.035));
         const estrondo = Math.min(1, Math.max(eco(0.05, 5.5, 1), eco(0.27, 8, 0.5), eco(0.43, 10, 0.28)) * r.forca * (0.8 + energia * 0.4));
-        if (estrondo > 0.01) {
-          const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, S * R);
-          g.addColorStop(0, `rgba(255,232,234,${0.74 * estrondo})`);
-          g.addColorStop(0.35, `rgba(255,150,165,${0.56 * estrondo})`);
-          g.addColorStop(0.75, `rgba(255,70,95,${0.4 * estrondo})`);
-          g.addColorStop(1, `rgba(255,30,60,${0.3 * estrondo})`);
-          ctx.globalAlpha = 1; ctx.fillStyle = g; ctx.fillRect(cx - S, cy - S, S * 2, S * 2);
-        }
+        flash = Math.max(flash, estrondo);
         const o = r.pts[0]!, f = r.pts[Math.floor(r.pts.length / 2)]!;
         for (const q of [o, f]) {
           const g = ctx.createRadialGradient(cx + q.x * S, cy + q.y * S, 0, cx + q.x * S, cy + q.y * S, S * 0.34);
@@ -174,7 +172,19 @@ export function RaiosEsfera({ fonte, fase }: { fonte: RefObject<(() => Bands) | 
           traco(ctx, todos[k]!, cx, cy, S, 0.35 * ramo, "rgb(255 244 244)", Math.min(1, a * 0.6));
         }
       }
-      ctx.restore(); ctx.globalAlpha = 1; ctx.globalCompositeOperation = "source-over";
+      ctx.restore();
+      // o estrondo ilumina a esfera inteira (inclusive o núcleo), sem passar da parede
+      if (flash > 0.01) {
+        ctx.save(); ctx.beginPath(); ctx.arc(w / 2, w / 2, (w / 2) * R * 0.97, 0, Math.PI * 2); ctx.clip();
+        const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, S * R);
+        g.addColorStop(0, `rgba(255,232,234,${0.74 * flash})`);
+        g.addColorStop(0.35, `rgba(255,150,165,${0.56 * flash})`);
+        g.addColorStop(0.75, `rgba(255,70,95,${0.4 * flash})`);
+        g.addColorStop(1, `rgba(255,30,60,${0.3 * flash})`);
+        ctx.shadowBlur = 0; ctx.globalAlpha = 1; ctx.fillStyle = g; ctx.fillRect(cx - S, cy - S, S * 2, S * 2);
+        ctx.restore();
+      }
+      ctx.globalAlpha = 1; ctx.globalCompositeOperation = "source-over";
     };
     raf = requestAnimationFrame(quadro);
     return () => { cancelAnimationFrame(raf); ro.disconnect(); io.disconnect(); };

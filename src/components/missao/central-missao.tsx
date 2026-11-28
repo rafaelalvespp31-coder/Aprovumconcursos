@@ -125,7 +125,6 @@ export function CentralMissao({ primeiroNome, email, materias, concursos, intro:
           <section className="hm-heroi" aria-label="Início">
             {/* eslint-disable-next-line @next/next/no-img-element -- arte do Mentor com a esfera; WebP já otimizado em public/home */}
             <img className="hm-heroi-arte hm-heroi-bg" src="/home/n-hero-bg.webp" alt="" width={941} height={1010} decoding="async" aria-hidden />
-            <span className="hm-fumo hm-fumo-a" aria-hidden /><span className="hm-fumo hm-fumo-b" aria-hidden /><span className="hm-fumo hm-fumo-c" aria-hidden />
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img className="hm-heroi-arte" src="/home/n-hero-fig.webp" alt="" width={941} height={1010} fetchPriority="high" decoding="async" />
             <PedrasFlutuantes />

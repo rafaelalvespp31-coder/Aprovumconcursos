@@ -3,9 +3,9 @@
 .hm { --cm-red: #d71920; --cm-red2: #ff252d; --hm-gelo: #f5f1ef; --hm-cinza: #a79d9a;
   --hm-ease: cubic-bezier(0.22, 1, 0.36, 1);
   --w: min(100vw, 480px); --u: calc(var(--w) / 941); --vm: #ff1f2d; --nav-h: calc(258 * var(--u));
-  position: fixed; inset: 0; color: #fff; background: #0a0305; font-family: Roboto, Inter, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  position: fixed; inset: 0; color: #fff; background: #030203; font-family: Roboto, Inter, system-ui, -apple-system, "Segoe UI", sans-serif; }
 .hm-rolagem { position: absolute; inset: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior-y: contain; scrollbar-width: none;
-  background: radial-gradient(60% 30% at 0% 62%, rgb(150 10 20 / 0.28), transparent 70%), radial-gradient(60% 30% at 100% 70%, rgb(150 10 20 / 0.28), transparent 70%); }
+  background: radial-gradient(60% 30% at 0% 62%, rgb(150 10 20 / 0.28), transparent 70%), radial-gradient(60% 30% at 100% 70%, rgb(150 10 20 / 0.28), transparent 70%), #030203; }
 .hm-rolagem::-webkit-scrollbar { display: none; }
 .hm-col { position: relative; width: var(--w); min-height: 100%; margin: 0 auto; display: flex; flex-direction: column; overflow-x: clip;
   padding-bottom: calc(var(--nav-h) + 4 * var(--u) + calc(var(--sab, 0px) * 0.3)); }
@@ -274,3 +274,9 @@ html[data-menu-inferior="recolhido"] .hm-col { padding-bottom: calc(40px + env(s
   filter: blur(14px) saturate(1.5) brightness(0.9); transform-origin: 50% 30%; animation: hm-fundo-pagina 26s ease-in-out infinite alternate; }
 @keyframes hm-fundo-pagina { from { transform: scale(1.04) translate3d(-1.5%, 0, 0); } to { transform: scale(1.14) translate3d(1.5%, -1.5%, 0); } }
 @media (prefers-reduced-motion: reduce) { .hm::before { animation: none; } }
+
+/* a pedido: fundo preto de volta e cenário parado (sem parallax, sem fumaça à deriva) */
+.hm::before { content: none; animation: none; }
+.hm-fumo { display: none; }
+.hm-heroi-bg { animation: hm-entra 0.9s var(--hm-ease) both; transform: none; }
+.hm-heroi-arte:not(.hm-heroi-bg):not(.hm-heroi-frente), .hm-heroi-frente, .hm-pedras { animation: hm-entra 0.9s var(--hm-ease) both, hm-respira 9s ease-in-out 1s infinite; transform-origin: 55% 45%; }
