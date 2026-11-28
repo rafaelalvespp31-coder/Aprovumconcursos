@@ -6,6 +6,7 @@ import { somaDias } from "@/domain/inteligencia/agendador";
 import { NavInteligencia } from "@/components/inteligencia/nav";
 import { CartaoAtividade } from "@/components/inteligencia/cartao-atividade";
 import { GerarPlano } from "@/components/inteligencia/gerar-plano";
+import { AssistentePlano } from "@/components/inteligencia/assistente";
 import { SugestaoCard } from "@/components/inteligencia/sugestao";
 
 export const metadata = { title: "Meu dia de estudos" };
@@ -23,6 +24,7 @@ export default async function MeuDiaPage() {
   return (
     <div className="mx-auto max-w-xl">
       <NavInteligencia ativa="dia" />
+      <div className="mb-4"><AssistentePlano /></div>
       <h1 className="text-[22px] font-extrabold">Meu dia de estudos</h1>
       {!plano ? (
         <div className="mt-4 rounded-2xl border border-[#E4E4E7] bg-white p-5" data-testid="dia-sem-plano">
