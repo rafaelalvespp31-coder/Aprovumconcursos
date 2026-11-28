@@ -54,16 +54,21 @@
 .hm-sino:active, .hm-perfil:active { transform: scale(0.94); background: rgb(235 235 240 / 0.95); }
 .hm-sino:focus-visible, .hm-perfil:focus-visible, .hm-card:focus-visible, .hm-mb:focus-visible, .hm-falar:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
 
+/* painel escuro (recorte chanfrado, filete vermelho) que agrupa saudação e números: o texto nunca se mistura com a arte da caveira.
+   É um bloco em fluxo (não posições soltas), então cresce junto com o texto em qualquer largura de tela. */
+.hm-painel { position: absolute; z-index: 2; left: calc(10 * var(--u)); top: calc(160 * var(--u)); width: calc(398 * var(--u)); box-sizing: border-box; padding: calc(24 * var(--u)) calc(22 * var(--u)) calc(34 * var(--u)) calc(24 * var(--u));
+  --c: calc(26 * var(--u)); clip-path: polygon(0 0, calc(100% - var(--c)) 0, 100% var(--c), 100% 100%, var(--c) 100%, 0 calc(100% - var(--c)));
+  background: linear-gradient(90deg, rgb(4 2 3 / 0.95), rgb(6 3 4 / 0.9) 70%, rgb(8 3 4 / 0.78)); box-shadow: inset calc(3 * var(--u)) 0 0 #ff2433, inset 0 0 calc(30 * var(--u)) rgb(255 31 45 / 0.16); }
 /* saudação */
-.hm-saudacao { position: absolute; z-index: 2; left: calc(32 * var(--u)); top: calc(184 * var(--u)); width: calc(330 * var(--u)); }
-.hm-ola { margin: 0; font-size: max(21px, calc(44 * var(--u))); line-height: 1.02; font-weight: 800; letter-spacing: -0.01em; color: #fff; text-shadow: 0 2px 10px rgb(0 0 0 / 0.6); }
+.hm-saudacao { position: relative; }
+.hm-ola { margin: 0; font-size: max(21px, calc(44 * var(--u))); line-height: 1.02; font-weight: 900; letter-spacing: -0.01em; color: #fff; text-shadow: 0 2px 10px rgb(0 0 0 / 0.6); }
 .hm-ola em { font-style: normal; color: var(--vm); text-shadow: 0 0 calc(14 * var(--u)) rgb(255 31 45 / 0.45), 0 2px 10px rgb(0 0 0 / 0.6); }
-.hm-frase { white-space: nowrap; margin: calc(18 * var(--u)) 0 0; font-size: max(10.5px, calc(18.5 * var(--u))); line-height: 1.25; font-weight: 400; color: #f1eded; text-shadow: 0 1px 6px rgb(0 0 0 / 0.7); }
+.hm-frase { white-space: nowrap; margin: calc(18 * var(--u)) 0 0; font-size: max(10.5px, calc(18.5 * var(--u))); line-height: 1.25; font-weight: 700; color: #fff; text-shadow: 0 1px 6px rgb(0 0 0 / 0.7); }
 .hm-traco { display: block; width: calc(72 * var(--u)); height: calc(3.5 * var(--u)); margin-top: calc(12 * var(--u)); border-radius: 4px; background: var(--vm); box-shadow: 0 0 calc(8 * var(--u)) rgb(255 31 45 / 0.7); transform-origin: left; animation: hm-traco 0.7s var(--hm-ease) 0.5s both; }
 @keyframes hm-traco { from { transform: scaleX(0); } }
 
 /* anel + números reais */
-.hm-metricas { position: absolute; z-index: 2; left: calc(20 * var(--u)); top: calc(362 * var(--u)); width: calc(250 * var(--u)); }
+.hm-metricas { position: relative; margin-top: calc(22 * var(--u)); }
 .hm-anel { position: relative; width: calc(140 * var(--u)); aspect-ratio: 1; margin-left: calc(2 * var(--u)); filter: drop-shadow(0 0 calc(10 * var(--u)) rgb(255 31 45 / 0.35)); }
 .hm-anel svg { width: 100%; height: 100%; rotate: -90deg; overflow: visible; }
 .hm-anel circle { fill: rgb(0 0 0 / 0.35); stroke-width: 8.5; }
@@ -71,14 +76,14 @@
 .hm-anel .prog { fill: none; stroke: var(--vm); stroke-linecap: round; stroke-dasharray: calc(var(--p) * 1) 100; animation: hm-anel 1.4s var(--hm-ease) 0.3s both; filter: drop-shadow(0 0 3px rgb(255 31 45 / 0.8)); }
 @keyframes hm-anel { from { stroke-dasharray: 0 100; } }
 .hm-anel-txt { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.05; }
-.hm-anel-txt b { font-size: max(15px, calc(34 * var(--u))); font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
-.hm-anel-txt span { margin-top: calc(3 * var(--u)); font-size: max(7.5px, calc(13.5 * var(--u))); font-weight: 400; color: #f0ecec; white-space: nowrap; }
+.hm-anel-txt b { font-size: max(15px, calc(34 * var(--u))); font-weight: 900; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.hm-anel-txt span { margin-top: calc(3 * var(--u)); font-size: max(8.5px, calc(14 * var(--u))); font-weight: 700; color: #fff; white-space: nowrap; }
 .hm-anel-txt i { font-style: normal; color: #2fd466; font-weight: 800; }
 .hm-numeros { list-style: none; margin: calc(14 * var(--u)) 0 0; padding: 0; display: flex; flex-direction: column; gap: calc(11 * var(--u)); }
 .hm-numeros li { display: flex; align-items: center; gap: calc(15 * var(--u)); }
 .hm-numeros svg { width: calc(38 * var(--u)); min-width: 16px; height: auto; aspect-ratio: 1; flex: none; stroke-width: 1.6; color: #fff; filter: drop-shadow(0 1px 3px rgb(0 0 0 / 0.7)); }
-.hm-numeros b { display: block; font-size: max(12px, calc(25 * var(--u))); line-height: 1.05; font-weight: 700; font-variant-numeric: tabular-nums; text-shadow: 0 1px 6px rgb(0 0 0 / 0.8); }
-.hm-numeros span { display: block; font-size: max(8.5px, calc(13.5 * var(--u))); line-height: 1.2; font-weight: 400; color: #c9c5c5; text-shadow: 0 1px 5px rgb(0 0 0 / 0.9); }
+.hm-numeros b { display: block; font-size: max(12px, calc(25 * var(--u))); line-height: 1.05; font-weight: 900; font-variant-numeric: tabular-nums; text-shadow: 0 1px 6px rgb(0 0 0 / 0.8); }
+.hm-numeros span { display: block; font-size: max(9.5px, calc(13.5 * var(--u))); line-height: 1.2; font-weight: 700; color: #e6e1e1; text-shadow: 0 1px 5px rgb(0 0 0 / 0.9); }
 
 /* faixa "Falar com o Mentor IA" (canto inferior direito da arte) */
 .hm-voz { position: absolute; z-index: 3; left: calc(660 * var(--u)); right: calc(14 * var(--u)); top: calc(926 * var(--u)); }
@@ -125,9 +130,9 @@
 .hm-card[data-card="redacao"] .hm-card-texto, .hm-card[data-card="questoes"] .hm-card-texto { top: 33%; }
 .hm-card[data-card="aulas"] .hm-card-texto { top: 34%; }
 .hm-card[data-card="jogo"] .hm-card-texto { top: 32%; }
-.hm-card-titulo { font-size: max(11.5px, calc(25 * var(--u))); line-height: 1.04; font-weight: 800; letter-spacing: -0.03em; color: #060608; overflow-wrap: normal; hyphens: none; white-space: pre-line; }
+.hm-card-titulo { font-size: max(12px, calc(26 * var(--u))); line-height: 1.03; font-weight: 900; letter-spacing: -0.03em; color: #000; text-shadow: 0 1px 0 rgb(255 255 255 / 0.55); overflow-wrap: normal; hyphens: none; white-space: pre-line; }
 .hm-card-titulo::after { content: ""; display: block; width: calc(34 * var(--u)); height: calc(4 * var(--u)); margin-top: calc(8 * var(--u)); border-radius: 2px; background: #e11d2a; box-shadow: 0 0 calc(8 * var(--u)) rgb(255 31 45 / 0.7); }
-.hm-card-desc { padding-right: calc(34 * var(--u)); font-size: max(9.5px, calc(17 * var(--u))); line-height: 1.22; font-weight: 400; color: #25252b; }
+.hm-card-desc { padding-right: calc(34 * var(--u)); font-size: max(10px, calc(17 * var(--u))); line-height: 1.2; font-weight: 700; color: #111114; text-shadow: 0 1px 0 rgb(255 255 255 / 0.5); }
 .hm-card-seta { position: absolute; z-index: 2; right: calc(14 * var(--u)); bottom: calc(12 * var(--u)); display: grid; place-items: center; width: max(24px, calc(40 * var(--u))); aspect-ratio: 1; border-radius: 50%; color: #fff; background: radial-gradient(circle at 35% 30%, #ff4650, #b30f19); box-shadow: 0 0 calc(12 * var(--u)) rgb(255 31 45 / 0.55); transition: transform 0.25s var(--hm-ease), background 0.25s; }
 .hm-card-seta svg { width: 62%; height: auto; aspect-ratio: 1; stroke-width: 3; }
 .hm-card-chip { position: absolute; z-index: 2; left: calc(12 * var(--u)); top: calc(12 * var(--u)); padding: calc(4 * var(--u)) calc(11 * var(--u)); font-size: max(8px, calc(13 * var(--u))); font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; color: #fff; background: rgb(8 8 10 / 0.85); border-radius: 999px; }

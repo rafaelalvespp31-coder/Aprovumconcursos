@@ -141,6 +141,7 @@ export function CentralMissao({ primeiroNome, email, materias, concursos, intro:
                 </div>
               </header>
 
+              <div className="hm-painel">
               <div className="hm-saudacao">
                 <h1 className="hm-ola">Olá,<br /><em>{saudacaoNome}!</em></h1>
                 <p className="hm-frase">Disciplina hoje te<br />aproxima da aprovação.</p>
@@ -160,6 +161,7 @@ export function CentralMissao({ primeiroNome, email, materias, concursos, intro:
                   <li><SquareCheckBig aria-hidden /><div><b>{indicadores ? fmt(indicadores.questoes) : "—"}</b><span>Questões</span></div></li>
                   <li><Trophy aria-hidden /><div><b>{indicadores?.aproveitamento != null ? `${indicadores.aproveitamento}%` : "—"}</b><span>Aproveitamento</span></div></li>
                 </ul>
+              </div>
               </div>
 
               <div className="hm-voz">
