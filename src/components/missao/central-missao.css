@@ -207,3 +207,4 @@ html[data-menu-inferior="recolhido"] .hm-col { padding-bottom: calc(40px + env(s
 @keyframes hm-respira { 0%, 100% { scale: 1; } 50% { scale: 1.018; } }
 @keyframes hm-luz-palma { 0%, 100% { opacity: 0.65; } 50% { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .hm-esfera-video, .hm-esfera-video::before { animation: none; } }
+.hm-esfera-fundo { display: none; }
