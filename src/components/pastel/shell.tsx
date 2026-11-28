@@ -256,11 +256,12 @@ export function PastelShell({
                 <div className={isAula || isNotebookRun ? "hidden lg:block" : undefined}>
               <div className="ph-barra">
                 <MenuButton menuRef={menuRef} dark premium />
-                <Link href={`${basePath}/perfil`} aria-label="Perfil" className="ph-avatar lg:hidden">
-                  {inicial ? <span aria-hidden>{inicial}</span> : <UserRound aria-hidden />}
+                <Link href={`${basePath}/painel`} aria-label="APROVUM — ir para o painel" className="ph-marca">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src="/icons/aprovum-mark.png" alt="" width={46} height={46} />
                 </Link>
                 <div className="ph-tit">
-                  <p className="ph-kicker">APROVUM</p>
+                  <p className="ph-kicker">Sua preparação<span className="ph-resto"> · Seu próximo cargo</span></p>
                   {isPainel ? (
                     // Painel: a saudação com o nome fica no banner principal; aqui, só o lema.
                     <RotatingQuote uniform className="ph-h ph-quote !text-[15px] sm:!text-[18px] lg:!text-[22px]" />
@@ -269,12 +270,14 @@ export function PastelShell({
                   ) : (
                     <p className="ph-h">{title}</p>
                   )}
+                  {(isPainel || heading?.subtitle || active?.subtitle || active?.desc) && (
                   <div className="ph-sub">
                     <span aria-hidden><Target /></span>
                     <span className="truncate">
                       {isPainel ? (notice ?? "Um conteúdo por vez: aula completa e três níveis — fácil, médio e difícil.") : `${heading?.subtitle ?? active?.subtitle ?? active?.desc ?? ""}`}
                     </span>
                   </div>
+                  )}
                 </div>
                 <div className="ph-acoes">
                   <QuickSearch inputRef={searchRef} basePath={basePath} items={items} dark />
@@ -282,7 +285,7 @@ export function PastelShell({
                     <Bell aria-hidden />
                     {summary.counts.dueReviews > 0 && <em>{summary.counts.dueReviews > 99 ? "99+" : summary.counts.dueReviews}</em>}
                   </Link>
-                  <Link href={`${basePath}/perfil`} aria-label="Perfil" className="ph-avatar max-lg:hidden">
+                  <Link href={`${basePath}/perfil`} aria-label="Perfil" className="ph-avatar">
                     {inicial ? <span aria-hidden>{inicial}</span> : <UserRound aria-hidden />}
                   </Link>
                 </div>

@@ -38,3 +38,21 @@
 @media (min-width: 768px) { .ph-sino { display: grid; } }
 .ph-sino em { position: absolute; top: -5px; right: -5px; min-width: 21px; height: 21px; padding: 0 5px; display: grid; place-items: center; border-radius: 999px; font: 800 11.5px/1 Roboto, Inter, system-ui, sans-serif; font-style: normal; color: #fff; background: radial-gradient(circle at 32% 24%, #ff7a82, #ff2433 40%, #b30f19 85%); box-shadow: 0 0 0 2px #0b0708, 0 0 12px rgb(255 37 51 / 0.7); }
 @media (prefers-reduced-motion: reduce) { .ph::after { animation: none; } .ph-barra, .ph-kicker, .ph-sub { transition: none; } }
+
+/* Identidade APROVUM: selo da caveira, lema da marca, título com filete vermelho */
+.ph-marca { position: relative; flex: none; display: block; width: 48px; height: 48px; border-radius: 14px; padding: 1.5px; background: conic-gradient(from 200deg, #ff2433, #5a0a10, #ff5a64, #5a0a10, #ff2433); box-shadow: 0 0 22px rgb(255 37 51 / 0.45), 0 6px 16px rgb(0 0 0 / 0.5); transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s; -webkit-tap-highlight-color: transparent; }
+.ph-marca img { display: block; width: 100%; height: 100%; border-radius: 12.5px; object-fit: cover; }
+.ph-marca:active { transform: scale(0.92); }
+@media (hover: hover) { .ph-marca:hover { transform: rotate(-4deg) scale(1.06); box-shadow: 0 0 32px rgb(255 37 51 / 0.75), 0 6px 16px rgb(0 0 0 / 0.5); } }
+.ph[data-rolou] .ph-marca { width: 42px; height: 42px; }
+.ph-kicker { font-size: 9.5px; letter-spacing: 0.16em; white-space: nowrap; text-overflow: ellipsis; }
+.ph-kicker::before { display: none; }
+.ph-kicker { background: linear-gradient(90deg, #ff5a64, #ff9a8a 60%, #8d6a6e); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.ph-h { position: relative; padding-bottom: 5px; background: linear-gradient(180deg, #fff 40%, #d9b8bb); -webkit-background-clip: text; background-clip: text; color: transparent; text-shadow: none; filter: drop-shadow(0 2px 14px rgb(0 0 0 / 0.55)); }
+.ph-tit::after { content: ""; display: block; width: 34px; height: 2px; margin-top: 0; border-radius: 2px; background: linear-gradient(90deg, #ff2433, transparent); box-shadow: 0 0 10px #ff2433; transition: width 0.4s cubic-bezier(0.22, 1, 0.36, 1); }
+.ph[data-rolou] .ph-tit::after { width: 0; }
+.ph .ph-quote { background: none; color: #ff5a64 !important; filter: none; }
+@media (max-width: 380px) { .ph-barra { gap: 9px; padding: 0 12px; } .ph-btn, .ph-avatar { width: 42px; height: 42px; } .ph-marca { width: 44px; height: 44px; } }
+.ph-resto { display: none; }
+@media (min-width: 560px) { .ph-resto { display: inline; } }
+.ph-tit { padding: 2px 0; }
