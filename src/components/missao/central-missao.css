@@ -3,9 +3,9 @@
 .hm { --cm-red: #d71920; --cm-red2: #ff252d; --hm-gelo: #f5f1ef; --hm-cinza: #a79d9a;
   --hm-ease: cubic-bezier(0.22, 1, 0.36, 1);
   --w: min(100vw, 480px); --u: calc(var(--w) / 941); --vm: #ff1f2d; --nav-h: calc(258 * var(--u));
-  position: fixed; inset: 0; color: #fff; background: #030203; font-family: Roboto, Inter, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  position: fixed; inset: 0; color: #fff; background: #0a0305; font-family: Roboto, Inter, system-ui, -apple-system, "Segoe UI", sans-serif; }
 .hm-rolagem { position: absolute; inset: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior-y: contain; scrollbar-width: none;
-  background: radial-gradient(60% 30% at 0% 62%, rgb(150 10 20 / 0.28), transparent 70%), radial-gradient(60% 30% at 100% 70%, rgb(150 10 20 / 0.28), transparent 70%), #030203; }
+  background: radial-gradient(60% 30% at 0% 62%, rgb(150 10 20 / 0.28), transparent 70%), radial-gradient(60% 30% at 100% 70%, rgb(150 10 20 / 0.28), transparent 70%); }
 .hm-rolagem::-webkit-scrollbar { display: none; }
 .hm-col { position: relative; width: var(--w); min-height: 100%; margin: 0 auto; display: flex; flex-direction: column; overflow-x: clip;
   padding-bottom: calc(var(--nav-h) + 4 * var(--u) + calc(var(--sab, 0px) * 0.3)); }
@@ -267,3 +267,10 @@ html[data-menu-inferior="recolhido"] .hm-col { padding-bottom: calc(40px + env(s
 @keyframes hm-fumo-c { from { transform: translate3d(-3%, 4%, 0) scale(1.15); } to { transform: translate3d(4%, -4%, 0) scale(1.03) rotate(2deg); } }
 @keyframes hm-bg-zoom { from { transform: scale(1) translate3d(0, 0, 0); } to { transform: scale(1.09) translate3d(-1.2%, 0.8%, 0); } }
 @media (prefers-reduced-motion: reduce) { .hm-fumo { animation: none; } }
+
+/* fundo de página: o cenário da caveira, esticado e desfocado, preenche qualquer área preta (laterais, rolagem elástica, vão entre cards), em movimento lento */
+.hm::before { content: ""; position: absolute; inset: -6%; z-index: 0; pointer-events: none;
+  background: radial-gradient(80% 50% at 50% 30%, rgb(120 8 20 / 0.45), transparent 75%), linear-gradient(180deg, rgb(10 3 5 / 0.35), rgb(10 3 5 / 0.6)), url(/home/n-hero-bg.webp) 50% 20% / cover no-repeat;
+  filter: blur(14px) saturate(1.5) brightness(0.9); transform-origin: 50% 30%; animation: hm-fundo-pagina 26s ease-in-out infinite alternate; }
+@keyframes hm-fundo-pagina { from { transform: scale(1.04) translate3d(-1.5%, 0, 0); } to { transform: scale(1.14) translate3d(1.5%, -1.5%, 0); } }
+@media (prefers-reduced-motion: reduce) { .hm::before { animation: none; } }

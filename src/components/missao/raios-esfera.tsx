@@ -148,14 +148,15 @@ export function RaiosEsfera({ fonte, fase }: { fonte: RefObject<(() => Bands) | 
         const env = t < 0.12 ? t / 0.12 : Math.pow(1 - (t - 0.12) / 0.88, 1.4);
         const cint = 0.7 + 0.3 * Math.sin(agora / 18 + i * 3) * Math.random();
         const a = Math.max(0, env * cint * r.forca);
-        // estrondo: dois lampejos seguidos (o segundo mais fraco), depois a esfera volta ao vermelho
-        const pulso = (c: number, l: number) => Math.exp(-Math.pow((t - c) / l, 2));
-        const estrondo = Math.min(1, (pulso(0.14, 0.15) + 0.6 * pulso(0.4, 0.17)) * r.forca * (0.85 + energia * 0.4));
+        // estrondo natural: subida rápida, queda longa e suave, e dois ecos irregulares (como um relâmpago de verdade)
+        const eco = (c: number, k: number, amp: number) => (t < c ? 0 : amp * Math.exp(-(t - c) * k) * Math.min(1, (t - c) / 0.035));
+        const estrondo = Math.min(1, Math.max(eco(0.05, 5.5, 1), eco(0.27, 8, 0.5), eco(0.43, 10, 0.28)) * r.forca * (0.8 + energia * 0.4));
         if (estrondo > 0.01) {
           const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, S * R);
-          g.addColorStop(0, `rgba(255,238,238,${0.9 * estrondo})`);
-          g.addColorStop(0.55, `rgba(255,120,135,${0.62 * estrondo})`);
-          g.addColorStop(1, `rgba(255,30,60,${0.4 * estrondo})`);
+          g.addColorStop(0, `rgba(255,232,234,${0.74 * estrondo})`);
+          g.addColorStop(0.35, `rgba(255,150,165,${0.56 * estrondo})`);
+          g.addColorStop(0.75, `rgba(255,70,95,${0.4 * estrondo})`);
+          g.addColorStop(1, `rgba(255,30,60,${0.3 * estrondo})`);
           ctx.globalAlpha = 1; ctx.fillStyle = g; ctx.fillRect(cx - S, cy - S, S * 2, S * 2);
         }
         const o = r.pts[0]!, f = r.pts[Math.floor(r.pts.length / 2)]!;
