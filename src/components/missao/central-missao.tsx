@@ -10,6 +10,7 @@ import { useNavegarPorVoz } from "./navegar-por-voz";
 import { PainelEscolha } from "./painel-escolha";
 import { IntroMentor } from "./intro-mentor";
 import { EsferaViva } from "./esfera-viva";
+import { FolhaAvisos } from "./folha-avisos";
 import { MenuInferior } from "@/components/menu/menu-inferior";
 import "./central-missao.css";
 import "./catalogo-pagina.css";
@@ -63,7 +64,7 @@ const CARDS: CardDef[] = [
 ];
 
 /** Home pós-login (celular): saudação com os números reais, Mentor por voz, seis caminhos e menu técnico inferior. */
-export function CentralMissao({ primeiroNome, email, materias, concursos, intro: introInicial = false, indicadores = null }: CentralMissaoProps) {
+export function CentralMissao({ primeiroNome, email, materias, concursos, intro: introInicial = false, indicadores = null, plano = "gratuito" }: CentralMissaoProps) {
   // abertura: "ativa" (cobre a Central), "revelando" (a Central entra por baixo do clarão), "fim"
   const [intro, setIntro] = useState<"ativa" | "revelando" | "fim">(introInicial ? "ativa" : "fim");
   const [falando, setFalando] = useState(false);
@@ -76,6 +77,8 @@ export function CentralMissao({ primeiroNome, email, materias, concursos, intro:
   const temporizador = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   const nome = primeiroNome ?? (email ? email.split("@")[0]! : null);
+  const saudacaoNome = primeiroNome ? primeiroNome.charAt(0).toLocaleUpperCase("pt-BR") + primeiroNome.slice(1) : "Guerreiro";
+  const [avisos, setAvisos] = useState(false);
   const [esferaGl, setEsferaGl] = useState(true);
   const aoFalhaEsfera = useCallback(() => setEsferaGl(false), []);
   const aoFase = useCallback((f: FaseMentor) => setFase(f), []);
@@ -130,7 +133,7 @@ export function CentralMissao({ primeiroNome, email, materias, concursos, intro:
                 {/* eslint-disable-next-line @next/next/no-img-element -- logo oficial (recorte da arte de referência) */}
                 <img className="hm-logo" src="/home/n-logo.webp" alt="Aprovum — Sua missão é a aprovação" width={311} height={86} />
                 <div className="hm-conta">
-                  <Link href="/perfil" className="hm-sino" aria-label="Avisos e notificações"><Bell aria-hidden /></Link>
+                  <button type="button" className="hm-sino" aria-label="Notificações" aria-haspopup="dialog" onClick={() => setAvisos(true)}><Bell aria-hidden /></button>
                   <Link href="/perfil" className="hm-perfil" aria-label={`Perfil${nome ? ` de ${nome}` : ""}`}>
                     <span className="hm-perfil-foto" aria-hidden>{(nome ?? "A").slice(0, 1).toUpperCase()}</span>
                     <ChevronDown className="hm-perfil-seta" aria-hidden />
@@ -139,7 +142,7 @@ export function CentralMissao({ primeiroNome, email, materias, concursos, intro:
               </header>
 
               <div className="hm-saudacao">
-                <h1 className="hm-ola">Olá,<br /><em>Guerreiro!</em></h1>
+                <h1 className="hm-ola">Olá,<br /><em>{saudacaoNome}!</em></h1>
                 <p className="hm-frase">Disciplina hoje te<br />aproxima da aprovação.</p>
                 <span className="hm-traco" aria-hidden />
               </div>
@@ -196,7 +199,7 @@ export function CentralMissao({ primeiroNome, email, materias, concursos, intro:
         </div>
       </div>
 
-      {intro === "fim" && <MenuInferior />}
+      {intro === "fim" && <MenuInferior plano={plano} />}
 
       {folha && (
         <div className="hm-folha" role="dialog" aria-modal="true" aria-label={FOLHAS[folha].titulo}>
@@ -221,6 +224,7 @@ export function CentralMissao({ primeiroNome, email, materias, concursos, intro:
           </div>
         </div>
       )}
+      {avisos && <FolhaAvisos aoFechar={() => setAvisos(false)} />}
       {abrindo && (
         <div className="hm-abrindo" role="status" aria-live="polite"><Loader2 size={18} className="hm-gira" aria-hidden />{abrindo}</div>
       )}

@@ -27,8 +27,31 @@
 /* o Mentor flutuante vira o botão central do menu (no celular); aviso e mini card abrem para cima */
 @media (max-width: 1023px) {
   .mentor-flut { --u: calc(min(100vw, 480px) / 941); left: 50% !important; right: auto !important; bottom: calc(env(safe-area-inset-bottom) + 100 * var(--u)) !important; translate: -50% 0; width: calc(134 * var(--u)); height: calc(134 * var(--u)); z-index: 70; }
-  .mentor-flut .mentor-bolha { width: 100%; height: 100%; box-shadow: 0 0 calc(18 * var(--u)) rgb(255 37 45 / 0.55), inset 0 0 0 calc(3 * var(--u)) rgb(255 60 66 / 0.6); }
+  /* o Mentor usa a letra A da arte original do menu: a bolha fica transparente por cima dela (toque, selo e mini card) */
+  .mentor-flut .mentor-bolha { width: 100%; height: 100%; background: transparent; box-shadow: none; animation: mi-pulso-a 3s ease-in-out infinite; }
+  .mentor-flut .mentor-bolha > :not(.mentor-badge):not(.mentor-minicard):not(.mentor-bolha-carregando) { opacity: 0; }
   .mentor-flut .mentor-aviso, .mentor-flut.is-esquerda .mentor-aviso { right: auto; left: 50%; top: auto; bottom: calc(100% + 16px); translate: -50% 0; max-width: min(280px, calc(100vw - 32px)); }
   .mentor-flut .mentor-minicard, .mentor-flut.is-esquerda .mentor-minicard { right: auto; left: 50%; translate: -50% 0; }
 }
 .hm:not([data-intro="fim"]) ~ .mentor-flut { display: none; }
+
+/* botões ao vivo (Área do Aluno e Meu Plano): ícone e rótulo em HTML, pois mudam de cor por página/plano */
+.hm-mb-rot, .hm-mb-plano { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(10 * var(--u)); text-decoration: none; font: 500 max(9.5px, calc(19 * var(--u)))/1 "Roboto", system-ui, sans-serif; letter-spacing: -0.01em; white-space: nowrap; color: #f4f4f6; text-shadow: 0 1px 3px #000; }
+.hm-mb-rot svg, .hm-mb-plano svg { width: calc(56 * var(--u)); height: auto; aspect-ratio: 1; stroke-width: 1.8; }
+.hm-mb-rot[aria-current="page"] { color: #ff3b46; }
+.hm-mb-rot[aria-current="page"] svg { filter: drop-shadow(0 0 calc(8 * var(--u)) rgb(255 37 45 / 0.8)); }
+.hm-mb-plano { left: 61.2%; top: 17%; width: 16.6%; height: 62%; --f: linear-gradient(135deg, #9aa0a8, #f1f3f5 30%, #c3c8ce 55%, #fafbfc 78%, #8d939b); --t: #101216; --g: 255 255 255;
+  background: var(--f); color: var(--t); text-shadow: none; font-weight: 700; overflow: hidden; isolation: isolate;
+  clip-path: polygon(calc(14 * var(--u)) 0, calc(100% - 14 * var(--u)) 0, 100% calc(14 * var(--u)), 100% calc(100% - 14 * var(--u)), calc(100% - 14 * var(--u)) 100%, calc(14 * var(--u)) 100%, 0 calc(100% - 14 * var(--u)), 0 calc(14 * var(--u)));
+  box-shadow: inset 0 0 0 calc(2 * var(--u)) rgb(255 255 255 / 0.5); }
+.hm-mb-plano[data-plano="pago"] { --f: linear-gradient(135deg, #7d0912, #ff3b46 35%, #ff7a72 55%, #d3121e 80%, #6e0a11); --t: #fff; }
+.hm-mb-plano[data-plano="vitalicio"] { --f: linear-gradient(135deg, #7a5200 0%, #d9a31a 14%, #fff1a8 30%, #f4c430 46%, #b07a00 60%, #ffe27a 78%, #fff6c8 88%, #8a5d00 100%); --t: #2a1a00; }
+.hm-mb-plano::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(105deg, transparent 38%, rgb(255 255 255 / 0.85) 50%, transparent 62%); transform: translateX(-120%); animation: mi-brilho 3.6s ease-in-out infinite; mix-blend-mode: soft-light; }
+.hm-mb-plano[data-plano="vitalicio"]::before { mix-blend-mode: normal; opacity: 0.75; }
+.hm-mb-plano[data-plano="vitalicio"] { filter: drop-shadow(0 0 calc(10 * var(--u)) rgb(255 200 60 / 0.65)); }
+.hm-mb-plano[aria-current="page"] { box-shadow: inset 0 0 0 calc(3 * var(--u)) #fff; }
+.hm-mb-plano:active { background: var(--f); transform: scale(0.96); }
+@media (hover: hover) { .hm-mb-plano:hover { background: var(--f); filter: brightness(1.08); } }
+@keyframes mi-brilho { 0%, 55% { transform: translateX(-120%); } 100% { transform: translateX(120%); } }
+@media (prefers-reduced-motion: reduce) { .hm-mb-plano::before { animation: none; opacity: 0; } }
+@keyframes mi-pulso-a { 0%, 100% { box-shadow: 0 0 calc(10 * var(--u)) rgb(255 37 45 / 0.25); } 50% { box-shadow: 0 0 calc(26 * var(--u)) rgb(255 37 45 / 0.7); } }

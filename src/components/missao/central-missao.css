@@ -162,3 +162,22 @@
   .hm-esfera i:last-child, .hm-brasas { display: none; }
   .hm-card:hover, .hm-card[data-toca] { transform: none; }
 }
+
+/* folha do sininho: escolha de notificações */
+.hm-aviso-fundo { position: fixed; inset: 0; z-index: 200; display: flex; align-items: flex-end; justify-content: center; padding: 0 12px calc(12px + env(safe-area-inset-bottom)); background: rgb(0 0 0 / 0.62); animation: hm-folha-entra 0.22s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.hm-aviso { position: relative; width: min(100%, 440px); padding: 26px 22px 22px; color: #fff; text-align: center; background: radial-gradient(90% 60% at 50% 0%, rgb(215 25 32 / 0.3), transparent 70%), #0b0607; border: 1.5px solid rgb(255 37 45 / 0.7); border-radius: 22px; box-shadow: 0 0 28px rgb(255 31 45 / 0.35); }
+.hm-aviso h2 { margin: 10px 0 6px; font-size: 20px; font-weight: 800; }
+.hm-aviso p { margin: 0 0 10px; font-size: 14px; line-height: 1.4; color: #d9d2d3; }
+.hm-aviso .hm-aviso-nota { font-size: 13px; color: #ff9aa0; }
+.hm-aviso-ico { display: grid; place-items: center; width: 56px; height: 56px; margin: 0 auto; border-radius: 50%; background: linear-gradient(160deg, #ff3a46, #b30f19); box-shadow: 0 0 16px rgb(255 31 45 / 0.6); }
+.hm-aviso-ico svg { width: 28px; height: 28px; }
+.hm-aviso-x { position: absolute; top: 8px; right: 8px; display: grid; place-items: center; width: 44px; height: 44px; color: #fff; background: none; border: 0; cursor: pointer; }
+.hm-aviso-x svg { width: 20px; height: 20px; }
+.hm-aviso-acoes { display: flex; flex-direction: column; gap: 8px; margin-top: 14px; }
+.hm-aviso-sim, .hm-aviso-nao { min-height: 48px; border-radius: 14px; font: 700 15px/1 inherit; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+.hm-aviso-sim { color: #fff; background: linear-gradient(180deg, #ff3a46, #c4121d); border: 0; }
+.hm-aviso-sim svg { width: 18px; height: 18px; }
+.hm-aviso-nao { color: #e7dfe0; background: transparent; border: 1px solid rgb(255 255 255 / 0.25); }
+.hm-aviso-sim:disabled, .hm-aviso-nao:disabled { opacity: 0.6; }
+.hm-aviso .hm-aviso-ok { margin: 0; font-weight: 700; color: #6ee7a0; }
+.hm-aviso-guia { text-align: left; font-size: 13px; }

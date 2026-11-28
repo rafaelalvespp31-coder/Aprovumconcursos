@@ -338,7 +338,7 @@ export function PastelShell({
 
             {/* Menu inferior: só no celular. No computador, o menu é o da barra lateral. */}
             <div className={isNotebookRun ? "hidden" : "lg:hidden"}>
-              <MenuInferior basePath={basePath} />
+              <MenuInferior basePath={basePath} plano={summary.plan} />
             </div>
           </div>
         </div>
