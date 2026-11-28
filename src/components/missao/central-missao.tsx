@@ -11,6 +11,7 @@ import { PainelEscolha } from "./painel-escolha";
 import { IntroMentor } from "./intro-mentor";
 import { EsferaViva } from "./esfera-viva";
 import { FolhaAvisos } from "./folha-avisos";
+import { usePush } from "@/components/push/use-push";
 import { MenuInferior } from "@/components/menu/menu-inferior";
 import "./central-missao.css";
 import "./catalogo-pagina.css";
@@ -79,6 +80,7 @@ export function CentralMissao({ primeiroNome, email, materias, concursos, intro:
   const nome = primeiroNome ?? (email ? email.split("@")[0]! : null);
   const saudacaoNome = primeiroNome ? primeiroNome.charAt(0).toLocaleUpperCase("pt-BR") + primeiroNome.slice(1) : "Guerreiro";
   const [avisos, setAvisos] = useState(false);
+  const push = usePush();
   const [esferaGl, setEsferaGl] = useState(true);
   const aoFalhaEsfera = useCallback(() => setEsferaGl(false), []);
   const aoFase = useCallback((f: FaseMentor) => setFase(f), []);
@@ -133,7 +135,7 @@ export function CentralMissao({ primeiroNome, email, materias, concursos, intro:
                 {/* eslint-disable-next-line @next/next/no-img-element -- logo oficial (recorte da arte de referência) */}
                 <img className="hm-logo" src="/home/n-logo.webp?v=2" alt="Aprovum — Sua preparação. Seu próximo cargo." width={582} height={119} />
                 <div className="hm-conta">
-                  <button type="button" className="hm-sino" aria-label="Notificações" aria-haspopup="dialog" onClick={() => setAvisos(true)}><Bell aria-hidden /></button>
+                  <button type="button" className="hm-sino" data-ligado={push.estado === "ligado" ? "" : undefined} aria-label={push.estado === "ligado" ? "Notificações ativadas" : "Notificações"} aria-haspopup="dialog" onClick={() => setAvisos(true)}><Bell aria-hidden /></button>
                   <Link href="/perfil" className="hm-perfil" aria-label={`Perfil${nome ? ` de ${nome}` : ""}`}>
                     <span className="hm-perfil-foto" aria-hidden>{(nome ?? "A").slice(0, 1).toUpperCase()}</span>
                     <ChevronDown className="hm-perfil-seta" aria-hidden />
@@ -226,7 +228,7 @@ export function CentralMissao({ primeiroNome, email, materias, concursos, intro:
           </div>
         </div>
       )}
-      {avisos && <FolhaAvisos aoFechar={() => setAvisos(false)} />}
+      {avisos && <FolhaAvisos aoFechar={() => setAvisos(false)} push={push} />}
       {abrindo && (
         <div className="hm-abrindo" role="status" aria-live="polite"><Loader2 size={18} className="hm-gira" aria-hidden />{abrindo}</div>
       )}

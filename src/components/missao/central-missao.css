@@ -189,3 +189,12 @@
 
 /* menu recolhido: a faixa do menu some e os cards crescem para ocupar a tela (só fica a alça de reabrir) */
 html[data-menu-inferior="recolhido"] .hm-col { padding-bottom: calc(40px + env(safe-area-inset-bottom)); }
+
+/* Sininho com notificações ativadas: vermelho neon que pulsa devagar */
+.hm-sino[data-ligado] { color: #fff; background: radial-gradient(circle at 35% 28%, #ff6b74, #ff2433 55%, #c4121d); animation: hm-sino-neon 2.6s ease-in-out infinite; }
+.hm-sino[data-ligado] svg { filter: drop-shadow(0 0 4px rgb(255 255 255 / 0.7)); }
+@keyframes hm-sino-neon {
+  0%, 100% { box-shadow: 0 0 0 0 rgb(255 37 51 / 0.55), 0 0 8px 1px rgb(255 37 51 / 0.55), 0 0 18px 2px rgb(255 37 51 / 0.3); }
+  50% { box-shadow: 0 0 0 7px rgb(255 37 51 / 0), 0 0 16px 4px rgb(255 60 72 / 0.95), 0 0 34px 8px rgb(255 37 51 / 0.55); }
+}
+@media (prefers-reduced-motion: reduce) { .hm-sino[data-ligado] { animation: none; box-shadow: 0 0 14px 3px rgb(255 37 51 / 0.8); } }

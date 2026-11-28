@@ -7,8 +7,8 @@ import { usePush } from "@/components/push/use-push";
 import { GuiaInstalar } from "@/components/push/guia-instalar";
 
 /** Folha do sininho: o aluno escolhe se quer (ou não) receber notificações neste aparelho. */
-export function FolhaAvisos({ aoFechar }: { aoFechar: () => void }) {
-  const { estado, msg, busy, ligar, desligar } = usePush();
+export function FolhaAvisos({ aoFechar, push }: { aoFechar: () => void; push: ReturnType<typeof usePush> }) {
+  const { estado, msg, busy, ligar, desligar } = push;
   const fechar = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     fechar.current?.focus();

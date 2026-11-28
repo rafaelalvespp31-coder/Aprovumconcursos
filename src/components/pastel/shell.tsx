@@ -36,6 +36,8 @@ import type { SearchItem } from "@/app/(app)/study-actions";
 import type { ShellSummary } from "@/server/queries";
 import { useStored } from "@/components/use-stored";
 import { StudyClock } from "./study-clock";
+import { TopoRolagem } from "./topo-rolagem";
+import "./topo.css";
 import { MenuTatico } from "./menu-tatico";
 import { MenuInferior } from "@/components/menu/menu-inferior";
 
@@ -198,6 +200,9 @@ export function PastelShell({
     active?.title ?? "APROVUM"
   );
 
+  // cabeçalho premium nas páginas comuns (estudos, aula e questões em andamento têm cabeçalho próprio)
+  const premium = !isEstudos && !isAula && !isNotebookRun;
+  const inicial = (summary.name ?? "").trim().charAt(0).toUpperCase();
   return (
     <ToastCtx.Provider value={setToast}>
       {isStudy && !isAula && <StudyClock />}
@@ -239,7 +244,7 @@ export function PastelShell({
 
           <div className="min-w-0 flex-1">
             <header
-              className={`mv-cabecalho sticky top-0 z-20 border-b backdrop-blur-[18px] ${dark ? "border-transparent bg-[#070707] text-white" : "border-black/[0.06] bg-white/75"} ${isNotebookRun ? "max-lg:border-transparent max-lg:bg-transparent max-lg:backdrop-blur-none" : ""} ${isPainel || isPerfilPage ? "max-lg:hidden" : ""}`}
+              className={`mv-cabecalho sticky top-0 z-20 ${premium ? "ph" : "border-b backdrop-blur-[18px]"} ${premium ? "" : dark ? "border-transparent bg-[#070707] text-white" : "border-black/[0.06] bg-white/75"} ${isNotebookRun ? "max-lg:border-transparent max-lg:bg-transparent max-lg:backdrop-blur-none" : ""} ${isPainel || isPerfilPage ? "max-lg:hidden" : ""}`}
               style={{ top: "env(safe-area-inset-top, 0px)" }}
             >
               {isEstudos ? (
@@ -249,68 +254,40 @@ export function PastelShell({
                 {isAula && <EstudosHeader summary={summary} basePath={basePath} items={items} searchRef={searchRef} menuRef={menuRef} mobileOnly />}
                 {isNotebookRun && <RunHeader summary={summary} basePath={basePath} menuRef={menuRef} />}
                 <div className={isAula || isNotebookRun ? "hidden lg:block" : undefined}>
-              <div className="flex h-[88px] items-center justify-between gap-4 px-5 lg:px-10">
-                <div className="flex min-w-0 flex-1 items-center gap-4">
-                  {dark && (
-                    <span className="jogo-cabecalho-barras hidden sm:block" aria-hidden>
-                      {"//"}
-                    </span>
+              <div className="ph-barra">
+                <MenuButton menuRef={menuRef} dark premium />
+                <Link href={`${basePath}/perfil`} aria-label="Perfil" className="ph-avatar lg:hidden">
+                  {inicial ? <span aria-hidden>{inicial}</span> : <UserRound aria-hidden />}
+                </Link>
+                <div className="ph-tit">
+                  <p className="ph-kicker">APROVUM</p>
+                  {isPainel ? (
+                    // Painel: a saudação com o nome fica no banner principal; aqui, só o lema.
+                    <RotatingQuote uniform className="ph-h ph-quote !text-[15px] sm:!text-[18px] lg:!text-[22px]" />
+                  ) : active?.id === "perfil" ? (
+                    <h1 className="ph-h">{title}</h1>
+                  ) : (
+                    <p className="ph-h">{title}</p>
                   )}
-                  <MenuButton menuRef={menuRef} dark={dark} />
-                  <Link
-                    href={`${basePath}/perfil`}
-                    aria-label="Perfil"
-                    className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] border shadow lg:hidden ${dark ? "border-white/15 bg-[#161616] text-white" : "border-[#E5E5E5] bg-[#F5F5F5]"}`}
-                  >
-                    <UserRound className="h-5 w-5" aria-hidden />
-                  </Link>
-                  <div className="min-w-0">
-                    {isPainel ? (
-                      // Painel: a saudação com o nome fica no banner principal; aqui, só o lema.
-                      <div className="flex min-w-0 items-center gap-3">
-                        <span className="h-7 w-[3px] shrink-0 rounded-full bg-[#D90A00]" aria-hidden />
-                        <RotatingQuote uniform className="text-[14px] leading-tight sm:text-[16px] lg:text-[18px]" />
-                      </div>
-                    ) : active?.id === "perfil" ? (
-                      <h1 className="block truncate font-[Space_Grotesk] text-[clamp(19px,5.6vw,24px)] font-[800] leading-[1.15] tracking-[-0.02em] sm:text-[28px] lg:text-[34px]">{title}</h1>
-                    ) : (
-                      <p className="block truncate font-[Space_Grotesk] text-[clamp(19px,5.6vw,24px)] font-[800] leading-[1.15] tracking-[-0.02em] sm:text-[28px] lg:text-[34px]">{title}</p>
-                    )}
-                    <div className={`mt-2 hidden items-center gap-2 text-[13.5px] sm:flex ${dark ? "text-white/65" : "text-[#4D4D4D]"}`}>
-                      <span className={`flex h-6 w-6 items-center justify-center rounded-full border ${dark ? "border-white/15 bg-[#161616]" : "border-[#E0E0E0] bg-[#F4F4F4]"}`} aria-hidden>
-                        <Target className="h-3.5 w-3.5 text-[#FF1E1E]" />
-                      </span>
-                      <span className="truncate">
-                        {isPainel ? (notice ?? "Um conteúdo por vez: aula completa e três níveis — fácil, médio e difícil.") : `${heading?.subtitle ?? active?.subtitle ?? active?.desc ?? ""}`}
-                      </span>
-                    </div>
+                  <div className="ph-sub">
+                    <span aria-hidden><Target /></span>
+                    <span className="truncate">
+                      {isPainel ? (notice ?? "Um conteúdo por vez: aula completa e três níveis — fácil, médio e difícil.") : `${heading?.subtitle ?? active?.subtitle ?? active?.desc ?? ""}`}
+                    </span>
                   </div>
                 </div>
-                <div className="flex shrink-0 items-center gap-2.5">
-                  <QuickSearch inputRef={searchRef} basePath={basePath} items={items} dark={dark} />
-                  {dark && (
-                    <>
-                      <Link
-                        href={`${basePath}/revisoes`}
-                        aria-label={`Revisões pendentes: ${summary.counts.dueReviews}`}
-                        className="relative hidden h-11 w-11 items-center justify-center rounded-full border border-white/15 bg-[#111113] text-white transition hover:border-[#FF1E1E]/60 md:flex"
-                      >
-                        <Bell className="h-5 w-5" aria-hidden />
-                        {summary.counts.dueReviews > 0 && (
-                          <span className="absolute -right-0.5 -top-0.5 min-w-[18px] rounded-full bg-[#E10600] px-1 text-center text-[10.5px] font-bold leading-[18px] text-white">{summary.counts.dueReviews}</span>
-                        )}
-                      </Link>
-                      <Link
-                        href={`${basePath}/perfil`}
-                        aria-label="Perfil"
-                        className="hidden h-11 w-11 items-center justify-center rounded-full border-2 border-white/70 bg-[#111113] text-white transition hover:border-[#FF1E1E] lg:flex"
-                      >
-                        <UserRound className="h-5 w-5" aria-hidden />
-                      </Link>
-                    </>
-                  )}
+                <div className="ph-acoes">
+                  <QuickSearch inputRef={searchRef} basePath={basePath} items={items} dark />
+                  <Link href={`${basePath}/revisoes`} aria-label={`Revisões pendentes: ${summary.counts.dueReviews}`} className="ph-btn ph-sino">
+                    <Bell aria-hidden />
+                    {summary.counts.dueReviews > 0 && <em>{summary.counts.dueReviews > 99 ? "99+" : summary.counts.dueReviews}</em>}
+                  </Link>
+                  <Link href={`${basePath}/perfil`} aria-label="Perfil" className="ph-avatar max-lg:hidden">
+                    {inicial ? <span aria-hidden>{inicial}</span> : <UserRound aria-hidden />}
+                  </Link>
                 </div>
               </div>
+              <TopoRolagem />
                 </div>
                 </>
               )}
@@ -515,9 +492,9 @@ function MobileMenu({ menuRef, items, summary, basePath, activeId }: { menuRef: 
   );
 }
 
-function MenuButton({ menuRef, dark = false }: { menuRef: React.RefObject<HTMLDialogElement | null>; dark?: boolean }) {
+function MenuButton({ menuRef, dark = false, premium = false }: { menuRef: React.RefObject<HTMLDialogElement | null>; dark?: boolean; premium?: boolean }) {
   return (
-    <button type="button" onClick={() => menuRef.current?.showModal()} aria-label="Abrir menu" aria-haspopup="dialog" data-testid="abrir-menu" className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-[12px] lg:hidden ${dark ? "text-white hover:bg-white/10" : "text-[#0A0A0A] hover:bg-black/[0.05]"}`}>
+    <button type="button" onClick={() => menuRef.current?.showModal()} aria-label="Abrir menu" aria-haspopup="dialog" data-testid="abrir-menu" className={premium ? "ph-btn lg:hidden" : `flex h-11 w-11 shrink-0 items-center justify-center rounded-[12px] lg:hidden ${dark ? "text-white hover:bg-white/10" : "text-[#0A0A0A] hover:bg-black/[0.05]"}`}>
       <Menu className="h-6 w-6" aria-hidden />
     </button>
   );
