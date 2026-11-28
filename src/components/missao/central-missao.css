@@ -254,3 +254,16 @@ html[data-menu-inferior="recolhido"] .hm-col { padding-bottom: calc(40px + env(s
 .hm-heroi-arte:not(.hm-heroi-bg):not(.hm-heroi-frente), .hm-heroi-frente, .hm-pedras { animation: hm-entra 0.9s var(--hm-ease) both, hm-figura-zoom 14s ease-in-out 1s infinite alternate; transform-origin: 52% 42%; }
 @keyframes hm-figura-zoom { from { transform: scale(1); } to { transform: scale(1.022); } }
 @media (prefers-reduced-motion: reduce) { .hm-heroi-bg, .hm-heroi-arte, .hm-pedras { animation: none; } }
+
+/* cenário em movimento: fumaça vermelha à deriva atrás da caveira (a forma vem do alfa da textura), mais o zoom/pan do fundo */
+.hm-fumo { position: absolute; left: 0; top: 0; width: 100%; aspect-ratio: 941 / 1010; pointer-events: none; mix-blend-mode: screen; opacity: 0.5;
+  -webkit-mask-size: 130% auto; mask-size: 130% auto; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
+  background: radial-gradient(circle at 50% 40%, rgb(255 90 105 / 0.9), rgb(190 20 40 / 0.7) 55%, rgb(80 6 16 / 0.6)); will-change: transform; }
+.hm-fumo-a { -webkit-mask-image: url(/images/fumaca-a.webp); mask-image: url(/images/fumaca-a.webp); -webkit-mask-position: 0% 20%; mask-position: 0% 20%; animation: hm-fumo-a 22s ease-in-out infinite alternate; }
+.hm-fumo-b { -webkit-mask-image: url(/images/fumaca-b.webp); mask-image: url(/images/fumaca-b.webp); -webkit-mask-position: 100% 70%; mask-position: 100% 70%; opacity: 0.42; animation: hm-fumo-b 28s ease-in-out infinite alternate; }
+.hm-fumo-c { -webkit-mask-image: url(/images/fumaca-c.webp); mask-image: url(/images/fumaca-c.webp); -webkit-mask-position: 50% 0%; mask-position: 50% 0%; opacity: 0.32; animation: hm-fumo-c 34s ease-in-out infinite alternate; }
+@keyframes hm-fumo-a { from { transform: translate3d(-5%, 2%, 0) scale(1.02) rotate(-1.5deg); } to { transform: translate3d(7%, -3%, 0) scale(1.12) rotate(2deg); } }
+@keyframes hm-fumo-b { from { transform: translate3d(6%, -2%, 0) scale(1.1) rotate(1.5deg); } to { transform: translate3d(-8%, 3%, 0) scale(1) rotate(-2deg); } }
+@keyframes hm-fumo-c { from { transform: translate3d(-3%, 4%, 0) scale(1.15); } to { transform: translate3d(4%, -4%, 0) scale(1.03) rotate(2deg); } }
+@keyframes hm-bg-zoom { from { transform: scale(1) translate3d(0, 0, 0); } to { transform: scale(1.09) translate3d(-1.2%, 0.8%, 0); } }
+@media (prefers-reduced-motion: reduce) { .hm-fumo { animation: none; } }
