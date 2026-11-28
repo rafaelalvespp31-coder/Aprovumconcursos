@@ -1,10 +1,11 @@
 import Link from "next/link";
 import { requireUser } from "@/server/auth";
-import { carregarLogs, historicoVersoes, resumoDoPlano, topicosDoPlano } from "@/server/services/inteligencia";
+import { carregarLogs, diagnosticoDoPlano, historicoVersoes, resumoDoPlano, topicosDoPlano } from "@/server/services/inteligencia";
 import { brDay } from "@/domain/plans/limits";
 import { diaDaSemana, somaDias } from "@/domain/inteligencia/agendador";
 import { classificar, ROTULO_NIVEL } from "@/domain/inteligencia/dominio";
 import { calcularProntidao } from "@/domain/inteligencia/prontidao";
+import { IniciarDiagnostico } from "@/components/inteligencia/diagnostico";
 import { NavInteligencia } from "@/components/inteligencia/nav";
 
 export const metadata = { title: "Evolução e prontidão" };
@@ -16,7 +17,7 @@ const h = (m: number) => (m >= 60 ? `${Math.floor(m / 60)}h${m % 60 ? String(m %
 export default async function DesempenhoPage() {
   const user = await requireUser("/meu-plano-de-estudo/desempenho");
   const hoje = brDay().day;
-  const [plano, logs, totalTopicos, versoes] = await Promise.all([resumoDoPlano(user.id), carregarLogs(user.id, somaDias(hoje, -365)), topicosDoPlano(user.id), historicoVersoes(user.id)]);
+  const [plano, logs, totalTopicos, versoes, diag] = await Promise.all([resumoDoPlano(user.id), carregarLogs(user.id, somaDias(hoje, -365)), topicosDoPlano(user.id), historicoVersoes(user.id), diagnosticoDoPlano(user.id).catch(() => null)]);
   if (!plano) {
     return (
       <div className="mx-auto max-w-xl"><NavInteligencia ativa="evolucao" />
@@ -83,6 +84,17 @@ export default async function DesempenhoPage() {
         </ul>
         {pr.melhorar.length > 0 && <div className="mt-3 rounded-xl bg-[#FAFAFA] p-3"><p className="text-[12.5px] font-extrabold">O que ainda precisa melhorar</p><ul className="mt-1 list-disc pl-5 text-[12.5px] text-[#3F3F46]">{pr.melhorar.map((m) => <li key={m}>{m}</li>)}</ul></div>}
       </section>
+
+      {diag && (
+        <section className="mt-4 rounded-2xl border border-[#E4E4E7] bg-white p-4" aria-label="Diagnóstico inicial" data-testid="diagnostico">
+          <h2 className="text-[13px] font-extrabold uppercase tracking-wide text-[#71717A]">Diagnóstico inicial</h2>
+          <p className="mt-1 text-[13px] text-[#3F3F46]">Responda questões reais da plataforma das disciplinas do seu edital. O nível de cada disciplina só aparece com 10 ou mais questões respondidas.</p>
+          <ul className="mt-2 flex flex-col gap-2">{diag.disciplinas.map((d) => (
+            <li key={d.nome} className="flex items-center justify-between gap-2 rounded-xl bg-[#FAFAFA] px-3 py-2.5"><span className="min-w-0"><span className="block truncate text-[13.5px] font-bold">{d.nome}</span><span className="text-[11.5px] text-[#71717A]">{d.subjectId ? `${d.disponiveis} questões na plataforma` : "sem questões na plataforma"} · {d.valid} respondidas</span></span><span className={`shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-extrabold ${COR_NIVEL[d.nivel]}`}>{ROTULO_NIVEL[d.nivel]}</span></li>
+          ))}</ul>
+          {diag.disciplinas.some((d) => d.disponiveis > 0) ? <IniciarDiagnostico rotulo={diag.disciplinas.some((d) => d.valid > 0) ? "Continuar diagnóstico" : "Começar diagnóstico"} /> : <p className="mt-2 text-[12.5px] font-semibold text-[#71717A]">Ainda não há questões publicadas para essas disciplinas.</p>}
+        </section>
+      )}
 
       <section className="mt-4 rounded-2xl border border-[#E4E4E7] bg-white p-4" aria-label="Horas por semana">
         <h2 className="text-[13px] font-extrabold uppercase tracking-wide text-[#71717A]">Horas por semana</h2>

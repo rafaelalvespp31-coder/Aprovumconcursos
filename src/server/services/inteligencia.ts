@@ -8,6 +8,8 @@ import { brDay } from "@/domain/plans/limits";
 import { normalizarJanelas, PADRAO, deMin, type Disponibilidade, type Janela } from "@/domain/inteligencia/disponibilidade";
 import { analisarExecucao, chaveTopico, evidenciaPorTopico, type Ajustes, type LogAtividade, type Sugestao } from "@/domain/inteligencia/adaptacao";
 import { ehTipo, resumirErros, type ErroReg, type TipoErro } from "@/domain/inteligencia/erros";
+import { createNotebook } from "./notebooks";
+import { classificar, type Nivel } from "@/domain/inteligencia/dominio";
 import { gerarCronograma, somaDias, type Ocupado, type PrioridadeTopico, type TopicoEntrada } from "@/domain/inteligencia/agendador";
 
 /** Cada ação confere o dono pela sessão (user_id nas consultas): o aluno só enxerga e altera o que é dele. */
@@ -256,4 +258,42 @@ export async function assuntosDoPlano(userId: string): Promise<Array<{ subject: 
   const v = new Set<string>(); const out: Array<{ subject: string; topic: string }> = [];
   for (const r of (data ?? []) as Array<{ subject: string; topic: string }>) { const k = `${r.subject}|${r.topic}`; if (!v.has(k)) { v.add(k); out.push(r); } }
   return out.sort((a, b) => a.subject.localeCompare(b.subject) || a.topic.localeCompare(b.topic));
+}
+
+export interface DiagDisciplina { nome: string; subjectId: string | null; disponiveis: number; valid: number; correct: number; nivel: Nivel; pct: number | null }
+const nomesIguais = (a: string, b: string) => !!a && !!b && (a.includes(b) || b.includes(a));
+
+/** Diagnóstico por disciplina do edital escolhido: questões publicadas na plataforma + o que o aluno já respondeu (nível só com evidência mínima). */
+export async function diagnosticoDoPlano(userId: string): Promise<{ concurso: string; disciplinas: DiagDisciplina[] } | null> {
+  const m = await computeMentor(userId);
+  if (!m.goal?.editalId) return null;
+  const est = await estruturaDoEdital(userId, m.goal.editalId);
+  if (!est) return null;
+  const db = createAdminClient();
+  const [{ data: subs }, { data: qs }] = await Promise.all([
+    db.from("subjects").select("id, name").eq("status", "ativa").limit(500),
+    db.from("bank_questions").select("subject_id").eq("status", "publicada").limit(50000),
+  ]);
+  const cont = new Map<string, number>();
+  for (const q of (qs ?? []) as Array<{ subject_id: string | null }>) if (q.subject_id) cont.set(q.subject_id, (cont.get(q.subject_id) ?? 0) + 1);
+  const bancos = ((subs ?? []) as Array<{ id: string; name: string }>).map((x) => ({ ...x, k: norm(x.name) }));
+  const discs = [...new Set(est.topicos.map((t) => t.disciplina))];
+  const disciplinas = discs.map((nome): DiagDisciplina => {
+    const k = norm(nome);
+    const sub = bancos.find((b) => b.k === k) ?? bancos.find((b) => nomesIguais(b.k, k));
+    let valid = 0, correct = 0;
+    for (const t of m.result.topics) if (t.subject && nomesIguais(norm(t.subject), k)) { valid += t.valid; correct += t.correct; }
+    const c = classificar(valid, correct);
+    return { nome, subjectId: sub?.id ?? null, disponiveis: sub ? cont.get(sub.id) ?? 0 : 0, valid, correct, nivel: c.nivel, pct: c.pct };
+  });
+  return { concurso: est.nome, disciplinas };
+}
+
+/** Cria um caderno de questões (o mesmo que o aluno já usa) com as disciplinas do edital que têm questões publicadas. */
+export async function criarCadernoDiagnostico(userId: string): Promise<string> {
+  const d = await diagnosticoDoPlano(userId);
+  if (!d) throw new UserFacingError("Escolha o seu concurso no card Concursos primeiro.", "invalid_input");
+  const ids = d.disciplinas.filter((x) => x.subjectId && x.disponiveis > 0).map((x) => x.subjectId!);
+  if (!ids.length) throw new UserFacingError("Ainda não há questões publicadas para as disciplinas deste edital.", "not_found");
+  return createNotebook(userId, { title: `Diagnóstico — ${d.concurso}`.slice(0, 80), filters: { subjects: [...new Set(ids)] } });
 }

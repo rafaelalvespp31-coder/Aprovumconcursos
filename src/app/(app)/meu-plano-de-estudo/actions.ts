@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { requireUser } from "@/server/auth";
 import { UserFacingError } from "@/server/services/trails";
-import { concluirAtividade, decidirSugestao, gerarPlano, iniciarAtividade, marcarErro, registrarErro, reprogramarAtividade, salvarDisponibilidade, type ResultadoGeracao } from "@/server/services/inteligencia";
+import { concluirAtividade, criarCadernoDiagnostico, decidirSugestao, gerarPlano, iniciarAtividade, marcarErro, registrarErro, reprogramarAtividade, salvarDisponibilidade, type ResultadoGeracao } from "@/server/services/inteligencia";
 import type { Disponibilidade } from "@/domain/inteligencia/disponibilidade";
 
 export type Resp<T = object> = ({ ok: true } & T) | { ok: false; error: string };
@@ -70,4 +70,9 @@ export async function marcarErroAction(id: string, resolvido: boolean): Promise<
   const user = await requireUser("/meu-plano-de-estudo/erros");
   if (!UUID.test(id)) return { ok: false, error: "Erro inválido." };
   try { await marcarErro(user.id, id, !!resolvido); atualizar(); return { ok: true }; } catch (x) { return falha(x); }
+}
+
+export async function criarDiagnosticoAction(): Promise<Resp<{ id: string }>> {
+  const user = await requireUser("/meu-plano-de-estudo/desempenho");
+  try { const id = await criarCadernoDiagnostico(user.id); return { ok: true, id }; } catch (e) { return falha(e); }
 }
