@@ -74,7 +74,8 @@
 .hm-menu-alca:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 .hm-menu[data-recolhido] { transform: translateY(100%); bottom: 0; }
 /* recolhida: a aba fica encaixada no limite de baixo da tela e se prolonga pela área da barra do sistema (iPhone) */
-.hm-menu[data-recolhido] .hm-menu-alca { --alca-h: max(26px, calc(66 * var(--u))); --alca-w: max(54px, calc(138 * var(--u))); padding-bottom: var(--sab); }
+.hm-menu[data-recolhido] .hm-menu-alca { --alca-h: max(16px, calc(40 * var(--u))); --alca-w: max(46px, calc(112 * var(--u))); padding-bottom: calc(var(--sab) * 0.4); }
+.hm-menu[data-recolhido] .hm-menu-alca svg { width: 13px; height: 13px; }
 /* recolhido, as páginas não precisam do espaço do menu: o conteúdo desce e só deixa a folga da aba */
 @media (max-width: 1023px) { html[data-menu-inferior="recolhido"] main#conteudo { padding-bottom: calc(52px + var(--sab)) !important; } }
 @media (min-width: 1024px) { .hm-menu-alca { display: none; } }
