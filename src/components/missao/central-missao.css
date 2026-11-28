@@ -111,7 +111,7 @@
 @keyframes hm-giro { to { rotate: 360deg; } }
 
 /* seis cards: moldura preta com contorno vermelho, face clara, arte à esquerda */
-.hm-cards { position: relative; z-index: 2; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: calc(204 * var(--u)) calc(196 * var(--u)) calc(178 * var(--u)); gap: calc(12 * var(--u)) calc(35 * var(--u)); padding: 0 calc(21 * var(--u)); margin-top: auto; }
+.hm-cards { position: relative; z-index: 2; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: calc(222 * var(--u)) calc(214 * var(--u)) calc(196 * var(--u)); gap: calc(12 * var(--u)) calc(14 * var(--u)); padding: 0 calc(12 * var(--u)); margin-top: auto; }
 .hm-card { --c: calc(22 * var(--u)); position: relative; display: block; width: 100%; height: 100%; padding: 0; font: inherit; color: #0a0a0c; text-align: left; text-decoration: none; cursor: pointer; background: none; border: 0; -webkit-tap-highlight-color: transparent; touch-action: manipulation;
   filter: drop-shadow(0 0 calc(7 * var(--u)) rgb(255 31 45 / 0.5)) drop-shadow(0 calc(6 * var(--u)) calc(10 * var(--u)) rgb(0 0 0 / 0.7)); transition: transform 0.3s var(--hm-ease), filter 0.3s; animation: hm-card-entra 0.7s var(--hm-ease) both; animation-delay: calc(var(--k) * 70ms + 250ms); }
 .hm-card-borda, .hm-card-face { position: absolute; clip-path: polygon(var(--c) 0, 100% 0, 100% calc(100% - var(--c)), calc(100% - var(--c)) 100%, 0 100%, 0 var(--c)); }
@@ -119,15 +119,16 @@
 .hm-card-face { inset: calc(3.5 * var(--u)); display: block; overflow: hidden; --c: calc(19 * var(--u)); background: linear-gradient(160deg, #d9d9de, #f2f2f4 42%, #c3c3ca 100%); box-shadow: inset 0 0 calc(18 * var(--u)) rgb(0 0 0 / 0.18); }
 .hm-card-face::after { content: ""; position: absolute; inset: auto 0 0 0; height: 45%; pointer-events: none; background: radial-gradient(70% 100% at 0% 100%, rgb(225 29 42 / 0.3), transparent 70%); }
 .hm-card-arte { position: absolute; left: 0; top: 0; height: 100%; width: 50%; object-fit: cover; object-position: 0 0; display: block; -webkit-mask-image: linear-gradient(90deg, #000 62%, transparent); mask-image: linear-gradient(90deg, #000 62%, transparent); pointer-events: none; transition: transform 0.7s var(--hm-ease); transform-origin: 30% 60%; }
-.hm-card-ico { position: absolute; z-index: 2; right: calc(24 * var(--u)); top: calc(12 * var(--u)); display: grid; place-items: center; width: max(22px, calc(44 * var(--u))); aspect-ratio: 1; color: #fff; background: linear-gradient(160deg, #ff3a46, #c4121d); clip-path: polygon(30% 0, 70% 0, 100% 30%, 100% 70%, 70% 100%, 30% 100%, 0 70%, 0 30%); filter: drop-shadow(0 0 6px rgb(255 31 45 / 0.8)); }
+.hm-card-ico { position: absolute; z-index: 2; right: calc(18 * var(--u)); top: calc(14 * var(--u)); display: grid; place-items: center; width: max(26px, calc(54 * var(--u))); aspect-ratio: 1; color: #fff; background: linear-gradient(160deg, #ff3a46, #c4121d); clip-path: polygon(30% 0, 70% 0, 100% 30%, 100% 70%, 70% 100%, 30% 100%, 0 70%, 0 30%); filter: drop-shadow(0 0 6px rgb(255 31 45 / 0.8)); }
 .hm-card-ico svg { width: 52%; height: auto; aspect-ratio: 1; stroke-width: 2.1; }
-.hm-card-texto { position: absolute; z-index: 2; left: 50.5%; right: calc(10 * var(--u)); top: 36%; display: flex; flex-direction: column; gap: calc(8 * var(--u)); }
-.hm-card[data-card="redacao"] .hm-card-texto, .hm-card[data-card="questoes"] .hm-card-texto { top: 30%; }
+.hm-card-texto { position: absolute; z-index: 2; left: 49%; right: calc(10 * var(--u)); top: 34%; display: flex; flex-direction: column; gap: calc(8 * var(--u)); }
+.hm-card[data-card="redacao"] .hm-card-texto, .hm-card[data-card="questoes"] .hm-card-texto { top: 33%; }
 .hm-card[data-card="aulas"] .hm-card-texto { top: 34%; }
-.hm-card[data-card="jogo"] .hm-card-texto { top: 28%; }
-.hm-card-titulo { font-size: max(9.5px, calc(22.5 * var(--u))); line-height: 1.04; font-weight: 800; letter-spacing: -0.03em; color: #060608; overflow-wrap: normal; hyphens: none; white-space: pre-line; }
-.hm-card-desc { font-size: max(8px, calc(14 * var(--u))); line-height: 1.22; font-weight: 400; color: #25252b; }
-.hm-card-seta { position: absolute; z-index: 2; right: calc(12 * var(--u)); bottom: calc(9 * var(--u)); display: grid; place-items: center; width: max(22px, calc(38 * var(--u))); aspect-ratio: 1; border-radius: 50%; color: #fff; background: radial-gradient(circle at 35% 30%, #34343a, #040405); box-shadow: 0 calc(3 * var(--u)) calc(8 * var(--u)) rgb(0 0 0 / 0.5), inset 0 0 0 1px rgb(255 255 255 / 0.2); transition: transform 0.25s var(--hm-ease), background 0.25s; }
+.hm-card[data-card="jogo"] .hm-card-texto { top: 32%; }
+.hm-card-titulo { font-size: max(10px, calc(22 * var(--u))); line-height: 1.04; font-weight: 800; letter-spacing: -0.03em; color: #060608; overflow-wrap: normal; hyphens: none; white-space: pre-line; }
+.hm-card-titulo::after { content: ""; display: block; width: calc(34 * var(--u)); height: calc(4 * var(--u)); margin-top: calc(8 * var(--u)); border-radius: 2px; background: #e11d2a; box-shadow: 0 0 calc(8 * var(--u)) rgb(255 31 45 / 0.7); }
+.hm-card-desc { padding-right: calc(40 * var(--u)); font-size: max(8.5px, calc(15 * var(--u))); line-height: 1.22; font-weight: 400; color: #25252b; }
+.hm-card-seta { position: absolute; z-index: 2; right: calc(14 * var(--u)); bottom: calc(12 * var(--u)); display: grid; place-items: center; width: max(24px, calc(40 * var(--u))); aspect-ratio: 1; border-radius: 50%; color: #fff; background: radial-gradient(circle at 35% 30%, #ff4650, #b30f19); box-shadow: 0 0 calc(12 * var(--u)) rgb(255 31 45 / 0.55); transition: transform 0.25s var(--hm-ease), background 0.25s; }
 .hm-card-seta svg { width: 62%; height: auto; aspect-ratio: 1; stroke-width: 3; }
 .hm-card-chip { position: absolute; z-index: 2; left: calc(12 * var(--u)); top: calc(12 * var(--u)); padding: calc(4 * var(--u)) calc(11 * var(--u)); font-size: max(8px, calc(13 * var(--u))); font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; color: #fff; background: rgb(8 8 10 / 0.85); border-radius: 999px; }
 .hm-card:active { transform: scale(0.97); }
@@ -139,27 +140,6 @@
   .hm-card:hover .hm-card-seta { background: var(--vm); transform: translateX(3px); }
 }
 @keyframes hm-card-entra { from { opacity: 0; transform: translateY(calc(22 * var(--u))) scale(0.97); } }
-
-/* menu inferior: a arte enviada, opaca, recortada em formato próprio (chanfros dos cards + ponte central) com contorno neon vermelho */
-.hm-menu { position: fixed; z-index: 20; left: 50%; bottom: 0; width: var(--w); translate: -50% 0; height: calc(var(--nav-h) + env(safe-area-inset-bottom)); background: linear-gradient(180deg, transparent calc(100% - env(safe-area-inset-bottom) - 2px), #000 calc(100% - env(safe-area-inset-bottom))); animation: hm-menu-sobe 0.7s var(--hm-ease) both; }
-.hm-menu-defs { position: absolute; width: 0; height: 0; }
-.hm-menu-forma { position: absolute; left: 0; top: 0; width: 100%; height: var(--nav-h); clip-path: url(#hm-menu-recorte); background: #000; }
-.hm-menu-arte { position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: block; object-fit: cover; object-position: 50% 100%; pointer-events: none; user-select: none; }
-.hm-menu-borda { position: absolute; left: 0; top: 0; width: 100%; height: var(--nav-h); overflow: visible; pointer-events: none; }
-.hm-menu-borda path { fill: none; stroke-linejoin: round; stroke-linecap: round; }
-.hm-menu-borda .halo { stroke: rgb(255 31 45 / 0.55); stroke-width: 9; filter: blur(5px); }
-.hm-menu-borda .neon { stroke: #ff2433; stroke-width: 3; }
-.hm-menu-borda .fio { stroke: rgb(255 220 224 / 0.85); stroke-width: 0.9; }
-.hm-menu-pulso { position: absolute; left: 40.5%; top: 1%; width: 19%; aspect-ratio: 1; border-radius: 50%; pointer-events: none; mix-blend-mode: screen; background: radial-gradient(circle, rgb(255 40 48 / 0.45), transparent 66%); animation: hm-pulso 3s ease-in-out infinite; }
-.hm-mb { position: absolute; display: block; border-radius: calc(26 * var(--u)); -webkit-tap-highlight-color: transparent; transition: background 0.2s, box-shadow 0.2s, transform 0.2s var(--hm-ease); }
-.hm-mb-1 { left: 1.6%; top: 18%; width: 19.4%; height: 60%; }
-.hm-mb-2 { left: 22.6%; top: 18%; width: 17%; height: 60%; }
-.hm-mb-3 { left: 40.7%; top: 0; width: 18.6%; height: 24vw; max-height: 80%; border-radius: 50%; height: calc(var(--nav-h) * 0.8); width: calc(var(--nav-h) * 0.8 * 0.964); left: calc(50% - var(--nav-h) * 0.8 * 0.482); }
-.hm-mb-4 { left: 60.5%; top: 18%; width: 17%; height: 60%; }
-.hm-mb-5 { left: 78.5%; top: 18%; width: 20%; height: 60%; }
-.hm-mb:active { background: radial-gradient(circle, rgb(255 37 45 / 0.45), transparent 75%); transform: scale(0.96); }
-@media (hover: hover) { .hm-mb:hover { background: radial-gradient(circle, rgb(255 37 45 / 0.28), transparent 75%); } }
-@keyframes hm-menu-sobe { from { opacity: 0; transform: translateY(calc(40 * var(--u))); } }
 
 /* folha de escolha (concursos ou matérias), em tela cheia */
 .hm-folha { position: fixed; inset: 0; z-index: 30; display: flex; flex-direction: column; padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom);

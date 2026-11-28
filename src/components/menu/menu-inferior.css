@@ -1,0 +1,34 @@
+/* Menu inferior do APROVUM (todas as páginas): a arte do menu, opaca, com recorte próprio e botões reais por cima.
+   O botão central (A) é ocupado pela bolha do Mentor (mini card circular), encaixada pelo CSS no celular. */
+.hm-menu { --w: min(100vw, 480px); --u: calc(var(--w) / 941); --nav-h: calc(258 * var(--u)); }
+@keyframes mi-pulso { 0%, 100% { opacity: 0.5; transform: scale(0.93); } 50% { opacity: 1; transform: scale(1.07); } }
+/* menu inferior: a arte enviada, opaca, recortada em formato próprio (chanfros dos cards + ponte central) com contorno neon vermelho */
+.hm-menu { position: fixed; z-index: 20; left: 50%; bottom: 0; width: var(--w); translate: -50% 0; height: calc(var(--nav-h) + env(safe-area-inset-bottom)); background: linear-gradient(180deg, transparent calc(100% - env(safe-area-inset-bottom) - 2px), #000 calc(100% - env(safe-area-inset-bottom))); animation: mi-sobe 0.7s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.hm-menu-defs { position: absolute; width: 0; height: 0; }
+.hm-menu-forma { position: absolute; left: 0; top: 0; width: 100%; height: var(--nav-h); clip-path: url(#hm-menu-recorte); background: #000; }
+.hm-menu-arte { position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: block; object-fit: cover; object-position: 50% 100%; pointer-events: none; user-select: none; }
+.hm-menu-borda { position: absolute; left: 0; top: 0; width: 100%; height: var(--nav-h); overflow: visible; pointer-events: none; }
+.hm-menu-borda path { fill: none; stroke-linejoin: round; stroke-linecap: round; }
+.hm-menu-borda .halo { stroke: rgb(255 31 45 / 0.55); stroke-width: 9; filter: blur(5px); }
+.hm-menu-borda .neon { stroke: #ff2433; stroke-width: 3; }
+.hm-menu-borda .fio { stroke: rgb(255 220 224 / 0.85); stroke-width: 0.9; }
+.hm-menu-pulso { position: absolute; left: 40.5%; top: 1%; width: 19%; aspect-ratio: 1; border-radius: 50%; pointer-events: none; mix-blend-mode: screen; background: radial-gradient(circle, rgb(255 40 48 / 0.45), transparent 66%); animation: mi-pulso 3s ease-in-out infinite; }
+.hm-mb { position: absolute; display: block; border-radius: calc(26 * var(--u)); -webkit-tap-highlight-color: transparent; transition: background 0.2s, box-shadow 0.2s, transform 0.2s cubic-bezier(0.22, 1, 0.36, 1); }
+.hm-mb-1 { left: 1.6%; top: 18%; width: 19.4%; height: 60%; }
+.hm-mb-2 { left: 22.6%; top: 18%; width: 17%; height: 60%; }
+.hm-mb-3 { left: 40.7%; top: 0; width: 18.6%; height: 24vw; max-height: 80%; border-radius: 50%; height: calc(var(--nav-h) * 0.8); width: calc(var(--nav-h) * 0.8 * 0.964); left: calc(50% - var(--nav-h) * 0.8 * 0.482); }
+.hm-mb-4 { left: 60.5%; top: 18%; width: 17%; height: 60%; }
+.hm-mb-5 { left: 78.5%; top: 18%; width: 20%; height: 60%; }
+.hm-mb:active { background: radial-gradient(circle, rgb(255 37 45 / 0.45), transparent 75%); transform: scale(0.96); }
+@media (hover: hover) { .hm-mb:hover { background: radial-gradient(circle, rgb(255 37 45 / 0.28), transparent 75%); } }
+@keyframes mi-sobe { from { opacity: 0; transform: translateY(calc(40 * var(--u))); } }
+
+
+/* o Mentor flutuante vira o botão central do menu (no celular); aviso e mini card abrem para cima */
+@media (max-width: 1023px) {
+  .mentor-flut { --u: calc(min(100vw, 480px) / 941); left: 50% !important; right: auto !important; bottom: calc(env(safe-area-inset-bottom) + 100 * var(--u)) !important; translate: -50% 0; width: calc(134 * var(--u)); height: calc(134 * var(--u)); z-index: 70; }
+  .mentor-flut .mentor-bolha { width: 100%; height: 100%; box-shadow: 0 0 calc(18 * var(--u)) rgb(255 37 45 / 0.55), inset 0 0 0 calc(3 * var(--u)) rgb(255 60 66 / 0.6); }
+  .mentor-flut .mentor-aviso, .mentor-flut.is-esquerda .mentor-aviso { right: auto; left: 50%; top: auto; bottom: calc(100% + 16px); translate: -50% 0; max-width: min(280px, calc(100vw - 32px)); }
+  .mentor-flut .mentor-minicard, .mentor-flut.is-esquerda .mentor-minicard { right: auto; left: 50%; translate: -50% 0; }
+}
+.hm:not([data-intro="fim"]) ~ .mentor-flut { display: none; }

@@ -37,7 +37,7 @@ import type { ShellSummary } from "@/server/queries";
 import { useStored } from "@/components/use-stored";
 import { StudyClock } from "./study-clock";
 import { MenuTatico } from "./menu-tatico";
-import { BottomNavigation, type BottomNavId } from "./bottom-navigation";
+import { MenuInferior } from "@/components/menu/menu-inferior";
 
 // ---------------------------------------------------------------------------
 // Toast (mensagens curtas de confirmação, como no design original)
@@ -177,13 +177,6 @@ export function PastelShell({
 
   const isPainel = active?.id === "painel";
   const isPerfilPage = active?.id === "perfil";
-  const bottomActive: BottomNavId | null = path.startsWith(`${basePath}/nova-trilha`)
-    ? null
-    : active && ["painel", "trilhas", "quiz", "questoes", "plano"].includes(active.id)
-      ? (active.id as BottomNavId)
-      : active && ["area", "revisoes", "desempenho", "concursos", "depoimentos", "perfil"].includes(active.id)
-        ? "area"
-        : null;
   // Página de Estudos: cabeçalho com saudação (desktop) e logo + menu (celular).
   const isEstudos = path === `${basePath}/trilhas`;
   // Aula: no celular, cabeçalho com menu (árvore de aulas no menu); no desktop, árvore na barra lateral.
@@ -332,7 +325,7 @@ export function PastelShell({
             <ConnectivityBanner />
             <main
               id="conteudo"
-              className={isPainel ? "pb-28 lg:px-0 lg:py-0 lg:pb-0" : isNotebookRun ? "px-3.5 pb-32 pt-2 sm:px-5 lg:px-10 lg:py-7 lg:pb-12" : "px-4 py-7 pb-28 sm:px-5 lg:px-10 lg:pb-12"}
+              className={isPainel ? "pb-44 lg:px-0 lg:py-0 lg:pb-0" : isNotebookRun ? "px-3.5 pb-32 pt-2 sm:px-5 lg:px-10 lg:py-7 lg:pb-12" : "px-4 py-7 pb-44 sm:px-5 lg:px-10 lg:pb-12"}
               data-compacto={isStudy || isNovoEstudo ? undefined : ""}
               data-mv={isStudy || isNovoEstudo ? undefined : ""}
             >
@@ -345,7 +338,7 @@ export function PastelShell({
 
             {/* Menu inferior: só no celular. No computador, o menu é o da barra lateral. */}
             <div className={isNotebookRun ? "hidden" : "lg:hidden"}>
-              <BottomNavigation activeId={bottomActive} basePath={basePath} plan={summary.plan} />
+              <MenuInferior basePath={basePath} />
             </div>
           </div>
         </div>

@@ -10,6 +10,7 @@ import { useNavegarPorVoz } from "./navegar-por-voz";
 import { PainelEscolha } from "./painel-escolha";
 import { IntroMentor } from "./intro-mentor";
 import { EsferaViva } from "./esfera-viva";
+import { MenuInferior } from "@/components/menu/menu-inferior";
 import "./central-missao.css";
 import "./catalogo-pagina.css";
 
@@ -48,21 +49,17 @@ const FOLHAS: Record<Folha, { titulo: string; kicker: string; sub: string }> = {
 /** Brasas que sobem pela arte (posição e tempo fixos: nada aleatório no render). */
 const BRASAS = Array.from({ length: 14 }, (_, i) => ({ x: 6 + ((i * 53) % 88), d: ((i * 0.83) % 7).toFixed(2), t: (6 + ((i * 5) % 6)).toString() }));
 
-/** Contorno do menu (viewBox 941×258): chanfros nas pontas e ponte central elevada sobre o núcleo. */
-const MENU_FORMA = "M0 78 L34 44 L322 44 L366 6 L394 0 L547 0 L575 6 L619 44 L907 44 L941 78 L941 258 L0 258 Z";
-const MENU_LINHA = "M1 258 L1 78 L34.5 45 L322.5 45 L366.5 7 L394.5 1 L546.5 1 L574.5 7 L618.5 45 L906.5 45 L940 78 L940 258";
-
 const fmt = (n: number) => n.toLocaleString("pt-BR");
 
 type Icone = ComponentType<{ className?: string; "aria-hidden"?: boolean }>;
 interface CardDef { id: string; titulo: string; texto: string; icone: Icone; arte: string; folha?: Folha; href?: string }
 const CARDS: CardDef[] = [
-  { id: "concursos", titulo: "CONCURSOS", texto: "Editais, cargos, oportunidades e objetivos.", icone: Target, arte: "concursos", folha: "concursos" },
-  { id: "materias", titulo: "MATÉRIAS", texto: "Conteúdo organizado por disciplinas.", icone: BookOpen, arte: "materias", folha: "materias" },
-  { id: "redacao", titulo: "LABORATÓRIO\nDE REDAÇÃO", texto: "Escrita, correção técnica e evolução.", icone: SquarePen, arte: "redacao", href: "/redacao" },
-  { id: "aulas", titulo: "MINHAS AULAS", texto: "Aulas, revisões e videoaulas.", icone: PlayCircle, arte: "aulas", href: "/trilhas" },
-  { id: "jogo", titulo: "MODO JOGO", texto: "Aprendizado gamificado e desafios.", icone: Gamepad2, arte: "jogo", href: "/quiz" },
-  { id: "questoes", titulo: "QUESTÕES E\nSIMULADOS", texto: "Treinamento, provas e avaliação.", icone: SquareCheckBig, arte: "questoes", href: "/questoes" },
+  { id: "concursos", titulo: "CONCURSOS", texto: "Editais, cargos e objetivos.", icone: Target, arte: "concursos", folha: "concursos" },
+  { id: "materias", titulo: "MATÉRIAS", texto: "Conteúdo por disciplinas.", icone: BookOpen, arte: "materias", folha: "materias" },
+  { id: "redacao", titulo: "LABORATÓRIO\nDE REDAÇÃO", texto: "Escrita e correção.", icone: SquarePen, arte: "redacao", href: "/redacao" },
+  { id: "aulas", titulo: "MEU ESTUDO", texto: "Aulas, revisões e videoaulas.", icone: PlayCircle, arte: "aulas", href: "/trilhas" },
+  { id: "jogo", titulo: "MODO JOGO", texto: "Aprenda jogando.", icone: Gamepad2, arte: "jogo", href: "/quiz" },
+  { id: "questoes", titulo: "QUESTÕES E\nSIMULADOS", texto: "Treino, provas e avaliação.", icone: SquareCheckBig, arte: "questoes", href: "/questoes" },
 ];
 
 /** Home pós-login (celular): saudação com os números reais, Mentor por voz, seis caminhos e menu técnico inferior. */
@@ -199,31 +196,7 @@ export function CentralMissao({ primeiroNome, email, materias, concursos, intro:
         </div>
       </div>
 
-      {intro === "fim" && (
-        <nav className="hm-menu" aria-label="Menu principal">
-          {/* recorte do menu: cantos chanfrados como os cards e uma "ponte" elevada no centro, onde fica o núcleo A */}
-          <svg width="0" height="0" className="hm-menu-defs" aria-hidden focusable="false">
-            <clipPath id="hm-menu-recorte" clipPathUnits="objectBoundingBox">
-              <path transform="scale(0.0010627 0.0038760)" d={MENU_FORMA} />
-            </clipPath>
-          </svg>
-          <div className="hm-menu-forma">
-            {/* eslint-disable-next-line @next/next/no-img-element -- menu inferior (arte enviada), os links ficam por cima de cada botão */}
-            <img className="hm-menu-arte" src="/home/n-menu.webp" alt="" width={1290} height={354} decoding="async" />
-            <span className="hm-menu-pulso" aria-hidden />
-          </div>
-          <svg className="hm-menu-borda" viewBox="0 0 941 258" aria-hidden focusable="false">
-            <path d={MENU_LINHA} className="halo" />
-            <path d={MENU_LINHA} className="neon" />
-            <path d={MENU_LINHA} className="fio" />
-          </svg>
-          <Link href="/painel" className="hm-mb hm-mb-1" aria-label="Início" aria-current="page" />
-          <Link href="/desempenho" className="hm-mb hm-mb-2" aria-label="Desempenho" />
-          <Link href="/painel" className="hm-mb hm-mb-3" aria-label="Central APROVUM" />
-          <Link href="/perfil#perfil-conquistas" className="hm-mb hm-mb-4" aria-label="Conquistas" />
-          <Link href="/perfil" className="hm-mb hm-mb-5" aria-label="Configurações" />
-        </nav>
-      )}
+      {intro === "fim" && <MenuInferior />}
 
       {folha && (
         <div className="hm-folha" role="dialog" aria-modal="true" aria-label={FOLHAS[folha].titulo}>
