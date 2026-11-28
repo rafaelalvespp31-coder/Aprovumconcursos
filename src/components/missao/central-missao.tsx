@@ -131,7 +131,7 @@ export function CentralMissao({ primeiroNome, email, materias, concursos, intro:
             <div className="hm-ui">
               <header className="hm-topo">
                 {/* eslint-disable-next-line @next/next/no-img-element -- logo oficial (recorte da arte de referência) */}
-                <img className="hm-logo" src="/home/n-logo.webp" alt="Aprovum — Sua missão é a aprovação" width={311} height={86} />
+                <img className="hm-logo" src="/home/n-logo.webp?v=2" alt="Aprovum — Sua preparação. Seu próximo cargo." width={582} height={119} />
                 <div className="hm-conta">
                   <button type="button" className="hm-sino" aria-label="Notificações" aria-haspopup="dialog" onClick={() => setAvisos(true)}><Bell aria-hidden /></button>
                   <Link href="/perfil" className="hm-perfil" aria-label={`Perfil${nome ? ` de ${nome}` : ""}`}>

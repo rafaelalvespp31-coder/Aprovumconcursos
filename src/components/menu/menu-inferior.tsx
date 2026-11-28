@@ -1,15 +1,16 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
-import { CircleUserRound, Crown } from "lucide-react";
+import { ChevronDown, ChevronUp, CircleUserRound, Crown } from "lucide-react";
 import "./menu-inferior.css";
 
 /** Contorno do menu (viewBox 941×258): chanfros nas pontas e ponte central elevada sobre o núcleo. */
 const FORMA = "M0 78 L34 44 L322 44 L366 6 L394 0 L547 0 L575 6 L619 44 L907 44 L941 78 L941 258 L0 258 Z";
 const LINHA = "M1 258 L1 78 L34.5 45 L322.5 45 L366.5 7 L394.5 1 L546.5 1 L574.5 7 L618.5 45 L906.5 45 L940 78 L940 258";
 
+const CHAVE_RECOLHIDO = "aprovum:menu-recolhido";
 type Ativo = "inicio" | "area" | "plano" | "config" | "nenhum";
 export type PlanoMenu = "gratuito" | "pago" | "vitalicio";
 const NOME_PLANO: Record<PlanoMenu, string> = { gratuito: "plano gratuito", pago: "plano pago", vitalicio: "plano vitalício (ouro)" };
@@ -21,20 +22,28 @@ export function MenuInferior({ basePath = "", plano = "gratuito" }: { basePath?:
   const ativo: Ativo = rel === "/painel" || rel.startsWith("/painel/") ? "inicio" : rel.startsWith("/area-do-aluno") || rel.startsWith("/desempenho") ? "area" : rel.startsWith("/plano") ? "plano" : rel.startsWith("/perfil") ? "config" : "nenhum";
   const arte = `/home/n-menu-${ativo === "inicio" || ativo === "config" ? ativo : "nenhum"}.webp`;
   const ref = useRef<HTMLElement>(null);
+  const [recolhido, setRecolhido] = useState(false);
+  // a escolha do aluno (menu recolhido) fica guardada neste aparelho; se o armazenamento falhar, vale só nesta sessão
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- lê o armazenamento do aparelho depois da hidratação (não existe no servidor)
+  useEffect(() => { try { setRecolhido(localStorage.getItem(CHAVE_RECOLHIDO) === "1"); } catch { /* sem armazenamento */ } }, []);
+  const alternar = () => setRecolhido((v) => { const n = !v; try { localStorage.setItem(CHAVE_RECOLHIDO, n ? "1" : "0"); } catch { /* ignora */ } return n; });
   // O Mentor só se encaixa no centro do menu enquanto o menu está mesmo na tela (montado e visível); fora disso ele volta a ser a bolha solta.
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
     const raiz = document.documentElement;
-    const marcar = () => { if (el.getClientRects().length > 0) raiz.dataset.menuInferior = ""; else delete raiz.dataset.menuInferior; };
+    const marcar = () => { if (el.getClientRects().length > 0) raiz.dataset.menuInferior = recolhido ? "recolhido" : ""; else delete raiz.dataset.menuInferior; };
     marcar();
     const ro = new ResizeObserver(marcar);
     ro.observe(el);
     return () => { ro.disconnect(); delete raiz.dataset.menuInferior; };
-  }, []);
+  }, [recolhido]);
   const cur = (k: Ativo) => (ativo === k ? "page" : undefined);
   return (
-    <nav ref={ref} className="hm-menu" aria-label="Menu principal" data-testid="menu-inferior" data-ativo={ativo}>
+    <nav ref={ref} className="hm-menu" aria-label="Menu principal" data-testid="menu-inferior" data-ativo={ativo} data-recolhido={recolhido ? "" : undefined}>
+      <button type="button" className="hm-menu-alca" onClick={alternar} aria-expanded={!recolhido} aria-label={recolhido ? "Mostrar menu" : "Recolher menu"} data-testid="menu-alca">
+        {recolhido ? <ChevronUp aria-hidden /> : <ChevronDown aria-hidden />}<span>{recolhido ? "Menu" : "Recolher"}</span>
+      </button>
       {/* recorte do menu: cantos chanfrados como os cards e uma "ponte" elevada no centro, onde fica o Mentor */}
       <svg width="0" height="0" className="hm-menu-defs" aria-hidden focusable="false">
         <linearGradient id="mi-g-vitalicio" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#8a5d00" /><stop offset="0.22" stopColor="#e0aa1c" /><stop offset="0.4" stopColor="#fff1a8" /><stop offset="0.58" stopColor="#f4c430" /><stop offset="0.8" stopColor="#b07a00" /><stop offset="1" stopColor="#ffe27a" /></linearGradient>
