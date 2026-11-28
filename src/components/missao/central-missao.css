@@ -222,3 +222,17 @@ html[data-menu-inferior="recolhido"] .hm-col { padding-bottom: calc(40px + env(s
 .hm-esfera-video::after { background: conic-gradient(from 0deg, #ff1f3d, #ff4d63, #d4002a, #ff2e57, #ff5b3a, #e60a2f, #ff3a6a, #ff1f3d); animation: hm-neon-giro 14s linear infinite; }
 @keyframes hm-neon-giro { to { rotate: 360deg; } }
 @media (prefers-reduced-motion: reduce) { .hm-esfera-video::after { animation: none; } }
+/* raios elétricos da esfera: mesma caixa do vídeo, centrados exatamente no aro de vidro */
+.hm-raios { position: absolute; z-index: auto; left: calc(527 * var(--u) - 296 * var(--u)); top: calc(556 * var(--u) - 296 * var(--u)); width: calc(592 * var(--u)); height: calc(592 * var(--u)); pointer-events: none; mix-blend-mode: screen; filter: blur(0.35px) drop-shadow(0 0 calc(5 * var(--u)) rgb(255 30 60 / 0.55)); }
+/* pedras flutuantes: o contêiner acompanha a arte (mesma entrada e respiração); cada pedra sobe e desce no seu ritmo */
+.hm-pedras { position: absolute; left: 0; top: 0; width: 100%; aspect-ratio: 941 / 1010; pointer-events: none; transform-origin: 55% 45%; animation: hm-entra 0.9s var(--hm-ease) both, hm-respira 9s ease-in-out 1s infinite; }
+.hm-pedra { position: absolute; display: block; height: auto; user-select: none; will-change: translate, rotate;
+  animation: hm-flutua var(--dur) ease-in-out var(--atraso) infinite alternate; }
+@keyframes hm-flutua {
+  0%   { translate: 0 calc(var(--amp) * var(--u) * -1.5); rotate: calc(var(--rot) * -1); }
+  100% { translate: calc(var(--amp) * var(--u) * 0.3) calc(var(--amp) * var(--u) * 1.5); rotate: var(--rot); }
+}
+@media (prefers-reduced-motion: reduce) { .hm-pedra { animation: none; } }
+/* pedras na frente de tudo (mão, esfera, raios): profundidade de cena, com sombra suave */
+.hm-pedras { z-index: 6; }
+.hm-pedra { filter: drop-shadow(0 calc(4 * var(--u)) calc(7 * var(--u)) rgb(0 0 0 / 0.55)); }

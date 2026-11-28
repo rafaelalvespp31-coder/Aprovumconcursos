@@ -10,6 +10,7 @@ import { useNavegarPorVoz } from "./navegar-por-voz";
 import { PainelEscolha } from "./painel-escolha";
 import { IntroMentor } from "./intro-mentor";
 import { EsferaViva } from "./esfera-viva";
+import { PedrasFlutuantes } from "./pedras-flutuantes";
 import { FolhaAvisos } from "./folha-avisos";
 import { usePush } from "@/components/push/use-push";
 import { MenuInferior } from "@/components/menu/menu-inferior";
@@ -123,7 +124,8 @@ export function CentralMissao({ primeiroNome, email, materias, concursos, intro:
         <div className="hm-col">
           <section className="hm-heroi" aria-label="Início">
             {/* eslint-disable-next-line @next/next/no-img-element -- arte do Mentor com a esfera; WebP já otimizado em public/home */}
-            <img className="hm-heroi-arte" src="/home/n-hero-limpo.webp" alt="" width={941} height={1010} fetchPriority="high" decoding="async" />
+            <img className="hm-heroi-arte" src="/home/n-hero-base.webp" alt="" width={941} height={1010} fetchPriority="high" decoding="async" />
+            <PedrasFlutuantes />
             {/* olhos e esfera vivos por cima da arte: respiram em repouso e reagem à conversa por voz */}
             <span className="hm-olho hm-olho-e" aria-hidden />
             <span className="hm-olho hm-olho-d" aria-hidden />

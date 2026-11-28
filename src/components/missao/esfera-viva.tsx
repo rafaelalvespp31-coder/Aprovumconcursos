@@ -3,6 +3,7 @@
 import { useEffect, useRef, type RefObject } from "react";
 import type { Bands } from "@/components/mentor/skull-orb-fx";
 import type { FaseMentor } from "./falar-mentor";
+import { RaiosEsfera } from "./raios-esfera";
 
 /**
  * Esfera de vidro com a fita de luz: é a animação enviada pelo Rafael, quadro a quadro, só recolorida para vermelho
@@ -41,9 +42,12 @@ export function EsferaViva({ fonte, fase, aoFalha }: { fonte: RefObject<(() => B
   }, [fonte]);
 
   return (
-    <div ref={caixa} className="hm-esfera-video" aria-hidden>
-      <span className="hm-esfera-fundo" />
-      <video ref={video} src="/home/esfera-vermelha.mp4" poster="/home/esfera-vermelha.webp" muted loop playsInline autoPlay preload="auto" disablePictureInPicture onError={aoFalha} />
-    </div>
+    <>
+      <div ref={caixa} className="hm-esfera-video" aria-hidden>
+        <span className="hm-esfera-fundo" />
+        <video ref={video} src="/home/esfera-vermelha.mp4" poster="/home/esfera-vermelha.webp" muted loop playsInline autoPlay preload="auto" disablePictureInPicture onError={aoFalha} />
+      </div>
+      <RaiosEsfera fonte={fonte} fase={fase} />
+    </>
   );
 }
