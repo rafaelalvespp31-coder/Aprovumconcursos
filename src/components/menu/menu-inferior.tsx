@@ -102,7 +102,7 @@ export function MenuInferior({ basePath = "", plano = "gratuito" }: { basePath?:
       </Link>
       <Link href={`${basePath}/mentor`} className="hm-mb hm-mb-3" aria-label="Mentor" />
       <Link href={`${basePath}/plano`} className="hm-mb hm-mb-4 hm-mb-plano" data-plano={plano} aria-label={`Meu Plano, ${NOME_PLANO[plano]}`} aria-current={cur("plano")}>
-        <Crown aria-hidden stroke={`url(#mi-g-${plano})`} fill={`url(#mi-g-${plano})`} /><span>Meu Plano</span>
+        <i className="hm-pl-aura" aria-hidden /><Crown aria-hidden stroke={`url(#mi-g-${plano})`} fill={`url(#mi-g-${plano})`} /><i className="hm-pl-fagulha hm-pl-f1" aria-hidden /><i className="hm-pl-fagulha hm-pl-f2" aria-hidden /><i className="hm-pl-fagulha hm-pl-f3" aria-hidden /><span>Meu Plano</span><i className="hm-pl-fio" aria-hidden />
       </Link>
       <Link href={`${basePath}/perfil`} className="hm-mb hm-mb-5 hm-mb-rot hm-mb-txt" aria-label="Configurações" aria-current={cur("config")}><span>Configurações</span></Link>
     </nav>
