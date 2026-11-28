@@ -13,6 +13,7 @@ import { wrapUntrusted } from "@/ai/untrusted";
 import { logEvent } from "../observability";
 import { montarContexto, RespostaAssistenteSchema, SISTEMA_ASSISTENTE, type RespostaAssistente } from "@/domain/inteligencia/assistente";
 import { enforceRateLimit } from "./trails";
+import { compor } from "@/domain/inteligencia/simulado";
 import { createNotebook } from "./notebooks";
 import { classificar, type Nivel } from "@/domain/inteligencia/dominio";
 import { gerarCronograma, somaDias, type Ocupado, type PrioridadeTopico, type TopicoEntrada } from "@/domain/inteligencia/agendador";
@@ -265,7 +266,7 @@ export async function assuntosDoPlano(userId: string): Promise<Array<{ subject: 
   return out.sort((a, b) => a.subject.localeCompare(b.subject) || a.topic.localeCompare(b.topic));
 }
 
-export interface DiagDisciplina { nome: string; subjectId: string | null; disponiveis: number; valid: number; correct: number; nivel: Nivel; pct: number | null }
+export interface DiagDisciplina { nome: string; peso: number; subjectId: string | null; disponiveis: number; valid: number; correct: number; nivel: Nivel; pct: number | null }
 const nomesIguais = (a: string, b: string) => !!a && !!b && (a.includes(b) || b.includes(a));
 
 /** Diagnóstico por disciplina do edital escolhido: questões publicadas na plataforma + o que o aluno já respondeu (nível só com evidência mínima). */
@@ -283,24 +284,27 @@ export async function diagnosticoDoPlano(userId: string): Promise<{ concurso: st
   for (const q of (qs ?? []) as Array<{ subject_id: string | null }>) if (q.subject_id) cont.set(q.subject_id, (cont.get(q.subject_id) ?? 0) + 1);
   const bancos = ((subs ?? []) as Array<{ id: string; name: string }>).map((x) => ({ ...x, k: norm(x.name) }));
   const discs = [...new Set(est.topicos.map((t) => t.disciplina))];
+  const nTop = new Map<string, number>(); est.topicos.forEach((t) => nTop.set(t.disciplina, (nTop.get(t.disciplina) ?? 0) + 1));
+  const maiorTop = Math.max(...nTop.values());
   const disciplinas = discs.map((nome): DiagDisciplina => {
     const k = norm(nome);
     const sub = bancos.find((b) => b.k === k) ?? bancos.find((b) => nomesIguais(b.k, k));
     let valid = 0, correct = 0;
     for (const t of m.result.topics) if (t.subject && nomesIguais(norm(t.subject), k)) { valid += t.valid; correct += t.correct; }
     const c = classificar(valid, correct);
-    return { nome, subjectId: sub?.id ?? null, disponiveis: sub ? cont.get(sub.id) ?? 0 : 0, valid, correct, nivel: c.nivel, pct: c.pct };
+    return { nome, peso: Math.round(((nTop.get(nome) ?? 0) / maiorTop) * 100), subjectId: sub?.id ?? null, disponiveis: sub ? cont.get(sub.id) ?? 0 : 0, valid, correct, nivel: c.nivel, pct: c.pct };
   });
   return { concurso: est.nome, disciplinas };
 }
 
 /** Cria um caderno de questões (o mesmo que o aluno já usa) com as disciplinas do edital que têm questões publicadas. */
-export async function criarCadernoDiagnostico(userId: string): Promise<string> {
+export async function criarCadernoDiagnostico(userId: string, tipo: "diagnostico" | "simulado" = "diagnostico"): Promise<string> {
   const d = await diagnosticoDoPlano(userId);
   if (!d) throw new UserFacingError("Escolha o seu concurso no card Concursos primeiro.", "invalid_input");
-  const ids = d.disciplinas.filter((x) => x.subjectId && x.disponiveis > 0).map((x) => x.subjectId!);
+  const incluidas = tipo === "simulado" ? new Set(compor(d.disciplinas, 20).map((c) => c.nome)) : null;
+  const ids = d.disciplinas.filter((x) => x.subjectId && x.disponiveis > 0 && (!incluidas || incluidas.has(x.nome))).map((x) => x.subjectId!);
   if (!ids.length) throw new UserFacingError("Ainda não há questões publicadas para as disciplinas deste edital.", "not_found");
-  return createNotebook(userId, { title: `Diagnóstico — ${d.concurso}`.slice(0, 80), filters: { subjects: [...new Set(ids)] } });
+  return createNotebook(userId, { title: `${tipo === "simulado" ? "Simulado estratégico" : "Diagnóstico"} — ${d.concurso}`.slice(0, 80), filters: { subjects: [...new Set(ids)] } });
 }
 
 /** Dias até a prova do concurso escolhido (null se a data não é conhecida). */

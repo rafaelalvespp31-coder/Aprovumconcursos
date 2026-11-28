@@ -73,9 +73,9 @@ export async function marcarErroAction(id: string, resolvido: boolean): Promise<
   try { await marcarErro(user.id, id, !!resolvido); atualizar(); return { ok: true }; } catch (x) { return falha(x); }
 }
 
-export async function criarDiagnosticoAction(): Promise<Resp<{ id: string }>> {
+export async function criarDiagnosticoAction(tipo: "diagnostico" | "simulado" = "diagnostico"): Promise<Resp<{ id: string }>> {
   const user = await requireUser("/meu-plano-de-estudo/desempenho");
-  try { const id = await criarCadernoDiagnostico(user.id); return { ok: true, id }; } catch (e) { return falha(e); }
+  try { const id = await criarCadernoDiagnostico(user.id, tipo === "simulado" ? "simulado" : "diagnostico"); return { ok: true, id }; } catch (e) { return falha(e); }
 }
 
 export async function perguntarAssistenteAction(pergunta: string): Promise<Resp<{ resposta: RespostaAssistente }>> {

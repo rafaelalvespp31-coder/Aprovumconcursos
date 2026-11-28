@@ -4,6 +4,7 @@ import { carregarLogs, diagnosticoDoPlano, diasParaProvaDoAluno, historicoVersoe
 import { brDay } from "@/domain/plans/limits";
 import { diaDaSemana, somaDias } from "@/domain/inteligencia/agendador";
 import { classificar, ROTULO_NIVEL } from "@/domain/inteligencia/dominio";
+import { compor } from "@/domain/inteligencia/simulado";
 import { montarRota } from "@/domain/inteligencia/rota";
 import { calcularProntidao } from "@/domain/inteligencia/prontidao";
 import { IniciarDiagnostico } from "@/components/inteligencia/diagnostico";
@@ -60,6 +61,7 @@ export default async function DesempenhoPage() {
   });
   const cob = pr.componentes.find((c) => c.id === "cobertura")?.valor ?? null;
   const rota = montarRota({ diasParaProva: diasProva, cobertura: cob, dominio: pr.componentes.find((c) => c.id === "dominio")?.valor ?? null, questoes: soma(q28, "questions"), criticas: criticas.length, simuladoQuestoes: soma(q28.filter((l) => l.kind === "simulado"), "questions") });
+  const simulado = diag ? compor(diag.disciplinas, 20) : [];
   return (
     <div className="mx-auto max-w-2xl">
       <NavInteligencia ativa="evolucao" />
@@ -111,6 +113,16 @@ export default async function DesempenhoPage() {
             <li key={d.nome} className="flex items-center justify-between gap-2 rounded-xl bg-[#FAFAFA] px-3 py-2.5"><span className="min-w-0"><span className="block truncate text-[13.5px] font-bold">{d.nome}</span><span className="text-[11.5px] text-[#71717A]">{d.subjectId ? `${d.disponiveis} questões na plataforma` : "sem questões na plataforma"} · {d.valid} respondidas</span></span><span className={`shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-extrabold ${COR_NIVEL[d.nivel]}`}>{ROTULO_NIVEL[d.nivel]}</span></li>
           ))}</ul>
           {diag.disciplinas.some((d) => d.disponiveis > 0) ? <IniciarDiagnostico rotulo={diag.disciplinas.some((d) => d.valid > 0) ? "Continuar diagnóstico" : "Começar diagnóstico"} /> : <p className="mt-2 text-[12.5px] font-semibold text-[#71717A]">Ainda não há questões publicadas para essas disciplinas.</p>}
+        </section>
+      )}
+
+      {simulado.length > 0 && (
+        <section className="mt-4 rounded-2xl border border-[#E4E4E7] bg-white p-4" aria-label="Simulado estratégico" data-testid="simulado">
+          <h2 className="text-[13px] font-extrabold uppercase tracking-wide text-[#71717A]">Simulado estratégico</h2>
+          <p className="mt-1 text-[13px] text-[#3F3F46]">Sugestão de 20 questões, com mais peso onde o edital cobra mais e onde você está mais fraco:</p>
+          <ul className="mt-2 flex flex-col gap-1.5">{simulado.map((c) => <li key={c.nome} className="flex items-center justify-between rounded-xl bg-[#FAFAFA] px-3 py-2 text-[13px]"><span className="min-w-0 truncate font-bold">{c.nome}</span><span className="shrink-0 tabular-nums"><b>{c.questoes}</b> <span className="text-[11.5px] text-[#71717A]">· {c.motivo}</span></span></li>)}</ul>
+          <p className="mt-2 text-[11.5px] text-[#71717A]">O caderno abre com essas disciplinas; faça a quantidade sugerida de cada uma. Ele ainda não tem cronômetro nem contagem automática: cronometre por fora e registre as respostas normalmente.</p>
+          <IniciarDiagnostico rotulo="Abrir simulado estratégico" tipo="simulado" />
         </section>
       )}
 

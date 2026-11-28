@@ -227,3 +227,18 @@ describe("assistente do plano", () => {
     expect(RespostaAssistenteSchema.safeParse({ resposta: "ok", sugestoes: ["a", "b", "c", "d"] }).success).toBe(false);
   });
 });
+
+import { compor } from "./simulado";
+describe("simulado estratégico", () => {
+  const d = (nome: string, peso: number, valid: number, correct: number, disponiveis: number) => ({ nome, peso, valid, correct, disponiveis });
+  it("soma exatamente o total e dá mais questões a disciplina fraca e pesada", () => {
+    const r = compor([d("A", 100, 30, 12, 50), d("B", 100, 30, 28, 50), d("C", 20, 0, 0, 50)], 20);
+    expect(r.reduce((s, x) => s + x.questoes, 0)).toBe(20);
+    expect(r.find((x) => x.nome === "A")!.questoes).toBeGreaterThan(r.find((x) => x.nome === "B")!.questoes);
+  });
+  it("respeita o que existe no banco e ignora disciplina sem questões", () => {
+    const r = compor([d("A", 100, 0, 0, 3), d("B", 100, 0, 0, 0)], 20);
+    expect(r).toEqual([{ nome: "A", questoes: 3, motivo: "ainda sem diagnóstico" }]);
+  });
+  it("sem questões disponíveis não monta nada", () => expect(compor([d("A", 50, 0, 0, 0)], 20)).toEqual([]));
+});
