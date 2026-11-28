@@ -128,6 +128,9 @@ export function CentralMissao({ primeiroNome, email, materias, concursos, intro:
             <span className="hm-olho hm-olho-e" aria-hidden />
             <span className="hm-olho hm-olho-d" aria-hidden />
             {esferaGl ? <EsferaViva fonte={nivel} fase={fase} aoFalha={aoFalhaEsfera} /> : <span className="hm-esfera" aria-hidden><i /><i /></span>}
+            {/* a mão por cima da esfera: a esfera fica "dentro" da palma, atrás do polegar e dos dedos */}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img className="hm-heroi-arte hm-heroi-frente" src="/home/n-hero-frente.webp" alt="" width={941} height={1010} decoding="async" aria-hidden />
             <span className="hm-brasas" aria-hidden>{BRASAS.map((b, i) => <i key={i} style={{ left: `${b.x}%`, animationDelay: `${b.d}s`, animationDuration: `${b.t}s` }} />)}</span>
 
             <div className="hm-ui">
