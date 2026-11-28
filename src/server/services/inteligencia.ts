@@ -4,6 +4,8 @@ import { auditLog } from "../observability";
 import { UserFacingError } from "./trails";
 import { computeMentor } from "./mentor";
 import { topicosDe } from "./edital-topicos";
+import { abrirAulaDoCatalogo, resolverAulaPorVoz } from "./mentor-navegacao";
+import { normalizar, palavrasDaConsulta } from "@/domain/mentor/navegacao";
 import { brDay } from "@/domain/plans/limits";
 import { normalizarJanelas, PADRAO, deMin, type Disponibilidade, type Janela } from "@/domain/inteligencia/disponibilidade";
 import { analisarExecucao, chaveTopico, evidenciaPorTopico, type Ajustes, type LogAtividade, type Sugestao } from "@/domain/inteligencia/adaptacao";
@@ -169,6 +171,47 @@ export async function resumoDoPlano(userId: string): Promise<{ contest: string; 
 export async function iniciarAtividade(userId: string, id: string) {
   const { error } = await createAdminClient().from("study_activities").update({ status: "em_andamento", started_at: new Date().toISOString() }).eq("id", id).eq("user_id", userId).in("status", ["pendente", "reprogramado", "em_andamento"]);
   if (error) throw new Error(error.message);
+}
+
+/**
+ * Para onde a atividade leva o aluno: teoria, revisão e caderno de erros abrem direto a aula catalogada do assunto
+ * (primeiro pela ligação do edital com o catálogo; senão pelo título); questões e simulado abrem o banco de questões.
+ */
+export async function destinoDaAtividade(userId: string, id: string): Promise<string> {
+  const db = createAdminClient();
+  const a = await db.from("study_activities").select("kind, subject, topic, schedule_id").eq("id", id).eq("user_id", userId).maybeSingle();
+  if (!a.data) throw new UserFacingError("Atividade não encontrada.", "not_found");
+  const { kind, topic, schedule_id } = a.data as { kind: Atividade["kind"]; subject: string; topic: string; schedule_id: string };
+  if (kind === "questoes" || kind === "simulado") return "/questoes";
+  let consulta = topic;
+  try {
+    const sc = await db.from("study_schedules").select("edital_id").eq("id", schedule_id).eq("user_id", userId).maybeSingle();
+    const editalId = (sc.data as { edital_id: string | null } | null)?.edital_id;
+    if (editalId) {
+      const t = await db.from("edital_topics").select("id").eq("preparation_id", editalId).eq("user_id", userId).eq("title", topic).limit(1).maybeSingle();
+      const tid = (t.data as { id: string } | null)?.id;
+      if (tid) {
+        const l = await db.from("edital_topic_lessons").select("catalog_topic_id, score").eq("topic_id", tid).limit(40);
+        const ids = ((l.data ?? []) as Array<{ catalog_topic_id: string; score: number }>).map((x) => x.catalog_topic_id);
+        const score = new Map(((l.data ?? []) as Array<{ catalog_topic_id: string; score: number }>).map((x) => [x.catalog_topic_id, Number(x.score)]));
+        if (ids.length) {
+          const c = await db.from("catalog_topics").select("id, title").in("id", ids).eq("status", "publicado");
+          const palavras = palavrasDaConsulta(topic);
+          // vários vínculos empatam em pontuação: fica o de título mais parecido com o assunto do plano
+          const melhor = ((c.data ?? []) as Array<{ id: string; title: string }>)
+            .map((x) => { const alvo = new Set(palavrasDaConsulta(x.title)); const comum = palavras.filter((p) => alvo.has(p)).length; return { ...x, pts: (normalizar(x.title) === normalizar(topic) ? 100 : 0) + comum * 10 - Math.abs(alvo.size - palavras.length) + (score.get(x.id) ?? 0) }; })
+            .sort((x, y) => y.pts - x.pts)[0];
+          if (melhor) {
+            const destino = await abrirAulaDoCatalogo(userId, melhor.id, melhor.title);
+            if (destino) return destino;
+            consulta = melhor.title;
+          }
+        }
+      }
+    }
+  } catch { /* sem a ligação, procura pelo título do assunto */ }
+  const r = await resolverAulaPorVoz(userId, consulta).catch(() => null);
+  return r && r.ok ? r.destino : "/trilhas";
 }
 
 export async function concluirAtividade(userId: string, id: string, r: { minutos: number; acertos?: number | null; dificuldade: "nenhuma" | "baixa" | "media" | "alta" }) {

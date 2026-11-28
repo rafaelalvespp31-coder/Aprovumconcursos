@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { requireUser } from "@/server/auth";
 import { UserFacingError } from "@/server/services/trails";
-import { concluirAtividade, criarCadernoDiagnostico, decidirSugestao, gerarPlano, iniciarAtividade, perguntarAoAssistente, marcarErro, registrarErro, reprogramarAtividade, salvarDisponibilidade, type ResultadoGeracao } from "@/server/services/inteligencia";
+import { concluirAtividade, criarCadernoDiagnostico, destinoDaAtividade, decidirSugestao, gerarPlano, iniciarAtividade, perguntarAoAssistente, marcarErro, registrarErro, reprogramarAtividade, salvarDisponibilidade, type ResultadoGeracao } from "@/server/services/inteligencia";
 import type { RespostaAssistente } from "@/domain/inteligencia/assistente";
 import type { Disponibilidade } from "@/domain/inteligencia/disponibilidade";
 
@@ -36,6 +36,18 @@ export async function iniciarAtividadeAction(id: string): Promise<Resp> {
   const user = await requireUser("/meu-plano-de-estudo/meu-dia");
   if (!UUID.test(id)) return { ok: false, error: "Atividade inválida." };
   try { await iniciarAtividade(user.id, id); atualizar(); return { ok: true }; } catch (e) { return falha(e); }
+}
+
+/** Iniciar (ou continuar) a atividade e devolver para onde abrir: a aula catalogada do assunto ou o banco de questões. */
+export async function abrirAtividadeAction(id: string, continuar = false): Promise<Resp<{ destino: string }>> {
+  const user = await requireUser("/meu-plano-de-estudo/meu-dia");
+  if (!UUID.test(id)) return { ok: false, error: "Atividade inválida." };
+  try {
+    if (!continuar) await iniciarAtividade(user.id, id);
+    const destino = await destinoDaAtividade(user.id, id);
+    atualizar();
+    return { ok: true, destino };
+  } catch (e) { return falha(e); }
 }
 
 export async function concluirAtividadeAction(id: string, r: { minutos: number; acertos: number | null; dificuldade: "nenhuma" | "baixa" | "media" | "alta" }): Promise<Resp> {

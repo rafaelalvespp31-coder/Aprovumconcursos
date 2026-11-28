@@ -3,7 +3,7 @@ import { createAdminClient } from "../supabase";
 import { logEvent } from "../observability";
 import { loadPublishedIndex } from "./catalog";
 import { createTrail, enforceRateLimit, UserFacingError } from "./trails";
-import { acharAula, type Candidato } from "@/domain/mentor/navegacao";
+import { acharAula, normalizar, type Candidato } from "@/domain/mentor/navegacao";
 
 export type ResultadoAulaPorVoz =
   | { ok: true; destino: string; titulo: string; iniciada: boolean }
@@ -43,5 +43,26 @@ export async function resolverAulaPorVoz(userId: string, consulta: string): Prom
     if (err instanceof UserFacingError) return { ok: false, motivo: "limite", mensagem: err.message };
     await logEvent("mentor.navegar.erro", { userId, error: (err as Error).message.slice(0, 200) });
     return { ok: false, motivo: "limite", mensagem: "Não consegui iniciar essa aula agora." };
+  }
+}
+
+/**
+ * Abre a aula de um assunto do catálogo para o aluno (plano de estudo → Iniciar): se ele já tem essa aula entre os estudos
+ * dele, abre a que já existe; senão cria o estudo a partir do catálogo (sem duplicar) e abre a primeira aula.
+ */
+export async function abrirAulaDoCatalogo(userId: string, catalogTopicId: string, titulo: string): Promise<string | null> {
+  const db = createAdminClient();
+  const minhas = await db.from("lessons").select("id, title").eq("user_id", userId).order("created_at", { ascending: false }).limit(1000);
+  const ja = acharAula(titulo, ((minhas.data ?? []) as Array<{ id: string; title: string }>).map((l) => ({ id: l.id, titulo: l.title, origem: "aluno" as const })));
+  if (ja.tipo !== "nenhum" && ja.tipo !== "varios" && ja.escolhido.origem === "aluno" && normalizar(ja.escolhido.titulo) === normalizar(titulo)) return `/aula/${ja.escolhido.id}`;
+  try {
+    await enforceRateLimit(userId, "mentor_navegar", 40);
+    const { trailId } = await createTrail(userId, { board: "outra", otherBoardName: "Várias bancas", contentType: contentTypeOf(titulo), content: titulo, title: titulo }, { useCatalog: true, catalogTopicId });
+    const primeira = await db.from("lessons").select("id").eq("trail_id", trailId).eq("user_id", userId).order("sort_order").limit(1).maybeSingle();
+    const id = (primeira.data as { id?: string } | null)?.id;
+    return id ? `/aula/${id}` : `/trilhas/${trailId}?catalogo=1`;
+  } catch (err) {
+    await logEvent("plano.abrir_aula.erro", { userId, error: (err as Error).message.slice(0, 200) });
+    return null;
   }
 }

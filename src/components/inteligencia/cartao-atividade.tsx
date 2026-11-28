@@ -1,15 +1,13 @@
 "use client";
 
 import { useEffect, useState, useTransition } from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { BookOpen, CalendarClock, Check, ChevronDown, ListChecks, Loader2, NotebookPen, Play, RotateCcw, Trophy } from "lucide-react";
 import type { Atividade } from "@/server/services/inteligencia";
-import { concluirAtividadeAction, iniciarAtividadeAction, reprogramarAtividadeAction } from "@/app/(app)/meu-plano-de-estudo/actions";
+import { abrirAtividadeAction, concluirAtividadeAction, reprogramarAtividadeAction } from "@/app/(app)/meu-plano-de-estudo/actions";
 import { fmtMin, ROTULO_TIPO } from "./nav";
 
 const ICONE = { teoria: BookOpen, questoes: ListChecks, revisao: RotateCcw, simulado: Trophy, erros: NotebookPen } as const;
-const material = (k: Atividade["kind"]) => (k === "teoria" ? "/trilhas" : "/questoes");
 
 /** Cronômetro ao vivo da atividade em andamento (conta a partir do horário em que o aluno tocou em Iniciar). */
 function Cronometro({ desde }: { desde: string }) {
@@ -34,6 +32,8 @@ export function CartaoAtividade({ a, atrasada, aberta = false, indice = 0, foco 
   const rodando = a.status === "em_andamento";
   const Ico = ICONE[a.kind];
   const flag = feito ? ["feito", "Feito"] : rodando ? ["agora", "Agora"] : atrasada ? ["atras", "Atrasada"] : foco ? ["prox", "Próxima"] : null;
+  // Iniciar (ou continuar) leva direto à aula catalogada do assunto (ou ao banco de questões nas atividades de questões)
+  const abrir = (continuar: boolean) => start(async () => { setErro(null); const r = await abrirAtividadeAction(a.id, continuar); if (!r.ok) return setErro(r.error); router.push(r.destino); });
   const rodar = (fn: () => Promise<{ ok: boolean; error?: string }>) => start(async () => { setErro(null); const r = await fn(); if (!r.ok) return setErro(r.error ?? "Erro"); setFechando(false); router.refresh(); });
 
   return (
@@ -60,10 +60,8 @@ export function CartaoAtividade({ a, atrasada, aberta = false, indice = 0, foco 
           {!feito && !fechando && (
             <div className="ip-acoes">
               {!rodando
-                ? <button type="button" disabled={pend} onClick={() => rodar(() => iniciarAtividadeAction(a.id))} className="ip-btn ip-btn-p"><Play className="h-4 w-4" aria-hidden /> Iniciar</button>
-                : <button type="button" onClick={() => setFechando(true)} className="ip-btn ip-btn-p"><Check className="h-4 w-4" aria-hidden /> Concluir</button>}
-              <Link href={material(a.kind)} className="ip-btn-g ip-btn-p">Abrir material</Link>
-              {rodando && <button type="button" onClick={() => setFechando(true)} className="sr-only">Registrar</button>}
+                ? <button type="button" disabled={pend} onClick={() => abrir(false)} className="ip-btn ip-btn-p">{pend ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <Play className="h-4 w-4" aria-hidden />} {pend ? "Abrindo…" : a.kind === "questoes" || a.kind === "simulado" ? "Iniciar questões" : "Iniciar aula"}</button>
+                : <><button type="button" disabled={pend} onClick={() => abrir(true)} className="ip-btn ip-btn-p"><Play className="h-4 w-4" aria-hidden /> Continuar</button><button type="button" onClick={() => setFechando(true)} className="ip-btn-g ip-btn-p"><Check className="h-4 w-4" aria-hidden /> Concluir</button></>}
               <button type="button" disabled={pend} onClick={() => rodar(() => reprogramarAtividadeAction(a.id))} className="ip-btn-g ip-btn-p"><CalendarClock className="h-4 w-4" aria-hidden /> Reprogramar</button>
             </div>
           )}
