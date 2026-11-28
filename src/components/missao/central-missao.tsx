@@ -123,7 +123,7 @@ export function CentralMissao({ primeiroNome, email, materias, concursos, intro:
         <div className="hm-col">
           <section className="hm-heroi" aria-label="Início">
             {/* eslint-disable-next-line @next/next/no-img-element -- arte do Mentor com a esfera; WebP já otimizado em public/home */}
-            <img className="hm-heroi-arte" src="/home/n-hero.webp" alt="" width={941} height={1010} fetchPriority="high" decoding="async" />
+            <img className="hm-heroi-arte" src="/home/n-hero-limpo.webp" alt="" width={941} height={1010} fetchPriority="high" decoding="async" />
             {/* olhos e esfera vivos por cima da arte: respiram em repouso e reagem à conversa por voz */}
             <span className="hm-olho hm-olho-e" aria-hidden />
             <span className="hm-olho hm-olho-d" aria-hidden />
