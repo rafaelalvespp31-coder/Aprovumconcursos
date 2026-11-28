@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { ArrowRight, ChevronDown, Sparkles, X } from "lucide-react";
+import { ArrowRight, BellOff, ChevronDown, Sparkles, X } from "lucide-react";
 import type { MentorResult } from "@/domain/mentor/engine";
 import type { VisibleRecommendation } from "@/domain/mentor/history";
 import type { MentorNotice } from "./types";
@@ -22,6 +22,7 @@ export function MentorPriorities({
   onNavigate,
   onExpired,
   onVisibleChange,
+  onClearNotices,
 }: {
   result: MentorResult;
   visible: VisibleRecommendation[];
@@ -33,6 +34,8 @@ export function MentorPriorities({
   onExpired?: () => void;
   /** Chaves das prioridades que continuam visíveis (para o selo/aviso do Mentor acompanhar as dispensas). */
   onVisibleChange?: (keys: string[]) => void;
+  /** O aluno limpou todas as notificações: o pai guarda quais avisos (Raio-X) sumiram. */
+  onClearNotices?: (prepIds: string[]) => void;
 }) {
   const [visible, setVisible] = useState(initialVisible);
   const [notice, setNotice] = useState<string | null>(null);
@@ -40,6 +43,8 @@ export function MentorPriorities({
   const [gone, setGone] = useState<string[]>([]);
   // Cartão aberto (acordeão): o primeiro começa aberto; os demais ficam recolhidos, para ver todas as prioridades de relance.
   const [aberto, setAberto] = useState<string | null | undefined>(undefined);
+  const [limpos, setLimpos] = useState(false);
+  const [confirma, setConfirma] = useState(false);
   const href = (h: string) => `${base}${h}`;
   const brilho = (e: React.PointerEvent<HTMLElement>) => {
     const r = e.currentTarget.getBoundingClientRect();
@@ -63,6 +68,24 @@ export function MentorPriorities({
       if ("expired" in res && res.expired) onExpired?.();
     } else setNotice("Prioridade dispensada. Ela não volta mais.");
   };
+  // Limpar tudo: dispensa todas as prioridades (gravado) e esconde os avisos do Raio-X. Pede um segundo toque para confirmar.
+  const limparTudo = async () => {
+    if (!confirma) {
+      setConfirma(true);
+      setTimeout(() => setConfirma(false), 4000);
+      return;
+    }
+    setConfirma(false);
+    const alvo = visible;
+    setVisible([]);
+    setLimpos(true);
+    setGone((g) => [...g, ...alvo.map((r) => r.key)]);
+    onVisibleChange?.([]);
+    onClearNotices?.(notices.map((n) => n.prepId));
+    if (demo) return setNotice("Notificações limpas (demonstração).");
+    const res = await Promise.all(alvo.filter((r) => r.storedId).map((r) => mentorStatusAction(r.storedId as string, "dispensada").catch(() => ({ ok: false as const }))));
+    setNotice(res.some((x) => !x.ok) ? "Limpei aqui, mas algumas não foram salvas e podem voltar." : "Notificações limpas.");
+  };
   const opened = (r: VisibleRecommendation) => {
     if (!demo && r.storedId && r.status === "nova") void mentorStatusAction(r.storedId, "visualizada").catch(() => undefined);
     onNavigate?.();
@@ -73,7 +96,7 @@ export function MentorPriorities({
   const upkeep = visible.filter((r) => r.kind === "manutencao");
   const others = result.all.filter((r) => r.kind !== "manutencao" && !visible.some((v) => v.key === r.key) && !gone.includes(r.key)).slice(0, compact ? 4 : 8);
 
-  const avisos = notices.length > 0 && (
+  const avisos = !limpos && notices.length > 0 && (
     <ul className="mp-avisos" data-testid="mentor-avisos">
       {notices.map((n) => (
         <li key={n.prepId} className="mp-aviso" onPointerMove={brilho}>
@@ -111,11 +134,19 @@ export function MentorPriorities({
   return (
     <div>
       {avisos}
+      {(actionable.length > 0 || (!limpos && notices.length > 0)) && (
+        <div className="mp-barra">
+          <span className="mp-cont">{actionable.length + (limpos ? 0 : notices.length)} {actionable.length + (limpos ? 0 : notices.length) === 1 ? "notificação" : "notificações"}</span>
+          <button type="button" onClick={() => void limparTudo()} className="mp-limpar" data-confirma={confirma ? "" : undefined} data-testid="mentor-limpar">
+            <BellOff className="h-4 w-4" aria-hidden /> {confirma ? "Toque de novo para limpar tudo" : "Limpar notificações"}
+          </button>
+        </div>
+      )}
       {!actionable.length ? (
         <div data-testid="mentor-em-dia">
-          <p className="text-[14px] font-bold text-[#08090B]">Você está em dia.</p>
+          <p className="text-[14px] font-bold text-[#08090B]">{limpos ? "Tudo limpo por aqui." : "Você está em dia."}</p>
           <p className="mt-1 text-[13px] text-[#64666D]">
-            Sem aula pela metade, revisão vencida ou caderno parado.{result.completedLessons.length ? ` Aulas concluídas: ${result.completedLessons.length}.` : ""} Escolha um novo assunto para avançar.
+            {limpos ? "Quando surgir algo importante, eu aviso aqui. " : `Sem aula pela metade, revisão vencida ou caderno parado.${result.completedLessons.length ? ` Aulas concluídas: ${result.completedLessons.length}.` : ""} `}Escolha um novo assunto para avançar.
           </p>
           <Link href={href("/trilhas")} onClick={onNavigate} className="pc-botao mt-3">
             Escolher um assunto <ArrowRight className="h-4 w-4" aria-hidden />

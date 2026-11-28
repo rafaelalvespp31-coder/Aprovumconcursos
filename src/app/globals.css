@@ -5546,3 +5546,10 @@ dialog[data-testid="feedback-aula"]::backdrop { background: rgb(10 10 10 / 0.5);
 .mp-aviso-tit { margin: 2px 0 0; font-size: 15.5px; font-weight: 800; line-height: 1.25; color: #fff; }
 .mp-aviso .mp-acao-sm { margin-left: 46px; }
 @media (prefers-reduced-motion: reduce) { .mp-card, .mp-trilho > span { animation: none; } .mp-det, .mp-seta { transition: none; } }
+
+.mp-barra { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 0 10px; }
+.mp-cont { font-size: 12px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: #aeb3bf; }
+.mp-limpar { display: inline-flex; align-items: center; gap: 7px; min-height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid rgb(255 255 255 / 0.2); background: rgb(255 255 255 / 0.06); color: #f1f2f6; font-size: 13px; font-weight: 700; cursor: pointer; transition: background 0.2s, border-color 0.2s, transform 0.18s, color 0.2s; }
+.mp-limpar:hover { background: rgb(255 255 255 / 0.12); }
+.mp-limpar:active { transform: scale(0.97); }
+.mp-limpar[data-confirma] { color: #fff; border-color: rgb(255 70 82 / 0.8); background: linear-gradient(180deg, rgb(255 70 82 / 0.35), rgb(212 18 30 / 0.35)); box-shadow: 0 0 18px rgb(255 37 51 / 0.35); }

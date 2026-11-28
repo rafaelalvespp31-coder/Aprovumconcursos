@@ -47,17 +47,28 @@ export function MenuInferior({ basePath = "", plano = "gratuito" }: { basePath?:
     definir(d > a.h * 0.4);
   };
   const alternar = () => setRecolhido((v) => { const n = !v; try { localStorage.setItem(CHAVE_RECOLHIDO, n ? "1" : "0"); } catch { /* ignora */ } return n; });
+  // enquanto arrasta, o Mentor acompanha o menu (mesmo deslocamento) e some aos poucos
+  useEffect(() => {
+    const raiz = document.documentElement;
+    if (deslocamento === null) { raiz.style.removeProperty("--mi-desl"); raiz.style.removeProperty("--mi-op"); delete raiz.dataset.miArrastando; return; }
+    const h = ref.current?.offsetHeight ?? 120;
+    raiz.dataset.miArrastando = "";
+    raiz.style.setProperty("--mi-desl", `${deslocamento}px`);
+    raiz.style.setProperty("--mi-op", String(Math.max(0, 1 - deslocamento / (h * 0.8))));
+  }, [deslocamento]);
   // O Mentor só se encaixa no centro do menu enquanto o menu está mesmo na tela (montado e visível); fora disso ele volta a ser a bolha solta.
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
     const raiz = document.documentElement;
-    const marcar = () => { if (el.getClientRects().length > 0) raiz.dataset.menuInferior = recolhido ? "recolhido" : ""; else delete raiz.dataset.menuInferior; };
+    const marcar = () => { if (el.getClientRects().length > 0) { raiz.dataset.menuInferior = recolhido ? "recolhido" : ""; raiz.style.setProperty("--mi-h", `${el.offsetHeight + 16}px`); } else delete raiz.dataset.menuInferior; };
     marcar();
     const ro = new ResizeObserver(marcar);
     ro.observe(el);
-    return () => { ro.disconnect(); delete raiz.dataset.menuInferior; };
+    return () => ro.disconnect();
   }, [recolhido]);
+  // ao sair da página (menu some), o Mentor volta a não existir; trocar recolhido/aberto não passa por aqui, para a transição não reiniciar
+  useEffect(() => () => { const raiz = document.documentElement; delete raiz.dataset.menuInferior; raiz.style.removeProperty("--mi-h"); }, []);
   const cur = (k: Ativo) => (ativo === k ? "page" : undefined);
   return (
     <nav ref={ref} className="hm-menu" aria-label="Menu principal" data-testid="menu-inferior" data-ativo={ativo} data-recolhido={recolhido ? "" : undefined} data-arrastando={deslocamento !== null ? "" : undefined} style={deslocamento !== null ? { transform: `translateY(${deslocamento}px)` } : undefined}>

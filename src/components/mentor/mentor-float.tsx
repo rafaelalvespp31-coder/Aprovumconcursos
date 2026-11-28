@@ -27,6 +27,7 @@ const KEY_POS = "aprovum_mentor_pos";
 const KEY_OPEN = "aprovum_mentor_aberto";
 const KEY_TAB = "aprovum_mentor_aba";
 const KEY_CONC = "aprovum_mentor_concursos_dia";
+const KEY_AVISOS_LIMPOS = "aprovum_mentor_avisos_limpos";
 const KEY_EQUIPE = "aprovum_mentor_equipe_login";
 
 type Pos = { dx: number; dy: number };
@@ -167,7 +168,10 @@ export function MentorFloat({ base = "", demos, loginId }: { base?: string; /** 
     };
   }, [isDemo]);
 
-  const avisos = data?.state === "ok" ? (data.notices?.length ?? 0) : 0;
+  // "Limpar notificações": os avisos do Raio-X limpos ficam guardados neste aparelho.
+  const [avisosLimpos, setAvisosLimpos] = useState<string[]>(() => (typeof window === "undefined" ? [] : read<string[]>(KEY_AVISOS_LIMPOS, [])));
+  const noticesVis = useMemo(() => (data?.state === "ok" ? (data.notices ?? []).filter((n) => !avisosLimpos.includes(n.prepId)) : []), [data, avisosLimpos]);
+  const avisos = noticesVis.length;
   // Concursos abertos/previstos: o Mentor avisa de novo a cada dia (some quando o aluno toca em "Ver" ou "Ok").
   const hoje = brDay().day;
   const [concVisto, setConcVisto] = useState(() => (typeof window === "undefined" ? "" : read<string>(KEY_CONC, "")));
@@ -538,7 +542,8 @@ export function MentorFloat({ base = "", demos, loginId }: { base?: string; /** 
                     key={demo ? params.get("mentor") ?? "ok" : loadId}
                     result={chaves ? { ...data.result, all: data.result.all.filter((r) => !data.visible.some((v) => v.key === r.key && !chaves.includes(v.key))) } : data.result}
                     visible={chaves ? data.visible.filter((r) => chaves.includes(r.key)) : data.visible}
-                    notices={data.notices}
+                    notices={noticesVis}
+                    onClearNotices={(ids) => { const novo = [...new Set([...avisosLimpos, ...ids])]; setAvisosLimpos(novo); save(KEY_AVISOS_LIMPOS, novo.slice(-100)); dispensarConc(); }}
                     base={base}
                     demo={Boolean(demo)}
                     compact

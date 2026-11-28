@@ -71,14 +71,23 @@
 .hm-menu-alca:active { scale: 0.96; }
 .hm-menu-alca:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 .hm-menu[data-recolhido] { transform: translateY(100%); }
-/* recolhida: aba mais alta e levantada acima da barra do sistema, para dar para agarrar e arrastar com o polegar */
-.hm-menu[data-recolhido] .hm-menu-alca { --alca-h: max(46px, calc(120 * var(--u))); bottom: calc(100% - 1px + env(safe-area-inset-bottom, 0px) + 6px); padding-top: 14px; }
+/* recolhida: aba pequena, só levantada acima da barra do sistema (iPhone) para dar para pegar com o polegar */
+.hm-menu[data-recolhido] .hm-menu-alca { --alca-h: max(26px, calc(66 * var(--u))); --alca-w: max(54px, calc(138 * var(--u))); bottom: calc(100% - 1px + env(safe-area-inset-bottom, 0px) + 2px); }
+/* recolhido, as páginas não precisam do espaço do menu: o conteúdo desce e só deixa a folga da aba */
+@media (max-width: 1023px) { html[data-menu-inferior="recolhido"] main#conteudo { padding-bottom: calc(52px + env(safe-area-inset-bottom, 0px)) !important; } }
 @media (min-width: 1024px) { .hm-menu-alca { display: none; } }
 @media (prefers-reduced-motion: reduce) { .hm-menu { transition: none; } }
 
 /* o Mentor NÃO flutua solto: só existe encaixado no centro do menu (menu visível e aberto) */
 .mentor-flut { display: none; }
-html[data-menu-inferior=""] .mentor-flut { display: block; }
+html[data-menu-inferior] .mentor-flut { display: block; }
+/* o Mentor (com o selo e o rótulo) desce e some junto com o menu, no mesmo ritmo, e acompanha o dedo ao arrastar a alça */
+@media (max-width: 1023px) {
+  html[data-menu-inferior] .mentor-flut { transform: translateY(var(--mi-desl, 0px)); opacity: var(--mi-op, 1); transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease; }
+  html[data-menu-inferior="recolhido"] .mentor-flut { transform: translateY(var(--mi-h, 140px)); opacity: 0; pointer-events: none; transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease; }
+  html[data-menu-inferior][data-mi-arrastando] .mentor-flut { transition: none; transform: translateY(var(--mi-desl, 0px)); opacity: var(--mi-op, 1); }
+}
+@media (max-width: 1023px) and (prefers-reduced-motion: reduce) { html[data-menu-inferior] .mentor-flut { transition: none; } }
 
 .hm-menu[data-arrastando] { transition: none; }
 .hm-menu[data-arrastando] .hm-menu-alca { cursor: grabbing; }
