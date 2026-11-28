@@ -200,13 +200,13 @@ html[data-menu-inferior="recolhido"] .hm-col { padding-bottom: calc(40px + env(s
 @media (prefers-reduced-motion: reduce) { .hm-sino[data-ligado] { animation: none; box-shadow: 0 0 14px 3px rgb(255 37 51 / 0.8); } }
 
 /* Esfera integrada à arte: borda diluída, vidro tingido de vermelho, luz que "cai" na palma e respiração lenta */
-.hm-esfera-video { animation: hm-respira 6s ease-in-out infinite; }
+.hm-esfera-video video { animation: hm-respira-esfera 6s ease-in-out infinite; }  /* no vídeo, não no contêiner: transform no contêiner isola o "screen" e vira um disco preto */
 .hm-esfera-video::before { content: ""; position: absolute; inset: -14%; border-radius: 50%; background: radial-gradient(circle at 50% 58%, rgb(255 45 55 / 0.14), rgb(255 30 40 / 0.04) 42%, transparent 66%); mix-blend-mode: screen; pointer-events: none; animation: hm-luz-palma 6s ease-in-out infinite; }
 .hm-esfera-video::after { content: ""; position: absolute; inset: 0; border-radius: 50%; pointer-events: none; mix-blend-mode: color; background: radial-gradient(circle, transparent 0, transparent calc(var(--u) * 140), rgb(255 30 42 / 0.3) calc(var(--u) * 190), transparent calc(var(--u) * 226)); }
 .hm-esfera-video video, .hm-esfera-fundo { z-index: 0; }
-@keyframes hm-respira { 0%, 100% { scale: 1; } 50% { scale: 1.018; } }
+@keyframes hm-respira-esfera { 0%, 100% { scale: 1; } 50% { scale: 1.018; } }
 @keyframes hm-luz-palma { 0%, 100% { opacity: 0.65; } 50% { opacity: 1; } }
-@media (prefers-reduced-motion: reduce) { .hm-esfera-video, .hm-esfera-video::before { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .hm-esfera-video video, .hm-esfera-video::before { animation: none; } }
 .hm-esfera-fundo { display: none; }
 .hm-heroi-frente { z-index: 1; }
 .hm-esfera-video video { -webkit-mask-image: radial-gradient(circle, #000 50%, rgb(0 0 0 / 0.5) 57%, transparent 64%); mask-image: radial-gradient(circle, #000 50%, rgb(0 0 0 / 0.5) 57%, transparent 64%); }
