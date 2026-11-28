@@ -18,18 +18,27 @@ varying vec2 p; uniform float uT, uV;
 void main(){
   float d = length(p), an = atan(p.y, p.x);
   float R = 1.0 + 0.004*sin(an*3.0 + uT*0.8) + uV*0.012*sin(an*7.0 - uT*9.0);
-  float inside = 1.0 - smoothstep(R-0.006, R+0.002, d);
-  float fres = pow(smoothstep(0.35, 1.0, d/R), 2.2) * inside;
-  // espessura da borda varia ao longo do círculo, como no vidro real
-  float thick = 0.011 + 0.006*(0.5+0.5*sin(an*1.0 + uT*0.35)) + 0.004*(0.5+0.5*sin(an*2.0 - uT*0.5));
-  float rim = exp(-pow((d-R+0.004)/thick, 2.0)) * (0.65 + 0.35*sin(an + uT*0.3 + 1.0) + uV*0.4);
-  float rim2 = exp(-pow((d-R*0.968)/0.006, 2.0)) * 0.30;
-  float halo = exp(-max(d-R, 0.0)*9.0) * (1.0-inside) * (0.20 + uV*0.4);
-  vec2 L = normalize(vec2(-0.5, 0.85));
-  float spec = pow(max(dot(p/max(d,1e-3), L), 0.0), 9.0) * smoothstep(0.88, 1.0, d/R) * inside;
-  vec3 base = mix(vec3(0.004, 0.0, 0.008), vec3(0.085, 0.008, 0.04), pow(d/R, 3.0)) * inside;
-  vec3 col = base + vec3(0.5, 0.1, 0.18) * fres * 0.30 + vec3(1.0, 0.9, 0.92) * (rim + rim2 + spec*0.7) + vec3(1.0, 0.1, 0.18) * halo;
-  float alpha = clamp(inside*0.95 + rim + halo, 0.0, 1.0);
+  float x = d/R;
+  // borda macia: o vidro some aos poucos em vez de cortar seco
+  float inside = 1.0 - smoothstep(0.955, 1.004, x);
+  float fres = pow(smoothstep(0.45, 1.0, x), 2.4) * inside;
+  float thick = 0.016 + 0.008*(0.5+0.5*sin(an + uT*0.35)) + 0.005*(0.5+0.5*sin(an*2.0 - uT*0.5));
+  float vari = 0.62 + 0.38*sin(an + uT*0.3 + 1.0) + uV*0.35;
+  float rim = exp(-pow((d-R+0.006)/thick, 2.0)) * vari;
+  float rimF = exp(-pow((d-R+0.012)/(thick*3.2), 2.0)) * 0.24;          // aro largo e difuso por trás do fio
+  float rim2 = exp(-pow((d-R*0.955)/0.010, 2.0)) * 0.22;
+  float bleed = exp(-pow((d-R*0.92)/0.07, 2.0)) * 0.30;                 // luz vermelha da fita vazando para o vidro
+  float halo = exp(-max(d-R, 0.0)*5.5) * (1.0-inside) * (0.30 + uV*0.45);
+  vec2 L = normalize(vec2(-0.5, 0.85)); vec2 nrm = p/max(d,1e-3);
+  float spec = pow(max(dot(nrm, L), 0.0), 8.0) * smoothstep(0.84, 1.0, x) * inside;
+  float refr = pow(max(dot(nrm, -L), 0.0), 5.0) * exp(-pow((x-0.9)/0.07, 2.0)) * 0.55;   // refração no lado oposto
+  vec3 base = mix(vec3(0.004, 0.0, 0.008), vec3(0.10, 0.008, 0.045), pow(x, 3.0)) * inside;
+  vec3 col = base + vec3(0.55, 0.10, 0.18) * fres * 0.34
+           + vec3(1.0, 0.86, 0.9) * (rim + rimF + spec*0.6) + vec3(1.0, 0.7, 0.75) * rim2
+           + vec3(1.0, 0.12, 0.2) * (bleed + halo) + vec3(1.0, 0.42, 0.4) * refr * inside;
+  // o vidro fica mais transparente nas bordas e mostra a arte por trás
+  float a0 = (0.985 - 0.55*pow(x, 6.0)) * inside;
+  float alpha = clamp(a0 + (rim + rimF)*0.6 + halo*0.8 + bleed*0.5, 0.0, 1.0);
   gl_FragColor = vec4(col, alpha);
 }`;
 
@@ -81,7 +90,7 @@ void main(){
   float pers = 1.0/(1.0 - 0.10*p.z);
   gl_Position = vec4(p.xy*pers/1.6, 0.0, 1.0);
   gl_PointSize = uPS*sz*(1.0 + 0.35*p.z);
-  vC = vec4(col, al);
+  vC = vec4(col, al*(0.62 + 0.38*smoothstep(-1.0, 0.8, p.z)));
 }`;
 const FRAG_PTS = `precision mediump float;
 varying vec4 vC;
