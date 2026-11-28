@@ -40,18 +40,15 @@
 .hm-mb-rot svg, .hm-mb-plano svg { width: calc(56 * var(--u)); height: auto; aspect-ratio: 1; stroke-width: 1.8; }
 .hm-mb-rot[aria-current="page"] { color: #ff3b46; }
 .hm-mb-rot[aria-current="page"] svg { filter: drop-shadow(0 0 calc(8 * var(--u)) rgb(255 37 45 / 0.8)); }
-.hm-mb-plano { left: 61.2%; top: 17%; width: 16.6%; height: 62%; --f: linear-gradient(135deg, #9aa0a8, #f1f3f5 30%, #c3c8ce 55%, #fafbfc 78%, #8d939b); --t: #101216; --g: 255 255 255;
-  background: var(--f); color: var(--t); text-shadow: none; font-weight: 700; overflow: hidden; isolation: isolate;
-  clip-path: polygon(calc(14 * var(--u)) 0, calc(100% - 14 * var(--u)) 0, 100% calc(14 * var(--u)), 100% calc(100% - 14 * var(--u)), calc(100% - 14 * var(--u)) 100%, calc(14 * var(--u)) 100%, 0 calc(100% - 14 * var(--u)), 0 calc(14 * var(--u)));
-  box-shadow: inset 0 0 0 calc(2 * var(--u)) rgb(255 255 255 / 0.5); }
-.hm-mb-plano[data-plano="pago"] { --f: linear-gradient(135deg, #7d0912, #ff3b46 35%, #ff7a72 55%, #d3121e 80%, #6e0a11); --t: #fff; }
-.hm-mb-plano[data-plano="vitalicio"] { --f: linear-gradient(135deg, #7a5200 0%, #d9a31a 14%, #fff1a8 30%, #f4c430 46%, #b07a00 60%, #ffe27a 78%, #fff6c8 88%, #8a5d00 100%); --t: #2a1a00; }
-.hm-mb-plano::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(105deg, transparent 38%, rgb(255 255 255 / 0.85) 50%, transparent 62%); transform: translateX(-120%); animation: mi-brilho 3.6s ease-in-out infinite; mix-blend-mode: soft-light; }
-.hm-mb-plano[data-plano="vitalicio"]::before { mix-blend-mode: normal; opacity: 0.75; }
-.hm-mb-plano[data-plano="vitalicio"] { filter: drop-shadow(0 0 calc(10 * var(--u)) rgb(255 200 60 / 0.65)); }
-.hm-mb-plano[aria-current="page"] { box-shadow: inset 0 0 0 calc(3 * var(--u)) #fff; }
-.hm-mb-plano:active { background: var(--f); transform: scale(0.96); }
-@media (hover: hover) { .hm-mb-plano:hover { background: var(--f); filter: brightness(1.08); } }
-@keyframes mi-brilho { 0%, 55% { transform: translateX(-120%); } 100% { transform: translateX(120%); } }
-@media (prefers-reduced-motion: reduce) { .hm-mb-plano::before { animation: none; opacity: 0; } }
+.hm-mb-plano { left: 60.5%; top: 18%; width: 17%; height: 60%; --g: linear-gradient(100deg, #8a5d00 0%, #d9a31a 18%, #fff1a8 34%, #f4c430 50%, #b07a00 64%, #ffe27a 80%, #8a5d00 100%); }
+.hm-mb-plano[data-plano="pago"] { --g: linear-gradient(100deg, #8a0d17 0%, #ff3b46 30%, #ff9a90 48%, #e0202c 66%, #8a0d17 100%); }
+.hm-mb-plano[data-plano="gratuito"] { --g: linear-gradient(100deg, #9aa0a8 0%, #f4f6f8 35%, #c3c8ce 55%, #ffffff 78%, #9aa0a8 100%); }
+/* mesmo desenho dos outros botões; só o ícone (preenchido) e o rótulo ganham a cor do plano, com brilho de barra de ouro */
+.hm-mb-plano span { background: var(--g); background-size: 220% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; text-shadow: none; font-weight: 600; animation: mi-brilho 3.6s ease-in-out infinite; }
+.hm-mb-plano svg { filter: drop-shadow(0 0 calc(6 * var(--u)) rgb(255 200 60 / 0.55)); }
+.hm-mb-plano[data-plano="pago"] svg { filter: drop-shadow(0 0 calc(6 * var(--u)) rgb(255 50 60 / 0.6)); }
+.hm-mb-plano[data-plano="gratuito"] svg { filter: none; }
+.hm-mb-plano[aria-current="page"] svg { filter: drop-shadow(0 0 calc(10 * var(--u)) rgb(255 255 255 / 0.55)); }
+@keyframes mi-brilho { 0%, 40% { background-position: 100% 0; } 100% { background-position: 0 0; } }
+@media (prefers-reduced-motion: reduce) { .hm-mb-plano span { animation: none; } }
 @keyframes mi-pulso-a { 0%, 100% { box-shadow: 0 0 calc(10 * var(--u)) rgb(255 37 45 / 0.25); } 50% { box-shadow: 0 0 calc(26 * var(--u)) rgb(255 37 45 / 0.7); } }

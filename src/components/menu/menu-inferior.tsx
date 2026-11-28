@@ -24,6 +24,9 @@ export function MenuInferior({ basePath = "", plano = "gratuito" }: { basePath?:
     <nav className="hm-menu" aria-label="Menu principal" data-testid="menu-inferior" data-ativo={ativo}>
       {/* recorte do menu: cantos chanfrados como os cards e uma "ponte" elevada no centro, onde fica o Mentor */}
       <svg width="0" height="0" className="hm-menu-defs" aria-hidden focusable="false">
+        <linearGradient id="mi-g-vitalicio" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#8a5d00" /><stop offset="0.22" stopColor="#e0aa1c" /><stop offset="0.4" stopColor="#fff1a8" /><stop offset="0.58" stopColor="#f4c430" /><stop offset="0.8" stopColor="#b07a00" /><stop offset="1" stopColor="#ffe27a" /></linearGradient>
+        <linearGradient id="mi-g-pago" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#8a0d17" /><stop offset="0.4" stopColor="#ff3b46" /><stop offset="0.6" stopColor="#ff9a90" /><stop offset="1" stopColor="#d3121e" /></linearGradient>
+        <linearGradient id="mi-g-gratuito" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#9aa0a8" /><stop offset="0.4" stopColor="#f4f6f8" /><stop offset="0.7" stopColor="#c3c8ce" /><stop offset="1" stopColor="#ffffff" /></linearGradient>
         <clipPath id="hm-menu-recorte" clipPathUnits="objectBoundingBox">
           <path transform="scale(0.0010627 0.0038760)" d={FORMA} />
         </clipPath>
@@ -44,7 +47,7 @@ export function MenuInferior({ basePath = "", plano = "gratuito" }: { basePath?:
       </Link>
       <Link href={`${basePath}/mentor`} className="hm-mb hm-mb-3" aria-label="Mentor" />
       <Link href={`${basePath}/plano`} className="hm-mb hm-mb-4 hm-mb-plano" data-plano={plano} aria-label={`Meu Plano, ${NOME_PLANO[plano]}`} aria-current={cur("plano")}>
-        <Crown aria-hidden /><span>Meu Plano</span>
+        <Crown aria-hidden stroke={`url(#mi-g-${plano})`} fill={`url(#mi-g-${plano})`} /><span>Meu Plano</span>
       </Link>
       <Link href={`${basePath}/perfil`} className="hm-mb hm-mb-5" aria-label="Configurações" aria-current={cur("config")} />
     </nav>
