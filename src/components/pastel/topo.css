@@ -96,3 +96,11 @@
 @media (min-width: 1024px) { .ph-h { font-size: 42px; } }
 .ph-tit::after { width: 44px; transform: skewX(-24deg); }
 .ph-tit:not(:has(.ph-h))::after { display: none; }
+
+/* Logo responsiva: largura proporcional à tela (altura segue a proporção), nunca corta nem estica */
+.ph-logo, .ph[data-rolou] .ph-logo { height: auto; width: clamp(122px, 41vw, 190px); max-width: 46vw; transform-origin: right center; }
+.ph-logo img { width: 100%; height: auto; aspect-ratio: 523 / 107; object-fit: contain; }
+.ph[data-rolou] .ph-logo { transform: scale(0.88); }
+@media (min-width: 768px) { .ph-logo, .ph[data-rolou] .ph-logo { width: 210px; max-width: 24vw; } }
+@media (min-width: 1024px) { .ph-logo, .ph[data-rolou] .ph-logo { width: 250px; max-width: 22vw; } }
+@media (hover: hover) { .ph-logo:hover { transform: scale(1.04); } .ph[data-rolou] .ph-logo:hover { transform: scale(0.92); } }

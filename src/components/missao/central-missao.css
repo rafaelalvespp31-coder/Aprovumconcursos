@@ -33,8 +33,8 @@
 .hm[data-fase="respondendo"] .hm-olho, .hm[data-fase="escutando"] .hm-olho { animation-duration: 1.1s; }
 /* esfera: a animação enviada (vídeo em laço), recolorida em vermelho. Centro (527,546) na arte; o vídeo é 670u de lado para a casca ter ~380u. */
 .hm-esfera-video { position: absolute; z-index: auto; left: calc(527 * var(--u) - 335 * var(--u)); top: calc(546 * var(--u) - 335 * var(--u)); width: calc(670 * var(--u)); height: calc(670 * var(--u)); pointer-events: none; --voz: 0; }
-.hm-esfera-fundo { position: absolute; inset: 0; background: radial-gradient(circle, rgb(6 0 3 / 0.98) 0, rgb(6 0 3 / 0.97) calc(var(--u) * 150), rgb(6 0 3 / 0.7) calc(var(--u) * 186), transparent calc(var(--u) * 204)); }
-.hm-esfera-video video { position: absolute; inset: 0; width: 100%; height: 100%; display: block; object-fit: cover; mix-blend-mode: screen; filter: brightness(calc(1 + var(--voz) * 0.35)) saturate(calc(1 + var(--voz) * 0.25)); }
+.hm-esfera-fundo { position: absolute; inset: 0; background: radial-gradient(circle, rgb(6 0 3 / 0.95) 0, rgb(6 0 3 / 0.93) calc(var(--u) * 138), rgb(6 0 3 / 0.5) calc(var(--u) * 172), rgb(6 0 3 / 0.16) calc(var(--u) * 194), transparent calc(var(--u) * 216)); }
+.hm-esfera-video video { position: absolute; inset: 0; width: 100%; height: 100%; display: block; object-fit: cover; mix-blend-mode: screen; filter: contrast(0.94) brightness(calc(0.9 + var(--voz) * 0.35)) saturate(calc(1.1 + var(--voz) * 0.25)); -webkit-mask-image: radial-gradient(circle, #000 54%, rgb(0 0 0 / 0.55) 62%, transparent 70%); mask-image: radial-gradient(circle, #000 54%, rgb(0 0 0 / 0.55) 62%, transparent 70%); }
 @keyframes hm-pulso { 0%, 100% { opacity: 0.5; transform: scale(0.93); } 50% { opacity: 1; transform: scale(1.07); } }
 @keyframes hm-orbita { to { rotate: 360deg; } }
 .hm-brasas { position: absolute; inset: 0; z-index: 1; overflow: hidden; pointer-events: none; }
@@ -198,3 +198,12 @@ html[data-menu-inferior="recolhido"] .hm-col { padding-bottom: calc(40px + env(s
   50% { box-shadow: 0 0 0 7px rgb(255 37 51 / 0), 0 0 16px 4px rgb(255 60 72 / 0.95), 0 0 34px 8px rgb(255 37 51 / 0.55); }
 }
 @media (prefers-reduced-motion: reduce) { .hm-sino[data-ligado] { animation: none; box-shadow: 0 0 14px 3px rgb(255 37 51 / 0.8); } }
+
+/* Esfera integrada à arte: borda diluída, vidro tingido de vermelho, luz que "cai" na palma e respiração lenta */
+.hm-esfera-video { animation: hm-respira 6s ease-in-out infinite; }
+.hm-esfera-video::before { content: ""; position: absolute; inset: -14%; border-radius: 50%; background: radial-gradient(circle at 50% 58%, rgb(255 45 55 / 0.3), rgb(255 30 40 / 0.1) 42%, transparent 66%); mix-blend-mode: screen; pointer-events: none; animation: hm-luz-palma 6s ease-in-out infinite; }
+.hm-esfera-video::after { content: ""; position: absolute; inset: 0; border-radius: 50%; pointer-events: none; mix-blend-mode: color; background: radial-gradient(circle, transparent 0, rgb(255 30 42 / 0.28) calc(var(--u) * 150), rgb(255 30 42 / 0.4) calc(var(--u) * 196), transparent calc(var(--u) * 232)); }
+.hm-esfera-video video, .hm-esfera-fundo { z-index: 0; }
+@keyframes hm-respira { 0%, 100% { scale: 1; } 50% { scale: 1.018; } }
+@keyframes hm-luz-palma { 0%, 100% { opacity: 0.65; } 50% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .hm-esfera-video, .hm-esfera-video::before { animation: none; } }
