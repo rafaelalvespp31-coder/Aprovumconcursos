@@ -10,12 +10,11 @@ export function IniciarDiagnostico({ rotulo, tipo = "diagnostico" }: { rotulo: s
   const [pend, start] = useTransition();
   const [erro, setErro] = useState<string | null>(null);
   return (
-    <div className="mt-3">
-      <button type="button" disabled={pend} onClick={() => start(async () => { setErro(null); const r = await criarDiagnosticoAction(tipo); if (!r.ok) return setErro(r.error); router.push(`/questoes/cadernos/${r.id}`); })}
-        className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#E10600] px-4 text-[14.5px] font-extrabold text-white active:scale-95 disabled:opacity-60">
+    <div style={{ marginTop: 12 }}>
+      <button type="button" disabled={pend} onClick={() => start(async () => { setErro(null); const r = await criarDiagnosticoAction(tipo); if (!r.ok) return setErro(r.error); router.push(`/questoes/cadernos/${r.id}`); })} className="ip-btn ip-bloco">
         {pend ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <Stethoscope className="h-4 w-4" aria-hidden />} {rotulo}
       </button>
-      {erro && <p role="alert" className="mt-2 text-[12.5px] font-semibold text-[#C40500]">{erro}</p>}
+      {erro && <p role="alert" className="ip-erro">{erro}</p>}
     </div>
   );
 }

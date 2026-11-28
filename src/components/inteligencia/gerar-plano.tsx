@@ -19,12 +19,12 @@ export function GerarPlano({ rotulo = "Gerar meu cronograma" }: { rotulo?: strin
     router.refresh();
   });
   return (
-    <div className="flex flex-col gap-2">
-      <button type="button" onClick={gerar} disabled={pend} data-testid="gerar-plano" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[#E10600] px-5 text-[15px] font-extrabold text-white active:scale-[0.98] disabled:opacity-60">
+    <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+      <button type="button" onClick={gerar} disabled={pend} data-testid="gerar-plano" className="ip-btn ip-bloco">
         {pend ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <Sparkles className="h-4 w-4" aria-hidden />} {pend ? "Montando seu cronograma…" : rotulo}
       </button>
-      {erro && <p role="alert" className="text-[13px] font-semibold text-[#C40500]">{erro}</p>}
-      {avisos.length > 0 && <ul className="list-disc space-y-1 pl-5 text-[12.5px] text-[#52525B]">{avisos.map((a) => <li key={a}>{a}</li>)}</ul>}
+      {erro && <p role="alert" className="ip-erro">{erro}</p>}
+      {avisos.length > 0 && <ul className="ip-mini" style={{ paddingLeft: 18 }}>{avisos.map((a) => <li key={a}>{a}</li>)}</ul>}
     </div>
   );
 }

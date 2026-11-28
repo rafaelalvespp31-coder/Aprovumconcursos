@@ -84,6 +84,8 @@ export function MenuInferior({ basePath = "", plano = "gratuito" }: { basePath?:
           <path transform="scale(0.0010627 0.0038760)" d={FORMA} />
         </clipPath>
       </svg>
+      {/* prolonga a arte até o limite de baixo da tela (área da barra do sistema), espelhando a base da arte */}
+      <span className="hm-menu-base" style={{ backgroundImage: `url(${arte})` }} aria-hidden />
       <div className="hm-menu-forma">
         {/* eslint-disable-next-line @next/next/no-img-element -- menu inferior (arte enviada), os links ficam por cima de cada botão */}
         <img className="hm-menu-arte" src={arte} alt="" width={1290} height={354} decoding="async" />

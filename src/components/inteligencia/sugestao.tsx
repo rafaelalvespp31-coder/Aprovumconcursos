@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Check, Loader2, Wand2, X } from "lucide-react";
 import type { Sugestao } from "@/domain/inteligencia/adaptacao";
 import { decidirSugestaoAction } from "@/app/(app)/meu-plano-de-estudo/actions";
+import { brilho } from "./nav";
 
 /** O plano nunca muda em silêncio: mostra o que muda, por quê e o benefício esperado, e o aluno aceita ou rejeita. */
 export function SugestaoCard({ s }: { s: Sugestao }) {
@@ -18,19 +19,19 @@ export function SugestaoCard({ s }: { s: Sugestao }) {
     router.refresh();
   });
   return (
-    <section className="rounded-2xl border border-[#E10600]/40 bg-[#FFF7F6] p-4" data-testid="sugestao" aria-label={`Ajuste sugerido: ${s.titulo}`}>
-      <p className="flex items-center gap-1.5 text-[11.5px] font-extrabold uppercase tracking-wide text-[#C40500]"><Wand2 className="h-3.5 w-3.5" aria-hidden /> Ajuste sugerido</p>
-      <h2 className="mt-1 text-[15.5px] font-extrabold leading-snug">{s.titulo}</h2>
-      <dl className="mt-2 space-y-2 text-[13px] leading-snug text-[#3F3F46]">
-        <div><dt className="font-extrabold text-black">O que muda</dt><dd><ul className="list-disc pl-5">{s.oQueMudou.map((x) => <li key={x}>{x}</li>)}</ul></dd></div>
-        <div><dt className="font-extrabold text-black">Por que</dt><dd>{s.porQue}</dd></div>
-        <div><dt className="font-extrabold text-black">Benefício esperado</dt><dd>{s.beneficio}</dd></div>
+    <section className="ip-card ip-sug" data-testid="sugestao" aria-label={`Ajuste sugerido: ${s.titulo}`} onPointerMove={brilho}>
+      <p className="k"><Wand2 className="h-3.5 w-3.5" aria-hidden /> Ajuste sugerido</p>
+      <h2 className="ip-tit">{s.titulo}</h2>
+      <dl>
+        <div><dt>O que muda</dt><dd><ul>{s.oQueMudou.map((x) => <li key={x}>{x}</li>)}</ul></dd></div>
+        <div><dt>Por que</dt><dd>{s.porQue}</dd></div>
+        <div><dt>Benefício esperado</dt><dd>{s.beneficio}</dd></div>
       </dl>
-      <div className="mt-3 flex gap-2">
-        <button type="button" disabled={pend} onClick={() => decidir(true)} className="inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#E10600] px-4 text-[14px] font-extrabold text-white active:scale-95 disabled:opacity-60">{pend ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <Check className="h-4 w-4" aria-hidden />} Aplicar ajuste</button>
-        <button type="button" disabled={pend} onClick={() => decidir(false)} className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-[#D4D4D8] bg-white px-4 text-[14px] font-bold active:scale-95 disabled:opacity-60"><X className="h-4 w-4" aria-hidden /> Manter como está</button>
+      <div className="ip-acoes">
+        <button type="button" disabled={pend} onClick={() => decidir(true)} className="ip-btn" style={{ flex: 1 }}>{pend ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <Check className="h-4 w-4" aria-hidden />} Aplicar ajuste</button>
+        <button type="button" disabled={pend} onClick={() => decidir(false)} className="ip-btn-g"><X className="h-4 w-4" aria-hidden /> Manter como está</button>
       </div>
-      {erro && <p role="alert" className="mt-2 text-[12.5px] font-semibold text-[#C40500]">{erro}</p>}
+      {erro && <p role="alert" className="ip-erro">{erro}</p>}
     </section>
   );
 }

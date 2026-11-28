@@ -1,3 +1,4 @@
+import "@/components/inteligencia/plano.css";
 import { NavInteligencia } from "@/components/inteligencia/nav";
 import { FormDisponibilidade } from "@/components/inteligencia/form-disponibilidade";
 import { CartaoAtividade } from "@/components/inteligencia/cartao-atividade";
@@ -16,9 +17,9 @@ const lista: Atividade[] = [
 /** Galeria (dados de exemplo): telas do módulo Meu plano de estudos para revisão visual. */
 export default function Page() {
   return (
-    <div className="mx-auto max-w-xl space-y-6 p-4">
-      <NavInteligencia ativa="dia" />
-      <ul className="flex flex-col gap-3">{lista.map((a) => <CartaoAtividade key={a.id} a={a} />)}</ul>
+    <div className="ip">
+      <NavInteligencia />
+      <div className="ip-pagina"><ul className="ip-tl">{lista.map((a, i) => <CartaoAtividade key={a.id} a={a} aberta={i === 0} indice={i} />)}</ul></div>
       <GerarPlano />
       <FormDisponibilidade inicial={{ windows: [{ weekday: 1, start: "19:00", end: "22:00" }, { weekday: 2, start: "19:00", end: "21:00" }, { weekday: 4, start: "18:00", end: "22:00" }, { weekday: 6, start: "08:00", end: "12:00" }], blockMin: 50, breakMin: 10 }} />
     </div>

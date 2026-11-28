@@ -5,6 +5,7 @@
 /* menu inferior: a arte enviada, opaca, recortada em formato próprio (chanfros dos cards + ponte central) com contorno neon vermelho */
 .hm-menu { position: fixed; z-index: 20; left: 50%; bottom: 0; width: var(--w); translate: -50% 0; height: calc(var(--nav-h) + env(safe-area-inset-bottom)); background: linear-gradient(180deg, transparent calc(100% - env(safe-area-inset-bottom) - 2px), #000 calc(100% - env(safe-area-inset-bottom))); animation: mi-sobe 0.7s cubic-bezier(0.22, 1, 0.36, 1) backwards; transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1); }
 .hm-menu-defs { position: absolute; width: 0; height: 0; }
+.hm-menu-base { position: absolute; left: 0; right: 0; top: calc(var(--nav-h) - 3px); bottom: 0; background-size: 100% var(--nav-h); background-position: 50% 100%; background-repeat: no-repeat; transform: scaleY(-1); pointer-events: none; box-shadow: inset 1px 0 0 rgb(255 36 51 / 0.85), inset -1px 0 0 rgb(255 36 51 / 0.85); }
 .hm-menu-forma { position: absolute; left: 0; top: 0; width: 100%; height: var(--nav-h); clip-path: url(#hm-menu-recorte); background: #000; }
 .hm-menu-arte { position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: block; object-fit: cover; object-position: 50% 100%; pointer-events: none; user-select: none; }
 .hm-menu-borda { position: absolute; left: 0; top: 0; width: 100%; height: var(--nav-h); overflow: visible; pointer-events: none; }
@@ -71,8 +72,8 @@
 .hm-menu-alca:active { scale: 0.96; }
 .hm-menu-alca:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 .hm-menu[data-recolhido] { transform: translateY(100%); }
-/* recolhida: aba pequena, só levantada acima da barra do sistema (iPhone) para dar para pegar com o polegar */
-.hm-menu[data-recolhido] .hm-menu-alca { --alca-h: max(26px, calc(66 * var(--u))); --alca-w: max(54px, calc(138 * var(--u))); bottom: calc(100% - 1px + env(safe-area-inset-bottom, 0px) + 2px); }
+/* recolhida: a aba fica encaixada no limite de baixo da tela e se prolonga pela área da barra do sistema (iPhone) */
+.hm-menu[data-recolhido] .hm-menu-alca { --alca-h: max(26px, calc(66 * var(--u))); --alca-w: max(54px, calc(138 * var(--u))); padding-bottom: env(safe-area-inset-bottom, 0px); }
 /* recolhido, as páginas não precisam do espaço do menu: o conteúdo desce e só deixa a folga da aba */
 @media (max-width: 1023px) { html[data-menu-inferior="recolhido"] main#conteudo { padding-bottom: calc(52px + env(safe-area-inset-bottom, 0px)) !important; } }
 @media (min-width: 1024px) { .hm-menu-alca { display: none; } }
