@@ -30,7 +30,7 @@
   /* o Mentor usa a letra A da arte original do menu: a bolha fica transparente por cima dela (toque, selo e mini card) */
   html[data-menu-inferior] .mentor-flut .mentor-bolha { width: 100%; height: 100%; background: transparent; box-shadow: none; animation: mi-pulso-a 3s ease-in-out infinite; }
   html[data-menu-inferior] .mentor-flut .mentor-bolha > :not(.mentor-badge):not(.mentor-minicard):not(.mentor-bolha-carregando) { opacity: 0; }
-  html[data-menu-inferior] .mentor-flut .mentor-aviso, html[data-menu-inferior] .mentor-flut.is-esquerda .mentor-aviso { right: auto; left: 50%; top: auto; bottom: calc(100% + 16px + max(30px, calc(60 * var(--u)))); translate: -50% 0; max-width: min(280px, calc(100vw - 32px)); }
+  html[data-menu-inferior] .mentor-flut .mentor-aviso, html[data-menu-inferior] .mentor-flut.is-esquerda .mentor-aviso { right: auto; left: 50%; top: auto; bottom: calc(100% + 16px + var(--alca-h)); translate: -50% 0; max-width: min(280px, calc(100vw - 32px)); }
   /* rótulo "Mentor": igual aos outros do menu (mesmo tipo, peso e linha de base), sem plaquinha */
   html[data-menu-inferior] .mentor-flut .mentor-minicard, html[data-menu-inferior] .mentor-flut.is-esquerda .mentor-minicard { right: auto; left: 50%; top: calc(121.5 * var(--u)); bottom: auto; translate: -50% -50%; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; color: #f2f2f4; text-transform: none; font: 700 max(8.5px, calc(17 * var(--u)))/1 Roboto, system-ui, sans-serif; letter-spacing: -0.012em; text-shadow: 0 1px 3px rgb(0 0 0 / 0.8); }
 }
@@ -58,11 +58,14 @@
 
 
 /* Menu recolhível (celular): a alça fica sempre à vista; recolhido, só ela aparece na borda de baixo */
-.hm-menu-alca { --ch: 11px; position: absolute; z-index: 3; left: 50%; translate: -50% 0; bottom: calc(100% - 1px); display: inline-flex; align-items: center; justify-content: center; gap: 5px; min-height: max(34px, calc(74 * var(--u))); min-width: 112px; padding: 2px 16px 0; border: 0; color: #f2f2f4; font: 700 12.5px/1 Roboto, system-ui, sans-serif; letter-spacing: -0.012em; text-shadow: 0 1px 3px rgb(0 0 0 / 0.8); -webkit-tap-highlight-color: transparent; cursor: pointer;
-  /* mesmo recorte chanfrado do menu e contorno neon vermelho; encosta no menu como uma extensão da ponte central */
-  background: linear-gradient(135deg, #ff3b46 0, #8a0d17 28%, #ff2433 55%, #8a0d17 78%, #ff3b46 100%); clip-path: polygon(var(--ch) 0, calc(100% - var(--ch)) 0, 100% var(--ch), 100% 100%, 0 100%, 0 var(--ch)); }
-.hm-menu-alca::before { content: ""; position: absolute; z-index: -1; inset: 2px 2px 0; clip-path: polygon(calc(var(--ch) - 1px) 0, calc(100% - var(--ch) + 1px) 0, 100% calc(var(--ch) - 1px), 100% 100%, 0 100%, 0 calc(var(--ch) - 1px)); background: radial-gradient(90% 120% at 50% 130%, rgb(255 37 51 / 0.55), transparent 70%), linear-gradient(180deg, #1b0c0e, #060304); }
-.hm-menu-alca svg { width: 16px; height: 16px; stroke-width: 3; color: #ff2433; filter: drop-shadow(0 0 4px rgb(255 37 51 / 0.8)); }
+/* Alça: aba trapezoidal sobre a ponte central do menu, com a mesma largura dela, mesmo neon e mesmo fundo escuro. Só o ícone; o texto fica para leitores de tela. */
+.hm-menu { --alca-h: max(24px, calc(56 * var(--u))); --alca-w: max(58px, calc(153 * var(--u))); }
+.hm-menu-alca { --ch: 9px; position: absolute; z-index: 3; left: 50%; translate: -50% 0; bottom: calc(100% - 1px); box-sizing: content-box; display: grid; place-items: center; width: var(--alca-w); height: var(--alca-h); padding: 8px 8px 0; border: 0; background: none; color: #ff2433; -webkit-tap-highlight-color: transparent; cursor: pointer; }
+.hm-menu-alca::before, .hm-menu-alca::after { content: ""; position: absolute; clip-path: polygon(var(--ch) 0, calc(100% - var(--ch)) 0, 100% 100%, 0 100%); }
+.hm-menu-alca::before { inset: 8px 8px 0; background: linear-gradient(180deg, #ff3b46, #c4121d 60%, #ff2433); filter: drop-shadow(0 0 6px rgb(255 31 45 / 0.7)); }
+.hm-menu-alca::after { inset: 10px 10px 0; --ch: 8px; background: radial-gradient(90% 130% at 50% 140%, rgb(255 37 51 / 0.5), transparent 70%), linear-gradient(180deg, #1c0d10, #070304); }
+.hm-menu-alca svg { position: relative; z-index: 1; width: 15px; height: 15px; stroke-width: 3.2; filter: drop-shadow(0 0 4px rgb(255 37 51 / 0.9)); }
+.hm-menu-alca span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .hm-menu-alca:active { scale: 0.96; }
 .hm-menu-alca:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 .hm-menu[data-recolhido] { transform: translateY(100%); }
