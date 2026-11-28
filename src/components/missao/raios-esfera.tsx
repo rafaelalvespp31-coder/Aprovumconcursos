@@ -51,12 +51,12 @@ function novoRaio(tipo: Raio["tipo"], agora: number, energia: number): Raio {
   }
   if (tipo === "radial") {
     const ang = rnd(0, Math.PI * 2), a = noAro(ang, R * 0.92), b = noAro(ang + rnd(-0.35, 0.35), RI * 1.06);
-    const pts = torto(a, b, 0.045, 4).map(fora);
+    const pts = torto(a, b, 0.06, 6).map(fora);
     const forks: Pt[][] = [];
-    const nf = Math.random() < 0.6 ? 2 : 1;
+    const nf = 2 + Math.floor(Math.random() * 3);
     for (let k = 0; k < nf; k++) {
       const p = pts[Math.floor(rnd(pts.length * 0.3, pts.length * 0.8))]!, d = Math.atan2(p.y, p.x) + rnd(-0.9, 0.9);
-      forks.push(torto(p, { x: p.x + Math.cos(d) * rnd(0.05, 0.12), y: p.y + Math.sin(d) * rnd(0.05, 0.12) }, 0.03, 3).map(fora));
+      forks.push(torto(p, { x: p.x + Math.cos(d) * rnd(0.05, 0.12), y: p.y + Math.sin(d) * rnd(0.05, 0.12) }, 0.035, 5).map(fora));
     }
     return { pts, forks, nasc: agora, vida: rnd(440, 720), forca, tipo };
   }
@@ -68,11 +68,7 @@ function novoRaio(tipo: Raio["tipo"], agora: number, energia: number): Raio {
 function curva(c: CanvasRenderingContext2D, pts: Pt[], cx: number, cy: number, S: number) {
   const X = (p: Pt) => cx + p.x * S, Y = (p: Pt) => cy + p.y * S;
   c.moveTo(X(pts[0]!), Y(pts[0]!));
-  for (let i = 1; i < pts.length - 1; i++) {
-    const p = pts[i]!, q = pts[i + 1]!;
-    c.quadraticCurveTo(X(p), Y(p), (X(p) + X(q)) / 2, (Y(p) + Y(q)) / 2);
-  }
-  const u = pts[pts.length - 1]!; c.lineTo(X(u), Y(u));
+  for (let i = 1; i < pts.length; i++) c.lineTo(X(pts[i]!), Y(pts[i]!));
 }
 
 /** Traço suavizado e afilado: três trechos, cada um mais fino que o anterior (a ponta do raio some em fio). */
@@ -85,7 +81,7 @@ function traco(c: CanvasRenderingContext2D, pts: Pt[], cx: number, cy: number, S
     const sub = pts.slice(i0, i1 + 1);
     if (sub.length < 3) continue;
     c.beginPath(); curva(c, sub, cx, cy, S);
-    c.lineWidth = largura * (1 - 0.32 * k); c.stroke();
+    c.lineWidth = largura * (1 - 0.3 * k); c.lineJoin = "miter"; c.miterLimit = 2; c.stroke();
   }
 }
 
@@ -125,7 +121,7 @@ export function RaiosEsfera({ fonte, fase }: { fonte: RefObject<(() => Bands) | 
       ctx.clearRect(0, 0, w, w);
       ctx.save(); ctx.beginPath(); ctx.arc(w / 2, w / 2, (w / 2) * R * 0.97, 0, Math.PI * 2); ctx.arc(w / 2, w / 2, (w / 2) * RI, 0, Math.PI * 2, true); ctx.clip("evenodd");
       ctx.globalCompositeOperation = "lighter";
-      ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.shadowColor = "rgb(255 0 50)"; ctx.shadowBlur = 5;
+      ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.shadowColor = "rgb(255 0 50)"; ctx.shadowBlur = 3;
       const cx = w / 2, cy = w / 2, S = w / 2;
       // filamentos de plasma por dentro: finos, o centro até a parede, tremulando
       for (const fl of filamentos) {
@@ -166,10 +162,10 @@ export function RaiosEsfera({ fonte, fase }: { fonte: RefObject<(() => Bands) | 
         const todos = [r.pts, ...r.forks];
         for (let k = 0; k < todos.length; k++) {
           const ramo = k === 0 ? 1 : 0.6;
-          traco(ctx, todos[k]!, cx, cy, S, 4.5 * ramo, "rgb(255 0 40)", a * 0.12);
-          traco(ctx, todos[k]!, cx, cy, S, 1.6 * ramo, "rgb(255 20 60)", a * 0.38);
-          traco(ctx, todos[k]!, cx, cy, S, 0.7 * ramo, "rgb(255 120 135)", a * 0.5);
-          traco(ctx, todos[k]!, cx, cy, S, 0.35 * ramo, "rgb(255 244 244)", Math.min(1, a * 0.6));
+          traco(ctx, todos[k]!, cx, cy, S, 3 * ramo, "rgb(255 0 40)", a * 0.1);
+          traco(ctx, todos[k]!, cx, cy, S, 1.1 * ramo, "rgb(255 30 65)", a * 0.4);
+          traco(ctx, todos[k]!, cx, cy, S, 0.5 * ramo, "rgb(255 150 165)", a * 0.65);
+          traco(ctx, todos[k]!, cx, cy, S, 0.25 * ramo, "rgb(255 250 250)", Math.min(1, a * 0.95));
         }
       }
       ctx.restore();
