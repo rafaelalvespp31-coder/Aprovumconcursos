@@ -218,3 +218,7 @@ html[data-menu-inferior="recolhido"] .hm-col { padding-bottom: calc(40px + env(s
 .hm-esfera-video::after { mix-blend-mode: multiply; background: radial-gradient(circle, #ff2a40 0, #ff2a40 60%, #ff3a4c 100%); inset: 0; z-index: 2; border-radius: 50%; }
 .hm-esfera-video::before { z-index: 1; mix-blend-mode: screen; }
 .hm-esfera-video::after { -webkit-mask-image: radial-gradient(circle, #000 50%, rgb(0 0 0 / 0.5) 57%, transparent 64%); mask-image: radial-gradient(circle, #000 50%, rgb(0 0 0 / 0.5) 57%, transparent 64%); }
+/* vermelhos variados em gradiente neon (carmim, vermelho vivo, rosa-fogo, laranja-brasa), girando devagar */
+.hm-esfera-video::after { background: conic-gradient(from 0deg, #ff1f3d, #ff4d63, #d4002a, #ff2e57, #ff5b3a, #e60a2f, #ff3a6a, #ff1f3d); animation: hm-neon-giro 14s linear infinite; }
+@keyframes hm-neon-giro { to { rotate: 360deg; } }
+@media (prefers-reduced-motion: reduce) { .hm-esfera-video::after { animation: none; } }
