@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type PointerEvent as PE } from "react";
 import { usePathname } from "next/navigation";
 import { ChevronDown, ChevronUp, CircleUserRound, Crown } from "lucide-react";
 import "./menu-inferior.css";
@@ -26,6 +26,26 @@ export function MenuInferior({ basePath = "", plano = "gratuito" }: { basePath?:
   // a escolha do aluno (menu recolhido) fica guardada neste aparelho; se o armazenamento falhar, vale só nesta sessão
   // eslint-disable-next-line react-hooks/set-state-in-effect -- lê o armazenamento do aparelho depois da hidratação (não existe no servidor)
   useEffect(() => { try { setRecolhido(localStorage.getItem(CHAVE_RECOLHIDO) === "1"); } catch { /* sem armazenamento */ } }, []);
+  // arrastar a alça: o menu acompanha o dedo e, ao soltar, recolhe ou abre; um toque simples (sem arrastar) alterna
+  const arr = useRef<{ y0: number; moved: boolean; h: number } | null>(null);
+  const [deslocamento, setDeslocamento] = useState<number | null>(null);
+  const definir = (v: boolean) => { setRecolhido(v); try { localStorage.setItem(CHAVE_RECOLHIDO, v ? "1" : "0"); } catch { /* ignora */ } };
+  const aoPressionar = (e: PE<HTMLButtonElement>) => { e.currentTarget.setPointerCapture(e.pointerId); arr.current = { y0: e.clientY, moved: false, h: ref.current?.offsetHeight ?? 120 }; };
+  const aoMover = (e: PE<HTMLButtonElement>) => {
+    const a = arr.current; if (!a) return;
+    const dy = e.clientY - a.y0;
+    if (!a.moved && Math.abs(dy) < 6) return;
+    a.moved = true;
+    setDeslocamento(Math.min(a.h, Math.max(0, (recolhido ? a.h : 0) + dy)));
+  };
+  const aoSoltar = (e: PE<HTMLButtonElement>) => {
+    const a = arr.current; arr.current = null;
+    if (!a) return;
+    if (!a.moved) { setDeslocamento(null); definir(!recolhido); return; }
+    const d = Math.min(a.h, Math.max(0, (recolhido ? a.h : 0) + (e.clientY - a.y0)));
+    setDeslocamento(null);
+    definir(d > a.h * 0.4);
+  };
   const alternar = () => setRecolhido((v) => { const n = !v; try { localStorage.setItem(CHAVE_RECOLHIDO, n ? "1" : "0"); } catch { /* ignora */ } return n; });
   // O Mentor só se encaixa no centro do menu enquanto o menu está mesmo na tela (montado e visível); fora disso ele volta a ser a bolha solta.
   useEffect(() => {
@@ -40,8 +60,8 @@ export function MenuInferior({ basePath = "", plano = "gratuito" }: { basePath?:
   }, [recolhido]);
   const cur = (k: Ativo) => (ativo === k ? "page" : undefined);
   return (
-    <nav ref={ref} className="hm-menu" aria-label="Menu principal" data-testid="menu-inferior" data-ativo={ativo} data-recolhido={recolhido ? "" : undefined}>
-      <button type="button" className="hm-menu-alca" onClick={alternar} aria-expanded={!recolhido} aria-label={recolhido ? "Mostrar menu" : "Recolher menu"} data-testid="menu-alca">
+    <nav ref={ref} className="hm-menu" aria-label="Menu principal" data-testid="menu-inferior" data-ativo={ativo} data-recolhido={recolhido ? "" : undefined} data-arrastando={deslocamento !== null ? "" : undefined} style={deslocamento !== null ? { transform: `translateY(${deslocamento}px)` } : undefined}>
+      <button type="button" className="hm-menu-alca" onPointerDown={aoPressionar} onPointerMove={aoMover} onPointerUp={aoSoltar} onPointerCancel={() => { arr.current = null; setDeslocamento(null); }} onClick={(e) => { if (e.detail === 0) alternar(); }} aria-expanded={!recolhido} aria-label={recolhido ? "Mostrar menu" : "Recolher menu"} data-testid="menu-alca">
         {recolhido ? <ChevronUp aria-hidden /> : <ChevronDown aria-hidden />}<span>{recolhido ? "Menu" : "Recolher"}</span>
       </button>
       {/* recorte do menu: cantos chanfrados como os cards e uma "ponte" elevada no centro, onde fica o Mentor */}

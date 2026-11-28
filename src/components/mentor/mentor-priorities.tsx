@@ -65,7 +65,6 @@ export function MentorPriorities({
   const actionable = visible.filter((r) => r.kind !== "manutencao");
   const upkeep = visible.filter((r) => r.kind === "manutencao");
   const others = result.all.filter((r) => r.kind !== "manutencao" && !visible.some((v) => v.key === r.key) && !gone.includes(r.key)).slice(0, compact ? 4 : 8);
-  const pad = compact ? "p-3" : "p-4";
 
   const avisos = notices.length > 0 && (
     <ul className="mb-3 flex flex-col gap-2" data-testid="mentor-avisos">
@@ -132,33 +131,30 @@ export function MentorPriorities({
           )}
         </div>
       ) : (
-        <ol className={`flex flex-col ${compact ? "gap-2" : "gap-3"}`} data-testid="mentor-lista">
+        <ol className={`mp-lista ${compact ? "is-compacto" : ""}`} data-testid="mentor-lista">
           {actionable.map((r, i) => (
-            <li key={r.key} className={`rounded-[12px] border border-[#E6E7EB] bg-white ${pad}`}>
-              <p className="text-[11px] font-bold uppercase tracking-[0.06em] text-[#E50914]">
-                {i + 1}. {r.title}
-              </p>
-              <p className={`mt-1 font-bold leading-snug text-[#08090B] ${compact ? "text-[14px]" : "text-[15px]"}`}>{r.explanation}</p>
-              <p className="mt-1 text-[12.5px] text-[#64666D]">
-                <span className="font-semibold text-[#3A3C42]">Por quê: </span>
-                {r.reason}
-              </p>
-              {r.progress && (
-                <div className="mt-2">
-                  <span className="pc-barra" role="img" aria-label={r.progress.label}>
-                    <span style={{ width: `${r.progress.pct}%` }} />
-                  </span>
-                </div>
-              )}
-              <div className="mt-2.5 flex flex-wrap items-center gap-2">
-                <Link href={href(r.href)} onClick={() => opened(r)} className={compact ? "pc-botao mentor-botao-p" : "pc-botao"} data-testid="mentor-acao">
-                  {r.actionLabel} <ArrowRight className="h-4 w-4" aria-hidden />
-                </Link>
-                {r.storedId && (
-                  <button type="button" onClick={() => void dismiss(r)} className="mentor-dispensar" aria-label={`Dispensar: ${r.explanation}`}>
-                    <X className="h-3.5 w-3.5" aria-hidden /> Dispensar
-                  </button>
+            <li key={r.key} className="mp-card">
+              <span className="mp-num" aria-hidden>{i + 1}</span>
+              <div className="mp-corpo">
+                <p className="mp-chip">{r.title}</p>
+                <p className="mp-tit">{r.explanation}</p>
+                <p className="mp-why"><b>Por quê</b>{r.reason}</p>
+                {r.progress && (
+                  <div className="mp-prog" role="img" aria-label={r.progress.label}>
+                    <span className="mp-trilho"><span style={{ width: `${r.progress.pct}%` }} /></span>
+                    <span className="mp-pct">{Math.round(r.progress.pct)}%</span>
+                  </div>
                 )}
+                <div className="mp-acoes">
+                  <Link href={href(r.href)} onClick={() => opened(r)} className="mp-acao" data-testid="mentor-acao">
+                    {r.actionLabel} <ArrowRight className="h-4 w-4" aria-hidden />
+                  </Link>
+                  {r.storedId && (
+                    <button type="button" onClick={() => void dismiss(r)} className="mp-disp" aria-label={`Dispensar: ${r.explanation}`}>
+                      <X className="h-3.5 w-3.5" aria-hidden /> Dispensar
+                    </button>
+                  )}
+                </div>
               </div>
             </li>
           ))}

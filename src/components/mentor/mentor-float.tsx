@@ -383,7 +383,7 @@ export function MentorFloat({ base = "", demos, loginId }: { base?: string; /** 
             <MentorIcone size={BUBBLE} />
             {pending > 0 && (
               <span className="mentor-badge" aria-hidden>
-                {pending}
+                {pending > 99 ? "99+" : pending}
               </span>
             )}
             {data === null && <span className="mentor-bolha-carregando" aria-hidden />}
