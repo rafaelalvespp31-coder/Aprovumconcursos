@@ -289,7 +289,10 @@ html[data-menu-inferior="recolhido"] .hm-col { padding-bottom: calc(40px + env(s
 
 /* dedos à frente dos cards: cópia recortada (alfa preciso) da mão, por cima dos cards, com a mesma respiração da arte */
 .hm-dedos { position: absolute; left: 0; top: calc(840 * var(--u)); z-index: 9; width: 100%; height: auto; pointer-events: none; user-select: none;
-  clip-path: inset(calc(28 * var(--u)) 0 0 0); transform-origin: 55% calc(-385.5 * var(--u));
+  -webkit-mask-image: linear-gradient(180deg, transparent calc(4 * var(--u)), #000 calc(26 * var(--u))); mask-image: linear-gradient(180deg, transparent calc(4 * var(--u)), #000 calc(26 * var(--u))); transform-origin: 55% calc(-385.5 * var(--u));
   filter: drop-shadow(0 calc(5 * var(--u)) calc(8 * var(--u)) rgb(0 0 0 / 0.6)) drop-shadow(0 0 calc(10 * var(--u)) rgb(255 37 45 / 0.25));
   animation: hm-entra 0.9s var(--hm-ease) both, hm-respira 9s ease-in-out 1s infinite; }
 @media (prefers-reduced-motion: reduce) { .hm-dedos { animation: none; } }
+
+/* contagem (5 concursos / 14 matérias) embaixo do card, longe dos dedos */
+.hm-card-chip { top: auto; bottom: calc(12 * var(--u)); }
