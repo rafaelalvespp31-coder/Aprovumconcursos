@@ -32,29 +32,29 @@ function torto(a: Pt, b: Pt, desl: number, niveis: number): Pt[] {
 const noAro = (ang: number, r = R): Pt => ({ x: Math.cos(ang) * r, y: Math.sin(ang) * r });
 
 function novoRaio(tipo: Raio["tipo"], agora: number, energia: number): Raio {
-  const forca = rnd(0.55, 1) * (0.8 + energia * 0.6);
+  const forca = rnd(0.7, 1) * (0.85 + energia * 0.5);
   if (tipo === "superficie") {
     // corre rente à superfície da esfera, acompanhando a curvatura
     const a0 = rnd(0, Math.PI * 2), span = rnd(0.5, 1.3) * (Math.random() < 0.5 ? 1 : -1);
     const n = 14, base: Pt[] = [];
-    for (let i = 0; i <= n; i++) base.push(noAro(a0 + (span * i) / n, R * (1 + rnd(-0.018, 0.03) + Math.sin((i / n) * Math.PI) * 0.02)));
+    for (let i = 0; i <= n; i++) base.push(noAro(a0 + (span * i) / n, R * (0.93 + rnd(-0.03, 0.02) - Math.sin((i / n) * Math.PI) * 0.03)));
     const forks: Pt[][] = [];
     for (let k = 0; k < 2; k++) {
       const i = Math.floor(rnd(3, n - 3)), p = base[i]!, ang = Math.atan2(p.y, p.x) + rnd(-0.5, 0.5);
       forks.push(torto(p, { x: p.x + Math.cos(ang) * rnd(0.1, 0.2), y: p.y + Math.sin(ang) * rnd(0.1, 0.2) }, 0.03, 3));
     }
-    return { pts: base, forks, nasc: agora, vida: rnd(110, 260), forca, tipo };
+    return { pts: base, forks, nasc: agora, vida: rnd(220, 420), forca, tipo };
   }
   if (tipo === "radial") {
-    const ang = rnd(0, Math.PI * 2), a = noAro(ang, R * 0.99), b = noAro(ang + rnd(-0.25, 0.25), R + rnd(0.22, 0.5));
-    const pts = torto(a, b, 0.07, 4);
+    const ang = rnd(0, Math.PI * 2), a = noAro(ang, R * 0.92), b = noAro(ang + rnd(-1.2, 1.2) + (Math.random() < 0.5 ? Math.PI : 0), R * rnd(0.05, 0.6));
+    const pts = torto(a, b, 0.05, 4);
     const forks: Pt[][] = [];
     const nf = Math.random() < 0.6 ? 2 : 1;
     for (let k = 0; k < nf; k++) {
       const p = pts[Math.floor(rnd(pts.length * 0.3, pts.length * 0.8))]!, d = Math.atan2(p.y, p.x) + rnd(-0.9, 0.9);
-      forks.push(torto(p, { x: p.x + Math.cos(d) * rnd(0.08, 0.2), y: p.y + Math.sin(d) * rnd(0.08, 0.2) }, 0.04, 3));
+      forks.push(torto(p, { x: p.x + Math.cos(d) * rnd(0.05, 0.14), y: p.y + Math.sin(d) * rnd(0.05, 0.14) }, 0.03, 3));
     }
-    return { pts, forks, nasc: agora, vida: rnd(120, 280), forca, tipo };
+    return { pts, forks, nasc: agora, vida: rnd(240, 460), forca, tipo };
   }
   // interno: filamento de plasma do centro até a parede da esfera
   const ang = rnd(0, Math.PI * 2);
@@ -98,10 +98,11 @@ export function RaiosEsfera({ fonte, fase }: { fonte: RefObject<(() => Bands) | 
       if (agora >= proximo) {
         const t = Math.random();
         raios.push(novoRaio(t < 0.55 ? "superficie" : "radial", agora, energia));
-        if (Math.random() < 0.18 + energia * 0.3) raios.push(novoRaio("radial", agora + 40, energia));
-        proximo = agora + rnd(380, 1250) * (1 - energia * 0.65);
+        if (Math.random() < 0.06 + energia * 0.25) raios.push(novoRaio("radial", agora + 40, energia));
+        proximo = agora + rnd(1500, 3800) * (1 - energia * 0.6);
       }
       ctx.clearRect(0, 0, w, w);
+      ctx.save(); ctx.beginPath(); ctx.arc(w / 2, w / 2, (w / 2) * R * 0.97, 0, Math.PI * 2); ctx.clip();
       ctx.globalCompositeOperation = "lighter";
       ctx.lineCap = "round"; ctx.lineJoin = "round";
       const cx = w / 2, cy = w / 2, S = w / 2;
@@ -112,11 +113,15 @@ export function RaiosEsfera({ fonte, fase }: { fonte: RefObject<(() => Bands) | 
           const alvo = noAro(fl.ang, R * 0.97);
           fl.pts = torto({ x: rnd(-0.04, 0.04), y: rnd(-0.04, 0.04) }, alvo, 0.09, 4);
         }
-        const pulso = 0.5 + 0.5 * Math.sin(agora / 420 + fl.seed);
-        const a = (0.12 + 0.2 * pulso) * (0.8 + energia * 0.8);
-        traco(ctx, fl.pts, cx, cy, S, 6, "rgb(255 30 60)", a * 0.25);
-        traco(ctx, fl.pts, cx, cy, S, 2.4, "rgb(255 70 95)", a * 0.7);
-        traco(ctx, fl.pts, cx, cy, S, 0.9, "rgb(255 150 165)", a);
+        // só de vez em quando: uma onda lenta que acende o filamento e o apaga
+        const onda = Math.sin(agora / 2300 + fl.seed * 2.1);
+        const pulso = Math.max(0, onda - 0.62) / 0.38;
+        const a = pulso * pulso * (0.55 + energia * 0.5);
+        if (a < 0.02) continue;
+        traco(ctx, fl.pts, cx, cy, S, 7, "rgb(255 0 40)", a * 0.28);
+        traco(ctx, fl.pts, cx, cy, S, 2.8, "rgb(255 20 60)", a * 0.8);
+        traco(ctx, fl.pts, cx, cy, S, 1, "rgb(255 125 140)", a * 0.9);
+        traco(ctx, fl.pts, cx, cy, S, 0.55, "rgb(255 244 244)", a);
       }
       for (let i = raios.length - 1; i >= 0; i--) {
         const r = raios[i]!;
@@ -130,12 +135,13 @@ export function RaiosEsfera({ fonte, fase }: { fonte: RefObject<(() => Bands) | 
         const todos = [r.pts, ...r.forks];
         for (let k = 0; k < todos.length; k++) {
           const ramo = k === 0 ? 1 : 0.6;
-          traco(ctx, todos[k]!, cx, cy, S, 9 * ramo, "rgb(255 20 55)", a * 0.12);
-          traco(ctx, todos[k]!, cx, cy, S, 3.6 * ramo, "rgb(255 55 85)", a * 0.4);
-          traco(ctx, todos[k]!, cx, cy, S, 1.3 * ramo, "rgb(255 140 160)", a * 0.9);
+          traco(ctx, todos[k]!, cx, cy, S, 11 * ramo, "rgb(255 0 40)", a * 0.22);
+          traco(ctx, todos[k]!, cx, cy, S, 4.2 * ramo, "rgb(255 20 60)", a * 0.75);
+          traco(ctx, todos[k]!, cx, cy, S, 1.5 * ramo, "rgb(255 120 135)", a * 0.9);
+          traco(ctx, todos[k]!, cx, cy, S, 0.7 * ramo, "rgb(255 244 244)", Math.min(1, a * 1.15));
         }
       }
-      ctx.globalAlpha = 1; ctx.globalCompositeOperation = "source-over";
+      ctx.restore(); ctx.globalAlpha = 1; ctx.globalCompositeOperation = "source-over";
     };
     raf = requestAnimationFrame(quadro);
     return () => { cancelAnimationFrame(raf); ro.disconnect(); io.disconnect(); };
