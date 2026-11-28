@@ -63,7 +63,7 @@ export function MenuInferior({ basePath = "", plano = "gratuito" }: { basePath?:
         <path d={LINHA} className="neon" />
         <path d={LINHA} className="fio" />
       </svg>
-      <Link href={`${basePath}/painel`} className="hm-mb hm-mb-1" aria-label="Início" aria-current={cur("inicio")} />
+      <Link href={`${basePath}/painel`} className="hm-mb hm-mb-1 hm-mb-rot hm-mb-txt" aria-label="Início" aria-current={cur("inicio")}><span>Início</span></Link>
       <Link href={`${basePath}/area-do-aluno`} className="hm-mb hm-mb-2 hm-mb-rot" aria-label="Área do Aluno" aria-current={cur("area")}>
         <CircleUserRound aria-hidden /><span>Área do Aluno</span>
       </Link>
@@ -71,7 +71,7 @@ export function MenuInferior({ basePath = "", plano = "gratuito" }: { basePath?:
       <Link href={`${basePath}/plano`} className="hm-mb hm-mb-4 hm-mb-plano" data-plano={plano} aria-label={`Meu Plano, ${NOME_PLANO[plano]}`} aria-current={cur("plano")}>
         <Crown aria-hidden stroke={`url(#mi-g-${plano})`} fill={`url(#mi-g-${plano})`} /><span>Meu Plano</span>
       </Link>
-      <Link href={`${basePath}/perfil`} className="hm-mb hm-mb-5" aria-label="Configurações" aria-current={cur("config")} />
+      <Link href={`${basePath}/perfil`} className="hm-mb hm-mb-5 hm-mb-rot hm-mb-txt" aria-label="Configurações" aria-current={cur("config")}><span>Configurações</span></Link>
     </nav>
   );
 }
