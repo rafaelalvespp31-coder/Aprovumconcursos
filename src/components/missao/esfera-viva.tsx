@@ -4,84 +4,101 @@ import { useEffect, useRef, type RefObject } from "react";
 import type { Bands } from "@/components/mentor/skull-orb-fx";
 import type { FaseMentor } from "./falar-mentor";
 
-const VERT = `attribute vec2 a; varying vec2 p; void main(){ p = a * 1.6; gl_Position = vec4(a, 0.0, 1.0); }`;
-
 /**
- * Esfera de vidro com a fita de luz girando por dentro (vermelho). Tudo no shader: casca com franja de Fresnel e reflexo,
- * lençóis translúcidos perto da borda, fita turbulenta com núcleo branco-quente, malha de pontos e a marca A no centro.
- * `uVoz` (0 a 1) é a energia real da voz do Mentor: abre a fita, acelera a turbulência e faz a casca vibrar.
+ * Esfera de vidro com superfícies de luz (nuvem de pontos em 3D) em vermelho:
+ *  1) fundo: disco escuro translúcido com borda branca fina, franja de Fresnel e halo;
+ *  2) lençóis: quatro faixas de vidro que giram e dobram junto à casca (centenas de pontos por linha, formando o hachurado fino);
+ *  3) fita central: tira torcida e inclinada que gira, do carmim ao laranja-vermelho, com base branco-quente;
+ *  4) malha de pontos esférica por dentro.
+ * `uV` (0 a 1) é a energia real da voz do Mentor: ondula e abre as superfícies, acelera o movimento e acende a casca.
  */
-const FRAG = `precision highp float;
-varying vec2 p;
-uniform float uT, uVoz, uOuve;
-uniform sampler2D uA;
-float h(vec2 q){ return fract(sin(dot(q, vec2(127.1, 311.7))) * 43758.5453); }
-float n(vec2 q){ vec2 i = floor(q), f = fract(q); f = f*f*(3.0-2.0*f);
-  return mix(mix(h(i), h(i+vec2(1,0)), f.x), mix(h(i+vec2(0,1)), h(i+vec2(1,1)), f.x), f.y); }
-float fbm(vec2 q){ float s = 0.0, a = 0.5; for(int i=0;i<4;i++){ s += a*n(q); q = q*2.03 + 7.1; a *= 0.5; } return s; }
-mat2 rot(float a){ float c = cos(a), s = sin(a); return mat2(c,-s,s,c); }
+const VERT_FUNDO = `attribute vec2 a; varying vec2 p; void main(){ p = a * 1.6; gl_Position = vec4(a, 0.0, 1.0); }`;
+const FRAG_FUNDO = `precision highp float;
+varying vec2 p; uniform float uT, uV;
 void main(){
-  float v = uVoz;
-  float d = length(p), a = atan(p.y, p.x);
-  float t = uT;
-  // casca: borda que ondula e vibra com a voz
-  float wob = 0.010*sin(3.0*a + t*1.1) + 0.008*sin(5.0*a - t*1.7) + v*0.03*(fbm(vec2(a*2.0, t*2.5)) - 0.5);
-  float R = 1.0 + wob;
-  float inside = 1.0 - smoothstep(R-0.012, R+0.004, d);
-  float rim = exp(-pow((d-R)/0.016, 2.0));
-  float fres = pow(smoothstep(0.4, 1.0, d/R), 2.4) * inside;
-  // reflexo de vidro no alto à esquerda e luz de recorte embaixo à direita
-  vec2 L = normalize(vec2(-0.55, 0.8));
-  float spec = pow(max(dot(p/max(d,1e-3), L), 0.0), 7.0) * smoothstep(0.82, 1.0, d/R) * inside;
-  float spec2 = pow(max(dot(p/max(d,1e-3), -L), 0.0), 10.0) * smoothstep(0.88, 1.0, d/R) * inside;
-  // lençóis translúcidos (dobras de vidro) junto à borda
-  vec2 sp = vec2(a*1.3 + t*0.12, d*3.2 - t*0.05);
-  float sh = smoothstep(0.55, 0.9, fbm(sp*vec2(1.0, 1.4) + fbm(sp+3.0)*1.6)) * smoothstep(0.55, 0.97, d/R) * inside;
-  // fita de luz: anel inclinado que gira, deformado por ruído (mais caótico com a voz)
-  vec2 q = rot(t*0.16) * p;
-  q.y *= 0.82 + 0.18*sin(t*0.31);
-  float qa = atan(q.y, q.x), qd = length(q);
-  float spd = 0.55 + v*2.2;
-  float rib = 0.0, core = 0.0;
-  for(int i=0;i<3;i++){
-    float fi = float(i);
-    float ph = t*spd*(0.35+fi*0.18) + fi*2.4;
-    float off = (fbm(vec2(cos(qa+ph*0.5)*1.1 + 3.0*fi, sin(qa+ph*0.5)*1.1 + ph*0.35)) - 0.5) * (0.34 + v*0.34)
-              + 0.05*sin(qa*3.0 + ph) + 0.03*sin(qa*5.0 - ph*1.3);
-    float rad = 0.42 + 0.035*fi - v*0.05 + off;
-    float w = 0.040 + 0.070*(0.5 + 0.5*sin(qa*2.0 + ph*1.2 + fi*2.1)) + v*0.04;
-    float x = (qd - rad)/w;
-    float k = exp(-x*x) * (0.55 + 0.45*sin(qa*3.0 - ph*1.6 + fi));
-    rib += max(k, 0.0) * (0.6 - fi*0.14);
-    core += exp(-x*x*9.0) * (0.55 + 0.45*sin(qa*2.0 + ph)) * (0.8 - fi*0.2);
-  }
-  // malha de pontos dentro da fita
-  vec2 g = fract(rot(0.3)*p*46.0) - 0.5;
-  float dots = smoothstep(0.2, 0.05, length(g)) * smoothstep(0.58, 0.18, d) * (0.18 + 0.4*fbm(p*5.0 + t*0.3));
-  // ondas de voz que saem do centro
-  float rip = (0.5 + 0.5*sin(d*20.0 - t*(3.0 + v*8.0))) * v * smoothstep(0.9, 0.2, d) * 0.10;
-  // marca A no centro, acesa pela fita
-  vec2 au = p/0.34 + 0.5;
-  float A = (au.x>0.0 && au.x<1.0 && au.y>0.0 && au.y<1.0) ? texture2D(uA, vec2(au.x, 1.0-au.y)).a : 0.0;
-  float pulse = 0.55 + 0.25*sin(t*1.6) + v*0.9;
-
-  vec3 red = vec3(1.0, 0.10, 0.16), deep = vec3(0.45, 0.0, 0.05), hot = vec3(1.0, 0.82, 0.78);
-  vec3 col = vec3(0.0);
-  float body = inside * (0.90 + 0.06*fbm(p*3.0));
-  col += deep * 0.10 * inside + deep * 0.5 * pow(d, 2.0) * inside;       // fundo escuro com borda mais rubra
-  col += red * dots * 0.9;
-  col += red * rib * (0.9 + v) + hot * core * (0.85 + v*0.6);
-  col += red * rip;
-  col += (red*0.7 + hot*0.3) * A * pulse;
-  col += (red*0.55 + hot*0.45) * (fres*0.55 + sh*0.45);
-  col += hot * rim * (1.0 + v*0.7) + red * rim * 0.6;
-  col += hot * (spec*0.9 + spec2*0.35);
-  // brilho externo
-  float halo = exp(-max(d-R, 0.0)*7.0) * (1.0 - inside) * (0.22 + v*0.5);
-  col += red * halo;
-  float alpha = clamp(body + halo*0.9 + rim, 0.0, 1.0);
+  float d = length(p), an = atan(p.y, p.x);
+  float R = 1.0 + 0.004*sin(an*3.0 + uT*0.8) + uV*0.012*sin(an*7.0 - uT*9.0);
+  float inside = 1.0 - smoothstep(R-0.006, R+0.002, d);
+  float fres = pow(smoothstep(0.35, 1.0, d/R), 2.2) * inside;
+  // espessura da borda varia ao longo do círculo, como no vidro real
+  float thick = 0.011 + 0.006*(0.5+0.5*sin(an*1.0 + uT*0.35)) + 0.004*(0.5+0.5*sin(an*2.0 - uT*0.5));
+  float rim = exp(-pow((d-R+0.004)/thick, 2.0)) * (0.65 + 0.35*sin(an + uT*0.3 + 1.0) + uV*0.4);
+  float rim2 = exp(-pow((d-R*0.968)/0.006, 2.0)) * 0.30;
+  float halo = exp(-max(d-R, 0.0)*9.0) * (1.0-inside) * (0.20 + uV*0.4);
+  vec2 L = normalize(vec2(-0.5, 0.85));
+  float spec = pow(max(dot(p/max(d,1e-3), L), 0.0), 9.0) * smoothstep(0.88, 1.0, d/R) * inside;
+  vec3 base = mix(vec3(0.004, 0.0, 0.008), vec3(0.085, 0.008, 0.04), pow(d/R, 3.0)) * inside;
+  vec3 col = base + vec3(0.5, 0.1, 0.18) * fres * 0.30 + vec3(1.0, 0.9, 0.92) * (rim + rim2 + spec*0.7) + vec3(1.0, 0.1, 0.18) * halo;
+  float alpha = clamp(inside*0.95 + rim + halo, 0.0, 1.0);
   gl_FragColor = vec4(col, alpha);
 }`;
+
+const VERT_PTS = `precision highp float;
+attribute vec4 aP; uniform float uT, uV, uPS; varying vec4 vC;
+mat3 rx(float a){ float c=cos(a), s=sin(a); return mat3(1.,0.,0., 0.,c,s, 0.,-s,c); }
+mat3 ry(float a){ float c=cos(a), s=sin(a); return mat3(c,0.,-s, 0.,1.,0., s,0.,c); }
+mat3 rz(float a){ float c=cos(a), s=sin(a); return mat3(c,s,0., -s,c,0., 0.,0.,1.); }
+void main(){
+  float k = aP.z, u = aP.x, v = aP.y, t = uT, V = uV;
+  vec3 p, col; float al; float sz = 1.0;
+  if (k < 3.5) {
+    // lençol: faixa de um círculo máximo, inclinada e girando, com largura e ondas que mudam
+    float L = 0.62 + 0.22*sin(t*0.21 + k*1.7);
+    float s0 = t*(0.16 + 0.05*k)*(k > 1.5 ? -1.0 : 1.0) + k*1.9;
+    float th = s0 + u*L*6.28318;
+    float w = 0.26 + 0.16*sin(th + t*0.6 + k*2.0) + 0.06*sin(th*3.0 - t*0.9);
+    float ph = v*w;
+    vec3 c = vec3(cos(th)*cos(ph), sin(th)*cos(ph), sin(ph));
+    float r = 0.95 + 0.035*sin(th*2.0 + t*0.8 + k) + 0.02*sin(th*5.0 - t*1.4)
+            + 0.045*sin(v*2.4 + th*1.5 + t*0.5) + V*0.04*sin(th*9.0 - t*10.0 + k) ;
+    p = rz(t*0.10*(1.0 + k*0.3) + k*1.3) * rx(1.0 + 0.5*sin(t*0.17 + k*2.0) + k*0.55) * ry(t*0.08 + k) * (c*r);
+    float edge = smoothstep(1.0, 0.45, abs(v)) * smoothstep(0.0, 0.14, u) * smoothstep(1.0, 0.86, u);
+    al = 0.15*edge*(0.9 + V*0.9);
+    col = mix(vec3(1.0, 0.9, 0.92), vec3(1.0, 0.5, 0.56), smoothstep(0.35, 1.0, abs(v))*0.55);
+  } else if (k < 5.5) {
+    // fita central (k=5: halo suave maior, mesma geometria)
+    float glow = k - 4.0;
+    float th = u*6.28318;
+    float wv = 0.045 + 0.10*(0.5 + 0.5*sin(th*2.0 + t*0.7)) + 0.025*sin(th*3.0 - t*1.1) + V*0.06;
+    float rad = 0.43 + v*wv + 0.028*sin(th*3.0 + t*0.9) + 0.016*sin(th*5.0 - t*1.6 + v) + V*0.05*sin(th*7.0 - t*7.0);
+    float vert = 0.09*sin(th*2.0 + t*1.1) + 0.06*v*sin(th + t*0.6) + V*0.07*sin(th*6.0 + t*6.0);
+    p = rx(0.55 + 0.30*sin(t*0.23)) * rz(t*0.28) * ry(0.30*sin(t*0.19)) * vec3(cos(th)*rad, sin(th)*rad, vert);
+    float bot = smoothstep(-0.02, -0.40, p.y);
+    float m = (v + 1.0)*0.5;
+    vec3 cEdge = vec3(1.0, 0.30, 0.18), cMid = vec3(1.0, 0.04, 0.16), cIn = vec3(0.72, 0.0, 0.30);
+    vec3 c = m > 0.5 ? mix(cMid, cEdge, (m - 0.5)*2.0) : mix(cIn, cMid, m*2.0);
+    c = mix(c, vec3(0.9, 0.04, 0.5), 0.28*(0.5 + 0.5*sin(th + t*0.3)));
+    col = mix(c, vec3(1.0, 0.93, 0.9), bot*bot*bot);
+    al = (0.30 + 0.45*bot*bot)*(0.85 + V*0.9)*(1.0 - 0.4*abs(v));
+    sz = 1.5;
+    if (glow > 0.5) { al = 0.05*(0.85 + V*1.2)*(1.0 + bot); sz = 9.0; }
+  } else {
+    // malha de pontos esférica (k=6)
+    float th = u*6.28318, ph = v*1.5708;
+    p = ry(t*0.22) * rx(0.4) * (vec3(cos(th)*cos(ph), sin(th)*cos(ph), sin(ph))*0.46);
+    col = vec3(0.9, 0.05, 0.2); al = 0.11 + V*0.1; sz = 0.8;
+  }
+  float pers = 1.0/(1.0 - 0.10*p.z);
+  gl_Position = vec4(p.xy*pers/1.6, 0.0, 1.0);
+  gl_PointSize = uPS*sz*(1.0 + 0.35*p.z);
+  vC = vec4(col, al);
+}`;
+const FRAG_PTS = `precision mediump float;
+varying vec4 vC;
+void main(){ float r = length(gl_PointCoord - 0.5)*2.0; float a = smoothstep(1.0, 0.1, r); gl_FragColor = vec4(vC.rgb*vC.a*a, 0.0); }`;
+
+/** Pontos de cada superfície: (u, v, tipo, acaso). */
+function gerarPontos(): Float32Array {
+  const arr: number[] = [];
+  const grade = (nu: number, nv: number, tipo: number) => {
+    for (let i = 0; i < nu; i++) for (let j = 0; j < nv; j++) arr.push((i + ((j * 0.37) % 1)) / nu, nv === 1 ? 0 : (j / (nv - 1)) * 2 - 1, tipo, 0);
+  };
+  for (let k = 0; k < 4; k++) grade(300, 24, k);
+  grade(420, 36, 4);
+  grade(150, 6, 5);
+  grade(80, 40, 6);
+  return new Float32Array(arr);
+}
 
 /** Esfera viva sobre a arte do Mentor. Se o WebGL não abrir, avisa para o CSS assumir a esfera simples. */
 export function EsferaViva({ fonte, fase, aoFalha }: { fonte: RefObject<(() => Bands) | null>; fase: FaseMentor; aoFalha: () => void }) {
@@ -94,32 +111,24 @@ export function EsferaViva({ fonte, fase, aoFalha }: { fonte: RefObject<(() => B
     const gl = (cv.getContext("webgl", { premultipliedAlpha: true, alpha: true, antialias: true }) ?? cv.getContext("experimental-webgl", { premultipliedAlpha: true, alpha: true })) as WebGLRenderingContext | null;
     if (!gl) { aoFalha(); return; }
     const sh = (tipo: number, src: string) => { const s = gl.createShader(tipo)!; gl.shaderSource(s, src); gl.compileShader(s); if (gl.getShaderParameter(s, gl.COMPILE_STATUS)) return s; if (process.env.NODE_ENV !== "production") console.warn("[esfera] shader:", gl.getShaderInfoLog(s)); return null; };
-    const vs = sh(gl.VERTEX_SHADER, VERT), fs = sh(gl.FRAGMENT_SHADER, FRAG);
-    const prog = gl.createProgram()!;
-    if (!vs || !fs) { aoFalha(); return; }
-    gl.attachShader(prog, vs); gl.attachShader(prog, fs); gl.linkProgram(prog);
-    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) { aoFalha(); return; }
-    gl.useProgram(prog);
-    const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+    const prog = (v: string, f: string) => {
+      const vs = sh(gl.VERTEX_SHADER, v), fs = sh(gl.FRAGMENT_SHADER, f); if (!vs || !fs) return null;
+      const p = gl.createProgram()!; gl.attachShader(p, vs); gl.attachShader(p, fs); gl.linkProgram(p);
+      return gl.getProgramParameter(p, gl.LINK_STATUS) ? p : null;
+    };
+    const pF = prog(VERT_FUNDO, FRAG_FUNDO), pP = prog(VERT_PTS, FRAG_PTS);
+    if (!pF || !pP) { aoFalha(); return; }
+    const quad = gl.createBuffer()!; gl.bindBuffer(gl.ARRAY_BUFFER, quad);
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
-    const loc = gl.getAttribLocation(prog, "a"); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
-    // textura da marca A (desenhada em canvas 2D)
-    const ac = document.createElement("canvas"); ac.width = ac.height = 256;
-    const c = ac.getContext("2d")!;
-    c.lineCap = "round"; c.lineJoin = "round"; c.strokeStyle = "#fff"; c.lineWidth = 30;
-    c.beginPath(); c.moveTo(46, 220); c.lineTo(128, 36); c.lineTo(210, 220); c.stroke();
-    c.lineWidth = 24; c.beginPath(); c.moveTo(90, 160); c.lineTo(176, 160); c.stroke();
-    c.lineWidth = 12; c.beginPath(); c.moveTo(128, 36); c.lineTo(128, 108); c.stroke();
-    const tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tex);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, ac);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-    gl.uniform1i(gl.getUniformLocation(prog, "uA"), 0);
-    const uT = gl.getUniformLocation(prog, "uT"), uVoz = gl.getUniformLocation(prog, "uVoz"), uOuve = gl.getUniformLocation(prog, "uOuve");
-    gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    const dados = gerarPontos(); const nPts = dados.length / 4;
+    const pts = gl.createBuffer()!; gl.bindBuffer(gl.ARRAY_BUFFER, pts); gl.bufferData(gl.ARRAY_BUFFER, dados, gl.STATIC_DRAW);
+    const uF = { t: gl.getUniformLocation(pF, "uT"), v: gl.getUniformLocation(pF, "uV") };
+    const uP = { t: gl.getUniformLocation(pP, "uT"), v: gl.getUniformLocation(pP, "uV"), ps: gl.getUniformLocation(pP, "uPS") };
+    const aF = gl.getAttribLocation(pF, "a"), aP = gl.getAttribLocation(pP, "aP");
+    gl.enable(gl.BLEND);
 
     const reduzir = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    let raf = 0, visivel = true, voz = 0, ouve = 0, ultimo = performance.now(), tempo = 3.2, perdido = false;
+    let raf = 0, visivel = true, voz = 0, ultimo = performance.now(), tempo = 4.0, perdido = false;
     const medir = () => {
       const dpr = Math.min(2, window.devicePixelRatio || 1);
       const w = Math.max(1, Math.round(cv.clientWidth * dpr));
@@ -138,14 +147,21 @@ export function EsferaViva({ fonte, fase, aoFalha }: { fonte: RefObject<(() => B
       const dt = Math.min(0.05, (agora - ultimo) / 1000); ultimo = agora;
       const f = faseRef.current;
       const b = fonte.current?.();
-      // só a voz do Mentor mexe forte na esfera; ouvir e processar deixam a fita mais viva, sem abrir
-      const alvo = f === "respondendo" ? Math.min(1, Math.max(0.28, (b?.me ?? b?.vol ?? 0) * 1.9)) : f === "escutando" ? 0.12 : f === "processando" ? 0.2 : 0;
+      // só a voz do Mentor abre a esfera; ouvir e processar deixam só mais viva
+      const alvo = f === "respondendo" ? Math.min(1, Math.max(0.3, (b?.me ?? b?.vol ?? 0) * 1.9)) : f === "escutando" ? 0.12 : f === "processando" ? 0.22 : 0;
       voz += (alvo - voz) * (1 - Math.exp(-dt * (alvo > voz ? 18 : 6)));
-      ouve += ((f === "escutando" ? 1 : 0) - ouve) * (1 - Math.exp(-dt * 5));
-      tempo += dt * (1 + voz * 1.4);
+      tempo += dt * (1 + voz * 1.5);
       gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
-      gl.uniform1f(uT, tempo); gl.uniform1f(uVoz, voz); gl.uniform1f(uOuve, ouve);
-      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      // 1) fundo de vidro
+      gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+      gl.useProgram(pF); gl.bindBuffer(gl.ARRAY_BUFFER, quad); gl.enableVertexAttribArray(aF); gl.vertexAttribPointer(aF, 2, gl.FLOAT, false, 0, 0);
+      gl.uniform1f(uF.t, tempo); gl.uniform1f(uF.v, voz);
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); gl.disableVertexAttribArray(aF);
+      // 2) superfícies de pontos (soma de luz)
+      gl.blendFuncSeparate(gl.ONE, gl.ONE, gl.ZERO, gl.ONE);
+      gl.useProgram(pP); gl.bindBuffer(gl.ARRAY_BUFFER, pts); gl.enableVertexAttribArray(aP); gl.vertexAttribPointer(aP, 4, gl.FLOAT, false, 0, 0);
+      gl.uniform1f(uP.t, tempo); gl.uniform1f(uP.v, voz); gl.uniform1f(uP.ps, Math.max(1.2, cv.width / 330));
+      gl.drawArrays(gl.POINTS, 0, nPts); gl.disableVertexAttribArray(aP);
     };
     if (reduzir) { quadro(performance.now()); cancelAnimationFrame(raf); } else raf = requestAnimationFrame(quadro);
     return () => { cancelAnimationFrame(raf); ro.disconnect(); io.disconnect(); cv.removeEventListener("webglcontextlost", perda); };
