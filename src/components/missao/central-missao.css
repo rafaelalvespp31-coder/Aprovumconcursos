@@ -284,5 +284,12 @@ html[data-menu-inferior="recolhido"] .hm-col { padding-bottom: calc(40px + env(s
 /* encaixe do topo com os cards: a arte desce por baixo dos cards (a mão segue para fora da tela), sem degradê preto */
 .hm-heroi-arte, .hm-pedras { -webkit-mask-image: none; mask-image: none; }
 .hm-heroi::after { content: none; }
-.hm-cards { margin-top: calc(-46 * var(--u)); z-index: 7; }
-.hm-voz { top: calc(884 * var(--u)); }
+.hm-cards { margin-top: calc(-154 * var(--u)); z-index: 7; }
+.hm-voz { left: calc(664 * var(--u)); top: calc(596 * var(--u)); }
+
+/* dedos à frente dos cards: cópia recortada (alfa preciso) da mão, por cima dos cards, com a mesma respiração da arte */
+.hm-dedos { position: absolute; left: 0; top: calc(840 * var(--u)); z-index: 9; width: 100%; height: auto; pointer-events: none; user-select: none;
+  clip-path: inset(calc(28 * var(--u)) 0 0 0); transform-origin: 55% calc(-385.5 * var(--u));
+  filter: drop-shadow(0 calc(5 * var(--u)) calc(8 * var(--u)) rgb(0 0 0 / 0.6)) drop-shadow(0 0 calc(10 * var(--u)) rgb(255 37 45 / 0.25));
+  animation: hm-entra 0.9s var(--hm-ease) both, hm-respira 9s ease-in-out 1s infinite; }
+@media (prefers-reduced-motion: reduce) { .hm-dedos { animation: none; } }
