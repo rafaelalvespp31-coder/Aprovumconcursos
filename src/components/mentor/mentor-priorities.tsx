@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { ArrowRight, X } from "lucide-react";
+import { ArrowRight, ChevronDown, Sparkles, X } from "lucide-react";
 import type { MentorResult } from "@/domain/mentor/engine";
 import type { VisibleRecommendation } from "@/domain/mentor/history";
 import type { MentorNotice } from "./types";
@@ -38,7 +38,14 @@ export function MentorPriorities({
   const [notice, setNotice] = useState<string | null>(null);
   // Chaves dispensadas nesta sessão: somem da lista principal e de "outras pendências".
   const [gone, setGone] = useState<string[]>([]);
+  // Cartão aberto (acordeão): o primeiro começa aberto; os demais ficam recolhidos, para ver todas as prioridades de relance.
+  const [aberto, setAberto] = useState<string | null | undefined>(undefined);
   const href = (h: string) => `${base}${h}`;
+  const brilho = (e: React.PointerEvent<HTMLElement>) => {
+    const r = e.currentTarget.getBoundingClientRect();
+    e.currentTarget.style.setProperty("--mx", `${e.clientX - r.left}px`);
+    e.currentTarget.style.setProperty("--my", `${e.clientY - r.top}px`);
+  };
 
   const dismiss = async (r: VisibleRecommendation) => {
     if (!r.storedId) return setNotice("Ainda estou registrando esta prioridade. Tente dispensar de novo em instantes.");
@@ -67,13 +74,15 @@ export function MentorPriorities({
   const others = result.all.filter((r) => r.kind !== "manutencao" && !visible.some((v) => v.key === r.key) && !gone.includes(r.key)).slice(0, compact ? 4 : 8);
 
   const avisos = notices.length > 0 && (
-    <ul className="mb-3 flex flex-col gap-2" data-testid="mentor-avisos">
+    <ul className="mp-avisos" data-testid="mentor-avisos">
       {notices.map((n) => (
-        <li key={n.prepId} className="rounded-[12px] border border-[#E50914]/40 bg-[#FFF5F5] p-3">
-          <p className="text-[11px] font-bold uppercase tracking-[0.06em] text-[#E50914]">Novo · Raio-X publicado</p>
-          <p className="mt-1 text-[14px] font-bold leading-snug text-[#08090B]">Seu Raio-X de {n.title} está pronto.</p>
-          <p className="mt-1 text-[12.5px] text-[#64666D]">A equipe APROVUM publicou o diagnóstico estratégico do seu concurso.</p>
-          <Link href={href(n.href)} onClick={onNavigate} className={`mt-2 ${compact ? "pc-botao mentor-botao-p" : "pc-botao"}`} data-testid="mentor-aviso-raiox">
+        <li key={n.prepId} className="mp-aviso" onPointerMove={brilho}>
+          <span className="mp-aviso-ico" aria-hidden><Sparkles className="h-4 w-4" /></span>
+          <div className="mp-aviso-txt">
+            <p className="mp-chip">Novo · Raio-X publicado</p>
+            <p className="mp-aviso-tit">Seu Raio-X de {n.title} está pronto.</p>
+          </div>
+          <Link href={href(n.href)} onClick={onNavigate} className="mp-acao mp-acao-sm" data-testid="mentor-aviso-raiox">
             Ver o Raio-X <ArrowRight className="h-4 w-4" aria-hidden />
           </Link>
         </li>
@@ -132,19 +141,27 @@ export function MentorPriorities({
         </div>
       ) : (
         <ol className={`mp-lista ${compact ? "is-compacto" : ""}`} data-testid="mentor-lista">
-          {actionable.map((r, i) => (
-            <li key={r.key} className="mp-card">
-              <span className="mp-num" aria-hidden>{i + 1}</span>
-              <div className="mp-corpo">
-                <p className="mp-chip">{r.title}</p>
-                <p className="mp-tit">{r.explanation}</p>
-                <p className="mp-why"><b>Por quê</b>{r.reason}</p>
-                {r.progress && (
-                  <div className="mp-prog" role="img" aria-label={r.progress.label}>
-                    <span className="mp-trilho"><span style={{ width: `${r.progress.pct}%` }} /></span>
-                    <span className="mp-pct">{Math.round(r.progress.pct)}%</span>
-                  </div>
-                )}
+          {actionable.map((r, i) => {
+            const on = (aberto === undefined ? actionable[0]?.key : aberto) === r.key;
+            return (
+              <li key={r.key} className="mp-card" data-aberto={on ? "" : undefined} style={{ animationDelay: `${i * 60}ms` }} onPointerMove={brilho}>
+                <button type="button" className="mp-cab" aria-expanded={on} onClick={() => setAberto(on ? null : r.key)}>
+                  <span className="mp-num" aria-hidden>{i + 1}</span>
+                  <span className="mp-cab-txt">
+                    <span className="mp-chip">{r.title}</span>
+                    <span className="mp-tit">{r.explanation}</span>
+                  </span>
+                  <ChevronDown className="mp-seta h-5 w-5" aria-hidden />
+                </button>
+                <div className="mp-det"><div className="mp-det-in">
+                  <p className="mp-why"><b>Por quê</b>{r.reason}</p>
+                  {r.progress && (
+                    <div className="mp-prog" role="img" aria-label={r.progress.label}>
+                      <span className="mp-trilho"><span style={{ width: `${r.progress.pct}%` }} /></span>
+                      <span className="mp-pct">{Math.round(r.progress.pct)}%</span>
+                    </div>
+                  )}
+                </div></div>
                 <div className="mp-acoes">
                   <Link href={href(r.href)} onClick={() => opened(r)} className="mp-acao" data-testid="mentor-acao">
                     {r.actionLabel} <ArrowRight className="h-4 w-4" aria-hidden />
@@ -155,9 +172,9 @@ export function MentorPriorities({
                     </button>
                   )}
                 </div>
-              </div>
-            </li>
-          ))}
+              </li>
+            );
+          })}
         </ol>
       )}
       {notice && (

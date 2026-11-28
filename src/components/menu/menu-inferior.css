@@ -30,7 +30,8 @@
   /* o Mentor usa a letra A da arte original do menu: a bolha fica transparente por cima dela (toque, selo e mini card) */
   html[data-menu-inferior] .mentor-flut .mentor-bolha { width: 100%; height: 100%; background: transparent; box-shadow: none; animation: mi-pulso-a 3s ease-in-out infinite; }
   html[data-menu-inferior] .mentor-flut .mentor-bolha > :not(.mentor-badge):not(.mentor-minicard):not(.mentor-bolha-carregando) { opacity: 0; }
-  html[data-menu-inferior] .mentor-flut .mentor-badge { top: calc(8 * var(--u)); right: calc(8 * var(--u)); min-width: max(22px, calc(40 * var(--u))); height: max(22px, calc(40 * var(--u))); font-size: max(11.5px, calc(22 * var(--u))); }
+  html[data-menu-inferior] .mentor-flut .mentor-badge { top: calc(-12 * var(--u)); right: calc(-14 * var(--u)); animation: none; min-width: max(22px, calc(40 * var(--u))); height: max(22px, calc(40 * var(--u))); font-size: max(11.5px, calc(22 * var(--u))); }
+  html[data-menu-inferior] .mentor-flut .mentor-badge::after { display: none; }
   html[data-menu-inferior] .mentor-flut .mentor-aviso, html[data-menu-inferior] .mentor-flut.is-esquerda .mentor-aviso { right: auto; left: 50%; top: auto; bottom: calc(100% + 16px + var(--alca-h)); translate: -50% 0; max-width: min(280px, calc(100vw - 32px)); }
   /* rótulo "Mentor": igual aos outros do menu (mesmo tipo, peso e linha de base), sem plaquinha */
   html[data-menu-inferior] .mentor-flut .mentor-minicard, html[data-menu-inferior] .mentor-flut.is-esquerda .mentor-minicard { right: auto; left: 50%; top: calc(121.5 * var(--u)); bottom: auto; translate: -50% -50%; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; color: #f2f2f4; text-transform: none; font: 700 max(8.5px, calc(17 * var(--u)))/1 Roboto, system-ui, sans-serif; letter-spacing: -0.012em; text-shadow: 0 1px 3px rgb(0 0 0 / 0.8); }
@@ -70,6 +71,8 @@
 .hm-menu-alca:active { scale: 0.96; }
 .hm-menu-alca:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 .hm-menu[data-recolhido] { transform: translateY(100%); }
+/* recolhida: aba mais alta e levantada acima da barra do sistema, para dar para agarrar e arrastar com o polegar */
+.hm-menu[data-recolhido] .hm-menu-alca { --alca-h: max(46px, calc(120 * var(--u))); bottom: calc(100% - 1px + env(safe-area-inset-bottom, 0px) + 6px); padding-top: 14px; }
 @media (min-width: 1024px) { .hm-menu-alca { display: none; } }
 @media (prefers-reduced-motion: reduce) { .hm-menu { transition: none; } }
 
