@@ -4,6 +4,7 @@ import { computeMentor } from "@/server/services/mentor";
 import { brDay } from "@/domain/plans/limits";
 import { examDayFrom } from "@/domain/mentor/plano-calendario";
 import { PlanoCalendario } from "@/components/mentor/plano-calendario";
+import { AssistentePlano } from "@/components/inteligencia/assistente";
 import { NavInteligencia } from "@/components/inteligencia/nav";
 
 export const metadata = { title: "Meu plano de estudo" };
@@ -34,7 +35,7 @@ export default async function MeuPlanoDeEstudoPage() {
   }
   return (
     <div className="mx-auto max-w-5xl">
-      <div className="mx-auto max-w-xl"><NavInteligencia ativa="geral" /></div>
+      <div className="mx-auto flex max-w-xl flex-col gap-4"><NavInteligencia ativa="geral" /><AssistentePlano /></div>
       <PlanoCalendario plan={m.plan} today={today} examDay={examDayFrom(today, m.plan.daysToExam)} />
     </div>
   );

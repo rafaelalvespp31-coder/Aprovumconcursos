@@ -8,6 +8,11 @@ import { brDay } from "@/domain/plans/limits";
 import { normalizarJanelas, PADRAO, deMin, type Disponibilidade, type Janela } from "@/domain/inteligencia/disponibilidade";
 import { analisarExecucao, chaveTopico, evidenciaPorTopico, type Ajustes, type LogAtividade, type Sugestao } from "@/domain/inteligencia/adaptacao";
 import { ehTipo, resumirErros, type ErroReg, type TipoErro } from "@/domain/inteligencia/erros";
+import { aiEnabled, getAIProvider } from "@/ai";
+import { wrapUntrusted } from "@/ai/untrusted";
+import { logEvent } from "../observability";
+import { montarContexto, RespostaAssistenteSchema, SISTEMA_ASSISTENTE, type RespostaAssistente } from "@/domain/inteligencia/assistente";
+import { enforceRateLimit } from "./trails";
 import { createNotebook } from "./notebooks";
 import { classificar, type Nivel } from "@/domain/inteligencia/dominio";
 import { gerarCronograma, somaDias, type Ocupado, type PrioridadeTopico, type TopicoEntrada } from "@/domain/inteligencia/agendador";
@@ -302,4 +307,34 @@ export async function criarCadernoDiagnostico(userId: string): Promise<string> {
 export async function diasParaProvaDoAluno(userId: string): Promise<number | null> {
   const m = await computeMentor(userId);
   return m.plan?.daysToExam ?? null;
+}
+
+/** Pergunta ao assistente do plano. Só lê: não altera nada. IA desligada = aviso honesto, sem resposta falsa. */
+export async function perguntarAoAssistente(userId: string, pergunta: string): Promise<RespostaAssistente> {
+  const q = pergunta.replace(/\s+/g, " ").trim().slice(0, 400);
+  if (q.length < 3) throw new UserFacingError("Escreva a sua pergunta.", "invalid_input");
+  if (!aiEnabled("estudos")) throw new UserFacingError("O assistente por IA está desligado no momento. As abas Meu dia, Semana e Evolução continuam funcionando.", "not_configured");
+  await enforceRateLimit(userId, "plano_assistente", 15, 60);
+  const hoje = brDay().day;
+  const [plano, ativs, sug, diag, erros, dias] = await Promise.all([
+    resumoDoPlano(userId), atividadesDoPeriodo(userId, hoje, somaDias(hoje, 6)), sugestoesPendentes(userId).catch(() => []),
+    diagnosticoDoPlano(userId).catch(() => null), listarErros(userId).catch(() => []), diasParaProvaDoAluno(userId).catch(() => null),
+  ]);
+  const r = resumirErros(erros);
+  const hh = (m: number) => `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
+  const contexto = montarContexto({
+    concurso: plano?.contest ?? null, versao: plano?.version ?? null, diasParaProva: dias,
+    hoje: ativs.filter((a) => a.day === hoje).map((a) => ({ hora: hh(a.startMin), tipo: a.kind, disciplina: a.subject, assunto: a.topic, status: a.status })),
+    proximosDias: ativs.filter((a) => a.day > hoje).length,
+    niveis: (diag?.disciplinas ?? []).map((d) => ({ disciplina: d.nome, nivel: d.nivel, respondidas: d.valid })),
+    sugestoesPendentes: sug.map((x) => x.titulo), errosAbertos: r.abertos, errosRecorrentes: r.recorrentes.map((x) => x.topic), prontidao: null,
+  });
+  const dados = wrapUntrusted(contexto, "dados_do_aluno"), pg = wrapUntrusted(q, "pergunta_do_aluno");
+  try {
+    const res = await getAIProvider().generateStructured({ task: "recommend", schemaName: "assistente_plano", system: SISTEMA_ASSISTENTE, prompt: `${dados.text}\n\n${pg.text}`, schema: RespostaAssistenteSchema, maxOutputTokens: 700, temperature: 0.2, timeoutMs: 25_000 });
+    return res.data;
+  } catch (e) {
+    await logEvent("plano.assistente.error", { userId, error: (e as Error).message.slice(0, 300) });
+    throw new UserFacingError("O assistente não conseguiu responder agora. Tente de novo em instantes.", "ai_unavailable");
+  }
 }

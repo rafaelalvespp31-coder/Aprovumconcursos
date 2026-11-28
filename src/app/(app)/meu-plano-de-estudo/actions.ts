@@ -3,7 +3,8 @@
 import { revalidatePath } from "next/cache";
 import { requireUser } from "@/server/auth";
 import { UserFacingError } from "@/server/services/trails";
-import { concluirAtividade, criarCadernoDiagnostico, decidirSugestao, gerarPlano, iniciarAtividade, marcarErro, registrarErro, reprogramarAtividade, salvarDisponibilidade, type ResultadoGeracao } from "@/server/services/inteligencia";
+import { concluirAtividade, criarCadernoDiagnostico, decidirSugestao, gerarPlano, iniciarAtividade, perguntarAoAssistente, marcarErro, registrarErro, reprogramarAtividade, salvarDisponibilidade, type ResultadoGeracao } from "@/server/services/inteligencia";
+import type { RespostaAssistente } from "@/domain/inteligencia/assistente";
 import type { Disponibilidade } from "@/domain/inteligencia/disponibilidade";
 
 export type Resp<T = object> = ({ ok: true } & T) | { ok: false; error: string };
@@ -75,4 +76,10 @@ export async function marcarErroAction(id: string, resolvido: boolean): Promise<
 export async function criarDiagnosticoAction(): Promise<Resp<{ id: string }>> {
   const user = await requireUser("/meu-plano-de-estudo/desempenho");
   try { const id = await criarCadernoDiagnostico(user.id); return { ok: true, id }; } catch (e) { return falha(e); }
+}
+
+export async function perguntarAssistenteAction(pergunta: string): Promise<Resp<{ resposta: RespostaAssistente }>> {
+  const user = await requireUser("/meu-plano-de-estudo");
+  if (typeof pergunta !== "string") return { ok: false, error: "Pergunta inválida." };
+  try { return { ok: true, resposta: await perguntarAoAssistente(user.id, pergunta) }; } catch (e) { return falha(e); }
 }

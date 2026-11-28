@@ -209,3 +209,21 @@ describe("rota da aprovação", () => {
     expect(r.fases[2]!.criterios[0]!.ok).toBeNull();
   });
 });
+
+import { montarContexto, RespostaAssistenteSchema } from "./assistente";
+describe("assistente do plano", () => {
+  const f = { concurso: "PP-MG", versao: 3, diasParaProva: null, hoje: [{ hora: "19:00", tipo: "Teoria", disciplina: "Português", assunto: "Crase", status: "pendente" }], proximosDias: 12, niveis: [{ disciplina: "Português", nivel: "Crítico", respondidas: 14 }], sugestoesPendentes: [], errosAbertos: 2, errosRecorrentes: [], prontidao: null };
+  it("contexto declara o que não se sabe e não vaza ids", () => {
+    const t = montarContexto(f);
+    expect(t).toContain("Data da prova: desconhecida");
+    expect(t).toContain("ainda sem dados suficientes");
+    expect(t).not.toMatch(/[0-9a-f]{8}-[0-9a-f]{4}/);
+  });
+  it("contexto é limitado em tamanho", () => {
+    expect(montarContexto({ ...f, hoje: Array(500).fill(f.hoje[0]!), niveis: Array(500).fill(f.niveis[0]!) }).length).toBeLessThanOrEqual(3500);
+  });
+  it("resposta exige texto e limita sugestões", () => {
+    expect(RespostaAssistenteSchema.safeParse({ resposta: "" }).success).toBe(false);
+    expect(RespostaAssistenteSchema.safeParse({ resposta: "ok", sugestoes: ["a", "b", "c", "d"] }).success).toBe(false);
+  });
+});
