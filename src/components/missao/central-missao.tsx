@@ -199,7 +199,7 @@ export function CentralMissao({ primeiroNome, email, materias, concursos, intro:
         </div>
       </div>
 
-      {intro === "fim" && <MenuInferior plano={plano} />}
+      {intro === "fim" && !folha && <MenuInferior plano={plano} />}
 
       {folha && (
         <div className="hm-folha" role="dialog" aria-modal="true" aria-label={FOLHAS[folha].titulo}>

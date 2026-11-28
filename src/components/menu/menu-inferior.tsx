@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
 import { CircleUserRound, Crown } from "lucide-react";
 import "./menu-inferior.css";
@@ -19,9 +20,21 @@ export function MenuInferior({ basePath = "", plano = "gratuito" }: { basePath?:
   const rel = path.startsWith(basePath) ? path.slice(basePath.length) : path;
   const ativo: Ativo = rel === "/painel" || rel.startsWith("/painel/") ? "inicio" : rel.startsWith("/area-do-aluno") || rel.startsWith("/desempenho") ? "area" : rel.startsWith("/plano") ? "plano" : rel.startsWith("/perfil") ? "config" : "nenhum";
   const arte = `/home/n-menu-${ativo === "inicio" || ativo === "config" ? ativo : "nenhum"}.webp`;
+  const ref = useRef<HTMLElement>(null);
+  // O Mentor só se encaixa no centro do menu enquanto o menu está mesmo na tela (montado e visível); fora disso ele volta a ser a bolha solta.
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const raiz = document.documentElement;
+    const marcar = () => { if (el.getClientRects().length > 0) raiz.dataset.menuInferior = ""; else delete raiz.dataset.menuInferior; };
+    marcar();
+    const ro = new ResizeObserver(marcar);
+    ro.observe(el);
+    return () => { ro.disconnect(); delete raiz.dataset.menuInferior; };
+  }, []);
   const cur = (k: Ativo) => (ativo === k ? "page" : undefined);
   return (
-    <nav className="hm-menu" aria-label="Menu principal" data-testid="menu-inferior" data-ativo={ativo}>
+    <nav ref={ref} className="hm-menu" aria-label="Menu principal" data-testid="menu-inferior" data-ativo={ativo}>
       {/* recorte do menu: cantos chanfrados como os cards e uma "ponte" elevada no centro, onde fica o Mentor */}
       <svg width="0" height="0" className="hm-menu-defs" aria-hidden focusable="false">
         <linearGradient id="mi-g-vitalicio" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#8a5d00" /><stop offset="0.22" stopColor="#e0aa1c" /><stop offset="0.4" stopColor="#fff1a8" /><stop offset="0.58" stopColor="#f4c430" /><stop offset="0.8" stopColor="#b07a00" /><stop offset="1" stopColor="#ffe27a" /></linearGradient>

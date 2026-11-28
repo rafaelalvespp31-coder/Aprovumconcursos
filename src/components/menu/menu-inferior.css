@@ -26,12 +26,12 @@
 
 /* o Mentor flutuante vira o botão central do menu (no celular); aviso e mini card abrem para cima */
 @media (max-width: 1023px) {
-  .mentor-flut { --u: calc(min(100vw, 480px) / 941); left: 50% !important; right: auto !important; bottom: calc(env(safe-area-inset-bottom) + 100 * var(--u)) !important; translate: -50% 0; width: calc(134 * var(--u)); height: calc(134 * var(--u)); z-index: 70; }
+  html[data-menu-inferior] .mentor-flut { --u: calc(min(100vw, 480px) / 941); left: 50% !important; right: auto !important; bottom: calc(env(safe-area-inset-bottom) + 100 * var(--u)) !important; translate: -50% 0; width: calc(134 * var(--u)); height: calc(134 * var(--u)); z-index: 70; }
   /* o Mentor usa a letra A da arte original do menu: a bolha fica transparente por cima dela (toque, selo e mini card) */
-  .mentor-flut .mentor-bolha { width: 100%; height: 100%; background: transparent; box-shadow: none; animation: mi-pulso-a 3s ease-in-out infinite; }
-  .mentor-flut .mentor-bolha > :not(.mentor-badge):not(.mentor-minicard):not(.mentor-bolha-carregando) { opacity: 0; }
-  .mentor-flut .mentor-aviso, .mentor-flut.is-esquerda .mentor-aviso { right: auto; left: 50%; top: auto; bottom: calc(100% + 16px); translate: -50% 0; max-width: min(280px, calc(100vw - 32px)); }
-  .mentor-flut .mentor-minicard, .mentor-flut.is-esquerda .mentor-minicard { right: auto; left: 50%; translate: -50% 0; }
+  html[data-menu-inferior] .mentor-flut .mentor-bolha { width: 100%; height: 100%; background: transparent; box-shadow: none; animation: mi-pulso-a 3s ease-in-out infinite; }
+  html[data-menu-inferior] .mentor-flut .mentor-bolha > :not(.mentor-badge):not(.mentor-minicard):not(.mentor-bolha-carregando) { opacity: 0; }
+  html[data-menu-inferior] .mentor-flut .mentor-aviso, html[data-menu-inferior] .mentor-flut.is-esquerda .mentor-aviso { right: auto; left: 50%; top: auto; bottom: calc(100% + 16px); translate: -50% 0; max-width: min(280px, calc(100vw - 32px)); }
+  html[data-menu-inferior] .mentor-flut .mentor-minicard, html[data-menu-inferior] .mentor-flut.is-esquerda .mentor-minicard { right: auto; left: 50%; translate: -50% 0; }
 }
 .hm:not([data-intro="fim"]) ~ .mentor-flut { display: none; }
 
