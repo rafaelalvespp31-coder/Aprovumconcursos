@@ -296,3 +296,20 @@ html[data-menu-inferior="recolhido"] .hm-col { padding-bottom: calc(40px + env(s
 
 /* contagem (5 concursos / 14 matérias) embaixo do card, longe dos dedos */
 .hm-card-chip { top: auto; bottom: calc(12 * var(--u)); }
+
+/* ===== arte nova do herói (1030x1527): u = largura/941, a arte ocupa 100% da largura (escala 0.9136) e desce 50u ===== */
+.hm-heroi { overflow: hidden; background: #000; }
+.hm-arte { position: absolute; left: 0; top: calc(50 * var(--u)); width: 100%; height: auto; pointer-events: none; user-select: none; transform-origin: 55% 45%;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 calc(70 * var(--u))); mask-image: linear-gradient(180deg, transparent 0, #000 calc(70 * var(--u)));
+  animation: hm-entra 0.9s var(--hm-ease) both, hm-respira 9s ease-in-out 1s infinite; }
+@media (prefers-reduced-motion: reduce) { .hm-arte, .hm-dedos { animation: none; } }
+.hm-olho-e { left: calc(510 * var(--u)); top: calc(204 * var(--u)); }
+.hm-olho-d { left: calc(619 * var(--u)); top: calc(247 * var(--u)); }
+.hm-esfera { left: calc(341 * var(--u)); top: calc(397 * var(--u)); width: calc(310 * var(--u)); }
+.hm-raios { left: calc(231 * var(--u)); top: calc(287 * var(--u)); width: calc(530 * var(--u)); height: calc(530 * var(--u)); }
+.hm-cards { margin-top: calc(-24 * var(--u)); }
+.hm-voz { left: calc(664 * var(--u)); top: calc(636 * var(--u)); }
+/* a mão passa por cima dos cards: recorte nítido (alfa) da própria arte, idêntico ao que está embaixo, sem fade */
+.hm-dedos { top: calc(917.9 * var(--u)); transform-origin: 55% calc(-239.9 * var(--u)); clip-path: none;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 calc(30 * var(--u))); mask-image: linear-gradient(180deg, transparent 0, #000 calc(30 * var(--u)));
+  filter: drop-shadow(0 calc(4 * var(--u)) calc(7 * var(--u)) rgb(0 0 0 / 0.55)); }

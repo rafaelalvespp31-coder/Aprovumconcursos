@@ -10,7 +10,6 @@ import { useNavegarPorVoz } from "./navegar-por-voz";
 import { PainelEscolha } from "./painel-escolha";
 import { IntroMentor } from "./intro-mentor";
 import { EsferaViva } from "./esfera-viva";
-import { PedrasFlutuantes } from "./pedras-flutuantes";
 import { FolhaAvisos } from "./folha-avisos";
 import { usePush } from "@/components/push/use-push";
 import { MenuInferior } from "@/components/menu/menu-inferior";
@@ -82,8 +81,6 @@ export function CentralMissao({ primeiroNome, email, materias, concursos, intro:
   const saudacaoNome = primeiroNome ? primeiroNome.charAt(0).toLocaleUpperCase("pt-BR") + primeiroNome.slice(1) : "Guerreiro";
   const [avisos, setAvisos] = useState(false);
   const push = usePush();
-  const [esferaGl, setEsferaGl] = useState(true);
-  const aoFalhaEsfera = useCallback(() => setEsferaGl(false), []);
   const aoFase = useCallback((f: FaseMentor) => setFase(f), []);
 
   const abrir = (qual: Folha, el: HTMLElement) => {
@@ -123,18 +120,12 @@ export function CentralMissao({ primeiroNome, email, materias, concursos, intro:
       <div className="hm-rolagem">
         <div className="hm-col">
           <section className="hm-heroi" aria-label="Início">
-            {/* eslint-disable-next-line @next/next/no-img-element -- arte do Mentor com a esfera; WebP já otimizado em public/home */}
-            <img className="hm-heroi-arte hm-heroi-bg" src="/home/n-hero-bg.webp" alt="" width={941} height={1010} decoding="async" aria-hidden />
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img className="hm-heroi-arte" src="/home/n-hero-fig.webp" alt="" width={941} height={1010} fetchPriority="high" decoding="async" />
-            <PedrasFlutuantes />
-            {/* olhos e esfera vivos por cima da arte: respiram em repouso e reagem à conversa por voz */}
+            {/* arte única do herói (caveira, esfera com o A, mão e pedras); tudo o que é vivo fica por cima */}
+            {/* eslint-disable-next-line @next/next/no-img-element -- arte do Mentor; WebP já otimizado em public/home */}
+            <img className="hm-arte" src="/home/n-hero2.webp" alt="" width={1030} height={1527} fetchPriority="high" decoding="async" aria-hidden />
             <span className="hm-olho hm-olho-e" aria-hidden />
             <span className="hm-olho hm-olho-d" aria-hidden />
-            {esferaGl ? <EsferaViva fonte={nivel} fase={fase} aoFalha={aoFalhaEsfera} /> : <span className="hm-esfera" aria-hidden><i /><i /></span>}
-            {/* a mão por cima da esfera: a esfera fica "dentro" da palma, atrás do polegar e dos dedos */}
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img className="hm-heroi-arte hm-heroi-frente" src="/home/n-hero-frente.webp" alt="" width={941} height={1010} decoding="async" aria-hidden />
+            <EsferaViva fonte={nivel} fase={fase} />
             <span className="hm-brasas" aria-hidden>{BRASAS.map((b, i) => <i key={i} style={{ left: `${b.x}%`, animationDelay: `${b.d}s`, animationDuration: `${b.t}s` }} />)}</span>
 
             <div className="hm-ui">
@@ -209,7 +200,7 @@ export function CentralMissao({ primeiroNome, email, materias, concursos, intro:
           </nav>
           {/* os dedos passam por cima dos cards (cópia recortada da mão), como se saíssem da tela */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img className="hm-dedos" src="/home/n-hero-dedos.webp" alt="" width={1882} height={380} decoding="async" aria-hidden />
+          <img className="hm-dedos" src="/home/n-hero2-dedos.webp" alt="" width={2060} height={440} decoding="async" aria-hidden />
 
         </div>
       </div>
