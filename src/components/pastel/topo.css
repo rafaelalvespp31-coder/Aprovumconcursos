@@ -95,3 +95,4 @@
 .ph-h { font-family: "Barlow Condensed", "Space Grotesk", Inter, system-ui, sans-serif; font-style: italic; font-weight: 800; text-transform: uppercase; letter-spacing: 0.015em; line-height: 1.05; font-size: clamp(25px, 7vw, 32px); }
 @media (min-width: 1024px) { .ph-h { font-size: 42px; } }
 .ph-tit::after { width: 44px; transform: skewX(-24deg); }
+.ph-tit:not(:has(.ph-h))::after { display: none; }

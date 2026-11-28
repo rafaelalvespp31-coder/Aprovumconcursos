@@ -258,11 +258,10 @@ export function PastelShell({
               <div className="ph-barra">
                 <MenuButton menuRef={menuRef} dark premium />
                 <div className="ph-tit">
-                  <p className="ph-kicker">Sua preparação<span className="ph-resto"> · Seu próximo cargo</span></p>
                   {isPainel ? (
                     // Painel: a saudação com o nome fica no banner principal; aqui, só o lema.
                     <RotatingQuote uniform className="ph-h ph-quote !text-[15px] sm:!text-[18px] lg:!text-[22px]" />
-                  ) : active?.id === "perfil" ? (
+                  ) : /^\s*aprovum\s*$/i.test(String(title)) ? null : active?.id === "perfil" ? (
                     <h1 className="ph-h">{title}</h1>
                   ) : (
                     <p className="ph-h">{title}</p>
