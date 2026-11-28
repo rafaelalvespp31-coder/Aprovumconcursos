@@ -48,6 +48,7 @@ export function EsferaViva({ fonte, fase, aoFalha }: { fonte: RefObject<(() => B
         <span className="hm-esfera-fundo" />
         <video ref={video} src="/home/esfera-vermelha.mp4" poster="/home/esfera-vermelha.webp" muted loop playsInline autoPlay preload="auto" disablePictureInPicture onError={aoFalha} />
       </div>
+      <span className="hm-vidro" aria-hidden />
     </>
   );
 }

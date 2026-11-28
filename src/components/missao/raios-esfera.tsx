@@ -61,11 +61,28 @@ function novoRaio(tipo: Raio["tipo"], agora: number, energia: number): Raio {
   return { pts: [], forks: [], nasc: agora, vida: rnd(500, 1100), forca: rnd(0.35, 0.6), tipo: "interno" as const, ...{ ang } } as Raio & { ang: number };
 }
 
+function curva(c: CanvasRenderingContext2D, pts: Pt[], cx: number, cy: number, S: number) {
+  const X = (p: Pt) => cx + p.x * S, Y = (p: Pt) => cy + p.y * S;
+  c.moveTo(X(pts[0]!), Y(pts[0]!));
+  for (let i = 1; i < pts.length - 1; i++) {
+    const p = pts[i]!, q = pts[i + 1]!;
+    c.quadraticCurveTo(X(p), Y(p), (X(p) + X(q)) / 2, (Y(p) + Y(q)) / 2);
+  }
+  const u = pts[pts.length - 1]!; c.lineTo(X(u), Y(u));
+}
+
+/** Traço suavizado e afilado: três trechos, cada um mais fino que o anterior (a ponta do raio some em fio). */
 function traco(c: CanvasRenderingContext2D, pts: Pt[], cx: number, cy: number, S: number, largura: number, cor: string, alfa: number) {
-  if (pts.length < 2) return;
-  c.beginPath();
-  pts.forEach((p, i) => (i ? c.lineTo(cx + p.x * S, cy + p.y * S) : c.moveTo(cx + p.x * S, cy + p.y * S)));
-  c.lineWidth = largura; c.strokeStyle = cor; c.globalAlpha = alfa; c.stroke();
+  if (pts.length < 4) return;
+  const n = pts.length - 1, partes = 3;
+  c.strokeStyle = cor; c.globalAlpha = alfa;
+  for (let k = 0; k < partes; k++) {
+    const i0 = Math.floor((n * k) / partes), i1 = Math.min(n, Math.ceil((n * (k + 1)) / partes) + 1);
+    const sub = pts.slice(i0, i1 + 1);
+    if (sub.length < 3) continue;
+    c.beginPath(); curva(c, sub, cx, cy, S);
+    c.lineWidth = largura * (1 - 0.32 * k); c.stroke();
+  }
 }
 
 /** Raios elétricos suaves, em vermelho neon, que correm pela superfície da esfera e escapam dela (canvas, leve). */
@@ -104,7 +121,7 @@ export function RaiosEsfera({ fonte, fase }: { fonte: RefObject<(() => Bands) | 
       ctx.clearRect(0, 0, w, w);
       ctx.save(); ctx.beginPath(); ctx.arc(w / 2, w / 2, (w / 2) * R * 0.97, 0, Math.PI * 2); ctx.clip();
       ctx.globalCompositeOperation = "lighter";
-      ctx.lineCap = "round"; ctx.lineJoin = "round";
+      ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.shadowColor = "rgb(255 0 50)"; ctx.shadowBlur = 10;
       const cx = w / 2, cy = w / 2, S = w / 2;
       // filamentos de plasma por dentro: finos, o centro até a parede, tremulando
       for (const fl of filamentos) {
@@ -132,6 +149,12 @@ export function RaiosEsfera({ fonte, fase }: { fonte: RefObject<(() => Bands) | 
         const env = t < 0.12 ? t / 0.12 : Math.pow(1 - (t - 0.12) / 0.88, 1.4);
         const cint = 0.7 + 0.3 * Math.sin(agora / 18 + i * 3) * Math.random();
         const a = Math.max(0, env * cint * r.forca);
+        const o = r.pts[0]!, f = r.pts[Math.floor(r.pts.length / 2)]!;
+        for (const q of [o, f]) {
+          const g = ctx.createRadialGradient(cx + q.x * S, cy + q.y * S, 0, cx + q.x * S, cy + q.y * S, S * 0.34);
+          g.addColorStop(0, "rgba(255,30,70,0.5)"); g.addColorStop(0.45, "rgba(255,0,45,0.14)"); g.addColorStop(1, "rgba(255,0,45,0)");
+          ctx.globalAlpha = a * 0.55; ctx.fillStyle = g; ctx.fillRect(cx - S, cy - S, S * 2, S * 2);
+        }
         const todos = [r.pts, ...r.forks];
         for (let k = 0; k < todos.length; k++) {
           const ramo = k === 0 ? 1 : 0.6;
