@@ -54,7 +54,7 @@
 .ph .ph-quote { background: none; color: #ff5a64 !important; filter: none; }
 @media (max-width: 380px) { .ph-barra { gap: 9px; padding: 0 12px; } .ph-btn, .ph-avatar { width: 42px; height: 42px; } .ph-marca { width: 44px; height: 44px; } }
 .ph-resto { display: none; }
-@media (min-width: 560px) { .ph-resto { display: inline; } }
+@media (min-width: 1500px) { .ph-resto { display: inline; } }
 .ph-tit { padding: 2px 0; }
 
 /* ===== Fundo: caveira em chamas, viva e interativa ===== */
@@ -84,3 +84,14 @@
   .ph-img { background-size: 125% auto; background-position: 6% 45%; }
   .ph-olhos { background: radial-gradient(circle at 41% 50%, rgb(255 190 90 / 0.9), rgb(255 80 20 / 0.45) 3.2%, transparent 9%), radial-gradient(circle at 83.5% 50%, rgb(255 190 90 / 0.9), rgb(255 80 20 / 0.45) 3.2%, transparent 9%); }
 }
+
+/* Logo original à direita, encaixada; título em Barlow Condensed itálico extra-negrito */
+.ph-logo { display: block; flex: none; height: 38px; -webkit-tap-highlight-color: transparent; filter: drop-shadow(0 2px 10px rgb(0 0 0 / 0.8)); transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), filter 0.25s; }
+.ph-logo img { display: block; height: 100%; width: auto; }
+.ph-logo:active { transform: scale(0.95); }
+@media (hover: hover) { .ph-logo:hover { transform: scale(1.04); filter: drop-shadow(0 0 14px rgb(255 37 51 / 0.65)); } }
+.ph[data-rolou] .ph-logo { height: 32px; }
+@media (min-width: 1024px) { .ph-logo { height: 50px; } .ph[data-rolou] .ph-logo { height: 40px; } }
+.ph-h { font-family: "Barlow Condensed", "Space Grotesk", Inter, system-ui, sans-serif; font-style: italic; font-weight: 800; text-transform: uppercase; letter-spacing: 0.015em; line-height: 1.05; font-size: clamp(25px, 7vw, 32px); }
+@media (min-width: 1024px) { .ph-h { font-size: 42px; } }
+.ph-tit::after { width: 44px; transform: skewX(-24deg); }

@@ -257,10 +257,6 @@ export function PastelShell({
               <div className="ph-fundo" aria-hidden><i className="ph-img" /><i className="ph-olhos" /><i className="ph-brasas" /><i className="ph-escuro" /></div>
               <div className="ph-barra">
                 <MenuButton menuRef={menuRef} dark premium />
-                <Link href={`${basePath}/painel`} aria-label="APROVUM — ir para o painel" className="ph-marca">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src="/icons/aprovum-mark.png" alt="" width={46} height={46} />
-                </Link>
                 <div className="ph-tit">
                   <p className="ph-kicker">Sua preparação<span className="ph-resto"> · Seu próximo cargo</span></p>
                   {isPainel ? (
@@ -286,8 +282,9 @@ export function PastelShell({
                     <Bell aria-hidden />
                     {summary.counts.dueReviews > 0 && <em>{summary.counts.dueReviews > 99 ? "99+" : summary.counts.dueReviews}</em>}
                   </Link>
-                  <Link href={`${basePath}/perfil`} aria-label="Perfil" className="ph-avatar">
-                    {inicial ? <span aria-hidden>{inicial}</span> : <UserRound aria-hidden />}
+                  <Link href={`${basePath}/painel`} aria-label="APROVUM — ir para o painel" className="ph-logo">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src="/images/aprovum-login-logo.png" alt="APROVUM — Sua preparação. Seu próximo cargo." width={523} height={107} />
                   </Link>
                 </div>
               </div>
@@ -555,7 +552,7 @@ function EstudosHeader({ summary, basePath, items, searchRef, menuRef, mobileOnl
         </button>
         <Link href={`${basePath}/painel`} aria-label="APROVUM — ir para o painel" className="min-w-0 flex-1 border-l border-[#E5E8ED] pl-3">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/images/aprovum-logo-escura.png" alt="APROVUM — Sua preparação. Seu próximo cargo." width={523} height={107} className="h-auto w-full max-w-[210px]" />
+          <img src="/images/aprovum-login-logo.png" alt="APROVUM — Sua preparação. Seu próximo cargo." width={523} height={107} className="h-auto w-full max-w-[210px]" />
         </Link>
         {bell}
         <span className="h-7 w-px bg-[#E5E8ED]" aria-hidden />
