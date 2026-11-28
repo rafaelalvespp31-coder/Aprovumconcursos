@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { requireUser } from "@/server/auth";
 import { UserFacingError } from "@/server/services/trails";
-import { concluirAtividade, decidirSugestao, gerarPlano, iniciarAtividade, reprogramarAtividade, salvarDisponibilidade, type ResultadoGeracao } from "@/server/services/inteligencia";
+import { concluirAtividade, decidirSugestao, gerarPlano, iniciarAtividade, marcarErro, registrarErro, reprogramarAtividade, salvarDisponibilidade, type ResultadoGeracao } from "@/server/services/inteligencia";
 import type { Disponibilidade } from "@/domain/inteligencia/disponibilidade";
 
 export type Resp<T = object> = ({ ok: true } & T) | { ok: false; error: string };
@@ -59,4 +59,15 @@ export async function decidirSugestaoAction(chave: string, aceitar: boolean): Pr
   const user = await requireUser("/meu-plano-de-estudo/meu-dia");
   if (typeof chave !== "string" || chave.length > 400) return { ok: false, error: "Sugestão inválida." };
   try { await decidirSugestao(user.id, chave, !!aceitar); atualizar(); return { ok: true }; } catch (e) { return falha(e); }
+}
+
+export async function registrarErroAction(e: { subject: string; topic: string; tipo: string; anotacao: string }): Promise<Resp> {
+  const user = await requireUser("/meu-plano-de-estudo/erros");
+  if (!e || typeof e.subject !== "string" || typeof e.topic !== "string" || typeof e.tipo !== "string" || typeof e.anotacao !== "string") return { ok: false, error: "Dados inválidos." };
+  try { await registrarErro(user.id, e); atualizar(); return { ok: true }; } catch (x) { return falha(x); }
+}
+export async function marcarErroAction(id: string, resolvido: boolean): Promise<Resp> {
+  const user = await requireUser("/meu-plano-de-estudo/erros");
+  if (!UUID.test(id)) return { ok: false, error: "Erro inválido." };
+  try { await marcarErro(user.id, id, !!resolvido); atualizar(); return { ok: true }; } catch (x) { return falha(x); }
 }

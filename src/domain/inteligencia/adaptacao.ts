@@ -34,7 +34,7 @@ export interface Sugestao { chave: string; cenario: Cenario; titulo: string; oQu
 
 const JANELA = 14;
 
-export function analisarExecucao(logs: readonly LogAtividade[], hoje: string): Sugestao[] {
+export function analisarExecucao(logs: readonly LogAtividade[], hoje: string, recorrentes: ReadonlyArray<{ subject: string; topic: string }> = []): Sugestao[] {
   const desde = somaDias(hoje, -JANELA);
   const recentes = logs.filter((l) => l.day >= desde && l.day <= hoje);
   const ev = evidenciaPorTopico(recentes);
@@ -42,13 +42,13 @@ export function analisarExecucao(logs: readonly LogAtividade[], hoje: string): S
   const out: Sugestao[] = [];
 
   // A) dificuldade: "muita dificuldade" registrada ou aproveitamento baixo com amostra mínima.
-  const dificeis = [...ev].filter(([, e]) => e.dificeis > 0 || (e.valid >= 10 && e.correct / e.valid < 0.6)).map(([k]) => k).sort();
+  const dificeis = [...new Set([...[...ev].filter(([, e]) => e.dificeis > 0 || (e.valid >= 10 && e.correct / e.valid < 0.6)).map(([k]) => k), ...recorrentes.map((r) => chaveTopico(r.subject, r.topic))])].sort();
   if (dificeis.length) {
     out.push({
       chave: `dificuldade|${dificeis.join("+")}`, cenario: "dificuldade",
       titulo: dificeis.length === 1 ? `Reforçar ${nome(dificeis[0]!)}` : `Reforçar ${dificeis.length} assuntos com dificuldade`,
       oQueMudou: [`Esses assuntos sobem de prioridade e passam a ter mais questões: ${dificeis.slice(0, 4).map(nome).join(", ")}${dificeis.length > 4 ? "…" : ""}.`, "As revisões deles são antecipadas (D1, D3, D7, D15, D30)."],
-      porQue: "Você registrou muita dificuldade ou ficou abaixo de 60% de acertos nesses assuntos nas últimas duas semanas.",
+      porQue: "Você registrou muita dificuldade, ficou abaixo de 60% de acertos ou acumulou 3+ erros ainda não superados no caderno de erros nesses assuntos.",
       beneficio: "Mais contato e recuperação ativa cedo, antes do esquecimento, aumentam a chance de consolidar o assunto.",
       ajustes: { reforcar: dificeis, aliviar: [], redistribuir: false },
     });

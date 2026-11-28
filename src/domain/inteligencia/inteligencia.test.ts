@@ -175,3 +175,18 @@ describe("índice de prontidão", () => {
     expect(p.indice).not.toBeNull();
   });
 });
+
+import { resumirErros, type ErroReg } from "./erros";
+describe("caderno de erros", () => {
+  const e = (o: Partial<ErroReg>): ErroReg => ({ id: "x", day: "2026-12-01", subject: "Português", topic: "Crase", tipo: "conteudo", anotacao: "", resolvido: false, ...o });
+  it("resume por tipo e marca recorrência só com 3+ abertos", () => {
+    const r = resumirErros([e({}), e({}), e({ tipo: "chute" }), e({ resolvido: true }), e({ topic: "Vírgula" })]);
+    expect(r).toMatchObject({ abertos: 4, resolvidos: 1 });
+    expect(r.recorrentes).toEqual([{ subject: "Português", topic: "Crase", n: 3 }]);
+  });
+  it("erros recorrentes viram sugestão de reforço", () => {
+    const s = analisarExecucao([], "2026-12-08", [{ subject: "Português", topic: "Crase" }]);
+    expect(s[0]?.cenario).toBe("dificuldade");
+    expect(s[0]?.ajustes.reforcar).toEqual(["Português|Crase"]);
+  });
+});

@@ -7,6 +7,7 @@ import { topicosDe } from "./edital-topicos";
 import { brDay } from "@/domain/plans/limits";
 import { normalizarJanelas, PADRAO, deMin, type Disponibilidade, type Janela } from "@/domain/inteligencia/disponibilidade";
 import { analisarExecucao, chaveTopico, evidenciaPorTopico, type Ajustes, type LogAtividade, type Sugestao } from "@/domain/inteligencia/adaptacao";
+import { ehTipo, resumirErros, type ErroReg, type TipoErro } from "@/domain/inteligencia/erros";
 import { gerarCronograma, somaDias, type Ocupado, type PrioridadeTopico, type TopicoEntrada } from "@/domain/inteligencia/agendador";
 
 /** Cada ação confere o dono pela sessão (user_id nas consultas): o aluno só enxerga e altera o que é dele. */
@@ -199,7 +200,7 @@ export async function carregarLogs(userId: string, desde: string): Promise<LogAt
 export async function sugestoesPendentes(userId: string): Promise<Sugestao[]> {
   const hoje = brDay().day;
   const logs = await carregarLogs(userId, somaDias(hoje, -21));
-  const todas = analisarExecucao(logs, hoje);
+  const todas = analisarExecucao(logs, hoje, resumirErros(await listarErros(userId)).recorrentes);
   if (!todas.length) return [];
   const { data } = await createAdminClient().from("study_recommendations").select("chave").eq("user_id", userId).in("chave", todas.map((x) => x.chave));
   const decididas = new Set(((data ?? []) as Array<{ chave: string }>).map((r) => r.chave));
@@ -227,4 +228,32 @@ export async function historicoVersoes(userId: string): Promise<VersaoPlano[]> {
 export async function topicosDoPlano(userId: string): Promise<number> {
   const { data } = await createAdminClient().from("study_schedules").select("params").eq("user_id", userId).eq("active", true).maybeSingle();
   return Number((data as { params?: { topicos?: number } } | null)?.params?.topicos ?? 0);
+}
+
+export async function listarErros(userId: string, limite = 300): Promise<ErroReg[]> {
+  const { data, error } = await createAdminClient().from("study_errors").select("id, day, subject, topic, tipo, anotacao, resolvido").eq("user_id", userId).order("created_at", { ascending: false }).limit(limite);
+  if (error) throw new Error(error.message);
+  return ((data ?? []) as Row[]).map((r) => ({ id: r.id as string, day: r.day as string, subject: r.subject as string, topic: r.topic as string, tipo: r.tipo as TipoErro, anotacao: (r.anotacao as string) ?? "", resolvido: !!r.resolvido }));
+}
+
+export async function registrarErro(userId: string, e: { subject: string; topic: string; tipo: string; anotacao: string }): Promise<void> {
+  const subject = e.subject.trim().slice(0, 120), topic = e.topic.trim().slice(0, 160);
+  if (!subject || !topic) throw new UserFacingError("Informe a disciplina e o assunto.", "invalid_input");
+  if (!ehTipo(e.tipo)) throw new UserFacingError("Escolha o tipo do erro.", "invalid_input");
+  const { error } = await createAdminClient().from("study_errors").insert({ user_id: userId, day: brDay().day, subject, topic, tipo: e.tipo, anotacao: e.anotacao.trim().slice(0, 600) });
+  if (error) throw new Error(error.message);
+}
+
+export async function marcarErro(userId: string, id: string, resolvido: boolean): Promise<void> {
+  const { data, error } = await createAdminClient().from("study_errors").update({ resolvido, resolved_at: resolvido ? new Date().toISOString() : null }).eq("id", id).eq("user_id", userId).select("id");
+  if (error) throw new Error(error.message);
+  if (!data?.length) throw new UserFacingError("Erro não encontrado.", "not_found");
+}
+
+/** Assuntos conhecidos do plano (para o formulário sugerir disciplina/assunto sem digitação livre errada). */
+export async function assuntosDoPlano(userId: string): Promise<Array<{ subject: string; topic: string }>> {
+  const { data } = await createAdminClient().from("study_activities").select("subject, topic").eq("user_id", userId).limit(1500);
+  const v = new Set<string>(); const out: Array<{ subject: string; topic: string }> = [];
+  for (const r of (data ?? []) as Array<{ subject: string; topic: string }>) { const k = `${r.subject}|${r.topic}`; if (!v.has(k)) { v.add(k); out.push(r); } }
+  return out.sort((a, b) => a.subject.localeCompare(b.subject) || a.topic.localeCompare(b.topic));
 }
