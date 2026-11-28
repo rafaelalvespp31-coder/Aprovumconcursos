@@ -161,7 +161,7 @@ function AnelPoster({ ok, total }: { ok: number; total: number }) {
 type Aba = "visao" | "conteudo" | "materias" | "dificuldades" | "rotina" | "conclusao";
 
 /** Análise do concurso: estrutura da prova, matérias, conteúdo completo com as aulas catalogadas, prioridades, dificuldades, rotina e conclusão. */
-export function AnaliseConcurso({ dados, voltar, montar }: { dados: AnaliseParaAluno; voltar: string; montar: (contestId: string, nome: string) => Promise<{ ok: true; destino: string } | { ok: false; error: string }> }) {
+export function AnaliseConcurso({ dados, voltar, montar }: { dados: AnaliseParaAluno; voltar: string; montar: (contestId: string, nome: string, origem?: "edital" | "focos") => Promise<{ ok: true; destino: string } | { ok: false; error: string }> }) {
   const router = useRouter();
   const { concurso: c, analise: a, conteudo, conteudoOrigem, marca } = dados;
 
@@ -240,13 +240,13 @@ export function AnaliseConcurso({ dados, voltar, montar }: { dados: AnaliseParaA
   const montarPlano = async () => {
     if (montando) return;
     setAviso(null);
-    // O plano nasce do edital oficial publicado: sem ele, avisa em vez de errar.
-    if (conteudoOrigem !== "edital") {
-      setAviso("O edital oficial deste concurso ainda não foi publicado. Assim que ele for publicado, este botão monta o seu plano de estudo na hora.");
+    // Sem edital oficial, o plano nasce do Raio-X; sem nenhum dos dois, avisa em vez de errar.
+    if (conteudoOrigem !== "edital" && conteudoOrigem !== "focos") {
+      setAviso("Ainda não temos as matérias deste concurso para montar o plano.");
       return;
     }
     setMontando(true);
-    const r = await montar(c.id, c.nome).catch((): { ok: false; error: string } => ({ ok: false, error: "Sem conexão. Tente de novo." }));
+    const r = await montar(c.id, c.nome, conteudoOrigem === "focos" ? "focos" : "edital").catch((): { ok: false; error: string } => ({ ok: false, error: "Sem conexão. Tente de novo." }));
     if (!r.ok) { setMontando(false); setAviso(r.error); return; }
     router.push(r.destino);
   };

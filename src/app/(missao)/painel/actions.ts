@@ -2,7 +2,7 @@
 
 import { setMentorGoalAction } from "@/app/(app)/mentor/actions";
 import { requireUser } from "@/server/auth";
-import { escolherConcursoPublicado } from "@/server/services/edital";
+import { escolherConcursoPeloRaioX, escolherConcursoPublicado } from "@/server/services/edital";
 import { UserFacingError } from "@/server/services/trails";
 
 export type EscolhaResultado = { ok: true; destino: string } | { ok: false; error: string };
@@ -28,5 +28,16 @@ export async function abrirConcursoAction(contestId: string): Promise<AbrirConcu
     return { ok: true, destino: `/conteudo-programatico/${id}` };
   } catch (e) {
     return { ok: false, error: e instanceof UserFacingError ? e.message : "Não foi possível abrir este concurso agora." };
+  }
+}
+
+/** Concurso sem edital oficial: cria a cópia do aluno a partir do Raio-X (a análise já feita) e devolve o id da preparação. */
+export async function abrirConcursoPeloRaioXAction(contestId: string): Promise<{ ok: true; editalId: string } | { ok: false; error: string }> {
+  const user = await requireUser("/painel");
+  try {
+    const { id } = await escolherConcursoPeloRaioX(user.id, contestId);
+    return { ok: true, editalId: id };
+  } catch (e) {
+    return { ok: false, error: e instanceof UserFacingError ? e.message : "Não foi possível montar o plano agora." };
   }
 }

@@ -14,6 +14,8 @@ import { filterPagesByRole } from "@/domain/edital/role-filter";
 import { topicosDe } from "./edital-topicos";
 import { caminhoCopia, chaveCopia, ehCopiaPublicada, ehImportada, statsDaCopia, type InfoPublicado } from "@/domain/edital/publicado";
 import type { InfoImportada } from "@/domain/edital/importacao";
+import { analiseDoBanco } from "@/domain/edital/analise";
+import { titleKey as chaveTitulo } from "@/domain/edital/text";
 import { COBERTURA_PARA_COMPARTILHAR, LEITURA_V, chaveCargo, podeCompartilhar, validarCompartilhada, type LeituraCompartilhada } from "@/domain/edital/leitura-compartilhada";
 import { avancarEspecialista, type EstadoLeitura, type LeituraResumo } from "./edital-especialista";
 import type { Identificacao } from "@/domain/edital/especialista";
@@ -947,6 +949,74 @@ export async function escolherConcursoPublicado(userId: string, contestId: unkno
     await logEvent("edital.concurso_escolhido.erro", { contestId, error: (e as Error).message.slice(0, 200) });
     if (e instanceof UserFacingError) throw e;
     throw new UserFacingError("Não foi possível abrir este concurso agora. Tente de novo.", "internal");
+  }
+}
+
+/**
+ * Concurso SEM edital oficial publicado: o aluno monta o plano a partir do Raio-X (a análise que a equipe já fez): cada disciplina
+ * da análise vira matéria e cada "principal foco" vira tópico, com vínculo às aulas catalogadas. Cópia própria do aluno, sem PDF.
+ * Escolher o mesmo concurso de novo devolve a mesma cópia (mas refaz se o Raio-X mudou depois da cópia).
+ */
+export async function escolherConcursoPeloRaioX(userId: string, contestId: unknown): Promise<{ id: string }> {
+  if (typeof contestId !== "string" || !UUID.test(contestId)) throw new UserFacingError("Concurso não encontrado.", "not_found");
+  await enforceRateLimit(userId, "concurso_escolher", 30, 3600);
+  const db = createAdminClient();
+  const c = await db.from("contest_catalog").select("id, name, role_name, banca, active, analise, analise_em").eq("id", contestId).maybeSingle();
+  const contest = c.data as { id: string; name: string; role_name: string | null; banca: string | null; active: boolean; analise: unknown; analise_em: string | null } | null;
+  if (!contest || !contest.active) throw new UserFacingError("Concurso não encontrado.", "not_found");
+  const analise = analiseDoBanco(contest.analise);
+  const discs = (analise?.disciplinas ?? []).filter((d) => d.focos.length);
+  if (!discs.length) throw new UserFacingError("O Raio-X deste concurso ainda não tem as matérias para montar o plano.", "not_found");
+
+  const chave = `raiox:${contestId}`;
+  const versao = contest.analise_em ?? "";
+  const ja = await db.from("edital_preparations").select("id, status, stats").eq("user_id", userId).eq("file_hash", chave).maybeSingle();
+  if (ja.data) {
+    const st = (ja.data.stats ?? {}) as { importado?: { avisos?: string[] } };
+    const mesma = ja.data.status === "concluido" && (st.importado?.avisos ?? []).includes(`raiox-v:${versao}`);
+    if (mesma) return { id: ja.data.id as string };
+    await db.from("edital_preparations").delete().eq("id", ja.data.id as string).then(() => undefined, () => undefined);
+  }
+
+  const parsed: ParsedEdital = {
+    found: true,
+    confidence: 1,
+    sectionPages: null,
+    warnings: [],
+    disciplines: discs.map((d) => ({ name: d.nome, mode: null, page: 0, topics: d.focos.map((f, i) => ({ code: String(i + 1), depth: 1, title: f, titleKey: chaveTitulo(f), page: 0 })) })),
+  };
+  const id = crypto.randomUUID();
+  const agora = new Date().toISOString();
+  const ins = await db.from("edital_preparations").insert({
+    id,
+    user_id: userId,
+    contest_name: contest.name,
+    role_name: contest.role_name,
+    board: contest.banca,
+    file_name: "Raio-X do concurso (edital oficial ainda não publicado)",
+    file_size: 0,
+    file_hash: chave,
+    file_path: `raiox/${contestId}/${userId}`,
+    status: "organizando",
+    step: STEP_OF.organizando,
+    extras_checked: true,
+    stats: { importado: { em: agora, contestId, avisos: ["Plano montado a partir do Raio-X; vale o edital oficial quando sair.", `raiox-v:${versao}`] } },
+  });
+  if (ins.error) {
+    const outra = await db.from("edital_preparations").select("id, status").eq("user_id", userId).eq("file_hash", chave).maybeSingle();
+    if (outra.data?.status === "concluido") return { id: outra.data.id as string };
+    throw new Error(ins.error.message);
+  }
+  try {
+    await persistParsed(await own(userId, id), parsed, true);
+    const { stats } = await applyMatches(await own(userId, id));
+    await setStatus(id, "concluido", { stats: { ...stats, importado: { em: agora, contestId, avisos: ["Plano montado a partir do Raio-X; vale o edital oficial quando sair.", `raiox-v:${versao}`] } } });
+    await auditLog(db, { actorId: userId, userId, action: "edital.concurso_escolhido_raiox", entity: "edital_preparations", entityId: id, meta: { contestId } }).catch(() => {});
+    return { id };
+  } catch (e) {
+    await db.from("edital_preparations").delete().eq("id", id).then(() => undefined, () => undefined);
+    await logEvent("edital.concurso_escolhido_raiox.erro", { contestId, error: (e as Error).message.slice(0, 200) });
+    throw new UserFacingError("Não foi possível montar o plano agora. Tente de novo.", "internal");
   }
 }
 

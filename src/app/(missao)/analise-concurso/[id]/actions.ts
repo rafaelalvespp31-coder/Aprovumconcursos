@@ -1,12 +1,17 @@
 "use server";
 
-import { abrirConcursoAction, escolherConcursoAction, type EscolhaResultado } from "../../painel/actions";
+import { abrirConcursoAction, abrirConcursoPeloRaioXAction, escolherConcursoAction, type EscolhaResultado } from "../../painel/actions";
 
 /**
- * "Montar meu plano de estudo" direto da análise: recebe a cópia do edital publicado do concurso (se a equipe já o importou)
- * e monta o plano a partir dele, como na página do conteúdo programático.
+ * "Montar meu plano de estudo" direto da análise. Com edital oficial publicado, usa a cópia dele; sem edital (ainda não saiu),
+ * usa o Raio-X que a equipe já fez (matérias e principais focos). Em ambos, o plano nasce na hora.
  */
-export async function montarPlanoDoConcursoAction(contestId: string, nome: string): Promise<EscolhaResultado> {
+export async function montarPlanoDoConcursoAction(contestId: string, nome: string, origem: "edital" | "focos" = "edital"): Promise<EscolhaResultado> {
+  if (origem === "focos") {
+    const r = await abrirConcursoPeloRaioXAction(contestId);
+    if (!r.ok) return r;
+    return escolherConcursoAction(nome, r.editalId);
+  }
   const aberto = await abrirConcursoAction(contestId);
   if (!aberto.ok) return aberto;
   const editalId = aberto.destino.split("/").pop() ?? "";
