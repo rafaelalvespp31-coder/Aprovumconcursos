@@ -38,7 +38,7 @@
 @keyframes hm-pulso { 0%, 100% { opacity: 0.5; transform: scale(0.93); } 50% { opacity: 1; transform: scale(1.07); } }
 @keyframes hm-orbita { to { rotate: 360deg; } }
 .hm-brasas { position: absolute; inset: 0; z-index: 1; overflow: hidden; pointer-events: none; }
-.hm-brasas i { position: absolute; bottom: calc(-10 * var(--u)); width: calc(5 * var(--u)); min-width: 2px; aspect-ratio: 1; border-radius: 50%; background: #ff3a44; box-shadow: 0 0 calc(8 * var(--u)) 2px rgb(255 40 50 / 0.9); opacity: 0; animation: hm-brasa linear infinite; }
+.hm-brasas i { position: absolute; bottom: calc(-10 * var(--u)); width: calc(2 * var(--u)); min-width: 1px; aspect-ratio: 1; border-radius: 50%; background: #ff5a62; box-shadow: 0 0 calc(3 * var(--u)) 0 rgb(255 40 50 / 0.6); opacity: 0; animation: hm-brasa linear infinite; }
 @keyframes hm-brasa { 0% { opacity: 0; transform: translate3d(0, 0, 0); } 12% { opacity: 0.9; } 100% { opacity: 0; transform: translate3d(calc(30 * var(--u)), calc(-900 * var(--u)), 0); } }
 
 /* topo */
