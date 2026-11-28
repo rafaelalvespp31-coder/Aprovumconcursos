@@ -9,6 +9,7 @@ import { FalarComMentor, type FaseMentor } from "./falar-mentor";
 import { useNavegarPorVoz } from "./navegar-por-voz";
 import { PainelEscolha } from "./painel-escolha";
 import { IntroMentor } from "./intro-mentor";
+import { EsferaViva } from "./esfera-viva";
 import "./central-missao.css";
 import "./catalogo-pagina.css";
 
@@ -47,6 +48,10 @@ const FOLHAS: Record<Folha, { titulo: string; kicker: string; sub: string }> = {
 /** Brasas que sobem pela arte (posição e tempo fixos: nada aleatório no render). */
 const BRASAS = Array.from({ length: 14 }, (_, i) => ({ x: 6 + ((i * 53) % 88), d: ((i * 0.83) % 7).toFixed(2), t: (6 + ((i * 5) % 6)).toString() }));
 
+/** Contorno do menu (viewBox 941×258): chanfros nas pontas e ponte central elevada sobre o núcleo. */
+const MENU_FORMA = "M0 78 L34 44 L322 44 L366 6 L394 0 L547 0 L575 6 L619 44 L907 44 L941 78 L941 258 L0 258 Z";
+const MENU_LINHA = "M1 258 L1 78 L34.5 45 L322.5 45 L366.5 7 L394.5 1 L546.5 1 L574.5 7 L618.5 45 L906.5 45 L940 78 L940 258";
+
 const fmt = (n: number) => n.toLocaleString("pt-BR");
 
 type Icone = ComponentType<{ className?: string; "aria-hidden"?: boolean }>;
@@ -74,6 +79,8 @@ export function CentralMissao({ primeiroNome, email, materias, concursos, intro:
   const temporizador = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   const nome = primeiroNome ?? (email ? email.split("@")[0]! : null);
+  const [esferaGl, setEsferaGl] = useState(true);
+  const aoFalhaEsfera = useCallback(() => setEsferaGl(false), []);
   const aoFase = useCallback((f: FaseMentor) => setFase(f), []);
 
   const abrir = (qual: Folha, el: HTMLElement) => {
@@ -118,7 +125,7 @@ export function CentralMissao({ primeiroNome, email, materias, concursos, intro:
             {/* olhos e esfera vivos por cima da arte: respiram em repouso e reagem à conversa por voz */}
             <span className="hm-olho hm-olho-e" aria-hidden />
             <span className="hm-olho hm-olho-d" aria-hidden />
-            <span className="hm-esfera" aria-hidden><i /><i /></span>
+            {esferaGl ? <EsferaViva fonte={nivel} fase={fase} aoFalha={aoFalhaEsfera} /> : <span className="hm-esfera" aria-hidden><i /><i /></span>}
             <span className="hm-brasas" aria-hidden>{BRASAS.map((b, i) => <i key={i} style={{ left: `${b.x}%`, animationDelay: `${b.d}s`, animationDuration: `${b.t}s` }} />)}</span>
 
             <div className="hm-ui">
@@ -194,9 +201,22 @@ export function CentralMissao({ primeiroNome, email, materias, concursos, intro:
 
       {intro === "fim" && (
         <nav className="hm-menu" aria-label="Menu principal">
-          {/* eslint-disable-next-line @next/next/no-img-element -- menu inferior (arte enviada), os links ficam por cima de cada botão */}
-          <img className="hm-menu-arte" src="/home/n-menu.webp" alt="" width={1290} height={354} decoding="async" />
-          <span className="hm-menu-pulso" aria-hidden />
+          {/* recorte do menu: cantos chanfrados como os cards e uma "ponte" elevada no centro, onde fica o núcleo A */}
+          <svg width="0" height="0" className="hm-menu-defs" aria-hidden focusable="false">
+            <clipPath id="hm-menu-recorte" clipPathUnits="objectBoundingBox">
+              <path transform="scale(0.0010627 0.0038760)" d={MENU_FORMA} />
+            </clipPath>
+          </svg>
+          <div className="hm-menu-forma">
+            {/* eslint-disable-next-line @next/next/no-img-element -- menu inferior (arte enviada), os links ficam por cima de cada botão */}
+            <img className="hm-menu-arte" src="/home/n-menu.webp" alt="" width={1290} height={354} decoding="async" />
+            <span className="hm-menu-pulso" aria-hidden />
+          </div>
+          <svg className="hm-menu-borda" viewBox="0 0 941 258" aria-hidden focusable="false">
+            <path d={MENU_LINHA} className="halo" />
+            <path d={MENU_LINHA} className="neon" />
+            <path d={MENU_LINHA} className="fio" />
+          </svg>
           <Link href="/painel" className="hm-mb hm-mb-1" aria-label="Início" aria-current="page" />
           <Link href="/desempenho" className="hm-mb hm-mb-2" aria-label="Desempenho" />
           <Link href="/painel" className="hm-mb hm-mb-3" aria-label="Central APROVUM" />
