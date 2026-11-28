@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { AlertTriangle, BookOpen, ListChecks, RotateCcw } from "lucide-react";
 import { requireUser } from "@/server/auth";
 import { atividadesDoPeriodo, resumoDoPlano, sugestoesPendentes } from "@/server/services/inteligencia";
 import { brDay } from "@/domain/plans/limits";
@@ -22,6 +23,9 @@ export default async function MeuDiaPage() {
   const h = (m: number) => (m >= 60 ? `${Math.floor(m / 60)}h${m % 60 ? String(m % 60).padStart(2, "0") : ""}` : `${m} min`);
   // abre de início a atividade em andamento ou, se não houver, a primeira pendente
   const foco = lista.find((a) => a.status === "em_andamento")?.id ?? lista.find((a) => a.status === "pendente")?.id;
+  const nTeoria = lista.filter((a) => a.kind === "teoria").length;
+  const nQuest = lista.reduce((s, a) => s + a.questions, 0);
+  const nRev = lista.filter((a) => a.kind === "revisao").length;
   return (
     <>
       {!plano ? (
@@ -51,11 +55,16 @@ export default async function MeuDiaPage() {
               <span className="ip-pilula">{plano.contest} · plano v{plano.version}</span>
             </div>
           </section>
+          <ul className="ip-mini-stats" aria-label="Resumo do dia">
+            <li><BookOpen aria-hidden /><b>{nTeoria}</b><span>teoria</span></li>
+            <li><ListChecks aria-hidden /><b>{nQuest}</b><span>questões</span></li>
+            <li data-alerta={nRev > 0 ? "" : undefined}><RotateCcw aria-hidden /><b>{nRev}</b><span>revisões</span></li>
+          </ul>
           <AssistentePlano />
           {sugestoes.map((x) => <SugestaoCard key={x.chave} s={x} />)}
-          {pendAtrasadas.length > 0 && <p className="ip-alerta">{pendAtrasadas.length} {pendAtrasadas.length === 1 ? "atividade atrasada" : "atividades atrasadas"} desta semana. Use “Reprogramar” e eu redistribuo sem sobrecarregar.</p>}
+          {pendAtrasadas.length > 0 && <div className="ip-aten" role="alert"><AlertTriangle aria-hidden /><div><b>{pendAtrasadas.length} {pendAtrasadas.length === 1 ? "atividade atrasada" : "atividades atrasadas"}</b><span>Use “Reprogramar” e eu redistribuo sem sobrecarregar.</span></div></div>}
           {lista.length === 0 ? <p className="ip-vazio">Hoje é dia de descanso no seu plano.</p> : (
-            <ul className="ip-tl">{lista.map((a, i) => <CartaoAtividade key={a.id} a={a} aberta={a.id === foco} indice={i} />)}</ul>
+            <ul className="ip-tl">{lista.map((a, i) => <CartaoAtividade key={a.id} a={a} aberta={a.id === foco} foco={a.id === foco} indice={i} />)}</ul>
           )}
           {pendAtrasadas.length > 0 && (
             <>

@@ -1,10 +1,12 @@
 "use client";
 
 import { useState } from "react";
+import { BookOpen, ListChecks, NotebookPen, RotateCcw, Trophy } from "lucide-react";
 import type { Atividade } from "@/server/services/inteligencia";
 import { fmtMin, ROTULO_TIPO } from "./nav";
 
 export interface DiaSemana { d: string; nome: string; curto: string; dd: string; ehHoje: boolean; passado: boolean; atividades: Atividade[] }
+const ICONE = { teoria: BookOpen, questoes: ListChecks, revisao: RotateCcw, simulado: Trophy, erros: NotebookPen } as const;
 const STATUS: Record<string, string> = { pendente: "Pendente", em_andamento: "Em andamento", concluido: "Concluído", reprogramado: "Reprogramado" };
 const hm = (m: number) => (m >= 60 ? `${Math.floor(m / 60)}h${m % 60 ? String(m % 60).padStart(2, "0") : ""}` : `${m} min`);
 
@@ -38,10 +40,11 @@ export function SemanaView({ dias }: { dias: DiaSemana[] }) {
           <ul className="ip-lista-dia">
             {dia.atividades.map((a) => {
               const atras = dia.passado && a.status === "pendente";
+              const Ico = ICONE[a.kind];
               return (
                 <li key={a.id} className="ip-li" data-kind={a.kind} data-status={a.status}>
-                  <span className="h">{fmtMin(a.startMin)}<i>{fmtMin(a.endMin)}</i></span>
-                  <span className="c"><strong>{a.topic}</strong><small>{a.subject} · {ROTULO_TIPO[a.kind]}{a.questions ? ` · ${a.questions} questões` : ""}</small></span>
+                  <span className="ip-ic" aria-hidden><Ico /></span>
+                  <span className="c"><strong>{a.topic}</strong><small>{fmtMin(a.startMin)}–{fmtMin(a.endMin)} · {ROTULO_TIPO[a.kind]}{a.questions ? ` · ${a.questions} questões` : ""}</small><small>{a.subject}</small></span>
                   <span className="ip-st" data-s={atras ? "atrasado" : a.status}>{atras ? "Atrasado" : STATUS[a.status]}</span>
                 </li>
               );

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { AlertTriangle } from "lucide-react";
 import { requireUser } from "@/server/auth";
 import { carregarLogs, diagnosticoDoPlano, diasParaProvaDoAluno, historicoVersoes, resumoDoPlano, topicosDoPlano } from "@/server/services/inteligencia";
 import { brDay } from "@/domain/plans/limits";
@@ -64,6 +65,8 @@ export default async function DesempenhoPage() {
         <h1 className="ip-h1">Evolução e prontidão</h1>
         <p className="ip-sub">{plano.contest}. Tudo aqui vem do que você registrou nas atividades.</p>
       </div>
+
+      {criticas.length > 0 && <div className="ip-aten" role="alert"><AlertTriangle aria-hidden /><div><b>Atenção: {criticas.length === 1 ? "1 disciplina crítica" : `${criticas.length} disciplinas críticas`}</b><span>{criticas.map((c) => c.nome).join(", ")}. Priorize a revisão e as questões nelas.</span></div></div>}
 
       <section className="ip-card" aria-label="Índice de prontidão" data-testid="prontidao">
         <p className="ip-card-t">Índice de prontidão para a prova</p>

@@ -3,11 +3,12 @@
 import { useEffect, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { CalendarClock, Check, ChevronDown, Loader2, Play } from "lucide-react";
+import { BookOpen, CalendarClock, Check, ChevronDown, ListChecks, Loader2, NotebookPen, Play, RotateCcw, Trophy } from "lucide-react";
 import type { Atividade } from "@/server/services/inteligencia";
 import { concluirAtividadeAction, iniciarAtividadeAction, reprogramarAtividadeAction } from "@/app/(app)/meu-plano-de-estudo/actions";
 import { fmtMin, ROTULO_TIPO } from "./nav";
 
+const ICONE = { teoria: BookOpen, questoes: ListChecks, revisao: RotateCcw, simulado: Trophy, erros: NotebookPen } as const;
 const material = (k: Atividade["kind"]) => (k === "teoria" ? "/trilhas" : "/questoes");
 
 /** Cronômetro ao vivo da atividade em andamento (conta a partir do horário em que o aluno tocou em Iniciar). */
@@ -20,7 +21,7 @@ function Cronometro({ desde }: { desde: string }) {
 }
 
 /** Uma atividade do dia (linha do tempo): toque para abrir; Iniciar → cronômetro → Concluir (tempo, acertos, dificuldade) ou Reprogramar. Tudo grava no servidor. */
-export function CartaoAtividade({ a, atrasada, aberta = false, indice = 0 }: { a: Atividade; atrasada?: boolean; aberta?: boolean; indice?: number }) {
+export function CartaoAtividade({ a, atrasada, aberta = false, indice = 0, foco = false }: { a: Atividade; atrasada?: boolean; aberta?: boolean; indice?: number; foco?: boolean }) {
   const router = useRouter();
   const [pend, start] = useTransition();
   const [on, setOn] = useState(aberta || a.status === "em_andamento");
@@ -31,6 +32,8 @@ export function CartaoAtividade({ a, atrasada, aberta = false, indice = 0 }: { a
   const [dif, setDif] = useState<"nenhuma" | "baixa" | "media" | "alta">("nenhuma");
   const feito = a.status === "concluido";
   const rodando = a.status === "em_andamento";
+  const Ico = ICONE[a.kind];
+  const flag = feito ? ["feito", "Feito"] : rodando ? ["agora", "Agora"] : atrasada ? ["atras", "Atrasada"] : foco ? ["prox", "Próxima"] : null;
   const rodar = (fn: () => Promise<{ ok: boolean; error?: string }>) => start(async () => { setErro(null); const r = await fn(); if (!r.ok) return setErro(r.error ?? "Erro"); setFechando(false); router.refresh(); });
 
   return (
@@ -38,9 +41,12 @@ export function CartaoAtividade({ a, atrasada, aberta = false, indice = 0 }: { a
       <span className="ip-hora">{fmtMin(a.startMin)}<i>{fmtMin(a.endMin)}</i></span>
       <div className="ip-ativ-c">
         <button type="button" className="ip-ativ-cab" aria-expanded={on} onClick={() => setOn((v) => !v)}>
-          <span className="ip-meta">{ROTULO_TIPO[a.kind]} <span>· {a.endMin - a.startMin} min{feito ? " · feito" : ""}</span></span>
-          <strong>{a.topic}</strong>
-          <small>{a.subject}</small>
+          <span className="ip-ic" aria-hidden><Ico /></span>
+          <span className="ip-cab-t">
+            <span className="ip-meta">{ROTULO_TIPO[a.kind]} <span>· {a.endMin - a.startMin} min</span>{flag && <em className="ip-flag" data-f={flag[0]}>{flag[1]}</em>}</span>
+            <strong>{a.topic}</strong>
+            <small>{a.subject}</small>
+          </span>
           <ChevronDown className="ip-seta" aria-hidden />
         </button>
         <div className="ip-det"><div className="ip-det-in"><div>
