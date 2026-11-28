@@ -40,7 +40,7 @@ export default async function MeuDiaPage() {
       ) : (
         <>
           <section className="ip-hero" aria-label="Progresso do dia">
-            <div className="ip-anel" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label="Progresso do dia">
+            <div className="ip-anel" role="img" aria-label={`Progresso do dia: ${pct}%`}>
               <svg viewBox="0 0 120 120" aria-hidden>
                 <defs><linearGradient id="ip-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#ff9a5a" /><stop offset="1" stopColor="#ff3b46" /></linearGradient></defs>
                 <circle className="t" cx="60" cy="60" r="50" pathLength={100} />

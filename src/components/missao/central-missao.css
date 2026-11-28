@@ -8,7 +8,7 @@
   background: radial-gradient(60% 30% at 0% 62%, rgb(150 10 20 / 0.28), transparent 70%), radial-gradient(60% 30% at 100% 70%, rgb(150 10 20 / 0.28), transparent 70%), #030203; }
 .hm-rolagem::-webkit-scrollbar { display: none; }
 .hm-col { position: relative; width: var(--w); min-height: 100%; margin: 0 auto; display: flex; flex-direction: column; overflow-x: clip;
-  padding-bottom: calc(var(--nav-h) + 4 * var(--u) + env(safe-area-inset-bottom)); }
+  padding-bottom: calc(var(--nav-h) + 4 * var(--u) + calc(var(--sab, 0px) * 0.3)); }
 .hm-col::before { content: ""; position: absolute; left: 0; right: 0; top: calc(900 * var(--u)); bottom: 0; z-index: 0; pointer-events: none; background: radial-gradient(70% 45% at 50% 38%, rgb(170 12 24 / 0.32), transparent 72%), radial-gradient(40% 30% at 0% 60%, rgb(190 15 28 / 0.35), transparent 70%), radial-gradient(40% 30% at 100% 60%, rgb(190 15 28 / 0.35), transparent 70%); }
 .hm[data-intro="ativa"] > :not(.hm-intro) { visibility: hidden; }
 

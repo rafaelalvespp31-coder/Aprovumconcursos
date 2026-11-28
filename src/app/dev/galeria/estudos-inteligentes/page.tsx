@@ -19,7 +19,7 @@ export default function Page() {
   return (
     <div className="ip">
       <NavInteligencia />
-      <div className="ip-pagina"><ul className="ip-tl">{lista.map((a, i) => <CartaoAtividade key={a.id} a={a} aberta={i === 0} indice={i} />)}</ul></div>
+      <div className="ip-pagina"><section className="ip-hero"><div className="ip-anel" role="img" aria-label="Progresso do dia: 50%"><svg viewBox="0 0 120 120" aria-hidden><defs><linearGradient id="ip-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#ff9a5a" /><stop offset="1" stopColor="#ff3b46" /></linearGradient></defs><circle className="t" cx="60" cy="60" r="50" pathLength={100} /><circle className="v" cx="60" cy="60" r="50" pathLength={100} strokeDasharray="50 100" /></svg><b>50<small>%</small></b></div><div className="ip-hero-t"><p className="k">Hoje</p><h1>Meu dia de estudos</h1><p>50 min de 1h40 estudados</p><span className="ip-pilula">PC MG · plano v1</span></div></section><ul className="ip-tl">{lista.map((a, i) => <CartaoAtividade key={a.id} a={a} aberta={i === 0} indice={i} />)}</ul></div>
       <GerarPlano />
       <FormDisponibilidade inicial={{ windows: [{ weekday: 1, start: "19:00", end: "22:00" }, { weekday: 2, start: "19:00", end: "21:00" }, { weekday: 4, start: "18:00", end: "22:00" }, { weekday: 6, start: "08:00", end: "12:00" }], blockMin: 50, breakMin: 10 }} />
     </div>
