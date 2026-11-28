@@ -236,3 +236,4 @@ html[data-menu-inferior="recolhido"] .hm-col { padding-bottom: calc(40px + env(s
 /* pedras na frente de tudo (mão, esfera, raios): profundidade de cena, com sombra suave */
 .hm-pedras { z-index: 6; }
 .hm-pedra { filter: drop-shadow(0 calc(4 * var(--u)) calc(7 * var(--u)) rgb(0 0 0 / 0.55)); }
+.hm-ui { z-index: 8; }
