@@ -313,3 +313,26 @@ html[data-menu-inferior="recolhido"] .hm-col { padding-bottom: calc(40px + env(s
 .hm-dedos { top: calc(917.9 * var(--u)); transform-origin: 55% calc(-239.9 * var(--u)); clip-path: none;
   -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 calc(30 * var(--u))); mask-image: linear-gradient(180deg, transparent 0, #000 calc(30 * var(--u)));
   filter: drop-shadow(0 calc(4 * var(--u)) calc(7 * var(--u)) rgb(0 0 0 / 0.55)); }
+
+/* ===== DESKTOP (≥1000px): arte do Mentor na metade esquerda, na altura da tela; cards em grade 2×3 preenchendo a direita ===== */
+.hm-cards-cab { display: none; }
+@media (min-width: 1000px) {
+  .hm { --wh: min(52vw, 79.7vh); --pad: clamp(24px, 3vw, 56px); --nav-d: 132px; }
+  .hm-col { width: 100%; display: grid; grid-template-columns: var(--wh) minmax(0, 1fr); align-items: stretch; padding-bottom: 0; }
+  .hm-col::before { display: none; }
+  .hm-heroi { --u: calc(var(--wh) / 941); width: var(--wh); height: calc(1180 * var(--u)); align-self: start; position: sticky; top: 0;
+    -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 70 * var(--u)), transparent), linear-gradient(90deg, #000 calc(100% - 90 * var(--u)), transparent);
+    mask-image: linear-gradient(180deg, #000 calc(100% - 70 * var(--u)), transparent), linear-gradient(90deg, #000 calc(100% - 90 * var(--u)), transparent);
+    -webkit-mask-composite: source-in; mask-composite: intersect; }
+  .hm-dedos { display: none; }
+  .hm-cards { --wcard: calc(100vw - var(--wh) - 2 * var(--pad)); --u: calc(var(--wcard) / 941); margin: 0; z-index: 2; align-content: stretch;
+    padding: var(--pad) var(--pad) calc(var(--nav-d) + var(--pad)); gap: clamp(12px, 1.2vw, 20px);
+    grid-template-rows: auto repeat(3, minmax(0, 1fr)); min-height: 100vh;
+    background: radial-gradient(70% 50% at 60% 30%, rgb(170 12 24 / 0.28), transparent 72%); }
+  .hm-cards-cab { display: flex; flex-direction: column; gap: 6px; grid-column: 1 / -1; margin: 0 0 clamp(4px, 0.6vw, 12px); }
+  .hm-cards-cab span { font-size: 12px; font-weight: 800; letter-spacing: 0.22em; text-transform: uppercase; color: var(--cm-red2); }
+  .hm-cards-cab b { font-size: clamp(24px, 2.3vw, 40px); line-height: 1.05; font-weight: 800; letter-spacing: -0.02em; color: #fff; }
+  .hm-card { min-height: 0; }
+  .hm-menu { left: calc(var(--wh) + (100vw - var(--wh)) / 2) !important; }
+  .hm-abrindo { left: calc(var(--wh) + (100vw - var(--wh)) / 2); }
+}

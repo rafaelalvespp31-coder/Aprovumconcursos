@@ -171,6 +171,7 @@ export function CentralMissao({ primeiroNome, email, materias, concursos, intro:
           </section>
 
           <nav className="hm-cards" aria-label="Escolha por onde começar">
+            <p className="hm-cards-cab"><span>Central de missão</span><b>Por onde você começa hoje?</b></p>
             {CARDS.map((c, i) => {
               const Ic = c.icone;
               const chip = contagem(c.id);

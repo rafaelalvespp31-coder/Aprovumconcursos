@@ -277,3 +277,14 @@ textarea.ip-input { padding-top: 10px; padding-bottom: 10px; }
 .ip-ativ-cab .ip-flag { margin-left: auto; }
 .ip-anel b { display: flex; align-items: center; justify-content: center; gap: 1px; }
 .ip-anel b small { align-self: center; padding-top: 6px; }
+
+/* desktop: ocupa a área de conteúdo em vez de uma coluna de celular */
+@media (min-width: 1024px) {
+  .ip { max-width: min(1180px, 100%); padding: 32px clamp(28px, 3vw, 48px) 40px; }
+  .ip-hero { padding: 26px 30px; gap: 24px; }
+  .ip-hero-t h1 { font-size: 28px; }
+  .ip-hero-t p { font-size: 15px; }
+  .ip-mini-stats { gap: 14px; }
+  .ip-mini-stats li { padding: 16px 10px; }
+}
+@media (min-width: 1400px) { .ip { max-width: min(1320px, 100%); } }
