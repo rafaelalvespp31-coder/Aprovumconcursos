@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useRef, useState, type ComponentType } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type ComponentType } from "react";
 import { ArrowLeft, Bell, BookOpen, ChevronDown, ChevronRight, Clock3, Gamepad2, Loader2, PlayCircle, SquareCheckBig, SquarePen, Target, Trophy } from "lucide-react";
 import type { ConcursoCard, MateriaCatalogo } from "@/domain/missao/materias";
 import type { Bands } from "@/components/mentor/skull-orb-fx";
@@ -51,6 +51,19 @@ const FOLHAS: Record<Folha, { titulo: string; kicker: string; sub: string }> = {
 /** Brasas que sobem pela arte (posição e tempo fixos: nada aleatório no render). */
 const BRASAS = Array.from({ length: 14 }, (_, i) => ({ x: 6 + ((i * 53) % 88), d: ((i * 0.83) % 7).toFixed(2), t: (6 + ((i * 5) % 6)).toString() }));
 
+/** Posições (px na arte de referência 1672×941) de cada área clicável da versão desktop. */
+const DK_CARD: Record<string, [number, number, number, number]> = {
+  concursos: [160, 452, 645, 114], materias: [870, 452, 647, 114], aulas: [160, 577, 645, 106],
+  redacao: [870, 577, 647, 106], jogo: [160, 694, 645, 103], questoes: [870, 694, 647, 103],
+};
+const DK_W = 1672, DK_H = 941;
+const dkEstilo = ([x, y, w, h]: [number, number, number, number]) => ({ left: `${(x / DK_W) * 100}%`, top: `${(y / DK_H) * 100}%`, width: `${(w / DK_W) * 100}%`, height: `${(h / DK_H) * 100}%` });
+
+const mq = "(min-width: 1000px)";
+const assinar = (cb: () => void) => { const m = window.matchMedia(mq); m.addEventListener("change", cb); return () => m.removeEventListener("change", cb); };
+/** true em tela larga (desktop): a Central usa a arte de referência horizontal. */
+const useDesktop = () => useSyncExternalStore(assinar, () => window.matchMedia(mq).matches, () => false);
+
 const fmt = (n: number) => n.toLocaleString("pt-BR");
 
 type Icone = ComponentType<{ className?: string; "aria-hidden"?: boolean }>;
@@ -77,6 +90,7 @@ export function CentralMissao({ primeiroNome, email, materias, concursos, intro:
   const fechar = useRef<HTMLButtonElement>(null);
   const temporizador = useRef<ReturnType<typeof setTimeout>>(undefined);
 
+  const desk = useDesktop();
   const nome = primeiroNome ?? (email ? email.split("@")[0]! : null);
   const saudacaoNome = primeiroNome ? primeiroNome.charAt(0).toLocaleUpperCase("pt-BR") + primeiroNome.slice(1) : "Guerreiro";
   const [avisos, setAvisos] = useState(false);
@@ -167,7 +181,7 @@ export function CentralMissao({ primeiroNome, email, materias, concursos, intro:
               </div>
 
               <div className="hm-voz">
-                <FalarComMentor navegacao={navegar} ativo={falando} onAtivo={setFalando} onNivel={(fn) => { nivel.current = fn; }} onConn={() => {}} onFase={aoFase} />
+                {!desk && <FalarComMentor navegacao={navegar} ativo={falando} onAtivo={setFalando} onNivel={(fn) => { nivel.current = fn; }} onConn={() => {}} onFase={aoFase} />}
               </div>
             </div>
           </section>
@@ -208,7 +222,62 @@ export function CentralMissao({ primeiroNome, email, materias, concursos, intro:
         </div>
       </div>
 
-      {intro === "fim" && !folha && <MenuInferior plano={plano} />}
+      {/* Desktop: a arte de referência (1672×941) é o fundo; por cima ficam só os links, o nome e os números vivos */}
+      <div className="dk">
+        <div className="dk-palco">
+          {/* eslint-disable-next-line @next/next/no-img-element -- arte de referência do desktop */}
+          <img className="dk-fundo" src="/home/desk-fundo.webp?v=1" alt="" width={1672} height={941} fetchPriority="high" decoding="async" aria-hidden />
+          <div className="dk-conta">
+            <button type="button" className="dk-sino" data-ligado={push.estado === "ligado" ? "" : undefined} aria-label={push.estado === "ligado" ? "Notificações ativadas" : "Notificações"} aria-haspopup="dialog" onClick={() => setAvisos(true)}><Bell aria-hidden /></button>
+            <Link href="/perfil" className="dk-perfil" aria-label={`Perfil${nome ? ` de ${nome}` : ""}`}>
+              <span className="dk-perfil-foto" aria-hidden>{(nome ?? "A").slice(0, 1).toUpperCase()}</span>
+              <ChevronDown className="dk-perfil-seta" aria-hidden />
+            </Link>
+          </div>
+          <h1 className="dk-ola">Olá,<br /><em>{saudacaoNome}!</em></h1>
+          <p className="dk-frase">Disciplina hoje te<br />aproxima da aprovação.</p>
+          <span className="dk-traco" aria-hidden />
+          <div className="dk-anel" role="img" aria-label={`${pct}% concluído`}>
+            <svg viewBox="0 0 100 100" aria-hidden>
+              <circle className="trilho" cx="50" cy="50" r="44" pathLength="100" />
+              <circle className="prog" cx="50" cy="50" r="44" pathLength="100" style={{ ["--p" as string]: pct }} />
+            </svg>
+            <div><b>{pct}%</b><span>Concluído <i aria-hidden>↑</i></span></div>
+          </div>
+          <ul className="dk-numeros">
+            <li><Clock3 aria-hidden /><div><b>{indicadores ? `${fmt(indicadores.horas)}h` : "—"}</b><span>Estudadas</span></div></li>
+            <li><SquareCheckBig aria-hidden /><div><b>{indicadores ? fmt(indicadores.questoes) : "—"}</b><span>Questões</span></div></li>
+            <li><Trophy aria-hidden /><div><b>{indicadores?.aproveitamento != null ? `${indicadores.aproveitamento}%` : "—"}</b><span>Aproveitamento</span></div></li>
+          </ul>
+          <div className="dk-voz" data-ativo={falando ? "" : undefined}>
+            {desk && <FalarComMentor navegacao={navegar} ativo={falando} onAtivo={setFalando} onNivel={(fn) => { nivel.current = fn; }} onConn={() => {}} onFase={aoFase} />}
+          </div>
+          {CARDS.map((c) => {
+            const chip = contagem(c.id);
+            const pos = dkEstilo(DK_CARD[c.id]!);
+            const rotulo = `${c.titulo.replace("\n", " ")}. ${c.texto}`;
+            return (
+              <div key={c.id} className="dk-cartao" style={pos}>
+                {c.folha ? (
+                  <button type="button" className="dk-card" data-card={c.id} aria-label={rotulo} onClick={(e) => abrir(c.folha!, e.currentTarget)} />
+                ) : (
+                  <Link href={c.href!} className="dk-card" data-card={c.id} aria-label={rotulo} />
+                )}
+                {chip && <span className="dk-chip" data-card={c.id}>{chip}</span>}
+              </div>
+            );
+          })}
+          <nav className="dk-menu" aria-label="Menu principal">
+            <Link href="/painel" className="dk-mb dk-mb-1" aria-label="Início" aria-current="page" />
+            <Link href="/area-do-aluno" className="dk-mb dk-mb-2" aria-label="Área do Aluno" />
+            <Link href="/mentor" className="dk-mb dk-mb-3" aria-label="Mentor" />
+            <Link href="/plano" className="dk-mb dk-mb-4" aria-label="Meu Plano" />
+            <Link href="/perfil" className="dk-mb dk-mb-5" aria-label="Configurações" />
+          </nav>
+        </div>
+      </div>
+
+      {intro === "fim" && !folha && !desk && <MenuInferior plano={plano} />}
 
       {folha && (
         <div className="hm-folha" role="dialog" aria-modal="true" aria-label={FOLHAS[folha].titulo}>
