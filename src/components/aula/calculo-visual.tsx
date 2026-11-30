@@ -94,7 +94,7 @@ function estado(c: Cell, at: number): { t: string; visivel: boolean; novo: boole
 function Armada({ w, atual }: { w: Worked; atual: number }) {
   const cols = Math.max(...w.rows.map((r) => r.cells.length));
   const fat = !!w.primes;
-  const largura = fat ? Math.max(2.4, Math.max(...w.rows.flatMap((r) => r.cells.map((c) => c.t.length))) * 1.1 + 1) : 1.9;
+  const largura = fat ? Math.max(3.4, Math.max(...w.rows.flatMap((r) => r.cells.map((c) => c.t.length))) * 1.3 + 2.2) : 1.9;
   const focos = new Set((w.focos?.[atual] ?? []).map(([r, c]) => `${r}:${c}`));
   return (
     <div className="cv-armada" role="img" aria-label={`Conta armada: ${w.title}`}>

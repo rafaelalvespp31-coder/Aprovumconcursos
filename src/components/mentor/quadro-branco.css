@@ -158,3 +158,22 @@
   .qb-passo { flex-wrap: wrap; }
   .qb-rodape { width: 100%; padding: 6px 18px calc(env(safe-area-inset-bottom, 0px) + 8px); }
 }
+
+/* Enunciado do problema (aulas de cálculo): a conta da lousa nasce dele */
+.qb-enun { flex: none; padding: 8px 12px; border-radius: 16px; background: linear-gradient(180deg, #fff, #f1f2f6); border: 1px solid rgb(229 9 20 / .35); box-shadow: 0 2px 8px rgb(0 0 0 / .08); color: #17171c; }
+.qb-enun header { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.qb-enun header b { font-size: .7rem; font-weight: 900; letter-spacing: .12em; text-transform: uppercase; color: var(--qb-vermelho); white-space: nowrap; }
+.qb-enun header em { font-style: normal; color: #17171c; letter-spacing: .04em; }
+.qb-enun-n { display: inline-flex; gap: 4px; }
+.qb-enun-n button { width: 26px; height: 26px; font: inherit; font-size: .75rem; font-weight: 800; border-radius: 50%; border: 1.5px solid #17171c; background: #fff; color: #17171c; cursor: pointer; }
+.qb-enun-n button[aria-pressed="true"] { background: var(--qb-vermelho); border-color: var(--qb-vermelho); color: #fff; }
+.qb-enun-montar { margin-left: auto; min-height: 28px; padding: 0 10px; font: inherit; font-size: .72rem; font-weight: 800; color: #fff; background: var(--qb-vermelho); border: 0; border-radius: 999px; cursor: pointer; }
+.qb-enun p { margin: 4px 0 0; font-size: .8rem; line-height: 1.35; font-weight: 600; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; cursor: pointer; }
+.qb-enun.is-aberto p { -webkit-line-clamp: unset; display: block; max-height: 34vh; overflow-y: auto; }
+.qb-enun-mais { margin-top: 2px; padding: 2px 0; font: inherit; font-size: .7rem; font-weight: 800; color: var(--qb-vermelho); background: none; border: 0; cursor: pointer; }
+@media (min-width: 900px) {
+  .qb-janela.tem-enun { grid-template-rows: auto auto auto minmax(0, 1fr); }
+  .qb-enun { grid-column: 1 / -1; grid-row: 3; }
+  .qb-enun p { font-size: .95rem; -webkit-line-clamp: 2; }
+  .qb-janela.tem-enun .qb-area, .qb-janela.tem-enun .qb-teclado { grid-row: 4; }
+}

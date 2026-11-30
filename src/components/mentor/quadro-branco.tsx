@@ -6,6 +6,7 @@ import { apagar, COR_MARCA, CORES, LARGURA_MARCA, ehSinalVetor, glifoEm, interpr
 import { casaCerta, casaCompleta, colocarNaCasa, ehLogica, exercicioAleatorio, lerExercicio, montarEsqueleto, ROTULOS, textoDaCasa, textoDoExercicio, tiposDoAssunto, TIPOS_TEXTO, type Esqueleto, type Exercicio, type TipoEsqueleto } from "@/domain/mentor/quadro-esqueleto";
 import type { Ponto, Traco } from "@/domain/mentor/quadro-modelos";
 import { perfilDaAula, type ContextoAula } from "@/domain/mentor/quadro-perfil";
+import { enunciadosDaAula, exercicioDoEnunciado } from "@/domain/mentor/enunciados-matematica";
 import "./quadro-branco.css";
 
 const FONTE = '"Courier Prime", "Courier New", Courier, ui-monospace, monospace';
@@ -86,6 +87,10 @@ export function QuadroBranco({ aula, onClose, onExplicacoes }: Props) {
   const [confirmaLimpar, setConfirmaLimpar] = useState(false);
   // teclado: números para tocar (em vez de desenhar) + esqueleto da conta já montado
   const tipos = useMemo<TipoEsqueleto[]>(() => (perfil.modo !== "calculo" ? [] : tiposDoAssunto(aula?.aula ?? "", aula?.materia)), [perfil, aula?.aula, aula?.materia]);
+  // problema em texto (enunciado) da aula: a conta da lousa nasce dele
+  const enunciados = useMemo(() => (perfil.modo !== "calculo" ? [] : enunciadosDaAula(aula?.aula)), [perfil, aula?.aula]);
+  const [enuIdx, setEnuIdx] = useState(0);
+  const [enuAberto, setEnuAberto] = useState(false);
   const [digitar, setDigitar] = useState(perfil.modo === "calculo");
   const [esq, setEsq] = useState<Esqueleto | null>(null);
   const [numsTxt, setNumsTxt] = useState("");
@@ -219,6 +224,13 @@ export function QuadroBranco({ aula, onClose, onExplicacoes }: Props) {
     marcar();
     aplicarEsq(montarEsqueleto(tipo, ex ?? exercicioAleatorio(tipo), largura(), medidor, altura()), true);
   }, [aplicarEsq, marcar, medidor]);
+
+  const abrirEnunciado = useCallback((i: number) => {
+    const en = enunciados[i]; if (!en) return;
+    const ex = exercicioDoEnunciado(en);
+    setEnuIdx(i);
+    if (ex) novoEsq(en.tipo, ex);
+  }, [enunciados, novoEsq]);
 
   const tamanho = () => {
     if (!refTam.current) refTam.current = esqRef.current?.size ?? Math.max(28, Math.min(44, Math.floor(largura() / 12)));
@@ -384,7 +396,8 @@ export function QuadroBranco({ aula, onClose, onExplicacoes }: Props) {
     ajustar();
     // lousa nova numa aula de cálculo: a conta já vem montada
     if (!esqRef.current && !itens.current.length && tipos.length) {
-      esqRef.current = montarEsqueleto(tipos[0]!, exercicioAleatorio(tipos[0]!), a.clientWidth || 360, medidor, a.clientHeight || 600);
+      const en0 = enunciados[0]; const ex0 = en0 ? exercicioDoEnunciado(en0) : null;
+      esqRef.current = montarEsqueleto(en0 && ex0 ? en0.tipo : tipos[0]!, en0 && ex0 ? ex0 : exercicioAleatorio(tipos[0]!), a.clientWidth || 360, medidor, a.clientHeight || 600);
       refTam.current = esqRef.current.size; passo.current = 0; cur.current = { g: esqRef.current.passos[0]?.casas[0] ?? null, x: 24, base: 90 };
       desenhar();
     }
@@ -530,7 +543,7 @@ export function QuadroBranco({ aula, onClose, onExplicacoes }: Props) {
   const aulaNome = perfil.modo === "calculo" ? `Aula: ${perfil.nome}` : perfil.nome;
   return (
     <div className="qb" role="dialog" aria-modal="true" aria-label="Lousa de treino" data-testid="quadro-branco">
-      <div className="qb-janela">
+      <div className={`qb-janela${enunciados.length ? " tem-enun" : ""}`}>
         <header className="qb-topo">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img className="qb-logo" src="/images/aprovum-logo-novo.png" alt="APROVUM — Sua preparação. Seu próximo cargo." width={1000} height={550} />
@@ -556,6 +569,26 @@ export function QuadroBranco({ aula, onClose, onExplicacoes }: Props) {
           <span className="qb-sep" aria-hidden />
           <button type="button" aria-label={confirmaLimpar ? "Confirmar: limpar tudo" : "Limpar tudo"} data-testid="apagar-tudo" className={`qb-ferr${confirmaLimpar ? " is-perigo" : ""}`} onClick={limparTudo} disabled={vazio}><Trash2 size={26} aria-hidden strokeWidth={2.2} /><span>{confirmaLimpar ? "Confirmar?" : "Limpar tudo"}</span></button>
         </div>
+        {enunciados.length > 0 && (() => {
+          const en = enunciados[Math.min(enuIdx, enunciados.length - 1)]!;
+          const ex = exercicioDoEnunciado(en);
+          const ativo = !!esq && !!ex && esq.tipo === en.tipo && (en.tipo === "ordem" ? esq.entrada === en.entrada : JSON.stringify(esq.nums) === JSON.stringify(ex.nums));
+          return (
+            <section className={`qb-enun${enuAberto ? " is-aberto" : ""}`} aria-label="Enunciado do problema" data-testid="quadro-enunciado">
+              <header>
+                <b>Enunciado{en.fonte ? <> · <em>{en.fonte}</em></> : null}</b>
+                {enunciados.length > 1 && (
+                  <span className="qb-enun-n" role="group" aria-label="Escolher problema">
+                    {enunciados.map((_, i) => <button key={i} type="button" aria-pressed={i === enuIdx} aria-label={`Problema ${i + 1}`} onClick={() => abrirEnunciado(i)}>{i + 1}</button>)}
+                  </span>
+                )}
+                {!ativo && ex && <button type="button" className="qb-enun-montar" data-testid="enunciado-montar" onClick={() => abrirEnunciado(Math.min(enuIdx, enunciados.length - 1))}>Montar a conta</button>}
+              </header>
+              <p onClick={() => setEnuAberto((v) => !v)}>{en.texto}</p>
+              <button type="button" className="qb-enun-mais" onClick={() => setEnuAberto((v) => !v)} aria-expanded={enuAberto}>{enuAberto ? "Mostrar menos" : "Ler enunciado completo"}</button>
+            </section>
+          );
+        })()}
         <div className="qb-area" ref={area}>
           {vazio && !esq && !digitar && <p className="qb-dica">Escreva um número, uma letra ou um sinal.<br />Eu deixo tudo com <b>letra de máquina</b>.</p>}
           <canvas ref={tela} className={ferramenta === "borracha" ? "is-borracha" : ""} role="img" aria-label="Quadro branco para escrever à mão"
@@ -599,7 +632,12 @@ export function QuadroBranco({ aula, onClose, onExplicacoes }: Props) {
                       <b>Passo {passoUi + 1} de {esq.passos.length}: {esq.passos[passoUi]!.titulo}</b>
                       <p>{esq.passos[passoUi]!.texto}</p>
                     </>
-                  ) : <b>Conta concluída! {esq.resposta}</b>}
+                  ) : (
+                    <>
+                      <b>Conta concluída! {esq.resposta}</b>
+                      {(() => { const en = enunciados[Math.min(enuIdx, enunciados.length - 1)]; return en && en.tipo === esq.tipo && esq.resposta.includes(en.confere) ? <p>Resposta do problema: {en.resposta}</p> : null; })()}
+                    </>
+                  )}
                 </div>
                 <span className="qb-barrinha" aria-hidden />
                 <button type="button" className="qb-dicabtn" data-testid="esq-dica" disabled={passoUi >= esq.passos.length} onClick={(ev) => { ev.stopPropagation(); setDicaVista(passoUi); }}><Play size={16} aria-hidden fill="currentColor" /> Dica</button>
