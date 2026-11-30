@@ -196,8 +196,8 @@ export function montarMais(tipo: TipoEsqueleto, n: number[], larg: number, med: 
       const [C, i, t] = n as [number, number, number], J = (C * i * t) / 100;
       return M(`Juros simples: C=${C}, i=${i}%, t=${t}`, `Juros = ${J}; Montante = ${C + J}`, [
         { linhas: [[`C = ${C}   i = ${i}%   t = ${t}`], ["J = C × i × t"]] },
-        { passo: P("Taxa como fração", `A taxa de ${i}% vira ${i}/100.`, `${i}% = ${i}/100.`, "Por cento é dividir por 100."), linhas: [[`${i}% = `, fr([c(i)], [c(100)])]] },
-        { passo: P("Calcule os juros", "J = capital × taxa × tempo. Multiplique tudo e divida por 100.", `${C} × ${i} × ${t} ÷ 100 = ${J}.`, `Multiplique ${C} × ${i} × ${t} e corte dois zeros.`), linhas: [["J = ", c(J)]] },
+        { passo: P("Juros de 1 período", `Primeiro ache quanto rende em 1 período: ${i}% do capital. Multiplique e corte os dois zeros.`, `${C} × ${i} ÷ 100 = ${fmt(arred((C * i) / 100))}.`, `Calcule ${C} × ${i} e corte dois zeros.`), linhas: [[`${C} × ${i} ÷ 100 = `, c(fmt(arred((C * i) / 100)))]] },
+        { passo: P("Multiplique pelo tempo", `Esse valor se repete ${t} vezes: multiplique pelo tempo.`, `${fmt(arred((C * i) / 100))} × ${t} = ${J}.`, `Calcule ${fmt(arred((C * i) / 100))} × ${t}.`), linhas: [[`${fmt(arred((C * i) / 100))} × ${t} = `, c(J)]] },
         { passo: P("Montante", "Montante = capital + juros.", `${C} + ${J} = ${C + J}.`, "Some o capital e os juros."), linhas: [[`M = ${C} + ${J} = `, c(C + J)]] },
       ]);
     }

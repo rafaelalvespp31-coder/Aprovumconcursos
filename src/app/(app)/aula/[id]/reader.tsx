@@ -756,6 +756,11 @@ export function LessonReader(props: ReaderProps) {
           </div>
         </div>
         {props.topicSearch}
+        <section className="ap-modulos" aria-label="Módulos da aula" data-testid="aula-modulos">
+        <div className="ap-modulos-t">
+          <h2>Módulos da aula</h2>
+          <span className="ap-modulos-n">{pages.filter((p) => p.kind === "modulo" && pageDone(p)).length} de {modules.length} concluídos</span>
+        </div>
         <nav className="ap-paginas" aria-label="Páginas da aula" ref={navRef}>
           {pages.map((p, i) => {
             const feito = pageDone(p);
@@ -789,6 +794,7 @@ export function LessonReader(props: ReaderProps) {
         <div className="ap-progresso" aria-hidden>
           <span style={{ width: `${Math.round((((readingDone ? 1 : sections.length ? seenCount / sections.length : 0) + levelsPassed) / 4) * 100)}%` }} />
         </div>
+        </section>
       </div>
 
       <div className="ap-folha" data-pagina={pageKey(current)}>
