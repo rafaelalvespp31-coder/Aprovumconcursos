@@ -115,7 +115,7 @@ export function ConteudoProgramatico({ conteudo: c, lendo, especialista, montar,
       <header className="cp-topo">
         <Link href="/painel" className="cp-voltar"><ArrowLeft size={16} aria-hidden /> Voltar</Link>
         {/* eslint-disable-next-line @next/next/no-img-element -- logo oficial, versão para fundo escuro */}
-        <img className="cp-logo" src="/images/aprovum-login-logo.png" alt="Aprovum" width={523} height={107} />
+        <img className="cp-logo" src="/images/aprovum-lockup-claro.png" alt="Aprovum" width={1312} height={200} />
       </header>
 
       <section className="cp-cab">

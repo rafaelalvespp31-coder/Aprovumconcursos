@@ -533,7 +533,7 @@ export function QuadroBranco({ aula, onClose, onExplicacoes }: Props) {
       <div className="qb-janela">
         <header className="qb-topo">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img className="qb-logo" src="/images/aprovum-logo-escura.png" alt="APROVUM — Sua preparação. Seu próximo cargo." width={523} height={107} />
+          <img className="qb-logo" src="/images/aprovum-lockup.png" alt="APROVUM — Sua preparação. Seu próximo cargo." width={1312} height={200} />
           <span className="qb-div" aria-hidden />
           <div className="qb-titulo">
             <SquarePen className="qb-titulo-ico" size={40} strokeWidth={1.8} aria-hidden />

@@ -703,7 +703,7 @@ export function PainelFooter() {
     >
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
-        src="/images/aprovum-logo-escura.png"
+        src="/images/aprovum-lockup.png"
         width={523}
         height={107}
         alt="APROVUM — Sua preparação. Seu próximo cargo."

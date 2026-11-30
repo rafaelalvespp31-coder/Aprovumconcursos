@@ -230,7 +230,7 @@ export function LessonBoardView({
             <span>arma.</span>
           </p>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/images/aprovum-login-logo.png" alt="" width={523} height={107} className="al-banner-logo" />
+          <img src="/images/aprovum-lockup-claro.png" alt="" width={1312} height={200} className="al-banner-logo" />
         </div>
       </div>
 

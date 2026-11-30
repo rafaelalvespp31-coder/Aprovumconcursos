@@ -11,7 +11,7 @@ import { APPROVAL_BANNERS, type ApprovalBanner } from "./approval-banners";
 /** `extra`: banners de aprovados enviados pela equipe no admin (entram depois das artes fixas). */
 export function HeroBanner({ name, extra = [] }: { name: string | null; extra?: ApprovalBanner[] }) {
   return (
-    <BannerGate className="painel-hero mb-4 lg:mb-5" testId="painel-banner" assets={["/images/aprovum-login-logo.png"]}>
+    <BannerGate className="painel-hero mb-4 lg:mb-5" testId="painel-banner" assets={["/images/aprovum-lockup-claro.png"]}>
       <BannerRotator className="banner-rotator--saudacao" banners={[...APPROVAL_BANNERS, ...extra]}>
         <div className="ph-palco">
           {/* Arte tática da marca (original do projeto) */}
@@ -45,7 +45,7 @@ export function HeroBanner({ name, extra = [] }: { name: string | null; extra?: 
                 <span className="text-[#E50914]">arma.</span>
               </p>
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/images/aprovum-login-logo.png" width={523} height={107} alt="APROVUM — Sua preparação. Seu próximo cargo." className="ph-logo" decoding="async" />
+              <img src="/images/aprovum-lockup-claro.png" width={1312} height={200} alt="APROVUM — Sua preparação. Seu próximo cargo." className="ph-logo" decoding="async" />
             </div>
           </div>
         </div>

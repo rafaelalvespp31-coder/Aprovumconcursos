@@ -269,7 +269,7 @@ export function MenuTatico({
       <header className="mt-topo">
         <Link href={`${basePath}/painel`} onClick={onClose} aria-label="APROVUM — ir para o painel" className="mt-logo">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/images/aprovum-login-logo.png" alt="APROVUM — Sua preparação. Seu próximo cargo." width={523} height={107} />
+          <img src="/images/aprovum-lockup-claro.png" alt="APROVUM — Sua preparação. Seu próximo cargo." width={1312} height={200} />
         </Link>
         {movel ? (
           <button type="button" onClick={onClose} aria-label="Fechar menu" className="mt-fechar">
@@ -417,7 +417,7 @@ export function MenuTatico({
         )}
         <div className="mt-assinatura">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/images/aprovum-login-logo.png" alt="" width={523} height={107} />
+          <img src="/images/aprovum-lockup-claro.png" alt="" width={1312} height={200} />
           <span aria-hidden />
           <em>Estude. Evolua. Conquiste.</em>
         </div>

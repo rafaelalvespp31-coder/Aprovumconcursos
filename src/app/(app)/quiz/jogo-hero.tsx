@@ -41,7 +41,7 @@ export function JogoHero({
   const fmt = (n: number) => n.toLocaleString("pt-BR");
   return (
     <section className="jh" aria-labelledby="jh-titulo">
-      <BannerGate className="jh-palco" testId="jogo-banner-marca" assets={["/images/aprovum-login-logo.png"]}>
+      <BannerGate className="jh-palco" testId="jogo-banner-marca" assets={["/images/aprovum-lockup-claro.png"]}>
         <FireFilter />
         {/* Arte (posições dos olhos em % do recorte: acompanham qualquer tamanho) */}
         <div className="jh-arte" aria-hidden>
@@ -115,7 +115,7 @@ export function JogoHero({
             <div className="jh-placa">
               <div className="jh-placa-miolo">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src="/images/aprovum-login-logo.png" alt="APROVUM — Sua preparação. Seu próximo cargo." width={523} height={107} />
+                <img src="/images/aprovum-lockup-claro.png" alt="APROVUM — Sua preparação. Seu próximo cargo." width={1312} height={200} />
               </div>
             </div>
           </div>

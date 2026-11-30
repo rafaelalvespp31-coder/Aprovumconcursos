@@ -41,9 +41,9 @@ export function StudiesHeroBanner({ continueHref, continueLabel }: { continueHre
       <div className="eb-placa">
         {/* Desktop: logo oficial (caveira no alvo); celular: logo horizontal */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/icons/aprovum-logo.png" alt="APROVUM — Sua preparação. Seu próximo cargo." width={600} height={514} className="eb-placa-vertical" />
+        <img src="/images/aprovum-logo-novo-claro.png" alt="APROVUM Concursos" width={1000} height={550} className="eb-placa-vertical" />
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/images/aprovum-login-logo.png" alt="" aria-hidden width={523} height={107} className="eb-placa-horizontal" />
+        <img src="/images/aprovum-lockup-claro.png" alt="" aria-hidden width={1312} height={200} className="eb-placa-horizontal" />
       </div>
     </section>
   );

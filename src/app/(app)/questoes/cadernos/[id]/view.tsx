@@ -264,7 +264,7 @@ export function NotebookView({
               <p className="mt-2 text-[15px] font-extrabold uppercase tracking-[0.02em] text-white">Foco na aprovação</p>
               <p className="mt-1 max-w-[22ch] text-[13px] leading-snug text-white/75">Cada questão resolvida te aproxima do seu objetivo.</p>
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/images/aprovum-login-logo.png" alt="" className="mt-4 h-auto w-[160px]" />
+              <img src="/images/aprovum-lockup-claro.png" alt="" className="mt-4 h-auto w-[160px]" />
             </div>
           </div>
         </aside>

@@ -8,7 +8,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
       <header className="mx-auto flex w-full max-w-md flex-col items-center px-5 pt-8">
         <Link href="/" aria-label="APROVUM — início">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/icons/aprovum-logo.png" alt="APROVUM — Sua preparação. Seu próximo cargo." width={600} height={515} className="h-auto w-[220px] sm:w-[260px]" />
+          <img src="/images/aprovum-logo-novo.png" alt="APROVUM Concursos" width={1000} height={550} className="h-auto w-[220px] sm:w-[260px]" />
         </Link>
       </header>
       <main className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center px-5 py-10">

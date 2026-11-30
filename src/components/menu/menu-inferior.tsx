@@ -90,6 +90,7 @@ export function MenuInferior({ basePath = "", plano = "gratuito" }: { basePath?:
         {/* eslint-disable-next-line @next/next/no-img-element -- menu inferior (arte enviada), os links ficam por cima de cada botão */}
         <img className="hm-menu-arte" src={arte} alt="" width={1290} height={354} decoding="async" />
         <span className="hm-menu-pulso" aria-hidden />
+        <span className="hm-menu-a" aria-hidden />
       </div>
       <svg className="hm-menu-borda" viewBox="0 0 941 258" aria-hidden focusable="false">
         <path d={LINHA} className="halo" />
