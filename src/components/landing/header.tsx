@@ -74,7 +74,7 @@ export function LandingHeader({ loggedIn, admin = false }: { loggedIn: boolean; 
       <div className="lp-header-in">
         <Link href="/" aria-label="APROVUM — início" className="lp-logo">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/images/aprovum-lockup.png" alt="APROVUM — Sua preparação. Seu próximo cargo." width={1312} height={200} />
+          <img src="/images/aprovum-logo-novo.png" alt="APROVUM — Sua preparação. Seu próximo cargo." width={1000} height={550} />
         </Link>
         <nav aria-label="Seções da página" className="lp-nav">
           {LINKS.map((l) => (

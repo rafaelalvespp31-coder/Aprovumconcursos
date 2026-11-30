@@ -209,7 +209,7 @@ export function LandingFinalCta({ href, label }: { href: string; label: string }
       </Link>
       <div className="lp-final-logo">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/images/aprovum-lockup-claro.png" alt="APROVUM — Sua preparação. Seu próximo cargo." width={1312} height={200} />
+        <img src="/images/aprovum-logo-novo-claro.png" alt="APROVUM — Sua preparação. Seu próximo cargo." width={1000} height={550} />
       </div>
     </section>
   );
@@ -221,7 +221,7 @@ export function LandingFooter() {
     <footer className="lp-rodape">
       <Link href="/" aria-label="APROVUM — início" className="lp-rodape-logo">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/images/aprovum-lockup.png" alt="APROVUM — Sua preparação. Seu próximo cargo." width={1312} height={200} />
+        <img src="/images/aprovum-logo-novo.png" alt="APROVUM — Sua preparação. Seu próximo cargo." width={1000} height={550} />
       </Link>
       <nav aria-label="Rodapé" className="lp-rodape-nav">
         <a href="#inicio">Início</a>

@@ -4,7 +4,7 @@
   min-height: 100svh; padding: calc(env(safe-area-inset-top) + 8px) 16px calc(112px + env(safe-area-inset-bottom)); color: var(--cp-gelo); background: var(--cp-bg);
   max-width: 760px; margin: 0 auto; }
 .cp-topo { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; }
-.cp-logo { height: 24px; width: auto; display: block; }
+.cp-logo { height: 46px; width: auto; display: block; }
 .cp-voltar { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding-right: 8px; font-size: 14px; color: var(--cp-cinza); text-decoration: none; }
 .cp-voltar:hover { color: var(--cp-gelo); }
 

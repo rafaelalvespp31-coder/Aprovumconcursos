@@ -98,16 +98,16 @@
 .ph-tit:not(:has(.ph-h))::after { display: none; }
 
 /* Logo responsiva: largura proporcional à tela (altura segue a proporção), nunca corta nem estica */
-.ph-logo, .ph[data-rolou] .ph-logo { height: auto; width: clamp(150px, 48vw, 230px); max-width: 52vw; transform-origin: right center; }
-.ph-logo img { width: 100%; height: auto; aspect-ratio: 1312 / 200; object-fit: contain; }
+.ph-logo, .ph[data-rolou] .ph-logo { height: auto; width: auto; height: 54px; max-width: 46vw; transform-origin: right center; }
+.ph-logo img { width: auto; height: 100%; aspect-ratio: 1000 / 550; object-fit: contain; }
 .ph[data-rolou] .ph-logo { transform: scale(0.88); }
-@media (min-width: 768px) { .ph-logo, .ph[data-rolou] .ph-logo { width: 260px; max-width: 28vw; } }
-@media (min-width: 1024px) { .ph-logo, .ph[data-rolou] .ph-logo { width: 320px; max-width: 24vw; } }
+@media (min-width: 768px) { .ph-logo, .ph[data-rolou] .ph-logo { width: auto; height: 62px; max-width: 28vw; } }
+@media (min-width: 1024px) { .ph-logo, .ph[data-rolou] .ph-logo { width: auto; height: 70px; max-width: 24vw; } }
 @media (hover: hover) { .ph-logo:hover { transform: scale(1.04); } .ph[data-rolou] .ph-logo:hover { transform: scale(0.92); } }
 
 /* Celular: menos poluição — logo menor e fundo de caveira translúcido, efeito vidro fosco */
 @media (max-width: 1023px) {
-  .ph-logo, .ph[data-rolou] .ph-logo { width: clamp(128px, 40vw, 170px); max-width: 44vw; }
+  .ph-logo, .ph[data-rolou] .ph-logo { width: auto; height: 50px; max-width: 44vw; }
   .ph-img { opacity: 0.9; filter: blur(1.8px) saturate(1.05) brightness(1); }
   .ph[data-ativo] .ph-img { filter: blur(1.5px) saturate(1.15) brightness(1.08); }
   .ph-olhos { opacity: 0.45; animation: none; }

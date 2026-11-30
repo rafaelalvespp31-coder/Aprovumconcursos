@@ -66,10 +66,10 @@
 .mt-topo { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 16px 14px 12px 16px; flex: none; }
 .mt-topo::after { content: ""; position: absolute; left: 14px; right: 14px; bottom: 0; height: 1px; background: linear-gradient(90deg, transparent, rgba(255, 30, 30, 0.75), transparent); }
 .mt-logo { display: block; min-width: 0; flex: 1; transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.3s; }
-.mt-logo img { display: block; width: 100%; max-width: 230px; height: auto; filter: drop-shadow(0 0 14px rgba(255, 30, 30, 0.35)); }
+.mt-logo img { display: block; width: auto; max-width: 100%; height: 64px; filter: drop-shadow(0 0 14px rgba(255, 30, 30, 0.35)); }
 .mt-logo:hover { transform: scale(1.03); filter: brightness(1.12); }
 .mt-movel .mt-topo { padding: 18px 16px 14px 18px; }
-.mt-movel .mt-logo img { max-width: 250px; }
+.mt-movel .mt-logo img { height: 64px; }
 .mt-fechar { display: grid; place-items: center; width: 42px; height: 42px; flex: none; border-radius: 999px; color: #fff; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.28); transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.2s, border-color 0.2s, box-shadow 0.2s; }
 .mt-fechar svg { width: 20px; height: 20px; transition: transform 0.35s; }
 .mt-fechar:hover { background: rgba(255, 30, 30, 0.2); border-color: var(--r); box-shadow: 0 0 18px rgba(255, 30, 30, 0.55); }
@@ -243,12 +243,12 @@
 .mt-acao:active { transform: scale(0.94); }
 .mt-acao-n { position: absolute; top: -5px; right: -5px; min-width: 17px; padding: 0 4px; border-radius: 999px; font-size: 10px; font-weight: 800; line-height: 17px; text-align: center; background: var(--r); box-shadow: 0 0 10px var(--r); }
 .mt-assinatura { display: flex; align-items: center; gap: 10px; }
-.mt-assinatura img { width: 40%; max-width: 150px; height: auto; flex: none; opacity: 0.95; }
+.mt-assinatura img { width: auto; height: 40px; flex: none; opacity: 0.95; }
 .mt-assinatura span { width: 1px; height: 22px; flex: none; background: var(--r); box-shadow: 0 0 8px var(--r); }
 .mt-assinatura em { font-size: 7.5px; font-weight: 700; font-style: italic; letter-spacing: 0.1em; text-transform: uppercase; color: #e6e6e6; white-space: nowrap; }
 .mt-movel .mt-base { padding: 14px 18px 16px; }
 .mt-movel .mt-assinatura em { font-size: clamp(8.5px, 2.5vw, 11px); letter-spacing: 0.1em; }
-.mt-movel .mt-assinatura img { max-width: 150px; }
+.mt-movel .mt-assinatura img { height: 40px; }
 
 /* ------------------------------------------------------------------ trilho recolhido */
 .mt-rec-topo { position: relative; display: grid; place-items: center; width: 44px; height: 44px; margin: 10px auto 6px; flex: none; border-radius: 14px; overflow: hidden; border: 1px solid rgba(255, 30, 30, 0.5); box-shadow: 0 0 16px rgba(255, 30, 30, 0.35); background: #000; }

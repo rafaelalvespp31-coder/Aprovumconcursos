@@ -229,7 +229,7 @@
   min-width: 0;
 }
 .km-wordmark {
-  height: 34px;
+  height: 46px;
   width: auto;
   mix-blend-mode: screen;
 }
@@ -996,7 +996,7 @@
     border: 1px solid rgba(244, 244, 245, 0.18);
   }
   .km-wordmark {
-    height: 24px;
+    height: 38px;
   }
   .km-brandSep,
   .km-brandText,
@@ -2270,10 +2270,9 @@
   }
   /* A imagem do logo traz o slogan minúsculo embaixo: mostra só o nome (o slogan legível vem abaixo). */
   .km-root[data-modo="arte"] .km-brandWord .km-wordmark {
-    width: 134px;
-    height: 23px;
-    object-fit: cover;
-    object-position: top;
+    width: auto;
+    height: 40px;
+    object-fit: contain;
   }
   .km-tagline {
     font-size: 9.5px;

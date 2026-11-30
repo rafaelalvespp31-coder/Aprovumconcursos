@@ -43,7 +43,7 @@ export function StudiesHeroBanner({ continueHref, continueLabel }: { continueHre
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/images/aprovum-logo-novo-claro.png" alt="APROVUM Concursos" width={1000} height={550} className="eb-placa-vertical" />
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/images/aprovum-lockup-claro.png" alt="" aria-hidden width={1312} height={200} className="eb-placa-horizontal" />
+        <img src="/images/aprovum-logo-novo-claro.png" alt="" aria-hidden width={1000} height={550} className="eb-placa-horizontal" />
       </div>
     </section>
   );

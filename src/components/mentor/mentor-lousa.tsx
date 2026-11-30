@@ -592,7 +592,7 @@ export function MentorLousa({ lousa: dados, sync, vivo, onSalvar, onPraticar, ja
           </PenaCtx.Provider>
         </div>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img className="lz-logo" src="/images/aprovum-lockup.png" alt="" aria-hidden />
+        <img className="lz-logo" src="/images/aprovum-logo-novo.png" alt="" aria-hidden />
         <div className="lz-bandeja" aria-hidden />
       </div>
     </aside>

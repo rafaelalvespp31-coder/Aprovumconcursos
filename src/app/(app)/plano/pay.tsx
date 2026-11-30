@@ -146,7 +146,7 @@ export function PayBox({ offer, publicKey, email, refCupom, onClose, onPaid }: {
   const head = (
     <header className="ck-topo">
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img className="ck-logo" src="/images/aprovum-wordmark-novo-claro.png" alt="APROVUM" width={900} height={125} />
+      <img className="ck-logo" src="/images/aprovum-logo-novo-claro.png" alt="APROVUM" width={1000} height={550} />
       <p className="ck-pill"><Crown />PLANO {o.label.toUpperCase()}</p>
       {result === null && (
         <>

@@ -43,7 +43,7 @@
 
 /* topo */
 .hm-topo { position: absolute; left: 0; right: 0; top: 0; height: calc(180 * var(--u)); z-index: 3; }
-.hm-logo { position: absolute; left: calc(24 * var(--u)); top: calc(96 * var(--u)); width: calc(300 * var(--u)); height: auto; display: block; }
+.hm-logo { position: absolute; left: calc(24 * var(--u)); top: calc(96 * var(--u)); width: calc(190 * var(--u)); height: auto; display: block; }
 .hm-conta { position: absolute; right: calc(16 * var(--u)); top: calc(96 * var(--u)); display: flex; align-items: center; gap: calc(14 * var(--u)); }
 .hm-sino, .hm-perfil { display: flex; align-items: center; justify-content: center; text-decoration: none; color: #121216; -webkit-tap-highlight-color: transparent; background: rgb(205 205 210 / 0.88); backdrop-filter: blur(6px); box-shadow: 0 calc(3 * var(--u)) calc(12 * var(--u)) rgb(0 0 0 / 0.5); transition: transform 0.2s var(--hm-ease), background 0.2s; }
 .hm-sino { width: max(36px, calc(62 * var(--u))); height: max(36px, calc(62 * var(--u))); border-radius: 50%; }

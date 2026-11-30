@@ -284,7 +284,7 @@ export function PastelShell({
                   </Link>
                   <Link href={`${basePath}/painel`} aria-label="APROVUM — ir para o painel" className="ph-logo">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src="/images/aprovum-lockup-claro.png" alt="APROVUM — Sua preparação. Seu próximo cargo." width={1312} height={200} />
+                    <img src="/images/aprovum-logo-novo-claro.png" alt="APROVUM — Sua preparação. Seu próximo cargo." width={1000} height={550} />
                   </Link>
                 </div>
               </div>
@@ -512,7 +512,7 @@ function RunHeader({ summary, basePath, menuRef }: { summary: ShellSummary; base
       </button>
       <Link href={`${basePath}/painel`} aria-label="APROVUM — ir para o painel" className="qz-cab-logo">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/images/aprovum-wordmark-novo.png" alt="APROVUM" width={490} height={68} />
+        <img src="/images/aprovum-logo-novo.png" alt="APROVUM" width={1000} height={550} />
       </Link>
       <Link href={`${basePath}/revisoes`} aria-label={`Revisões pendentes: ${summary.counts.dueReviews}`} className="qz-cab-btn">
         <Bell className="h-6 w-6" aria-hidden />
@@ -552,7 +552,7 @@ function EstudosHeader({ summary, basePath, items, searchRef, menuRef, mobileOnl
         </button>
         <Link href={`${basePath}/painel`} aria-label="APROVUM — ir para o painel" className="min-w-0 flex-1 border-l border-[#E5E8ED] pl-3">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/images/aprovum-lockup.png" alt="APROVUM — Sua preparação. Seu próximo cargo." width={1312} height={200} className="h-auto w-full max-w-[240px]" />
+          <img src="/images/aprovum-logo-novo.png" alt="APROVUM — Sua preparação. Seu próximo cargo." width={1000} height={550} className="h-[54px] w-auto max-w-full" />
         </Link>
         {bell}
         <span className="h-7 w-px bg-[#E5E8ED]" aria-hidden />

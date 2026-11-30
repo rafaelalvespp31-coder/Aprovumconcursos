@@ -916,7 +916,7 @@ export function KnowledgeOps({ themes, disciplines, base = "", name, onStart }: 
           </span>
           <span className={"km-brandWord"}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/images/aprovum-wordmark-novo-claro.png" alt="APROVUM" className={"km-wordmark"} />
+            <img src="/images/aprovum-logo-novo-claro.png" alt="APROVUM" className={"km-wordmark"} />
             <small className={"km-tagline"}>Sua preparação. Seu próximo cargo.</small>
           </span>
           <span className={"km-brandSep"} aria-hidden />
