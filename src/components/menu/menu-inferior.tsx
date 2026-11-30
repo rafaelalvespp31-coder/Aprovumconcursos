@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState, type PointerEvent as PE } from "react";
 import { usePathname } from "next/navigation";
-import { ChevronDown, ChevronUp, CircleUserRound, Crown } from "lucide-react";
+import { ChevronDown, ChevronUp, CircleUserRound, Crown, House, Settings } from "lucide-react";
 import "./menu-inferior.css";
 
 /** Contorno do menu (viewBox 941×258): chanfros nas pontas e ponte central elevada sobre o núcleo. */
@@ -97,7 +97,7 @@ export function MenuInferior({ basePath = "", plano = "gratuito" }: { basePath?:
         <path d={LINHA} className="neon" />
         <path d={LINHA} className="fio" />
       </svg>
-      <Link href={`${basePath}/painel`} className="hm-mb hm-mb-1 hm-mb-rot hm-mb-txt" aria-label="Início" aria-current={cur("inicio")}><span>Início</span></Link>
+      <Link href={`${basePath}/painel`} className="hm-mb hm-mb-1 hm-mb-rot hm-mb-txt" aria-label="Início" aria-current={cur("inicio")}><House className="hm-mb-ico-d" aria-hidden /><span>Início</span></Link>
       <Link href={`${basePath}/area-do-aluno`} className="hm-mb hm-mb-2 hm-mb-rot" aria-label="Área do Aluno" aria-current={cur("area")}>
         <CircleUserRound aria-hidden /><span>Área do Aluno</span>
       </Link>
@@ -105,7 +105,7 @@ export function MenuInferior({ basePath = "", plano = "gratuito" }: { basePath?:
       <Link href={`${basePath}/plano`} className="hm-mb hm-mb-4 hm-mb-plano" data-plano={plano} aria-label={`Meu Plano, ${NOME_PLANO[plano]}`} aria-current={cur("plano")}>
         <i className="hm-pl-aura" aria-hidden /><Crown aria-hidden stroke={`url(#mi-g-${plano})`} fill={`url(#mi-g-${plano})`} /><i className="hm-pl-fagulha hm-pl-f1" aria-hidden /><i className="hm-pl-fagulha hm-pl-f2" aria-hidden /><i className="hm-pl-fagulha hm-pl-f3" aria-hidden /><span>Meu Plano</span><i className="hm-pl-fio" aria-hidden />
       </Link>
-      <Link href={`${basePath}/perfil`} className="hm-mb hm-mb-5 hm-mb-rot hm-mb-txt" aria-label="Configurações" aria-current={cur("config")}><span>Configurações</span></Link>
+      <Link href={`${basePath}/perfil`} className="hm-mb hm-mb-5 hm-mb-rot hm-mb-txt" aria-label="Configurações" aria-current={cur("config")}><Settings className="hm-mb-ico-d" aria-hidden /><span>Configurações</span></Link>
     </nav>
   );
 }

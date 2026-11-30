@@ -121,12 +121,14 @@ export function CentralMissao({ primeiroNome, email, materias, concursos, intro:
         <div className="hm-col">
           <section className="hm-heroi" aria-label="Início">
             {/* arte única do herói (caveira, esfera com o A, mão e pedras); tudo o que é vivo fica por cima */}
+            <div className="hm-cena">
             {/* eslint-disable-next-line @next/next/no-img-element -- arte do Mentor; WebP já otimizado em public/home */}
             <img className="hm-arte" src="/home/n-hero2.webp?v=3" alt="" width={1030} height={1527} fetchPriority="high" decoding="async" aria-hidden />
             <span className="hm-olho hm-olho-e" aria-hidden />
             <span className="hm-olho hm-olho-d" aria-hidden />
             <EsferaViva fonte={nivel} fase={fase} />
             <span className="hm-brasas" aria-hidden>{BRASAS.map((b, i) => <i key={i} style={{ left: `${b.x}%`, animationDelay: `${b.d}s`, animationDuration: `${b.t}s` }} />)}</span>
+            </div>
 
             <div className="hm-ui">
               <header className="hm-topo">
