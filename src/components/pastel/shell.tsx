@@ -552,7 +552,7 @@ function EstudosHeader({ summary, basePath, items, searchRef, menuRef, mobileOnl
         </button>
         <Link href={`${basePath}/painel`} aria-label="APROVUM — ir para o painel" className="min-w-0 flex-1 border-l border-[#E5E8ED] pl-3">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/images/aprovum-login-logo.png" alt="APROVUM — Sua preparação. Seu próximo cargo." width={523} height={107} className="h-auto w-full max-w-[210px]" />
+          <img src="/images/aprovum-logo-escura.png" alt="APROVUM — Sua preparação. Seu próximo cargo." width={523} height={107} className="h-auto w-full max-w-[210px]" />
         </Link>
         {bell}
         <span className="h-7 w-px bg-[#E5E8ED]" aria-hidden />
