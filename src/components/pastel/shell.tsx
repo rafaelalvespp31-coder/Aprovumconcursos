@@ -530,32 +530,31 @@ function EstudosHeader({ summary, basePath, items, searchRef, menuRef, mobileOnl
     <Link
       href={`${basePath}/revisoes`}
       aria-label={`Revisões pendentes: ${summary.counts.dueReviews}`}
-      className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[#0A0A0A] transition hover:bg-black/[0.05]"
+      className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-[#0A0A0A] transition active:scale-95 hover:bg-black/[0.05] lg:h-11 lg:w-11"
     >
-      <Bell className="h-[22px] w-[22px]" aria-hidden />
+      <Bell className="h-5 w-5 lg:h-[22px] lg:w-[22px]" strokeWidth={1.75} aria-hidden />
       {summary.counts.dueReviews > 0 && (
-        <span className="absolute right-0.5 top-0.5 min-w-[18px] rounded-full bg-[#F01820] px-1 text-center text-[10.5px] font-bold leading-[18px] text-white ring-2 ring-white">{summary.counts.dueReviews}</span>
+        <span className="absolute right-0.5 top-0.5 min-w-[16px] rounded-full bg-[#F01820] px-[3px] text-center text-[9.5px] font-bold leading-4 tabular-nums text-white ring-2 ring-white">{summary.counts.dueReviews}</span>
       )}
     </Link>
   );
   const avatar = (
-    <Link href={`${basePath}/perfil`} aria-label="Perfil" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#080808] text-white shadow-[0_6px_16px_rgba(0,0,0,0.18)] transition hover:ring-2 hover:ring-[#F01820]/60">
-      <UserRound className="h-5 w-5" aria-hidden />
+    <Link href={`${basePath}/perfil`} aria-label="Perfil" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-black/10 bg-black/[0.03] text-[#0A0A0A] transition active:scale-95 hover:border-[#F01820]/50 hover:bg-[#F01820]/[0.06] lg:h-11 lg:w-11">
+      <UserRound className="h-[18px] w-[18px] lg:h-5 lg:w-5" strokeWidth={1.75} aria-hidden />
     </Link>
   );
   return (
     <>
       {/* Celular: menu, logo, avisos e perfil */}
-      <div className="flex h-[72px] items-center gap-3 px-4 lg:hidden">
-        <button type="button" onClick={() => menuRef.current?.showModal()} aria-label="Abrir menu" aria-haspopup="dialog" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[12px] text-[#0A0A0A] hover:bg-black/[0.05]">
-          <Menu className="h-6 w-6" aria-hidden />
+      <div className="flex h-14 items-center gap-1 px-2.5 min-[420px]:h-16 min-[420px]:gap-2 min-[420px]:px-4 lg:hidden">
+        <button type="button" onClick={() => menuRef.current?.showModal()} aria-label="Abrir menu" aria-haspopup="dialog" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-[#0A0A0A] transition active:scale-95 hover:bg-black/[0.05]">
+          <Menu className="h-[22px] w-[22px]" strokeWidth={1.75} aria-hidden />
         </button>
-        <Link href={`${basePath}/painel`} aria-label="APROVUM — ir para o painel" className="min-w-0 flex-1 border-l border-[#E5E8ED] pl-3">
+        <Link href={`${basePath}/painel`} aria-label="APROVUM — ir para o painel" className="flex min-w-0 flex-1 justify-center">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/images/aprovum-logo-novo.png" alt="APROVUM — Sua preparação. Seu próximo cargo." width={1000} height={550} className="h-[54px] w-auto max-w-full" />
+          <img src="/images/aprovum-logo-novo.png" alt="APROVUM — Sua preparação. Seu próximo cargo." width={1000} height={550} className="h-[clamp(34px,10vw,46px)] w-auto max-w-full" />
         </Link>
         {bell}
-        <span className="h-7 w-px bg-[#E5E8ED]" aria-hidden />
         {avatar}
       </div>
       {/* Desktop: saudação com o nome real, busca, avisos e perfil */}
