@@ -545,17 +545,15 @@ function EstudosHeader({ summary, basePath, items, searchRef, menuRef, mobileOnl
   );
   return (
     <>
-      {/* Celular: menu, logo, avisos e perfil */}
-      <div className="flex h-14 items-center gap-1 px-2.5 min-[420px]:h-16 min-[420px]:gap-2 min-[420px]:px-4 lg:hidden">
-        <button type="button" onClick={() => menuRef.current?.showModal()} aria-label="Abrir menu" aria-haspopup="dialog" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-[#0A0A0A] transition active:scale-95 hover:bg-black/[0.05]">
-          <Menu className="h-[22px] w-[22px]" strokeWidth={1.75} aria-hidden />
-        </button>
-        <Link href={`${basePath}/painel`} aria-label="APROVUM — ir para o painel" className="flex min-w-0 flex-1 justify-center">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/images/aprovum-logo-novo.png" alt="APROVUM — Sua preparação. Seu próximo cargo." width={1000} height={550} className="h-[clamp(34px,10vw,46px)] w-auto max-w-full" />
-        </Link>
-        {bell}
-        {avatar}
+      {/* Celular: cabeçalho da arte de referência (852×236); só os botões, o logo e o número do sino são vivos */}
+      <div className="cab lg:hidden">
+        {/* eslint-disable-next-line @next/next/no-img-element -- arte de referência do cabeçalho */}
+        <img className="cab-fundo" src="/home/cab-mobile.webp?v=1" alt="" width={852} height={236} fetchPriority="high" decoding="async" aria-hidden />
+        <button type="button" onClick={() => menuRef.current?.showModal()} aria-label="Abrir menu" aria-haspopup="dialog" className="cab-z cab-menu" />
+        <Link href={`${basePath}/painel`} aria-label="APROVUM — ir para o painel" className="cab-z cab-logo" />
+        <Link href={`${basePath}/revisoes`} aria-label={`Revisões pendentes: ${summary.counts.dueReviews}`} className="cab-z cab-sino" />
+        {summary.counts.dueReviews > 0 && <span className="cab-selo" aria-hidden>{summary.counts.dueReviews > 99 ? "99+" : summary.counts.dueReviews}</span>}
+        <Link href={`${basePath}/perfil`} aria-label="Perfil" className="cab-z cab-perfil" />
       </div>
       {/* Desktop: saudação com o nome real, busca, avisos e perfil */}
       <div className={`hidden h-[88px] items-center justify-between gap-4 px-10 ${mobileOnly ? "" : "lg:flex"}`}>
