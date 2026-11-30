@@ -122,8 +122,8 @@ html[data-menu-inferior] .mentor-flut { display: block; }
 .hm-pl-fagulha { animation-duration: 2.6s; }
 
 /* A nova marca no núcleo do menu: um disco escuro cobre o "A" antigo da arte e a marca nova (A com check) assume o centro */
-.hm-menu-a { position: absolute; left: 50%; top: 35.4%; width: 10.6%; aspect-ratio: 700 / 357; translate: -50% -50%; isolation: isolate; pointer-events: none; }
+.hm-menu-a { position: absolute; left: 50%; top: 35.6%; width: 11.8%; aspect-ratio: 700 / 357; translate: -50% -50%; isolation: isolate; pointer-events: none; }
 .hm-menu-a::after { content: ""; position: absolute; inset: 0; background: url(/images/aprovum-a-claro.png) center / contain no-repeat; animation: mi-marca 3s ease-in-out infinite; }
-.hm-menu-a::before { content: ""; position: absolute; left: 50%; top: 50%; width: 150%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; z-index: -1; background: radial-gradient(circle, #050102 0, #070203 62%, rgb(7 2 3 / 0.75) 82%, transparent 100%); }
+.hm-menu-a::before { content: ""; position: absolute; left: 50%; top: 50%; width: 145%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; z-index: -1; background: radial-gradient(circle, #050102 0, #070203 62%, rgb(7 2 3 / 0.75) 82%, transparent 100%); }
 @keyframes mi-marca { 0%, 100% { filter: drop-shadow(0 0 3px rgb(255 37 45 / 0.35)); } 50% { filter: drop-shadow(0 0 9px rgb(255 37 45 / 0.85)); } }
 @media (prefers-reduced-motion: reduce) { .hm-menu-a::after { animation: none; } }
