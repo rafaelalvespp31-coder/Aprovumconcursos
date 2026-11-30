@@ -317,7 +317,7 @@ html[data-menu-inferior="recolhido"] .hm-col { padding-bottom: calc(40px + env(s
 /* ===== DESKTOP (≥1000px): faixa horizontal com a caveira na metade de cima (saudação à esquerda, Mentor à direita), cards embaixo e menu em largura total ===== */
 .hm-cards-cab { display: none; }
 .hm-cena { display: contents; }
-.hm .hm-mb-ico-d { display: none; }
+.hm-mb-ico-d { display: none !important; }
 @media (max-width: 999.98px) { .dk { display: none; } }
 @media (min-width: 1000px) {
   .hm-rolagem, .hm-col { display: none; }
