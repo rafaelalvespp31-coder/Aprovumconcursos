@@ -122,7 +122,7 @@ export function CentralMissao({ primeiroNome, email, materias, concursos, intro:
           <section className="hm-heroi" aria-label="Início">
             {/* arte única do herói (caveira, esfera com o A, mão e pedras); tudo o que é vivo fica por cima */}
             {/* eslint-disable-next-line @next/next/no-img-element -- arte do Mentor; WebP já otimizado em public/home */}
-            <img className="hm-arte" src="/home/n-hero2.webp" alt="" width={1030} height={1527} fetchPriority="high" decoding="async" aria-hidden />
+            <img className="hm-arte" src="/home/n-hero2.webp?v=3" alt="" width={1030} height={1527} fetchPriority="high" decoding="async" aria-hidden />
             <span className="hm-olho hm-olho-e" aria-hidden />
             <span className="hm-olho hm-olho-d" aria-hidden />
             <EsferaViva fonte={nivel} fase={fase} />
@@ -131,7 +131,7 @@ export function CentralMissao({ primeiroNome, email, materias, concursos, intro:
             <div className="hm-ui">
               <header className="hm-topo">
                 {/* eslint-disable-next-line @next/next/no-img-element -- logo oficial (recorte da arte de referência) */}
-                <img className="hm-logo" src="/home/n-logo.webp?v=2" alt="Aprovum — Sua preparação. Seu próximo cargo." width={582} height={119} />
+                <img className="hm-logo" src="/home/n-logo.webp?v=3" alt="Aprovum — Sua preparação. Seu próximo cargo." width={582} height={119} />
                 <div className="hm-conta">
                   <button type="button" className="hm-sino" data-ligado={push.estado === "ligado" ? "" : undefined} aria-label={push.estado === "ligado" ? "Notificações ativadas" : "Notificações"} aria-haspopup="dialog" onClick={() => setAvisos(true)}><Bell aria-hidden /></button>
                   <Link href="/perfil" className="hm-perfil" aria-label={`Perfil${nome ? ` de ${nome}` : ""}`}>
@@ -201,7 +201,7 @@ export function CentralMissao({ primeiroNome, email, materias, concursos, intro:
           </nav>
           {/* os dedos passam por cima dos cards (cópia recortada da mão), como se saíssem da tela */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img className="hm-dedos" src="/home/n-hero2-dedos.webp" alt="" width={2060} height={440} decoding="async" aria-hidden />
+          <img className="hm-dedos" src="/home/n-hero2-dedos.webp?v=3" alt="" width={2060} height={440} decoding="async" aria-hidden />
 
         </div>
       </div>

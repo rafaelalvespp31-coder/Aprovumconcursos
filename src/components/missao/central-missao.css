@@ -311,8 +311,8 @@ html[data-menu-inferior="recolhido"] .hm-col { padding-bottom: calc(40px + env(s
 .hm-voz { left: calc(664 * var(--u)); top: calc(636 * var(--u)); }
 /* a mão passa por cima dos cards: recorte nítido (alfa) da própria arte, idêntico ao que está embaixo, sem fade */
 .hm-dedos { top: calc(917.9 * var(--u)); transform-origin: 55% calc(-239.9 * var(--u)); clip-path: none;
-  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 calc(30 * var(--u))); mask-image: linear-gradient(180deg, transparent 0, #000 calc(30 * var(--u)));
-  filter: drop-shadow(0 calc(4 * var(--u)) calc(7 * var(--u)) rgb(0 0 0 / 0.55)); }
+  -webkit-mask-image: none; mask-image: none;
+  filter: drop-shadow(0 calc(3 * var(--u)) calc(5 * var(--u)) rgb(0 0 0 / 0.5)); }
 
 /* ===== DESKTOP (≥1000px): arte do Mentor na metade esquerda, na altura da tela; cards em grade 2×3 preenchendo a direita ===== */
 .hm-cards-cab { display: none; }

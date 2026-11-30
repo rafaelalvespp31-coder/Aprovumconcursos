@@ -160,7 +160,7 @@ export function MateriasCatalogo({ materias, termo = "", grupos: mostrar = ["bas
               {/* eslint-disable-next-line @next/next/no-img-element -- recortes do layout aprovado (WebP em public/home/popup) */}
               <img className="mc-caveira" src="/home/popup/caveira.webp" alt="" decoding="async" />
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img className="mc-logo" src="/home/popup/logo.webp" alt="Aprovum" decoding="async" />
+              <img className="mc-logo" src="/home/popup/logo.webp?v=3" alt="Aprovum" decoding="async" />
               <div className="mc-heroi">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img className="mc-livro" src="/home/popup/livro.webp" alt="" decoding="async" />
