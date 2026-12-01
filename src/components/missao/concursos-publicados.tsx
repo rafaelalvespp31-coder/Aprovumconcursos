@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState, useTransition, type CSSProperties } from "react";
 import Link from "next/link";
-import { Bookmark, CalendarDays, ChevronRight, Clock, FileText, Landmark, Loader2, Play, Star } from "lucide-react";
+import { Bookmark, CalendarDays, ChevronRight, Clock, FileText, Flame, Landmark, Loader2, Play, Star } from "lucide-react";
 import type { ConcursoCard } from "@/domain/missao/materias";
 import { chipDoConcurso, editalAberto, formatarVagas, quandoDoConcurso, urgenciaDaInscricao } from "@/domain/missao/concurso-card";
 import { abrirConcursoAction } from "@/app/(missao)/painel/actions";
@@ -49,18 +49,18 @@ export function ConcursosPublicados({ concursos, salvos, alternarSalvo, intercep
               {!c.imagem && <Landmark className="cc-marca" aria-hidden strokeWidth={1.1} />}
               <span className="cc-veu" aria-hidden />
               <span className="cc-brilho" aria-hidden />
-              {aberto && (
-                <span className="cc-aberto" data-testid="edital-aberto">
-                  <i className="cc-live" aria-hidden />
-                  <b>Edital aberto</b>
-                  {urgencia ? <em suppressHydrationWarning>{urgencia}</em> : null}
-                </span>
-              )}
               <span className="cc-topo">
-                <span className="cc-chip" data-t={chip.tipo === "destaque" ? "destaque" : undefined}>
-                  {chip.tipo === "destaque" ? <Star aria-hidden fill="currentColor" /> : chip.tipo === "relogio" ? <Clock aria-hidden /> : <i className="cc-ponto" data-c={chip.tipo === "amarelo" ? "amarelo" : undefined} aria-hidden />}
-                  <span>{chip.texto}</span>
-                </span>
+                {aberto ? (
+                  <span className="cc-chip" data-t="aberto" data-testid="edital-aberto">
+                    <i className="cc-live" aria-hidden />
+                    <span>Edital aberto</span>
+                  </span>
+                ) : (
+                  <span className="cc-chip" data-t={chip.tipo === "destaque" ? "destaque" : undefined}>
+                    {chip.tipo === "destaque" ? <Star aria-hidden fill="currentColor" /> : chip.tipo === "relogio" ? <Clock aria-hidden /> : <i className="cc-ponto" data-c={chip.tipo === "amarelo" ? "amarelo" : undefined} aria-hidden />}
+                    <span>{chip.texto}</span>
+                  </span>
+                )}
               </span>
               <span className="cc-texto">
                 <span className="cc-nome">{c.nome}</span>
@@ -69,6 +69,7 @@ export function ConcursosPublicados({ concursos, salvos, alternarSalvo, intercep
                   {c.vagas != null && <span><FileText aria-hidden />{formatarVagas(c.vagas)}</span>}
                   {c.vagas != null && <i aria-hidden />}
                   <span><CalendarDays aria-hidden />{quandoDoConcurso(c)}</span>
+                  {urgencia ? <span className="cc-urg" suppressHydrationWarning><Flame aria-hidden />{urgencia}</span> : null}
                 </span>
               </span>
               <span className="cc-cta" data-v={forte ? "forte" : "vidro"}>
