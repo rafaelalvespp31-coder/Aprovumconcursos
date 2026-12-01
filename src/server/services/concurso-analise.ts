@@ -8,6 +8,7 @@ import { focosComoConteudo, type DisciplinaVisao, type TopicoVisao } from "@/dom
 import { UserFacingError } from "./trails";
 import { loadCatalog, refreshMatchesIfStale } from "./edital";
 import { fundoDoConcurso } from "@/domain/missao/fundos";
+import { orgImageFor } from "@/domain/edital/org-images";
 import { carregarConteudoCompleto } from "./edital-view";
 
 export interface ResumoAnaliseAdmin {
@@ -124,6 +125,7 @@ export async function carregarAnaliseDoConcurso(contestId: string): Promise<Anal
     if (!conteudoOrigem) conteudo = null;
   }
   if (!analise && !conteudo) return null;
-  const marca = fundoDoConcurso(l.name, l.institution, l.orgao) ?? (l.image_path ? db.storage.from("concursos").getPublicUrl(l.image_path).data.publicUrl : null);
+  // Cada instituição tem o seu fundo: arte própria do órgão, depois a capa enviada no admin, depois a capa oficial do órgão (nunca a de outro).
+  const marca = fundoDoConcurso(l.name, l.institution, l.orgao) ?? (l.image_path ? db.storage.from("concursos").getPublicUrl(l.image_path).data.publicUrl : null) ?? orgImageFor(l.name, l.institution, l.orgao)?.capa ?? null;
   return { concurso: { id: l.id, nome: l.name, orgao: l.orgao ?? l.institution, cargo: l.role_name, banca: l.banca }, analise, conteudo, conteudoOrigem, marca, atualizadaEm: l.analise_em };
 }
