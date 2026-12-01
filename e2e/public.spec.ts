@@ -1,34 +1,15 @@
 import { expect, test } from "@playwright/test";
 
 test.describe("páginas públicas", () => {
-  test("landing: promessa, funcionalidades e Mentor de voz", async ({ page }) => {
+  test("landing cinematográfica: cenas, cards e tela de acesso", async ({ page }) => {
     await page.goto("/");
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Você não precisa estudar mais. Precisa aprender melhor.");
-    await expect(page.getByText(/sem precisar do edital/)).toBeVisible();
-    // Funcionalidades reais apresentadas na página.
-    for (const t of ["Mentor por voz", "Redação corrigida por IA", "Aula sob medida", "Questões em 3 níveis", "PDF do conteúdo"]) await expect(page.getByRole("heading", { name: t })).toBeAttached();
-  });
-
-  test("landing: navegação e chamadas para o cadastro", async ({ page }, info) => {
-    await page.goto("/");
-    const mobile = (page.viewportSize()?.width ?? 1200) < 900;
-    if (mobile) {
-      await page.getByRole("button", { name: "Abrir menu" }).click();
-      const menu = page.locator("#lp-menu");
-      await expect(menu.getByRole("link", { name: "Entrar" })).toHaveAttribute("href", "/entrar");
-      await expect(menu.getByRole("link", { name: "Criar conta" })).toHaveAttribute("href", "/cadastro");
-      await menu.getByRole("link", { name: "Como Funciona" }).click();
-      await expect(menu).toBeHidden();
-    } else {
-      const nav = page.getByRole("navigation", { name: "Seções da página" });
-      await expect(page.getByRole("banner").getByRole("link", { name: "Entrar" })).toHaveAttribute("href", "/entrar");
-      await nav.getByRole("link", { name: "Como Funciona" }).click();
-    }
-    await expect(page.getByRole("heading", { name: "Simples, direto e feito para o seu resultado." })).toBeInViewport();
-    await expect(page.getByRole("link", { name: /Criar conta grátis/ })).toHaveAttribute("href", "/cadastro");
-    await expect(page.getByRole("link", { name: /Criar conta agora/ })).toHaveAttribute("href", "/cadastro");
-    await expect(page.getByRole("link", { name: /Falar com o Mentor/ })).toHaveAttribute("href", "/cadastro");
-    void info;
+    await expect(page.getByText("A guerra é")).toBeAttached();
+    // Cards de funcionalidades da cena do herói.
+    for (const t of ["Cole o edital.", "Cada tema vira", "Só avança", "Fixe sob pressão.", "Dúvida?"]) await expect(page.locator("#steps h3", { hasText: t })).toBeAttached();
+    // Tela de acesso ao final, ligada ao login real.
+    await expect(page.getByRole("heading", { name: /Acesso à\s*plataforma/i })).toBeAttached();
+    await expect(page.locator("#lgform .lg-create")).toHaveAttribute("href", "/cadastro");
+    await expect(page.locator("#lgform .login-link")).toHaveAttribute("href", "/recuperar-senha");
   });
 
   test("sem rolagem horizontal", async ({ page }) => {
