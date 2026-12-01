@@ -16,5 +16,5 @@ export default async function AnaliseConcursoPage({ params, searchParams }: { pa
   if (!dados) notFound();
   // Só caminhos do próprio app (evita redirecionar para fora).
   const destino = voltar && /^\/[A-Za-z0-9\-_/]*$/.test(voltar) ? voltar : "/painel";
-  return <AnaliseConcurso dados={dados} voltar={destino} montar={montarPlanoDoConcursoAction} travado={!(await podeMontarPlano(user.id).catch(() => false))} />;
+  return <AnaliseConcurso dados={dados} voltar={destino} montar={montarPlanoDoConcursoAction} travado={!(await podeMontarPlano(user.id, id).catch(() => false))} />;
 }

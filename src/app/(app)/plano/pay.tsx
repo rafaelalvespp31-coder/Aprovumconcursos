@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { INSTALLMENT_OFFERS, installmentOf } from "@/domain/plans/offers";
 import { Payment, initMercadoPago } from "@mercadopago/sdk-react";
 import { OFFERS, type OfferKey } from "@/domain/plans/offers";
+import type { CursoOferta } from "@/domain/plans/curso";
 import { isValidCpf, maskCpf } from "@/domain/payments/mercadopago";
 
 interface PayResult {
@@ -40,7 +41,7 @@ const REASON: Record<string, string> = {
 };
 
 /** Pagamento dentro do app: Payment Brick (PIX e cartão em até 12x). Quem confirma é o servidor. */
-export function PayBox({ offer, publicKey, email, refCupom, onClose, onPaid }: { offer: OfferKey; publicKey: string; email: string | null; refCupom?: string | null; onClose: () => void; onPaid: () => void }) {
+export function PayBox({ offer, curso, publicKey, email, refCupom, onClose, onPaid }: { offer: OfferKey | "curso"; /** Curso de um concurso (offer = "curso"): preço e nome vêm do servidor. */ curso?: CursoOferta; publicKey: string; email: string | null; refCupom?: string | null; onClose: () => void; onPaid: () => void }) {
   const [result, setResult] = useState<PayResult | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [ready, setReady] = useState(false);
@@ -94,7 +95,7 @@ export function PayBox({ offer, publicKey, email, refCupom, onClose, onPaid }: {
       /* sem armazenamento: só não lembra o CPF */
     }
     try {
-      const r = await fetch("/api/payments/create", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ offer, coupon: applied?.code, formData: { payment_method_id: "pix", payer: { identification: { type: "CPF", number: cpf.replace(/\D/g, "") } } }, deviceId: deviceId() }) });
+      const r = await fetch("/api/payments/create", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ offer, contestId: curso?.contestId, coupon: applied?.code, formData: { payment_method_id: "pix", payer: { identification: { type: "CPF", number: cpf.replace(/\D/g, "") } } }, deviceId: deviceId() }) });
       const j = (await r.json().catch(() => ({}))) as { payment?: PayResult; error?: string };
       if (!r.ok || !j.payment) setError(j.error ?? "Não foi possível gerar o PIX agora. Tente novamente.");
       else setResult(j.payment);
@@ -134,12 +135,12 @@ export function PayBox({ offer, publicKey, email, refCupom, onClose, onPaid }: {
     }
   }, [result?.status, onPaid]);
 
-  const o = OFFERS[offer];
+  const o = curso ? { label: `Curso ${curso.nome}`, price: money(curso.priceCents), per: "acesso ao curso", cents: curso.priceCents } : OFFERS[offer as OfferKey];
   const cents = applied ? applied.finalCents : o.cents;
   const priceTxt = money(cents);
   ensureSdk(publicKey);
-  const parcelado = INSTALLMENT_OFFERS.includes(offer);
-  const parc = installmentOf(offer);
+  const parcelado = !!curso || INSTALLMENT_OFFERS.includes(offer as OfferKey);
+  const parc = curso ? { count: curso.installments, value: money(curso.installmentCents), cash: o.price } : installmentOf(offer as OfferKey);
   const faltaMs = Number.isFinite(expMs) ? Math.max(0, expMs - now) : null;
   const mmss = faltaMs === null ? null : `${String(Math.floor(faltaMs / 60000)).padStart(2, "0")}:${String(Math.floor((faltaMs % 60000) / 1000)).padStart(2, "0")}`;
 
@@ -147,7 +148,7 @@ export function PayBox({ offer, publicKey, email, refCupom, onClose, onPaid }: {
     <header className="ck-topo">
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img className="ck-logo" src="/images/aprovum-logo-novo-claro.png" alt="APROVUM" width={1000} height={550} />
-      <p className="ck-pill"><Crown />PLANO {o.label.toUpperCase()}</p>
+      <p className="ck-pill"><Crown />{curso ? "" : "PLANO "}{o.label.toUpperCase()}</p>
       {result === null && (
         <>
           <p className="ck-preco"><small>APENAS</small> {applied ? <><s className="ck-de">{o.price}</s> {priceTxt}</> : o.price}</p>
@@ -173,7 +174,7 @@ export function PayBox({ offer, publicKey, email, refCupom, onClose, onPaid }: {
       <div className="ck">
         {head}
         <p className="ck-k" role="status">{approved ? "PAGAMENTO CONFIRMADO" : failed ? "PAGAMENTO NÃO CONCLUÍDO" : result.pix ? "PAGUE COM PIX" : "PAGAMENTO EM ANÁLISE"}</p>
-        {approved && <p className="ck-ok" data-testid="plano-liberado"><Check />Seu plano foi liberado. Bons estudos!</p>}
+        {approved && <p className="ck-ok" data-testid="plano-liberado"><Check />{curso ? "Curso liberado. Bons estudos!" : "Seu plano foi liberado. Bons estudos!"}</p>}
         {failed && <p role="alert" className="ck-erro">{REASON[result.statusDetail ?? ""] ?? "O pagamento não foi aprovado. Você pode tentar novamente."}</p>}
         {result.status === "pendente" && result.pix && (
           <div className="ck-pix" data-testid="plano-pix">
@@ -239,7 +240,7 @@ export function PayBox({ offer, publicKey, email, refCupom, onClose, onPaid }: {
           <i className="ck-mark" aria-hidden>{tab === "cartao" && <Check />}</i>
         </button>
       </div>
-      <div className="ck-cupom" data-testid="plano-cupom">
+      <div className="ck-cupom" data-testid="plano-cupom" hidden={!!curso}>
         {applied ? (
           <p className="ck-ok" role="status"><Check />Cupom aplicado com sucesso! {applied.code} (−{applied.discountPct}%, {applied.partner}). De {money(applied.listCents)} por {money(applied.finalCents)}: desconto de {money(applied.listCents - applied.finalCents)}. <button type="button" className="ck-cupom-x" onClick={() => { setApplied(null); setCupomMsg(null); }}>remover</button></p>
         ) : (
@@ -268,7 +269,7 @@ export function PayBox({ offer, publicKey, email, refCupom, onClose, onPaid }: {
       </section>
 
       <section id="ck-pn-cartao" role="tabpanel" aria-labelledby="ck-tab-cartao" hidden={tab !== "cartao"} className="ck-painel">
-        {parc && <p className="ck-valor">Em até <b>12x de {money(Math.round(cents / 12))}</b> · total {priceTxt}</p>}
+        {parc && <p className="ck-valor">{curso ? <>Em até <b>{parc.count}x de {parc.value}</b> · à vista {priceTxt}</> : <>Em até <b>12x de {money(Math.round(cents / 12))}</b> · total {priceTxt}</>}</p>}
         {!parc && <p className="ck-valor">Valor: <b>{priceTxt}</b></p>}
         <p className="ck-bandeiras" aria-label="Bandeiras aceitas">VISA · MASTERCARD · ELO · AMEX · HIPERCARD</p>
         {cardOpened && !ready && <p className="ck-s">Carregando pagamento seguro…</p>}
@@ -288,7 +289,7 @@ export function PayBox({ offer, publicKey, email, refCupom, onClose, onPaid }: {
               onError={() => setError("Não foi possível carregar o pagamento. Atualize a página e tente de novo.")}
               onSubmit={async ({ formData }) => {
                 setError(null);
-                const r = await fetch("/api/payments/create", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ offer, coupon: applied?.code, formData, deviceId: deviceId() }) });
+                const r = await fetch("/api/payments/create", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ offer, contestId: curso?.contestId, coupon: applied?.code, formData, deviceId: deviceId() }) });
                 const j = (await r.json().catch(() => ({}))) as { payment?: PayResult; error?: string };
                 if (!r.ok || !j.payment) {
                   setError(j.error ?? "Não foi possível processar o pagamento.");

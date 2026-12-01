@@ -8,7 +8,7 @@ import type { Bands } from "@/components/mentor/skull-orb-fx";
 import { FalarComMentor, type FaseMentor } from "./falar-mentor";
 import { useNavegarPorVoz } from "./navegar-por-voz";
 import { PainelEscolha } from "./painel-escolha";
-import { OfertaPmsp, RX_PMSP } from "./oferta-pmsp";
+import { OfertaCurso, RX_PMSP } from "./oferta-curso";
 import { IntroMentor } from "./intro-mentor";
 import { EsferaViva } from "./esfera-viva";
 import { FolhaAvisos } from "./folha-avisos";
@@ -39,6 +39,8 @@ export interface CentralMissaoProps {
   intro?: boolean;
   /** Plano do aluno (mantido por compatibilidade; o menu da home é próprio). */
   plano?: "gratuito" | "pago" | "vitalicio";
+  /** Concursos cujo curso o aluno já comprou. */
+  cursos?: string[];
   indicadores?: IndicadoresHome | null;
 }
 
@@ -79,7 +81,7 @@ const CARDS: CardDef[] = [
 ];
 
 /** Home pós-login (celular): saudação com os números reais, Mentor por voz, seis caminhos e menu técnico inferior. */
-export function CentralMissao({ primeiroNome, email, materias, concursos, intro: introInicial = false, indicadores = null, plano = "gratuito" }: CentralMissaoProps) {
+export function CentralMissao({ primeiroNome, email, materias, concursos, intro: introInicial = false, indicadores = null, plano = "gratuito", cursos = [] }: CentralMissaoProps) {
   // abertura: "ativa" (cobre a Central), "revelando" (a Central entra por baixo do clarão), "fim"
   const [intro, setIntro] = useState<"ativa" | "revelando" | "fim">(introInicial ? "ativa" : "fim");
   const [falando, setFalando] = useState(false);
@@ -88,7 +90,8 @@ export function CentralMissao({ primeiroNome, email, materias, concursos, intro:
   const [toque, setToque] = useState<string | null>(null);
   // Contas gratuitas e em degustação veem o card do curso da PM SP ao abrir a página, os Concursos e "Estudar agora".
   const [oferta, setOferta] = useState<{ continuar?: () => void } | null>(null);
-  const gratuito = plano === "gratuito";
+  const jaTemPmsp = concursos.some((c) => cursos.includes(c.id) && RX_PMSP.test(c.nome.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "")));
+  const gratuito = plano === "gratuito" && !jaTemPmsp;
   const imagemPmsp = concursos.find((c) => RX_PMSP.test(c.nome.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "")) && c.imagem)?.imagem ?? null;
   const nivel = useRef<(() => Bands) | null>(null);
   const gatilho = useRef<HTMLElement | null>(null);
@@ -134,8 +137,8 @@ export function CentralMissao({ primeiroNome, email, materias, concursos, intro:
   useEffect(() => {
     if (!gratuito || intro !== "fim") return;
     try {
-      if (sessionStorage.getItem("oferta-pmsp-pagina") === "1") return;
-      sessionStorage.setItem("oferta-pmsp-pagina", "1");
+      if (sessionStorage.getItem("oferta-curso-pagina") === "1") return;
+      sessionStorage.setItem("oferta-curso-pagina", "1");
     } catch { /* sem sessionStorage: mostra mesmo assim */ }
     const t = setTimeout(() => setOferta((o) => o ?? {}), 600);
     return () => clearTimeout(t);
@@ -320,7 +323,7 @@ export function CentralMissao({ primeiroNome, email, materias, concursos, intro:
           </div>
         </div>
       )}
-      {oferta && <OfertaPmsp imagem={imagemPmsp} aoFechar={fecharOferta} />}
+      {oferta && <OfertaCurso imagem={imagemPmsp} aoFechar={fecharOferta} />}
       {avisos && <FolhaAvisos aoFechar={() => setAvisos(false)} push={push} />}
       {abrindo && (
         <div className="hm-abrindo" role="status" aria-live="polite"><Loader2 size={18} className="hm-gira" aria-hidden />{abrindo}</div>

@@ -22,3 +22,9 @@
 @keyframes op-fade { from { opacity: 0; } }
 @keyframes op-entra { from { opacity: 0; transform: scale(.9) translateY(20px); } }
 @media (prefers-reduced-motion: reduce) { .op-fundo, .op-card { animation: none; } }
+.op-card[data-pagando] { width: min(440px, 100%); max-height: calc(100dvh - 32px); overflow-y: auto; }
+.op-pay { padding: 8px 4px 4px; }
+.op-gira { animation: op-gira 1s linear infinite; vertical-align: -3px; }
+@keyframes op-gira { to { transform: rotate(360deg); } }
+.op-cta { border: 0; cursor: pointer; font-family: inherit; }
+.op-cta:disabled { opacity: .5; cursor: not-allowed; }

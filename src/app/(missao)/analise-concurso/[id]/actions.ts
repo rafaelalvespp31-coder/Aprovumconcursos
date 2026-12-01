@@ -10,7 +10,7 @@ import { abrirConcursoAction, abrirConcursoPeloRaioXAction, escolherConcursoActi
  */
 export async function montarPlanoDoConcursoAction(contestId: string, nome: string, origem: "edital" | "focos" = "edital"): Promise<EscolhaResultado> {
   const user = await requireUser("/painel");
-  if (!(await podeMontarPlano(user.id))) return { ok: false, error: MSG_CURSO };
+  if (!(await podeMontarPlano(user.id, contestId))) return { ok: false, error: MSG_CURSO };
   if (origem === "focos") {
     const r = await abrirConcursoPeloRaioXAction(contestId);
     if (!r.ok) return r;

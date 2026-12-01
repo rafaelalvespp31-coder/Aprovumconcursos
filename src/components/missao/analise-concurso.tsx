@@ -1,6 +1,6 @@
 "use client";
 
-import { OfertaPmsp } from "./oferta-pmsp";
+import { OfertaCurso } from "./oferta-curso";
 import { orgImageFor } from "@/domain/edital/org-images";
 
 import Link from "next/link";
@@ -610,7 +610,7 @@ export function AnaliseConcurso({ dados, voltar, montar, travado = false }: { da
           </section>
         )}
       </div>
-      {oferta && <OfertaPmsp imagem={null} aoFechar={() => setOferta(false)} />}
+      {oferta && <OfertaCurso contestId={c.id} imagem={null} aoFechar={() => setOferta(false)} />}
     </main>
   );
 }

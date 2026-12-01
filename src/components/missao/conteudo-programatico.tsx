@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { OfertaPmsp } from "./oferta-pmsp";
+import { OfertaCurso } from "./oferta-curso";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, BarChart3, ChevronDown, FileText, Loader2, RefreshCw, Search, ShieldCheck, TriangleAlert } from "lucide-react";
@@ -254,7 +254,7 @@ export function ConteudoProgramatico({ conteudo: c, lendo, especialista, montar,
           </button>
         </div>
       </div>
-      {oferta && <OfertaPmsp imagem={null} aoFechar={() => setOferta(false)} />}
+      {oferta && <OfertaCurso contestId={c.analiseConcursoId ?? null} imagem={null} aoFechar={() => setOferta(false)} />}
     </main>
   );
 }

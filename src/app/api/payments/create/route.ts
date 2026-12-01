@@ -14,7 +14,7 @@ export async function POST(req: NextRequest) {
   if (!sameOrigin(req)) return NextResponse.json({ error: "Origem não permitida." }, { status: 403 });
   const user = await getSessionUser();
   if (!user) return NextResponse.json({ error: "Sessão expirada. Entre novamente." }, { status: 401 });
-  let body: { offer?: unknown; formData?: unknown; deviceId?: unknown; coupon?: unknown; submissionId?: unknown };
+  let body: { offer?: unknown; formData?: unknown; deviceId?: unknown; coupon?: unknown; submissionId?: unknown; contestId?: unknown };
   try {
     body = await req.json();
   } catch {
@@ -24,7 +24,7 @@ export async function POST(req: NextRequest) {
   const refCode = req.cookies.get(PARTNER_COOKIE)?.value ?? null;
   await linkReferralToUser(user.id, visitorId);
   try {
-    const payment = await createPayment(user.id, { offer: body.offer, formData: body.formData, deviceId: body.deviceId, coupon: body.coupon, submissionId: body.submissionId, refCode, visitorId, ip: (req.headers.get("x-forwarded-for") ?? "").split(",")[0]?.trim() || req.headers.get("x-real-ip"), email: user.email ?? null });
+    const payment = await createPayment(user.id, { offer: body.offer, formData: body.formData, deviceId: body.deviceId, coupon: body.coupon, submissionId: body.submissionId, contestId: body.contestId, refCode, visitorId, ip: (req.headers.get("x-forwarded-for") ?? "").split(",")[0]?.trim() || req.headers.get("x-real-ip"), email: user.email ?? null });
     return NextResponse.json({ payment });
   } catch (e) {
     if (e instanceof UserFacingError) return NextResponse.json({ error: e.message }, { status: e.code === "rate_limited" ? 429 : 400 });

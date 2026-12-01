@@ -7,6 +7,7 @@ export const REDACAO_PRICE_TEXT = "R$ 5,00";
 /** Nome do que foi pago (plano ou correção avulsa), para históricos e admin. */
 export function paidItemLabel(offer: string, plans: Record<string, { label: string }>): string {
   if (offer === REDACAO_OFFER) return REDACAO_LABEL;
+  if (offer === "curso") return "Curso do concurso";
   return plans[offer]?.label ?? offer;
 }
 

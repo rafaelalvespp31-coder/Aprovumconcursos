@@ -5,6 +5,7 @@ import { createAdminClient } from "../supabase";
 import { logEvent } from "../observability";
 import { UserFacingError, enforceRateLimit } from "./trails";
 import { OFFERS, isOfferKey, type OfferKey } from "@/domain/plans/offers";
+import { CURSO_OFFER, type CursoOferta } from "@/domain/plans/curso";
 import { accessEnd, isValidCpf, mapStatus, toCents, type PayStatus } from "@/domain/payments/mercadopago";
 import { effectivePlan } from "@/domain/plans/limits";
 import { cancelOnRefund, rewardOnPurchase } from "./referral";
@@ -26,7 +27,8 @@ const siteUrl = () => (process.env.NEXT_PUBLIC_SITE_URL ?? "https://aprovumconcu
 interface Row {
   id: string;
   user_id: string;
-  offer: OfferKey | typeof REDACAO_OFFER;
+  offer: OfferKey | typeof REDACAO_OFFER | typeof CURSO_OFFER;
+  contest_id: string | null;
   submission_id: string | null;
   amount_cents: number;
   status: PayStatus;
@@ -43,7 +45,7 @@ interface Row {
   applied_at: string | null;
   created_at: string;
 }
-const COLS = "id, user_id, offer, submission_id, amount_cents, status, mp_payment_id, mp_status, mp_status_detail, method, installments, total_paid_cents, pix_qr_code, pix_qr_base64, pix_expires_at, approved_at, applied_at, created_at";
+const COLS = "id, user_id, offer, contest_id, submission_id, amount_cents, status, mp_payment_id, mp_status, mp_status_detail, method, installments, total_paid_cents, pix_qr_code, pix_qr_base64, pix_expires_at, approved_at, applied_at, created_at";
 
 /** Resposta do Mercado Pago (só os campos que usamos). */
 interface MpPayment {
@@ -72,6 +74,8 @@ export interface CreateInput {
   /** IP do comprador (antifraude do Mercado Pago). */
   ip?: string | null;
   email: string | null;
+  /** Concurso do curso (só para offer = "curso"). */
+  contestId?: unknown;
   /** Redação que será corrigida (só para offer = "redacao"). */
   submissionId?: unknown;
   /** Código do cupom de parceiro (opcional). O desconto é calculado aqui, no servidor. */
@@ -83,7 +87,7 @@ export interface CreateInput {
 
 export interface PublicPayment {
   id: string;
-  offer: OfferKey | typeof REDACAO_OFFER;
+  offer: OfferKey | typeof REDACAO_OFFER | typeof CURSO_OFFER;
   submissionId: string | null;
   status: PayStatus;
   method: string | null;
@@ -114,8 +118,9 @@ function toPublic(r: Row): PublicPayment {
 /** Cria o pagamento no Mercado Pago. O valor vem do catálogo do servidor, nunca do navegador. */
 export async function createPayment(userId: string, input: CreateInput): Promise<PublicPayment> {
   if (input.offer === REDACAO_OFFER) return createRedacaoPayment(userId, input);
-  if (!isOfferKey(input.offer)) throw new UserFacingError("Plano inválido.", "invalid_plan");
-  const offer = input.offer;
+  const curso = input.offer === CURSO_OFFER ? await ofertaDoCurso(input.contestId) : null;
+  if (!curso && !isOfferKey(input.offer)) throw new UserFacingError("Plano inválido.", "invalid_plan");
+  const offer = curso ? CURSO_OFFER : (input.offer as OfferKey);
   const fd = (input.formData && typeof input.formData === "object" ? input.formData : {}) as Record<string, unknown>;
   const methodId = str(fd.payment_method_id, 40).toLowerCase();
   if (!/^[a-z0-9_]{2,40}$/.test(methodId)) throw new UserFacingError("Escolha a forma de pagamento.", "invalid_input");
@@ -134,15 +139,16 @@ export async function createPayment(userId: string, input: CreateInput): Promise
   if (isPix && !isValidCpf(identification?.number)) throw new UserFacingError("Informe um CPF válido para gerar o PIX.", "invalid_input");
 
   await enforceRateLimit(userId, "pay_create", 8);
-  const price = OFFERS[offer];
+  const price = curso ? { label: `Curso ${curso.nome}`, cents: curso.priceCents } : OFFERS[offer as OfferKey];
   const db = createAdminClient();
-  // Cupom de parceiro: conferido de novo aqui (nunca confia no valor que o navegador mostrou). Desconto só sobre o preço vigente do plano.
-  const couponCode = typeof input.coupon === "string" ? input.coupon.trim() : "";
-  const resolved = couponCode ? await resolveCoupon(couponCode, offer, userId) : null;
+  if (curso && (await db.from("course_access").select("user_id").eq("user_id", userId).eq("contest_id", curso.contestId).maybeSingle()).data) throw new UserFacingError("Você já tem este curso.", "already_owned");
+  // Cupom de parceiro: conferido de novo aqui (nunca confia no valor que o navegador mostrou). Desconto só sobre o preço vigente do plano. O curso não usa cupom.
+  const couponCode = !curso && typeof input.coupon === "string" ? input.coupon.trim() : "";
+  const resolved = couponCode ? await resolveCoupon(couponCode, offer as OfferKey, userId) : null;
   const amountCents = resolved ? resolved.quote.finalCents : price.cents;
   const ins = await db
     .from("mp_payments")
-    .insert({ user_id: userId, offer, amount_cents: amountCents, list_amount_cents: price.cents, discount_cents: resolved?.quote.discountCents ?? 0, coupon_id: resolved?.coupon.id ?? null, method: isPix ? "pix" : "cartao", installments })
+    .insert({ user_id: userId, offer, ...(curso ? { contest_id: curso.contestId } : {}), amount_cents: amountCents, list_amount_cents: price.cents, discount_cents: resolved?.quote.discountCents ?? 0, coupon_id: resolved?.coupon.id ?? null, method: isPix ? "pix" : "cartao", installments })
     .select(COLS)
     .single();
   if (ins.error || !ins.data) throw new Error(ins.error?.message ?? "falha ao registrar o pagamento");
@@ -179,14 +185,14 @@ export async function createPayment(userId: string, input: CreateInput): Promise
       installments,
       payer: { email, ...(firstName ? { first_name: firstName } : {}), ...(lastName ? { last_name: lastName } : {}), ...(identification ? { identification } : {}) },
       additional_info: {
-        items: [{ id: offer, title: `APROVUM — ${price.label}`, description: `Acesso à plataforma APROVUM (${price.label})`, category_id: "learnings", quantity: 1, unit_price: amountCents / 100 }],
+        items: [{ id: offer, title: `APROVUM — ${price.label}`, description: curso ? `Curso completo do concurso ${curso.nome}` : `Acesso à plataforma APROVUM (${price.label})`, category_id: "learnings", quantity: 1, unit_price: amountCents / 100 }],
         ...(firstName || phone || registration ? { payer: { ...(firstName ? { first_name: firstName } : {}), ...(lastName ? { last_name: lastName } : {}), ...(phone ? { phone } : {}), ...(registration ? { registration_date: registration } : {}) } } : {}),
         ...(ip ? { ip_address: ip } : {}),
       },
       external_reference: row.id,
       notification_url: `${siteUrl()}/api/webhooks/mercadopago`,
       statement_descriptor: "APROVUM",
-      metadata: { user_id: userId, offer, ...(resolved ? { coupon: resolved.coupon.code } : {}) },
+      metadata: { user_id: userId, offer, ...(curso ? { contest_id: curso.contestId } : {}), ...(resolved ? { coupon: resolved.coupon.code } : {}) },
     };
     if (!isPix) {
       body.token = token;
@@ -326,6 +332,7 @@ async function recordFromMp(row: Row, mp: MpPayment): Promise<Row> {
 /** Libera o plano uma única vez (idempotente): quem "reivindica" o applied_at é quem aplica. */
 async function activate(row: Row): Promise<void> {
   if (row.offer === REDACAO_OFFER) return;
+  if (row.offer === CURSO_OFFER) return activateCurso(row);
   const db = createAdminClient();
   const claim = await db.from("mp_payments").update({ applied_at: new Date().toISOString() }).eq("id", row.id).eq("status", "aprovado").is("applied_at", null).select("id");
   if (claim.error) throw new Error(claim.error.message);
@@ -362,9 +369,41 @@ async function activate(row: Row): Promise<void> {
   }
 }
 
+/** Curso pago: libera o concurso para o aluno (uma vez só; quem "reivindica" o applied_at é quem aplica). */
+async function activateCurso(row: Row): Promise<void> {
+  const db = createAdminClient();
+  const claim = await db.from("mp_payments").update({ applied_at: new Date().toISOString() }).eq("id", row.id).eq("status", "aprovado").is("applied_at", null).select("id");
+  if (claim.error) throw new Error(claim.error.message);
+  if (!claim.data?.length || !row.contest_id) return;
+  try {
+    const up = await db.from("course_access").upsert({ user_id: row.user_id, contest_id: row.contest_id, payment_id: row.id }, { onConflict: "user_id,contest_id" });
+    if (up.error) throw new Error(up.error.message);
+    await logEvent("payments.curso_activated", { paymentId: row.id, contestId: row.contest_id });
+    await sendPushToAudience("admins", { title: "Curso vendido", body: `R$ ${(row.amount_cents / 100).toLocaleString("pt-BR", { minimumFractionDigits: 2 })}`, url: "/admin/pagamentos", tag: `pago-${row.id}` }).catch(() => undefined);
+  } catch (e) {
+    await db.from("mp_payments").update({ applied_at: null }).eq("id", row.id);
+    throw e;
+  }
+}
+
+/** Preço e nome do curso do concurso, lidos do banco (nunca do navegador). */
+export async function ofertaDoCurso(contestId: unknown): Promise<CursoOferta> {
+  const id = typeof contestId === "string" ? contestId : "";
+  if (!/^[0-9a-f-]{36}$/i.test(id)) throw new UserFacingError("Curso inválido.", "invalid_input");
+  const { data } = await createAdminClient().from("course_offers").select("contest_id, price_cents, installments, installment_cents, active, contest_catalog(name, role_name)").eq("contest_id", id).maybeSingle();
+  const c = data as unknown as { contest_id: string; price_cents: number; installments: number; installment_cents: number; active: boolean; contest_catalog: { name: string; role_name: string | null } | null } | null;
+  if (!c || !c.active || !c.contest_catalog) throw new UserFacingError("Este curso não está à venda.", "not_found");
+  return { contestId: c.contest_id, nome: c.contest_catalog.name, cargo: c.contest_catalog.role_name, priceCents: c.price_cents, installments: c.installments, installmentCents: c.installment_cents };
+}
+
 /** Reembolso/estorno de um pagamento já liberado: volta ao gratuito se foi o último pagamento aplicado. */
 async function revoke(row: Row): Promise<void> {
   if (row.offer === REDACAO_OFFER) return;
+  if (row.offer === CURSO_OFFER) {
+    await createAdminClient().from("course_access").delete().eq("payment_id", row.id);
+    await logEvent("payments.curso_revoked", { paymentId: row.id });
+    return;
+  }
   const db = createAdminClient();
   const { data: last } = await db.from("mp_payments").select("id").eq("user_id", row.user_id).not("applied_at", "is", null).in("status", ["aprovado", "reembolsado"]).order("applied_at", { ascending: false }).limit(1);
   if (last?.[0]?.id !== row.id) return;
