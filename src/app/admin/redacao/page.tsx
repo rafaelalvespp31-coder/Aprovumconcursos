@@ -3,15 +3,20 @@ import { RUBRICAS_PADRAO } from "@/domain/redacao/rubricas";
 import { AlternarCategoria, NovaCategoria, NovoTema } from "@/components/redacao/admin-forms";
 
 import { requireAdmin } from "@/server/services/catalog";
+import { resumoRedacaoPaga } from "@/server/services/admin-payments";
 export const metadata = { title: "Admin · Redação Elite" };
 export const dynamic = "force-dynamic";
 
+const brl = (c: number) => `R$ ${(c / 100).toLocaleString("pt-BR", { minimumFractionDigits: 2 })}`;
+const SIT: Record<string, string> = { pago: "Pago", pix_aguardando: "PIX gerado (aguardando)", pix_expirado: "PIX expirado", recusado: "Recusado", reembolsado: "Reembolsado", cancelado: "Cancelado", pendente: "Em análise" };
+const COR: Record<string, string> = { pago: "text-green-700", pix_aguardando: "text-amber-700" };
+const COR_CORRECAO: Record<string, string> = { corrigida: "Corrigida", processando: "Corrigindo…", falhou: "Falhou na correção", nao_enviada: "Pagou, ainda não enviou" };
 const dt = (iso: string) => new Date(iso).toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo", dateStyle: "short", timeStyle: "short" });
 
 /** Painel da equipe: indicadores agregados, falhas, uso de IA, categorias e propostas. Não exibe o texto privado das redações. */
 export default async function AdminRedacaoPage() {
   await requireAdmin();
-  const [s, cats] = await Promise.all([adminStats(), listCategories()]);
+  const [s, cats, pg] = await Promise.all([adminStats(), listCategories(), resumoRedacaoPaga().catch(() => null)]);
   return (
     <div className="mx-auto flex max-w-5xl flex-col gap-6 px-5 py-6" data-testid="admin-redacao">
       <h1 className="text-[22px] font-extrabold">Redação Elite</h1>
@@ -25,6 +30,38 @@ export default async function AdminRedacaoPage() {
         <div className="rounded-lg border border-linha p-3"><p className="text-[12px] text-tinta-suave">Chamadas de IA (30 d)</p><p className="text-[22px] font-extrabold">{s.ia.chamadas}</p><p className="text-[12px] text-tinta-suave">{s.ia.falhas} com falha</p></div>
         <div className="rounded-lg border border-linha p-3"><p className="text-[12px] text-tinta-suave">Tokens (entrada / saída)</p><p className="text-[16px] font-extrabold">{s.ia.tokensIn.toLocaleString("pt-BR")} / {s.ia.tokensOut.toLocaleString("pt-BR")}</p></div>
         <div className="rounded-lg border border-linha p-3"><p className="text-[12px] text-tinta-suave">Custo estimado (30 d)</p><p className="text-[16px] font-extrabold">{s.ia.custoUsd ? `US$ ${s.ia.custoUsd.toFixed(2)}` : "não configurado"}</p></div>
+      </section>
+
+      <section data-testid="admin-redacao-paga">
+        <h2 className="mb-2 text-[16px] font-bold">Correção avulsa (PIX)</h2>
+        {!pg ? <p className="text-[13.5px] text-tinta-suave">Não foi possível carregar os pagamentos agora.</p> : (
+          <>
+            <div className="grid gap-3 sm:grid-cols-4">
+              {([["Geraram o PIX", pg.pixGerados], ["Compraram (pagaram)", pg.pagos], ["Aguardando pagar", pg.aguardando], ["PIX expirados", pg.expirados], ["Redações corrigidas", pg.corrigidas], ["Pagas sem correção", pg.pagasSemCorrecao]] as [string, number][]).map(([t, n]) => (
+                <div key={t} className="rounded-lg border border-linha p-3"><p className="text-[12px] text-tinta-suave">{t}</p><p className="text-[22px] font-extrabold">{n}</p></div>
+              ))}
+              <div className="rounded-lg border border-linha p-3"><p className="text-[12px] text-tinta-suave">Arrecadado</p><p className="text-[22px] font-extrabold">{brl(pg.receitaCents)}</p></div>
+            </div>
+            {pg.lista.length === 0 ? <p className="mt-3 text-[13.5px] text-tinta-suave">Ninguém gerou PIX de redação ainda.</p> : (
+              <div className="mt-3 overflow-x-auto rounded-lg border border-linha">
+                <table className="w-full min-w-[640px] text-left text-[13px]">
+                  <thead className="border-b border-linha text-[11.5px] uppercase text-tinta-suave"><tr><th className="p-2.5">Aluno</th><th className="p-2.5">Valor</th><th className="p-2.5">Situação</th><th className="p-2.5">Correção</th><th className="p-2.5">Data</th></tr></thead>
+                  <tbody>
+                    {pg.lista.map((p) => (
+                      <tr key={p.id} className="border-b border-linha align-top last:border-0">
+                        <td className="p-2.5 font-semibold">{p.nome ?? "—"}<div className="text-[11.5px] font-normal text-tinta-suave">{p.email ?? ""}{p.whatsapp ? ` · ${p.whatsapp}` : ""}</div></td>
+                        <td className="p-2.5">{brl(p.valorCents)}</td>
+                        <td className={`p-2.5 font-semibold ${COR[p.situacao] ?? "text-tinta-suave"}`}>{SIT[p.situacao]}</td>
+                        <td className="p-2.5">{p.correcao ? COR_CORRECAO[p.correcao] : "—"}</td>
+                        <td className="p-2.5 text-tinta-suave">{dt(p.criadoEm)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </>
+        )}
       </section>
 
       <section>
