@@ -537,7 +537,7 @@ function CabMobile({ summary, basePath, menuRef }: { summary: ShellSummary; base
   return (
       <div className="cab"><div className="cab-in">
         {/* eslint-disable-next-line @next/next/no-img-element -- arte de referência do cabeçalho */}
-        <img className="cab-fundo" src="/home/cab-mobile.webp?v=1" alt="" width={852} height={236} fetchPriority="high" decoding="async" aria-hidden />
+        <img className="cab-fundo" src="/home/cab-mobile.webp?v=2" alt="" width={852} height={236} fetchPriority="high" decoding="async" aria-hidden />
         <button type="button" onClick={() => menuRef.current?.showModal()} aria-label="Abrir menu" aria-haspopup="dialog" className="cab-z cab-menu" />
         <Link href={`${basePath}/painel`} aria-label="APROVUM — ir para o painel" className="cab-z cab-logo" />
         <Link href={`${basePath}/revisoes`} aria-label={`Revisões pendentes: ${summary.counts.dueReviews}`} className="cab-z cab-sino" />
