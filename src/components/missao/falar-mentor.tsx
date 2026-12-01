@@ -96,7 +96,7 @@ export function FalarComMentor({ navegacao, ativo, onAtivo, onNivel, onConn, onF
               <span className="hm-falar-sub">{aoVivo ? (e?.speaking ? "Mentor falando…" : "Mentor ouvindo…") : "Tire suas dúvidas, peça orientações e evolua ainda mais."}</span>
             </span>
             {/* com a conversa aberta, a frequência real da voz do Mentor aparece no lugar da seta */}
-            {aoVivo ? <OndaVoz lado="d" fonte={fonteRef} ativo={aoVivo} /> : <ChevronRight className="hm-falar-seta" aria-hidden />}
+            {aoVivo ? <OndaVoz lado="d" fonte={fonteRef} ativo={aoVivo} /> : <span className="hm-falar-eq" aria-hidden><i /><i /><i /><i /><i /></span>}
           </span>
         </button>
       </div>
