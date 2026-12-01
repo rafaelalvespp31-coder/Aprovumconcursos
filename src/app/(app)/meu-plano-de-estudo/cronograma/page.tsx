@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { requireUser } from "@/server/auth";
-import { atividadesDoPeriodo, resumoDoPlano, sugestoesPendentes } from "@/server/services/inteligencia";
+import { atividadesDoPeriodo, resumoDoPlano, sugestoesPendentes, temDisponibilidade } from "@/server/services/inteligencia";
 import { brDay } from "@/domain/plans/limits";
 import { diaDaSemana, somaDias } from "@/domain/inteligencia/agendador";
 import { DIAS } from "@/domain/inteligencia/disponibilidade";
@@ -19,7 +19,7 @@ export default async function CronogramaPage({ searchParams }: { searchParams: P
   const hoje = brDay().day;
   const segunda = somaDias(hoje, -((diaDaSemana(hoje) + 6) % 7) + off * 7);
   const datas = Array.from({ length: 7 }, (_, i) => somaDias(segunda, i));
-  const [plano, lista, sugestoes] = await Promise.all([resumoDoPlano(user.id), atividadesDoPeriodo(user.id, datas[0]!, datas[6]!), sugestoesPendentes(user.id).catch(() => [])]);
+  const [plano, lista, sugestoes, temHorarios] = await Promise.all([resumoDoPlano(user.id), atividadesDoPeriodo(user.id, datas[0]!, datas[6]!), sugestoesPendentes(user.id).catch(() => []), temDisponibilidade(user.id).catch(() => false)]);
   const fmtDia = (d: string) => `${d.slice(8, 10)}/${d.slice(5, 7)}`;
   const dias: DiaSemana[] = datas.map((d) => ({ d, nome: DIAS[diaDaSemana(d)]!, curto: DIAS[diaDaSemana(d)]!.slice(0, 3), dd: fmtDia(d), ehHoje: d === hoje, passado: d < hoje, atividades: lista.filter((a) => a.day === d) }));
   return (
@@ -32,7 +32,7 @@ export default async function CronogramaPage({ searchParams }: { searchParams: P
         <div className="ip-card" data-testid="cron-sem-plano">
           <p className="ip-tit" style={{ fontSize: 18 }}>Ainda não há cronograma.</p>
           <p className="ip-p">Informe sua <Link href="/meu-plano-de-estudo/disponibilidade" style={{ color: "#fff", fontWeight: 800, textDecoration: "underline" }}>disponibilidade</Link> e gere o cronograma do seu concurso.</p>
-          <div style={{ marginTop: 14 }}><GerarPlano /></div>
+          <div style={{ marginTop: 14 }}>{temHorarios ? <GerarPlano /> : <Link href="/meu-plano-de-estudo/disponibilidade?gerar=1" className="ip-btn ip-bloco" data-testid="informar-horarios">Informar meus horários</Link>}</div>
         </div>
       ) : (
         <>

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { AlertTriangle, BookOpen, ListChecks, RotateCcw } from "lucide-react";
 import { requireUser } from "@/server/auth";
-import { atividadesDoPeriodo, resumoDoPlano, sugestoesPendentes } from "@/server/services/inteligencia";
+import { atividadesDoPeriodo, resumoDoPlano, sugestoesPendentes, temDisponibilidade } from "@/server/services/inteligencia";
 import { brDay } from "@/domain/plans/limits";
 import { somaDias } from "@/domain/inteligencia/agendador";
 import { CartaoAtividade } from "@/components/inteligencia/cartao-atividade";
@@ -16,6 +16,7 @@ export default async function MeuDiaPage() {
   const user = await requireUser("/meu-plano-de-estudo/meu-dia");
   const hoje = brDay().day;
   const [plano, lista, atrasadas, sugestoes] = await Promise.all([resumoDoPlano(user.id), atividadesDoPeriodo(user.id, hoje, hoje), atividadesDoPeriodo(user.id, somaDias(hoje, -7), somaDias(hoje, -1)), sugestoesPendentes(user.id).catch(() => [])]);
+  const temHorarios = plano ? true : await temDisponibilidade(user.id).catch(() => false);
   const pendAtrasadas = atrasadas.filter((a) => a.status === "pendente" || a.status === "em_andamento");
   const prog = lista.reduce((s, a) => s + (a.endMin - a.startMin), 0);
   const feito = lista.filter((a) => a.status === "concluido").reduce((s, a) => s + (a.actualMin ?? a.endMin - a.startMin), 0);
@@ -34,7 +35,7 @@ export default async function MeuDiaPage() {
           <p className="ip-p">Informe seus horários e gere o cronograma a partir do edital do seu concurso.</p>
           <div style={{ display: "flex", flexDirection: "column", gap: 10, marginTop: 14 }}>
             <Link href="/meu-plano-de-estudo/disponibilidade" className="ip-btn-g ip-bloco">1. Informar disponibilidade</Link>
-            <GerarPlano rotulo="2. Gerar meu cronograma" />
+            {temHorarios ? <GerarPlano rotulo="2. Gerar meu cronograma" /> : <p className="ip-mini" data-testid="gerar-bloqueado">2. Gerar meu cronograma — libera depois que você informar seus horários.</p>}
           </div>
         </div>
       ) : (

@@ -3,14 +3,16 @@
 import { useMemo, useState, useTransition } from "react";
 import { Check, Loader2, Plus, X } from "lucide-react";
 import { DIAS, resumoSemanal, type Disponibilidade, type Janela } from "@/domain/inteligencia/disponibilidade";
-import { salvarDisponibilidadeAction } from "@/app/(app)/meu-plano-de-estudo/actions";
+import { useRouter } from "next/navigation";
+import { gerarPlanoAction, salvarDisponibilidadeAction } from "@/app/(app)/meu-plano-de-estudo/actions";
 import { brilho } from "./nav";
 
 const ORDEM = [1, 2, 3, 4, 5, 6, 0];
 const h = (m: number) => `${Math.floor(m / 60)}h${m % 60 ? String(m % 60).padStart(2, "0") : ""}`;
 
 /** Janelas por dia (até 2 por dia), bloco e pausa. Os totais líquidos são calculados na hora com a mesma regra do servidor. */
-export function FormDisponibilidade({ inicial }: { inicial: Disponibilidade }) {
+export function FormDisponibilidade({ inicial, gerarDepois = false }: { inicial: Disponibilidade; /** Veio de "Montar plano": ao salvar, já gera o cronograma e abre o dia de estudo. */ gerarDepois?: boolean }) {
+  const router = useRouter();
   const [janelas, setJanelas] = useState<Janela[]>(inicial.windows);
   const [bloco, setBloco] = useState(inicial.blockMin);
   const [pausa, setPausa] = useState(inicial.breakMin);
@@ -21,7 +23,11 @@ export function FormDisponibilidade({ inicial }: { inicial: Disponibilidade }) {
   const mudar = (i: number, p: Partial<Janela>) => setJanelas((l) => l.map((j, k) => (k === i ? { ...j, ...p } : j)));
   const salvar = () => start(async () => {
     const res = await salvarDisponibilidadeAction({ windows: janelas, blockMin: bloco, breakMin: pausa });
-    setMsg(res.ok ? { ok: true, texto: "Disponibilidade salva. Agora gere o cronograma." } : { ok: false, texto: res.error });
+    if (!res.ok) return setMsg({ ok: false, texto: res.error });
+    if (!gerarDepois) return setMsg({ ok: true, texto: "Disponibilidade salva. Agora gere o cronograma." });
+    const g = await gerarPlanoAction();
+    if (!g.ok) return setMsg({ ok: false, texto: g.error });
+    router.push("/meu-plano-de-estudo/meu-dia");
   });
 
   return (
@@ -66,7 +72,7 @@ export function FormDisponibilidade({ inicial }: { inicial: Disponibilidade }) {
       </div>
       {msg && <p role={msg.ok ? "status" : "alert"} className={msg.ok ? "ip-ok" : "ip-erro"} style={{ margin: 0 }}>{msg.ok && <Check className="h-4 w-4" aria-hidden />}{msg.texto}</p>}
       <button type="button" onClick={salvar} disabled={pend} className="ip-btn ip-bloco">
-        {pend ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : null} {pend ? "Salvando…" : "Salvar disponibilidade"}
+        {pend ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : null} {pend ? (gerarDepois ? "Montando seu plano…" : "Salvando…") : gerarDepois ? "Salvar e montar meu plano" : "Salvar disponibilidade"}
       </button>
     </div>
   );

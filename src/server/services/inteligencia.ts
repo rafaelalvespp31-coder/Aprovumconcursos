@@ -41,6 +41,12 @@ export async function carregarDisponibilidade(userId: string): Promise<Disponibi
   return { windows: Array.isArray(r.windows) ? r.windows : [], blockMin: r.block_min, breakMin: r.break_min };
 }
 
+/** O aluno já disse quando pode estudar? (pelo menos uma janela válida) */
+export async function temDisponibilidade(userId: string): Promise<boolean> {
+  const d = await carregarDisponibilidade(userId);
+  return normalizarJanelas(d.windows).ok.length > 0;
+}
+
 export async function salvarDisponibilidade(userId: string, d: Disponibilidade): Promise<{ erros: string[] }> {
   const { ok, erros } = normalizarJanelas(Array.isArray(d.windows) ? d.windows.slice(0, 42) : []);
   if (erros.length) return { erros };

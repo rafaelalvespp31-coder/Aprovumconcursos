@@ -2,7 +2,7 @@
 
 import { setMentorGoalAction } from "@/app/(app)/mentor/actions";
 import { getSessionUser, requireUser } from "@/server/auth";
-import { gerarPlano } from "@/server/services/inteligencia";
+import { gerarPlano, temDisponibilidade } from "@/server/services/inteligencia";
 import { getMentorGoal } from "@/server/services/mentor-goal";
 import { listarPlanos, registrarPlano } from "@/server/services/planos-aluno";
 import { analiseDoBanco } from "@/domain/edital/analise";
@@ -28,6 +28,11 @@ export async function escolherConcursoAction(nome: string, editalId?: string): P
       // Montou o 2º (ou mais) plano: o aluno escolhe qual continua estudando.
       segundo = await registrarPlano(uid, editalId, anterior).then((x) => x.novo && x.total >= 2).catch(() => false);
     }
+  }
+  // Antes de qualquer plano: o aluno diz quando pode estudar; só depois o cronograma é gerado (a própria tela gera ao salvar).
+  if (typeof editalId === "string" && editalId) {
+    const uid = await idDoUsuario();
+    if (uid && !(await temDisponibilidade(uid).catch(() => true))) return { ok: true, destino: "/meu-plano-de-estudo/disponibilidade?gerar=1" };
   }
   if (segundo) return { ok: true, destino: "/escolher-plano" };
   // Com plano, ou sem edital do concurso (a página mostra como enviar o edital): vai ao plano; senão, ao Mentor.
