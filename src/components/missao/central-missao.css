@@ -631,3 +631,6 @@ html[data-menu-inferior="recolhido"] .hm-col { padding-bottom: calc(40px + env(s
 
 /* Logo da esfera: acesa fixa */
 .hm-logo-esfera { animation: none; opacity: 1; transform: none; }
+
+/* Energia: vídeo H.264 leve (decodificação por hardware); o preto some pelo blend screen */
+video.hm-energia-esfera { object-fit: cover; background: #000; opacity: 0.85; will-change: auto; }

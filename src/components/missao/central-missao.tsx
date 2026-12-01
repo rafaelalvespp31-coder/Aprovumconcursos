@@ -177,8 +177,7 @@ export function CentralMissao({ primeiroNome, email, materias, concursos, intro:
             <span className="hm-olho hm-olho-e" aria-hidden />
             <span className="hm-olho hm-olho-d" aria-hidden />
             <EsferaViva fonte={nivel} fase={fase} />
-            {/* eslint-disable-next-line @next/next/no-img-element -- energia vermelha animada dentro da esfera (WebP transparente) */}
-            <img className="hm-energia-esfera" src="/home/esfera-energia-branca.webp" alt="" width={256} height={256} decoding="async" aria-hidden />
+            <video className="hm-energia-esfera" src="/home/esfera-energia.mp4" autoPlay loop muted playsInline preload="auto" disablePictureInPicture tabIndex={-1} aria-hidden />
             {/* eslint-disable-next-line @next/next/no-img-element -- logo no centro da esfera da mão (WebP transparente em public/home) */}
             <img className="hm-logo-esfera" src="/home/logo-esfera.webp?v=3" alt="" width={640} height={339} decoding="async" aria-hidden />
             <span className="hm-brasas" aria-hidden>{BRASAS.map((b, i) => <i key={i} style={{ left: `${b.x}%`, animationDelay: `${b.d}s`, animationDuration: `${b.t}s` }} />)}</span>
