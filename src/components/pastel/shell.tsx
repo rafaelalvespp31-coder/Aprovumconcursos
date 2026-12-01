@@ -535,7 +535,7 @@ function RunHeader({ summary, basePath, menuRef }: { summary: ShellSummary; base
 /** Cabeçalho do celular, igual em todas as páginas: arte de referência (852×236) com os botões, o logo e o número do sino vivos. */
 function CabMobile({ summary, basePath, menuRef }: { summary: ShellSummary; basePath: string; menuRef: React.RefObject<HTMLDialogElement | null> }) {
   return (
-      <div className="cab">
+      <div className="cab"><div className="cab-in">
         {/* eslint-disable-next-line @next/next/no-img-element -- arte de referência do cabeçalho */}
         <img className="cab-fundo" src="/home/cab-mobile.webp?v=1" alt="" width={852} height={236} fetchPriority="high" decoding="async" aria-hidden />
         <button type="button" onClick={() => menuRef.current?.showModal()} aria-label="Abrir menu" aria-haspopup="dialog" className="cab-z cab-menu" />
@@ -543,7 +543,7 @@ function CabMobile({ summary, basePath, menuRef }: { summary: ShellSummary; base
         <Link href={`${basePath}/revisoes`} aria-label={`Revisões pendentes: ${summary.counts.dueReviews}`} className="cab-z cab-sino" />
         {summary.counts.dueReviews > 0 && <span className="cab-selo" aria-hidden>{summary.counts.dueReviews > 99 ? "99+" : summary.counts.dueReviews}</span>}
         <Link href={`${basePath}/perfil`} aria-label="Perfil" className="cab-z cab-perfil" />
-      </div>
+      </div></div>
   );
 }
 

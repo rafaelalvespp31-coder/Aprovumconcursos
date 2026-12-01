@@ -203,3 +203,12 @@
 }
 @media (min-width: 641px) { .at-tempo { margin-left: -20px; } }
 @media (min-width: 1024px) { .at-tempo { margin-left: -40px; } }
+
+/* ---------- Barra acoplada ao cabeçalho; cada função em seu próprio cartão ---------- */
+.mv-cabecalho .at-ferr { max-width: none; margin: 0; border-radius: 0 0 18px 18px; border-top: 0; background: linear-gradient(180deg, #f4f4f6, #e9eaee); box-shadow: 0 12px 20px -14px rgb(0 0 0 / 0.45); }
+.at-ferr .at-grade { gap: 8px; }
+.at-ferr .at-cartao:not(.at-mentor) { border: 1px solid #d9dade; border-bottom-width: 1px; background: linear-gradient(180deg, #fff, #f2f2f5); box-shadow: 0 8px 14px -9px rgb(0 0 0 / 0.45), inset 0 1px 0 #fff; overflow: hidden; }
+@media (max-width: 640px) {
+  .mv-cabecalho .at-ferr { margin: 0; padding: 8px 8px 22px; }
+  .at-ferr .at-grade { gap: 6px; }
+}

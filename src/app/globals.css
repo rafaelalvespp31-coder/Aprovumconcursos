@@ -5597,3 +5597,30 @@ dialog[data-testid="feedback-aula"]::backdrop { background: rgb(10 10 10 / 0.5);
   background: radial-gradient(circle at 35% 28%, #ff4a4a, #f00000 55%, #c40000); box-shadow: 0 0 0 1.5px rgb(255 255 255 / 0.85), 0 0 8px rgb(255 20 20 / 0.7); }
 @media (hover: hover) { .cab-z:hover { background: rgb(255 255 255 / 0.06); } }
 @media (prefers-reduced-motion: reduce) { .cab-z { transition: none; } }
+
+/* Cabeçalho compacto quando a barra de ferramentas da aula está acoplada nele (recorta o topo e a base da arte) */
+.cab-in { position: absolute; inset: 0; }
+.mv-cabecalho:has(.at-ferr) .cab { aspect-ratio: 852 / 130; overflow: hidden; }
+.mv-cabecalho:has(.at-ferr) .cab-in { inset: auto 0 auto 0; top: -21.5%; height: auto; aspect-ratio: 852 / 186; }
+
+/* Módulos da aula: cada módulo é um cartão (grade, sem rolagem lateral) */
+.ap-modulos .ap-paginas { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px; overflow: visible; margin: 8px 0 0; padding: 0; }
+.ap-modulos .ap-paginas .tr-it { width: auto; height: 62px; background: none; animation: none; }
+.ap-modulos .ap-paginas .tr-sep, .ap-modulos .ap-paginas .tr-ponto { display: none; }
+.ap-modulos .ap-paginas .tr-card { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; border-radius: 14px; border: 1px solid #e3e3e8; background: linear-gradient(180deg, #fff, #f4f4f6); box-shadow: 0 8px 14px -10px rgb(0 0 0 / 0.4), inset 0 1px 0 #fff; transition: transform 0.16s ease-out, box-shadow 0.16s ease-out; }
+.ap-modulos .ap-paginas .tr-nome, .ap-modulos .ap-paginas .tr-sub { position: static; transform: none; left: auto; top: auto; text-shadow: none; }
+.ap-modulos .ap-paginas .tr-nome { font-size: 13px; color: #131317; }
+.ap-modulos .ap-paginas .tr-sub { font-size: 11px; color: #6b6d76; }
+.ap-modulos .ap-paginas .tr-it[data-estado="feito"] .tr-card { background: linear-gradient(180deg, #f3fbf6, #e6f6ec); border-color: #bfe5cc; }
+.ap-modulos .ap-paginas .tr-it[data-estado="feito"] .tr-nome { color: #1f7a45; text-shadow: none; }
+.ap-modulos .ap-paginas .tr-it[data-estado="feito"] .tr-sub { color: #3c9a64; }
+.ap-modulos .ap-paginas .tr-it[data-estado="atual"] .tr-card { background: linear-gradient(180deg, #f3f6ff, #e6edff); border: 1.5px solid #2563eb; box-shadow: 0 0 0 3px rgb(37 99 235 / 0.15), 0 8px 14px -10px rgb(37 99 235 / 0.5); }
+.ap-modulos .ap-paginas .tr-it[data-estado="atual"] .tr-nome { color: #1d4ed8; text-shadow: none; }
+.ap-modulos .ap-paginas .tr-it[data-estado="atual"] .tr-sub { color: #2f5fd6; }
+.ap-modulos .ap-paginas .tr-it[data-estado="trancado"] .tr-card { background: linear-gradient(180deg, #f1f1f3, #e7e7ea); border-color: #dcdce0; box-shadow: none; }
+.ap-modulos .ap-paginas .tr-it[data-estado="trancado"] .tr-nome { color: #8a8c94; text-shadow: none; }
+.ap-modulos .ap-paginas .tr-it[data-estado="trancado"] .tr-sub { color: #a0a2aa; }
+.ap-modulos .ap-paginas .tr-it[data-estado="inicio"][data-atual] .tr-card { inset: 0; border: 1.5px solid #2563eb; box-shadow: 0 0 0 3px rgb(37 99 235 / 0.15); }
+.ap-modulos .ap-paginas .tr-it[data-estado="inicio"][data-atual] .tr-nome { top: auto; }
+.ap-modulos .ap-paginas .tr-it[data-estado="livre"] .tr-card:hover { transform: translateY(-2px); }
+.ap-modulos .ap-paginas .tr-it:active .tr-card { transform: scale(0.97); }
