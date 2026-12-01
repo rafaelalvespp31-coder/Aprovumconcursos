@@ -1,7 +1,8 @@
 "use server";
 
 import { setMentorGoalAction } from "@/app/(app)/mentor/actions";
-import { requireUser } from "@/server/auth";
+import { getSessionUser, requireUser } from "@/server/auth";
+import { gerarPlano } from "@/server/services/inteligencia";
 import { analiseDoBanco } from "@/domain/edital/analise";
 import { createAdminClient } from "@/server/supabase";
 import { escolherConcursoPeloRaioX, escolherConcursoPublicado } from "@/server/services/edital";
@@ -16,6 +17,7 @@ export type EscolhaResultado = { ok: true; destino: string } | { ok: false; erro
 export async function escolherConcursoAction(nome: string, editalId?: string): Promise<EscolhaResultado> {
   const r = await setMentorGoalAction(typeof nome === "string" ? nome : "", typeof editalId === "string" && editalId ? editalId : undefined);
   if (!r.ok) return { ok: false, error: r.error };
+  if (typeof editalId === "string" && editalId) await trocarCronograma(await idDoUsuario(), editalId);
   // Com plano, ou sem edital do concurso (a página mostra como enviar o edital): vai ao plano; senão, ao Mentor.
   return { ok: true, destino: r.plan || r.goal?.semEdital ? "/meu-plano-de-estudo" : "/mentor" };
 }
@@ -45,5 +47,28 @@ export async function abrirConcursoPeloRaioXAction(contestId: string): Promise<{
     return { ok: true, editalId: id };
   } catch (e) {
     return { ok: false, error: e instanceof UserFacingError ? e.message : "Não foi possível montar o plano agora." };
+  }
+}
+
+async function idDoUsuario(): Promise<string | null> {
+  return (await getSessionUser())?.id ?? null;
+}
+
+/**
+ * O cronograma ativo é de um edital só. Ao escolher OUTRO concurso, o cronograma anterior (ex.: PRF) sai de cena (fica no
+ * histórico, sem carregar atividades dele para o novo) e um novo nasce do edital escolhido; sem disponibilidade informada,
+ * o aluno gera em "Meu dia".
+ */
+async function trocarCronograma(userId: string | null, editalId: string): Promise<void> {
+  if (!userId) return;
+  try {
+    const db = createAdminClient();
+    const ativo = await db.from("study_schedules").select("id, edital_id").eq("user_id", userId).eq("active", true).maybeSingle();
+    const a = ativo.data as { id: string; edital_id: string | null } | null;
+    if (!a || a.edital_id === editalId) return;
+    await db.from("study_schedules").update({ active: false }).eq("id", a.id).eq("user_id", userId);
+    await gerarPlano(userId).catch(() => undefined);
+  } catch {
+    /* o concurso já foi escolhido; o cronograma pode ser gerado em "Meu dia" */
   }
 }
