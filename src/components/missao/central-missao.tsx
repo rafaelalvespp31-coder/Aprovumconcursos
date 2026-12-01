@@ -140,7 +140,7 @@ export function CentralMissao({ primeiroNome, email, materias, concursos, intro:
             <img className="hm-arte" src="/home/n-hero2.webp?v=3" alt="" width={1030} height={1527} fetchPriority="high" decoding="async" aria-hidden />
             <span className="hm-olho hm-olho-e" aria-hidden />
             <span className="hm-olho hm-olho-d" aria-hidden />
-            <EsferaViva fase={fase} />
+            <EsferaViva fonte={nivel} fase={fase} />
             <span className="hm-brasas" aria-hidden>{BRASAS.map((b, i) => <i key={i} style={{ left: `${b.x}%`, animationDelay: `${b.d}s`, animationDuration: `${b.t}s` }} />)}</span>
             </div>
 
@@ -215,7 +215,7 @@ export function CentralMissao({ primeiroNome, email, materias, concursos, intro:
           </nav>
           {/* os dedos passam por cima dos cards (cópia recortada da mão), como se saíssem da tela */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img className="hm-dedos" src="/home/n-hero2-dedos.webp?v=3" alt="" width={2060} height={440} decoding="async" aria-hidden />
+          <img className="hm-dedos" src="/home/n-hero2-dedos.webp?v=5" alt="" width={2060} height={440} decoding="async" aria-hidden />
 
         </div>
       </div>
@@ -225,7 +225,7 @@ export function CentralMissao({ primeiroNome, email, materias, concursos, intro:
         <div className="dk-palco">
           {/* eslint-disable-next-line @next/next/no-img-element -- arte de referência do desktop */}
           <img className="dk-fundo" src="/home/desk-fundo.webp?v=1" alt="" width={1672} height={941} fetchPriority="high" decoding="async" aria-hidden />
-          <EsferaViva fase={fase} className="dk-orbe" />
+          <EsferaViva fonte={nivel} fase={fase} className="dk-orbe" />
           {/* eslint-disable-next-line @next/next/no-img-element -- dedos recortados da arte, por cima do orbe */}
           <img className="dk-dedos" src="/home/desk-dedos.webp?v=1" alt="" width={1672} height={150} decoding="async" aria-hidden />
           <div className="dk-conta">
