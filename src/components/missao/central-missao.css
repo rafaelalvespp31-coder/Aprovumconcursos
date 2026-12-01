@@ -328,18 +328,18 @@ html[data-menu-inferior="recolhido"] .hm-col { padding-bottom: calc(40px + env(s
 .dk { display: none; }
 @media (min-width: 1000px) {
   .dk { display: flex; position: fixed; inset: 0; z-index: 2; align-items: center; justify-content: center; background: #000; overflow: hidden; }
-  .dk-palco { container-type: inline-size; position: relative; width: min(100vw, calc(100dvh * 2.8)); height: min(100dvh, calc(100vw / 1.2)); overflow: hidden; color: #fff; --px: calc(100cqw / 1672); }
+  .dk-palco { container-type: inline-size; position: relative; width: min(max(100vw, calc(100dvh * 1672 / 941)), 105vw); aspect-ratio: 1672 / 941; flex: none; overflow: hidden; color: #fff; --px: calc(100cqw / 1672); --c: max(0px, calc((100cqw - 100vw) / 2)); --d: max(0px, calc(var(--c) + 2.4cqw - 3.95cqw)); }
   .dk::before { content: ""; position: absolute; inset: -6%; background: url(/home/desk-fundo.webp?v=1) center / cover no-repeat; filter: blur(26px) brightness(0.75) saturate(1.1); pointer-events: none; }
   .dk-fundo { position: absolute; inset: 0; width: 100%; height: 100%; display: block; user-select: none; -webkit-user-drag: none; }
   .dk-palco > * { position: absolute; }
   .dk-palco :where(h1, p, ul) { margin: 0; padding: 0; list-style: none; }
 
   /* saudação e números (pintados sobre o fundo limpo) */
-  .dk-ola { left: 3.95%; top: 13.6%; font-size: 3.0cqw; line-height: 0.97; font-weight: 900; letter-spacing: -0.02em; }
+  .dk-ola { left: calc(3.95% + var(--d)); top: 13.6%; font-size: 3.0cqw; line-height: 0.97; font-weight: 900; letter-spacing: -0.02em; }
   .dk-ola em { display: block; font-style: normal; color: #ff1a1f; }
-  .dk-frase { left: 3.95%; top: 24.6%; font-size: 1.27cqw; line-height: 1.22; font-weight: 700; }
-  .dk-traco { left: 3.95%; top: 30.7%; width: 8.6%; height: 0.14cqw; border-radius: 2px; background: linear-gradient(90deg, #e50914, rgb(229 9 20 / 0)); }
-  .dk-anel { left: 4.05%; top: 32.1%; width: 7.95%; aspect-ratio: 1; }
+  .dk-frase { left: calc(3.95% + var(--d)); top: 24.6%; font-size: 1.27cqw; line-height: 1.22; font-weight: 700; }
+  .dk-traco { left: calc(3.95% + var(--d)); top: 30.7%; width: 8.6%; height: 0.14cqw; border-radius: 2px; background: linear-gradient(90deg, #e50914, rgb(229 9 20 / 0)); }
+  .dk-anel { left: calc(4.05% + var(--d)); top: 32.1%; width: 7.95%; aspect-ratio: 1; }
   .dk-anel svg { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
   .dk-anel circle { fill: none; stroke-width: 8.5; }
   .dk-anel .trilho { stroke: rgb(255 255 255 / 0.2); }
@@ -348,7 +348,7 @@ html[data-menu-inferior="recolhido"] .hm-col { padding-bottom: calc(40px + env(s
   .dk-anel b { font-size: 2.1cqw; line-height: 1; font-weight: 800; }
   .dk-anel span { font-size: 0.85cqw; font-weight: 600; margin-top: 0.3cqw; }
   .dk-anel i { font-style: normal; color: #2fe36b; font-weight: 800; }
-  .dk-numeros { left: 16.1%; top: 32.3%; display: grid; gap: 0.62cqw; }
+  .dk-numeros { left: calc(16.1% + var(--d)); top: 32.3%; display: grid; gap: 0.62cqw; }
   .dk-numeros::before { content: ""; position: absolute; left: -1.95cqw; top: 0.3cqw; width: 0.07cqw; height: 6.4cqw; background: rgb(255 255 255 / 0.3); }
   .dk-numeros li { display: flex; align-items: center; gap: 1.0cqw; }
   .dk-numeros svg { width: 1.95cqw; height: 1.95cqw; flex: none; stroke-width: 1.6; }
@@ -356,7 +356,7 @@ html[data-menu-inferior="recolhido"] .hm-col { padding-bottom: calc(40px + env(s
   .dk-numeros span { display: block; font-size: 0.84cqw; line-height: 1.1; font-weight: 600; color: rgb(255 255 255 / 0.88); }
 
   /* sino e perfil */
-  .dk-conta { right: 2.4%; top: 3.4%; display: flex; align-items: center; gap: 1.2cqw; }
+  .dk-conta { right: calc(2.4% + var(--c)); top: 3.4%; display: flex; align-items: center; gap: 1.2cqw; }
   .dk-sino { width: 3.6cqw; height: 3.6cqw; border-radius: 50%; border: 0; cursor: pointer; color: #fff; display: grid; place-items: center; background: radial-gradient(circle at 40% 30%, #ff3b3b, #e50914 60%, #b0000b); box-shadow: 0 0 2.6cqw rgb(255 20 30 / 0.95), 0 0 0.6cqw rgb(255 60 60 / 0.9), inset 0 0 0 1px rgb(255 255 255 / 0.25); }
   .dk-sino svg { width: 1.7cqw; height: 1.7cqw; }
   .dk-perfil { display: flex; align-items: center; gap: 0.3cqw; height: 3.6cqw; padding: 0 0.55cqw 0 0.2cqw; border-radius: 999px; background: linear-gradient(90deg, #4a4a4a, #7d7d7d); color: #fff; text-decoration: none; }

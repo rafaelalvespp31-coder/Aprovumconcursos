@@ -10,15 +10,9 @@ import { useStudyClock } from "./use-study-clock";
 export function StudyClock() {
   const state = useStudyClock();
 
-  // No celular o relógio entra no fluxo da página (espaço vazio no topo do conteúdo), sem cobrir banners.
+  // O relógio entra no fluxo da página, logo abaixo do cabeçalho, em qualquer tela (sem cobrir banners nem o cabeçalho).
   const [slot, setSlot] = useState<HTMLElement | null>(null);
-  useEffect(() => {
-    const mq = window.matchMedia("(max-width: 1023px)");
-    const apply = () => setSlot(mq.matches ? document.getElementById("estudo-relogio-slot") : null);
-    apply();
-    mq.addEventListener("change", apply);
-    return () => mq.removeEventListener("change", apply);
-  }, []);
+  useEffect(() => { setSlot(document.getElementById("estudo-relogio-slot")); }, []);
 
   const clock = (
     <div className={`estudo-relogio ${slot ? "is-inline" : ""} ${state.paused ? "is-pausa" : ""}`} role="timer" aria-live="off" aria-label={`Estudo líquido hoje: ${formatHMS(state.seconds)}${state.paused ? ", pausado por inatividade" : ""}`} data-testid="estudo-relogio" data-pausado={state.paused || undefined}>

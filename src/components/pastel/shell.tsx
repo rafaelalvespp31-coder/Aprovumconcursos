@@ -246,12 +246,12 @@ export function PastelShell({
 
           <div className="min-w-0 flex-1">
             {showCab && (
-              <header className="mv-cabecalho sticky top-0 z-20 lg:hidden" style={{ top: "env(safe-area-inset-top, 0px)" }}>
+              <header className="mv-cabecalho sticky top-0 z-20" style={{ top: "env(safe-area-inset-top, 0px)" }}>
                 <CabMobile summary={summary} basePath={basePath} menuRef={menuRef} />
               </header>
             )}
             <header
-              className={`mv-cabecalho sticky top-0 z-20 ${premium ? "ph" : "border-b backdrop-blur-[18px]"} ${premium ? "" : dark ? "border-transparent bg-[#070707] text-white" : "border-black/[0.06] bg-white/75"} ${isNotebookRun ? "max-lg:border-transparent max-lg:bg-transparent max-lg:backdrop-blur-none" : ""} ${isPainel || isPerfilPage || isNotebookRun || showCab ? "max-lg:hidden" : ""}`}
+              className={`mv-cabecalho sticky top-0 z-20 ${premium ? "ph" : "border-b backdrop-blur-[18px]"} ${premium ? "" : dark ? "border-transparent bg-[#070707] text-white" : "border-black/[0.06] bg-white/75"} ${isNotebookRun ? "max-lg:border-transparent max-lg:bg-transparent max-lg:backdrop-blur-none" : ""} ${showCab ? "hidden" : isPainel || isPerfilPage || isNotebookRun ? "max-lg:hidden" : ""}`}
               style={{ top: "env(safe-area-inset-top, 0px)" }}
               data-aside={collapsed ? "fechado" : undefined}
             >
@@ -314,7 +314,7 @@ export function PastelShell({
               data-compacto={isStudy || isNovoEstudo ? undefined : ""}
               data-mv={isStudy || isNovoEstudo ? undefined : ""}
             >
-              {isStudy && <div id="estudo-relogio-slot" className="mb-3 flex justify-center lg:hidden" />}
+              {isStudy && <div id="estudo-relogio-slot" className="mb-3 flex justify-center" />}
               {/* Troca de página: o conteúdo antigo sai e o novo entra (View Transitions); menu e cabeçalho ficam parados. */}
               <ViewTransition key={active?.id ?? path} enter="pagina" exit="pagina" default="none">
                 <div className="mv-pagina">{children}</div>
@@ -535,7 +535,7 @@ function RunHeader({ summary, basePath, menuRef }: { summary: ShellSummary; base
 /** Cabeçalho do celular, igual em todas as páginas: arte de referência (852×236) com os botões, o logo e o número do sino vivos. */
 function CabMobile({ summary, basePath, menuRef }: { summary: ShellSummary; basePath: string; menuRef: React.RefObject<HTMLDialogElement | null> }) {
   return (
-      <div className="cab lg:hidden">
+      <div className="cab">
         {/* eslint-disable-next-line @next/next/no-img-element -- arte de referência do cabeçalho */}
         <img className="cab-fundo" src="/home/cab-mobile.webp?v=1" alt="" width={852} height={236} fetchPriority="high" decoding="async" aria-hidden />
         <button type="button" onClick={() => menuRef.current?.showModal()} aria-label="Abrir menu" aria-haspopup="dialog" className="cab-z cab-menu" />
