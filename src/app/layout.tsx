@@ -12,8 +12,8 @@ export const metadata: Metadata = {
   appleWebApp: { capable: true, title: "APROVUM", statusBarStyle: "black" },
   formatDetection: { telephone: false },
   icons: {
-    icon: [{ url: "/icons/favicon-64.png", type: "image/png", sizes: "64x64" }],
-    apple: [{ url: "/icons/apple-touch-icon.png", sizes: "180x180" }],
+    icon: [{ url: "/icons/favicon-64.png?v=2", type: "image/png", sizes: "64x64" }],
+    apple: [{ url: "/icons/apple-touch-icon.png?v=2", sizes: "180x180" }],
   },
 };
 
