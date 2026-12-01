@@ -2,6 +2,7 @@ import { DISCIPLINE_HINT, modeOfDiscipline } from "./disciplines";
 import type { ParsedDiscipline, ParsedEdital, ParsedTopic } from "./parser";
 import { COMANDO_ANALISE, comandoAnaliseParaCargo, reflow, secaoDaLinha } from "./analise";
 import { titleKey } from "./text";
+import { converterModeloCadastro } from "./modelo-cadastro";
 
 /**
  * Raio-X do concurso, feito pelo admin num chat externo (ChatGPT) com um comando fixo.
@@ -75,7 +76,7 @@ type Mat = { nome: string; questoes: number | null; prioridade: string; desc: st
 
 /** Lê o texto do raio-x (modelo PCMG), confere e converte para a estrutura do leitor (matérias › tópicos com nível). Erros em português, apontando a disciplina. */
 export function validarImportacao(bruto: string): ResultadoImportacao {
-  const entrada = bruto.replace(/\u0000/g, "");
+  const entrada = converterModeloCadastro(bruto.replace(/\u0000/g, "")) ?? bruto.replace(/\u0000/g, "");
   if (entrada.trim().length < 80) return { ok: false, erros: ["Cole aqui a resposta do ChatGPT (o raio-x em texto, do título até a nota de corte)."] };
   if (/^\s*[{[]/.test(entrada) && /"materias"|"topicos"/.test(entrada)) {
     return { ok: false, erros: ["Isto é um JSON do comando antigo. Use o comando atual (Copiar o comando): a resposta agora vem em texto, no modelo “ANÁLISE COMPLETA DO EDITAL”."] };

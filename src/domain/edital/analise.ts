@@ -9,6 +9,8 @@ export const ANALISE_VERSAO = 1;
 const MAX_TEXTO = 200_000;
 const MAX_DISCIPLINAS = 60;
 
+import { converterModeloCadastro } from "./modelo-cadastro";
+
 export interface AnaliseBloco { nome: string; disciplinas: number | null; questoes: number | null; percentual: number | null }
 export interface AnaliseDisciplina {
   ordem: number;
@@ -232,7 +234,7 @@ export function reflow(entrada: string): string {
 }
 
 export function lerAnalise(bruto: string): ResultadoAnalise {
-  const entrada = bruto.replace(/\u0000/g, "").replace(/\r\n?/g, "\n");
+  const entrada = (converterModeloCadastro(bruto) ?? bruto).replace(/\u0000/g, "").replace(/\r\n?/g, "\n");
   if (entrada.trim().length < 200) return { ok: false, erros: ["Cole aqui a análise gerada pelo ChatGPT (o texto completo, do título até a observação final)."] };
   if (entrada.length > MAX_TEXTO) return { ok: false, erros: ["Texto grande demais para uma análise."] };
 
@@ -296,7 +298,7 @@ export function lerAnalise(bruto: string): ResultadoAnalise {
         continue;
       }
       // Título de bloco: "CONHECIMENTOS BÁSICOS" ou qualquer linha só em maiúsculas, sem dois-pontos.
-      if (/^conhecimentos\b/i.test(l) || (!/[a-zà-ú:]/.test(l) && /[A-ZÀ-Ú]{4}/.test(l))) {
+      if (/^conhecimentos\b/i.test(l) || (!/[a-zà-ú:]/.test(l) && /[A-ZÀ-Ú]{4}/.test(l) && !/^[*•·▪●\-\d]/.test(l))) {
         bloco = l;
         d = null;
         continue;
