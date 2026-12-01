@@ -1,5 +1,7 @@
 "use server";
 
+import { requireUser } from "@/server/auth";
+import { MSG_CURSO, podeMontarPlano } from "@/server/services/curso-acesso";
 import { abrirConcursoAction, abrirConcursoPeloRaioXAction, escolherConcursoAction, type EscolhaResultado } from "../../painel/actions";
 
 /**
@@ -7,6 +9,8 @@ import { abrirConcursoAction, abrirConcursoPeloRaioXAction, escolherConcursoActi
  * usa o Raio-X que a equipe já fez (matérias e principais focos). Em ambos, o plano nasce na hora.
  */
 export async function montarPlanoDoConcursoAction(contestId: string, nome: string, origem: "edital" | "focos" = "edital"): Promise<EscolhaResultado> {
+  const user = await requireUser("/painel");
+  if (!(await podeMontarPlano(user.id))) return { ok: false, error: MSG_CURSO };
   if (origem === "focos") {
     const r = await abrirConcursoPeloRaioXAction(contestId);
     if (!r.ok) return r;

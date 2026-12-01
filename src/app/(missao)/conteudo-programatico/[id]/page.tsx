@@ -2,6 +2,7 @@ import { notFound, redirect } from "next/navigation";
 import { requireUser } from "@/server/auth";
 import { carregarConteudoCompleto } from "@/server/services/edital-view";
 import { ConteudoProgramatico } from "@/components/missao/conteudo-programatico";
+import { podeMontarPlano } from "@/server/services/curso-acesso";
 import { montarPlanoAction, refazerLeituraAction } from "./actions";
 
 export const metadata = { title: "Conteúdo programático" };
@@ -15,5 +16,5 @@ export default async function ConteudoProgramaticoPage({ params }: { params: Pro
   if (!c) notFound();
   const lendo = ["recebendo", "lendo", "identificando", "mapeando", "organizando"].includes(c.status);
   if (!lendo && !c.disciplinas.length) redirect(`/meu-concurso/${id}`);
-  return <ConteudoProgramatico conteudo={c} lendo={lendo} especialista={!!process.env.GEMINI_API_KEY?.trim()} montar={montarPlanoAction} refazer={refazerLeituraAction} />;
+  return <ConteudoProgramatico conteudo={c} lendo={lendo} especialista={!!process.env.GEMINI_API_KEY?.trim()} montar={montarPlanoAction} refazer={refazerLeituraAction} travado={!(await podeMontarPlano(user.id).catch(() => false))} />;
 }

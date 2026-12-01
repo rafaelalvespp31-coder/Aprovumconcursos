@@ -1,11 +1,14 @@
 "use server";
 
 import { requireUser } from "@/server/auth";
+import { MSG_CURSO, podeMontarPlano } from "@/server/services/curso-acesso";
 import { refazerLeitura } from "@/server/services/edital";
 import { escolherConcursoAction, type EscolhaResultado } from "../../painel/actions";
 
 /** Monta o plano a partir do conteúdo programático que o aluno acabou de conferir. */
 export async function montarPlanoAction(nome: string, editalId: string): Promise<EscolhaResultado> {
+  const user = await requireUser(`/conteudo-programatico/${editalId}`);
+  if (!(await podeMontarPlano(user.id))) return { ok: false, error: MSG_CURSO };
   return escolherConcursoAction(nome, editalId);
 }
 

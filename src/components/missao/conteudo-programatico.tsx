@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { OfertaPmsp } from "./oferta-pmsp";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, BarChart3, ChevronDown, FileText, Loader2, RefreshCw, Search, ShieldCheck, TriangleAlert } from "lucide-react";
@@ -16,6 +17,8 @@ export interface ConteudoProgramaticoProps {
   /** O especialista (Gemini) está configurado no servidor. */
   especialista: boolean;
   montar: (nome: string, editalId: string) => Promise<Resultado>;
+  /** Conta gratuita ou em degustação: o plano é do curso. */
+  travado?: boolean;
   refazer: (editalId: string) => Promise<{ ok: true } | { ok: false; error: string }>;
 }
 
@@ -28,7 +31,8 @@ const temAula = (t: TopicoConteudo) => t.status === "completa" || t.status === "
 const ROTULO: Record<TopicoConteudo["status"], string> = { completa: "Aula completa", parcial: "Aula parcial", conferencia: "Aula a conferir", nao_encontrado: "Sem aula ainda", pendente: "Sem aula ainda" };
 
 /** O conteúdo programático completo do edital, separado por matéria e tópico, antes de o plano de estudo ser montado. */
-export function ConteudoProgramatico({ conteudo: c, lendo, especialista, montar, refazer }: ConteudoProgramaticoProps) {
+export function ConteudoProgramatico({ conteudo: c, lendo, especialista, montar, refazer, travado = false }: ConteudoProgramaticoProps) {
+  const [oferta, setOferta] = useState(false);
   const router = useRouter();
   const [busca, setBusca] = useState("");
   const [filtro, setFiltro] = useState<Filtro>("todos");
@@ -62,6 +66,7 @@ export function ConteudoProgramatico({ conteudo: c, lendo, especialista, montar,
 
   const montarPlano = async () => {
     if (montando) return;
+    if (travado) { setOferta(true); return; }
     setErro(null);
     setMontando(true);
     const r = await montar(c.titulo, c.id).catch((): Resultado => ({ ok: false, error: "Sem conexão. Tente de novo." }));
@@ -249,6 +254,7 @@ export function ConteudoProgramatico({ conteudo: c, lendo, especialista, montar,
           </button>
         </div>
       </div>
+      {oferta && <OfertaPmsp imagem={null} aoFechar={() => setOferta(false)} />}
     </main>
   );
 }

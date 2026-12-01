@@ -1,5 +1,6 @@
 "use client";
 
+import { OfertaPmsp } from "./oferta-pmsp";
 import { orgImageFor } from "@/domain/edital/org-images";
 
 import Link from "next/link";
@@ -163,7 +164,7 @@ function AnelPoster({ ok, total }: { ok: number; total: number }) {
 type Aba = "visao" | "conteudo" | "materias" | "dificuldades" | "rotina" | "conclusao";
 
 /** Análise do concurso: estrutura da prova, matérias, conteúdo completo com as aulas catalogadas, prioridades, dificuldades, rotina e conclusão. */
-export function AnaliseConcurso({ dados, voltar, montar }: { dados: AnaliseParaAluno; voltar: string; montar: (contestId: string, nome: string, origem?: "edital" | "focos") => Promise<{ ok: true; destino: string } | { ok: false; error: string }> }) {
+export function AnaliseConcurso({ dados, voltar, montar, travado = false }: { dados: AnaliseParaAluno; voltar: string; /** Conta gratuita ou em degustação: o plano é do curso, então abre a oferta. */ travado?: boolean; montar: (contestId: string, nome: string, origem?: "edital" | "focos") => Promise<{ ok: true; destino: string } | { ok: false; error: string }> }) {
   const router = useRouter();
   const { concurso: c, analise: a, conteudo, conteudoOrigem, marca } = dados;
 
@@ -240,8 +241,10 @@ export function AnaliseConcurso({ dados, voltar, montar }: { dados: AnaliseParaA
     };
   }, [dados]);
 
+  const [oferta, setOferta] = useState(false);
   const montarPlano = async () => {
     if (montando) return;
+    if (travado) { setOferta(true); return; }
     setAviso(null);
     // Sem edital oficial, o plano nasce do Raio-X; sem nenhum dos dois, avisa em vez de errar.
     if (conteudoOrigem !== "edital" && conteudoOrigem !== "focos") {
@@ -607,6 +610,7 @@ export function AnaliseConcurso({ dados, voltar, montar }: { dados: AnaliseParaA
           </section>
         )}
       </div>
+      {oferta && <OfertaPmsp imagem={null} aoFechar={() => setOferta(false)} />}
     </main>
   );
 }
