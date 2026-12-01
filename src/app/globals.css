@@ -5600,8 +5600,8 @@ dialog[data-testid="feedback-aula"]::backdrop { background: rgb(10 10 10 / 0.5);
 
 /* Cabeçalho compacto quando a barra de ferramentas da aula está acoplada nele (recorta o topo e a base da arte) */
 .cab-in { position: absolute; inset: 0; }
-.mv-cabecalho:has(.at-ferr) .cab { aspect-ratio: 852 / 130; overflow: hidden; }
-.mv-cabecalho:has(.at-ferr) .cab-in { inset: auto 0 auto 0; top: -21.5%; height: auto; aspect-ratio: 852 / 186; }
+.mv-cabecalho .cab { aspect-ratio: 852 / 130; overflow: hidden; }
+.mv-cabecalho .cab-in { inset: auto 0 auto 0; top: -21.5%; height: auto; aspect-ratio: 852 / 186; }
 
 /* Módulos da aula: cada módulo é um cartão (grade, sem rolagem lateral) */
 .ap-modulos .ap-paginas { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px; overflow: visible; margin: 8px 0 0; padding: 0; }
