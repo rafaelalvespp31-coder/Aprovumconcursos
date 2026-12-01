@@ -36,11 +36,14 @@ try{
 gsap.ticker.lagSmoothing(0);
 /* scrub de vídeo: no máximo 1 busca por quadro, só quando a anterior terminou */
 function makeScrub(v,fps){
-  const st={t:0,last:-1};
+  /* o alvo vem do scroll; o tempo exibido o persegue com suavização, e cada busca só sai quando a anterior terminou */
+  const st={t:0,last:-1,cur:0,fps:fps};
   v.pause();
   TK(()=>{
+    const d=(v.duration||1)-.05, tgt=Math.min(Math.max(st.t,0),d);
+    st.cur+=(tgt-st.cur)*.32; if(Math.abs(tgt-st.cur)<.004) st.cur=tgt;
     if(v.seeking||v.readyState<2) return;
-    const d=(v.duration||1)-.05, t=Math.min(Math.max(st.t,0),d), q=Math.round(t*fps)/fps;
+    const q=Math.round(st.cur*st.fps)/st.fps;
     if(q!==st.last){st.last=q; v.currentTime=q}
   });
   return st;
@@ -54,7 +57,7 @@ gsap.to("#bar",{scaleX:1,ease:"none",scrollTrigger:{trigger:document.body,start:
 /* 1 — vídeo do herói avança com o scroll (homem → caveira → olho → campo de batalha) */
 const v1=document.getElementById("s1v"), p1={t:0}, D1=17.95, K=18.62/17.95;   /* corta a cauda preta do vídeo; K reescala os tempos já marcados em 18,62 s */
 {const hs=(window.matchMedia("(max-width:700px)").matches?"/landing/hero-m.mp4":"/landing/hero.mp4");fetch(hs,{method:"HEAD"}).then(r=>{if(r.ok&&/video/.test(r.headers.get("content-type")||""))v1.src=hs}).catch(()=>{});}
-const sc1=makeScrub(v1,24);
+const sc1=makeScrub(v1,48);
 const seek1=()=>{sc1.t=p1.t;};
 const unlock1=()=>{v1.play().then(()=>v1.pause()).catch(()=>{});};
 L(window,"touchstart",unlock1,{once:true,passive:true});L(window,"pointerdown",unlock1,{once:true});
@@ -299,7 +302,7 @@ tl("#s4",2600)
 
 /* 5 — vídeo avança com o scroll e, no fim, abre a tela de login original do site */
 const vid=document.getElementById("s5v"), prox={t:0};
-const sc5=makeScrub(vid,24);
+const sc5=makeScrub(vid,48);
 const seek=()=>{sc5.t=prox.t;};
 const unlock=()=>{vid.play().then(()=>vid.pause()).catch(()=>{});window.removeEventListener("touchstart",unlock);window.removeEventListener("pointerdown",unlock)};
 L(window,"touchstart",unlock,{once:true,passive:true});L(window,"pointerdown",unlock,{once:true});
@@ -525,7 +528,7 @@ stepsEl.forEach((el,i)=>{
   const card=el.querySelector(".card");
   ["a","b","c","d"].forEach(k=>el.insertAdjacentHTML("beforeend",'<i class="br '+k+'"></i>'));
   card.insertAdjacentHTML("beforeend",'<i class="scan"></i>');
-  card.insertAdjacentHTML("beforeend",'<div class="trail" role="group" aria-label="Etapas">'+stepsEl.map((_,k)=>'<button type="button" aria-label="Ir para a etapa '+(k+1)+'"></button>').join("")+'</div>');
+  card.insertAdjacentHTML("beforeend",'<div class="trail" role="group" aria-label="Etapas">'+stepsEl.map((_,k)=>'<button type="button" aria-label="Ir para a etapa '+(k+1)+'"></button>').join("")+'<span class="cnt" aria-hidden="true">0'+(i+1)+'<i>/0'+stepsEl.length+'</i></span></div>');
   const tb=card.querySelectorAll(".trail button");
   tb.forEach((b,k)=>{b.classList.toggle("done",k<i);b.classList.toggle("on",k===i);
     b.addEventListener("click",()=>{
