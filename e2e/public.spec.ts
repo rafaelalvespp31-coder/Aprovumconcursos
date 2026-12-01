@@ -1,19 +1,15 @@
 import { expect, test } from "@playwright/test";
 
 test.describe("páginas públicas", () => {
-  test("landing: estudo por conteúdo específico, com decomposição real de um artigo", async ({ page }) => {
+  test("landing: promessa, funcionalidades e Mentor de voz", async ({ page }) => {
     await page.goto("/");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Você não precisa estudar mais. Precisa aprender melhor.");
     await expect(page.getByText(/sem precisar do edital/)).toBeVisible();
-    // A régua mostra um segmento por item extraído pelo motor real.
-    const ruler = page.getByRole("img", { name: /Cobertura do exemplo/ });
-    await expect(ruler).toBeVisible();
-    await expect(ruler).toHaveAttribute("aria-label", /\d+ itens/);
-    // O item aparece na lista extraída (além da citação do texto original).
-    await expect(page.getByRole("listitem").filter({ hasText: "ninguém será submetido a tortura" })).toBeVisible();
+    // Funcionalidades reais apresentadas na página.
+    for (const t of ["Mentor por voz", "Redação corrigida por IA", "Aula sob medida", "Questões em 3 níveis", "PDF do conteúdo"]) await expect(page.getByRole("heading", { name: t })).toBeAttached();
   });
 
-  test("landing: navegação, carrossel de carreiras e chamadas para o cadastro", async ({ page }, info) => {
+  test("landing: navegação e chamadas para o cadastro", async ({ page }, info) => {
     await page.goto("/");
     const mobile = (page.viewportSize()?.width ?? 1200) < 900;
     if (mobile) {
@@ -29,19 +25,9 @@ test.describe("páginas públicas", () => {
       await nav.getByRole("link", { name: "Como Funciona" }).click();
     }
     await expect(page.getByRole("heading", { name: "Simples, direto e feito para o seu resultado." })).toBeInViewport();
-    // Carrossel: seta e pontos trocam o slide.
-    const car = page.getByTestId("carrossel-carreiras");
-    await car.scrollIntoViewIfNeeded();
-    const dots = car.getByRole("tab");
-    await expect(dots.nth(0)).toHaveAttribute("aria-selected", "true");
-    await car.getByRole("button", { name: "Próximo" }).click();
-    await expect(dots.nth(1)).toHaveAttribute("aria-selected", "true");
-    await dots.nth(2).click();
-    await expect(dots.nth(2)).toHaveAttribute("aria-selected", "true");
     await expect(page.getByRole("link", { name: /Criar conta grátis/ })).toHaveAttribute("href", "/cadastro");
     await expect(page.getByRole("link", { name: /Criar conta agora/ })).toHaveAttribute("href", "/cadastro");
-    await page.getByRole("link", { name: /Conheça o método/ }).click();
-    await expect(page.getByRole("heading", { name: "Exemplo de conteúdo" })).toBeInViewport();
+    await expect(page.getByRole("link", { name: /Falar com o Mentor/ })).toHaveAttribute("href", "/cadastro");
     void info;
   });
 

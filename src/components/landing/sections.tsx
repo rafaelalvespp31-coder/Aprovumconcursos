@@ -1,109 +1,175 @@
 import Link from "next/link";
 import type { LucideIcon } from "lucide-react";
-import { ArrowRight, BookOpenText, BrainCircuit, ChevronRight, ClipboardCheck, Crosshair, FileDown, FileText, Layers3, Lightbulb, ListChecks, Play, Scale, ShieldCheck, Target, Zap } from "lucide-react";
-import { CoverageRuler, RulerLegend, type RulerState } from "@/components/coverage-ruler";
-import type { ExtractedNode } from "@/domain/content/extract";
+import { ArrowRight, BrainCircuit, Check, ChevronRight, ClipboardCheck, FileDown, FileText, Layers3, ListChecks, Mic, PenLine, Play, Sparkles } from "lucide-react";
+import "./landing-x.css";
 
-/** Hero: título com "Precisa aprender melhor." em pincel, texto, botões e o operador caveira. */
+const CARREIRAS = ["PRF", "Polícia Federal", "Polícia Militar", "Polícia Civil", "Guarda Municipal", "Polícia Penal", "Bombeiros", "INSS", "Tribunais", "ENEM", "Vestibulares"];
+
+/** Hero: palco escuro com o Mentor, a esfera viva, promessa objetiva e chamadas. */
 export function LandingHero({ primaryHref, primaryLabel }: { primaryHref: string; primaryLabel: string }) {
   return (
-    <section id="inicio" className="lp-hero scroll-mt-24">
-      <div className="lp-hero-texto">
-        <p className="lp-kicker">Concursos públicos</p>
-        <h1 className="lp-titulo">
+    <section id="inicio" className="lx-hero scroll-mt-24">
+      <span className="lx-hero-brilho" aria-hidden />
+      <div className="lx-hero-texto">
+        <p className="lx-chip">
+          <span className="lx-ponto" aria-hidden /> Concursos · IA + Mentor por voz
+        </p>
+        <h1 className="lx-h1">
           <span>Você não precisa estudar mais.</span> <span className="lp-pincel">Precisa aprender melhor.</span>
         </h1>
-        <p className="lp-hero-desc">
-          Um tema, um artigo de lei, um capítulo ou uma matéria — sem precisar do edital. O APROVUM delimita o escopo, ensina em blocos curtos, avalia em três níveis (fácil, médio e
-          difícil) e, ao final, entrega o PDF só daquele conteúdo.
+        <p className="lx-sub">
+          Um tema, um artigo de lei, um capítulo ou uma matéria — sem precisar do edital. Aula sob medida, questões em 3 níveis, redação corrigida por IA e um Mentor que conversa com você em voz.
         </p>
-        <div className="lp-hero-botoes">
-          <Link href={primaryHref} className="lp-btn lp-btn-vermelho lp-btn-grande">
+        <div className="lx-botoes">
+          <Link href={primaryHref} className="lx-btn lx-btn-vermelho">
             {primaryLabel} <ChevronRight className="size-5" aria-hidden />
           </Link>
-          <a href="#como-funciona" className="lp-btn lp-btn-contorno lp-btn-grande">
-            <span className="lp-play" aria-hidden>
-              <Play className="size-3 fill-current" />
-            </span>
-            Como funciona
+          <a href="#recursos" className="lx-btn lx-btn-vidro">
+            <Play className="size-3.5 fill-current" aria-hidden /> Ver na prática
           </a>
         </div>
-        <p className="lp-hero-apoio">
-          <Target className="size-4 text-[#F20D18]" aria-hidden /> Sua preparação. Seu próximo cargo.
-        </p>
       </div>
-      <div className="lp-hero-arte" aria-hidden>
+      <div className="lx-hero-arte" aria-hidden>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src="/images/landing-hero.webp"
-          srcSet="/images/landing-hero-sm.webp 604w, /images/landing-hero.webp 1208w"
-          sizes="(min-width: 1024px) 620px, 100vw"
-          alt=""
-          width={1208}
-          height={980}
-          fetchPriority="high"
-        />
+        <img src="/home/mentor-caveira.webp" alt="" width={1086} height={732} fetchPriority="high" className="lx-mentor" />
+        <video className="lx-orbe" src="/home/orb.mp4?v=2" autoPlay loop muted playsInline preload="metadata" />
+        <span className="lx-flutua lx-f1"><Mic className="size-4" /> Mentor por voz</span>
+        <span className="lx-flutua lx-f2"><PenLine className="size-4" /> Redação com IA</span>
+        <span className="lx-flutua lx-f3"><FileDown className="size-4" /> PDF do conteúdo</span>
       </div>
     </section>
   );
 }
 
-/** Indicadores: só números reais (catálogo) e características verdadeiras do método. */
-export function LandingStats({ stats }: { stats: { lessons: number; questions: number } | null }) {
-  const fmt = (n: number) => n.toLocaleString("pt-BR");
-  const items: Array<{ icon: LucideIcon; big: string; small: string }> = [
-    { icon: Crosshair, big: stats ? fmt(stats.lessons) : "Catálogo", small: stats ? "aulas prontas no catálogo" : "de aulas prontas e revisadas" },
-    { icon: ListChecks, big: stats ? fmt(stats.questions) : "Questões", small: stats ? "questões revisadas no banco" : "revisadas, com gabarito comentado" },
-    { icon: Zap, big: "IA", small: "com fontes verificadas" },
-    { icon: ShieldCheck, big: "3 níveis", small: "fácil, médio e difícil (90% em cada)" },
-  ];
+/** Faixa que corre sem parar: para quem é. */
+export function LandingTicker() {
+  const itens = [...CARREIRAS, ...CARREIRAS];
   return (
-    <section className="lp-stats" aria-label="O APROVUM em números">
-      {items.map(({ icon: Icon, big, small }) => (
-        <div key={small} className="lp-stat">
-          <Icon className="lp-stat-icone" aria-hidden />
-          <div>
-            <p className="lp-stat-big">{big}</p>
-            <p className="lp-stat-small">{small}</p>
+    <div className="lx-ticker" aria-label="Para concursos policiais, administrativos, ENEM e vestibulares">
+      <div className="lx-ticker-trilho" aria-hidden>
+        {itens.map((c, i) => (
+          <span key={i}>
+            {c}
+            <i />
+          </span>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/** Funcionalidades reais, em grade, cada uma com uma miniatura. */
+export function LandingFeatures({ stats }: { stats: { lessons: number; questions: number } | null }) {
+  const fmt = (n: number) => n.toLocaleString("pt-BR");
+  return (
+    <section id="recursos" className="lx-recursos scroll-mt-24">
+      <header className="lx-cab">
+        <p className="lx-etiqueta">Tudo em um só app</p>
+        <h2 className="lx-h2">Estude, treine e seja corrigido. No celular.</h2>
+      </header>
+      <div className="lx-grade">
+        <article className="lx-card lx-card-escuro lx-g-mentor">
+          <span className="lx-icone"><Mic aria-hidden /></span>
+          <h3>Mentor por voz</h3>
+          <p>Fale e ele responde em voz alta. Tira dúvida, cobra meta e conhece o seu progresso.</p>
+          <div className="lx-onda" aria-hidden>{Array.from({ length: 22 }).map((_, i) => <i key={i} style={{ ["--i" as string]: i }} />)}</div>
+        </article>
+
+        <article className="lx-card lx-g-redacao">
+          <span className="lx-icone"><PenLine aria-hidden /></span>
+          <h3>Redação corrigida por IA</h3>
+          <p>Escreva no app ou anexe o PDF. Veja a nota estimada, os pontos fortes e onde está perdendo pontos.</p>
+          <div className="lx-nota" aria-label="Exemplo de correção">
+            <div className="lx-nota-topo"><b>7,5</b><span>nota estimada<small>exemplo</small></span></div>
+            {[["Critério 1", 82], ["Critério 2", 64], ["Critério 3", 74]].map(([n, v]) => (
+              <div key={n} className="lx-barra"><span>{n}</span><i><b style={{ width: `${v}%` }} /></i></div>
+            ))}
           </div>
+          <span className="lx-selo">no plano gratuito, R$ 5,00 por redação</span>
+        </article>
+
+        <article className="lx-card lx-g-aula">
+          <span className="lx-icone"><Layers3 aria-hidden /></span>
+          <h3>Aula sob medida</h3>
+          <p>Cole o tema ou o artigo. A IA monta a aula só dentro do escopo, sem edital.</p>
+          <div className="lx-aula" aria-hidden><span>Art. 5º</span><span>Direitos fundamentais</span><span>Aula pronta</span></div>
+        </article>
+
+        <article className="lx-card lx-g-niveis">
+          <span className="lx-icone"><ListChecks aria-hidden /></span>
+          <h3>Questões em 3 níveis</h3>
+          <p>Fácil, médio e difícil, com gabarito comentado. Passou de 90% em cada, libera o PDF.</p>
+          <div className="lx-niveis" aria-hidden><b>Fácil</b><b>Médio</b><b>Difícil</b></div>
+        </article>
+
+        <article className="lx-card lx-g-pdf">
+          <span className="lx-icone"><FileDown aria-hidden /></span>
+          <h3>PDF do conteúdo</h3>
+          <p>Aprovado, você leva o resumo só daquele assunto.</p>
+        </article>
+
+        <article className="lx-card lx-g-catalogo">
+          <span className="lx-icone"><Sparkles aria-hidden /></span>
+          <h3>Catálogo pronto</h3>
+          <p className="lx-num">{stats ? `${fmt(stats.lessons)} aulas · ${fmt(stats.questions)} questões` : "Aulas e questões revisadas"}</p>
+          <p>Para começar agora, sem montar nada.</p>
+        </article>
+      </div>
+    </section>
+  );
+}
+
+/** Mentor de voz: esfera viva e uma conversa de exemplo (identificada como exemplo). */
+export function LandingMentor({ href, label }: { href: string; label: string }) {
+  return (
+    <section className="lx-mentor-sec" aria-labelledby="lx-mentor-h">
+      <div className="lx-mentor-orbe" aria-hidden>
+        <span className="lx-anel lx-anel1" />
+        <span className="lx-anel lx-anel2" />
+        <video src="/home/orb.mp4?v=2" autoPlay loop muted playsInline preload="metadata" />
+      </div>
+      <div className="lx-mentor-texto">
+        <p className="lx-etiqueta lx-etiqueta-clara">Mentor de voz</p>
+        <h2 id="lx-mentor-h" className="lx-h2 lx-h2-claro">Toque na esfera. <span className="lp-pincel">Ele fala com você.</span></h2>
+        <ul className="lx-lista">
+          <li><Check aria-hidden /> Responde dúvidas em voz, na hora</li>
+          <li><Check aria-hidden /> Conhece o seu plano e o seu progresso</li>
+          <li><Check aria-hidden /> Direto, firme e sem enrolação</li>
+        </ul>
+        <div className="lx-conversa" role="img" aria-label="Exemplo de conversa com o Mentor">
+          <p className="lx-bolha lx-aluno">Mentor, o que eu estudo hoje?</p>
+          <p className="lx-bolha lx-ment">Revise o Art. 5º e faça as questões do nível médio. Falta pouco para liberar o seu PDF.</p>
+          <small>Exemplo de conversa</small>
         </div>
-      ))}
+        <Link href={href} className="lx-btn lx-btn-vermelho">{label} <ArrowRight className="size-5" aria-hidden /></Link>
+      </div>
     </section>
   );
 }
 
 const STEPS: Array<{ icon: LucideIcon; title: string; text: string }> = [
-  { icon: FileText, title: "Cole o conteúdo", text: "Cole o tema, matéria ou artigo de lei que você quer estudar — ou escolha uma aula pronta." },
-  { icon: BrainCircuit, title: "IA organiza", text: "A IA transforma o conteúdo em uma aula visual e objetiva, só dentro do escopo pedido." },
-  { icon: ClipboardCheck, title: "Estude e evolua", text: "Responda às questões em 3 níveis de dificuldade e acompanhe seu progresso." },
-  { icon: FileDown, title: "Baixe o PDF", text: "Aprovado nos três níveis (90% em cada), receba o PDF completo do conteúdo." },
+  { icon: FileText, title: "Cole o conteúdo", text: "Cole o tema, matéria ou artigo de lei — ou escolha uma aula pronta." },
+  { icon: BrainCircuit, title: "IA organiza", text: "A IA monta uma aula visual e objetiva, só dentro do escopo pedido." },
+  { icon: ClipboardCheck, title: "Estude e evolua", text: "Responda às questões em 3 níveis e acompanhe seu progresso." },
+  { icon: FileDown, title: "Baixe o PDF", text: "Aprovado nos três níveis (90% em cada), receba o PDF do conteúdo." },
 ];
 
-/** Como funciona: chamada à esquerda e os quatro passos do método. */
+/** Como funciona: quatro passos. */
 export function LandingHowItWorks() {
   return (
-    <section id="como-funciona" className="lp-como scroll-mt-24">
-      <div className="lp-como-texto">
-        <p className="lp-etiqueta">Como funciona?</p>
-        <h2 className="lp-h2">Simples, direto e feito para o seu resultado.</h2>
-        <p className="lp-como-desc">Você não precisa de horas de estudo. Precisa de método. O APROVUM te guia do início ao fim.</p>
-        <a href="#exemplo" className="lp-btn lp-btn-vermelho lp-btn-grande">
-          Conheça o método <ChevronRight className="size-5" aria-hidden />
-        </a>
-      </div>
-      <ol className="lp-passos">
+    <section id="como-funciona" className="lx-como scroll-mt-24">
+      <header className="lx-cab">
+        <p className="lx-etiqueta">Como funciona?</p>
+        <h2 className="lx-h2">Simples, direto e feito para o seu resultado.</h2>
+        <p className="lx-sub-escuro">Você não precisa de horas de estudo. Precisa de método.</p>
+      </header>
+      <ol className="lx-passos">
         {STEPS.map(({ icon: Icon, title, text }, i) => (
-          <li key={title} className="lp-passo">
-            <span className="lp-passo-num" aria-hidden>
-              {i + 1}
-            </span>
-            <Icon className="lp-passo-icone" aria-hidden />
-            <h3 className="lp-passo-titulo">
-              <span className="sr-only">Passo {i + 1}: </span>
-              {title}
-            </h3>
-            <p className="lp-passo-texto">{text}</p>
-            {i < STEPS.length - 1 && <ChevronRight className="lp-passo-seta" aria-hidden />}
+          <li key={title}>
+            <span className="lx-passo-num" aria-hidden>{i + 1}</span>
+            <Icon className="lx-passo-icone" aria-hidden />
+            <h3><span className="sr-only">Passo {i + 1}: </span>{title}</h3>
+            <p>{text}</p>
           </li>
         ))}
       </ol>
@@ -111,106 +177,15 @@ export function LandingHowItWorks() {
   );
 }
 
-const BENEFITS: Array<{ icon: LucideIcon; text: string }> = [
-  { icon: BookOpenText, text: "Aula completa e organizada, do básico ao avançado" },
-  { icon: Layers3, text: "Esquemas e quadros comparativos" },
-  { icon: Lightbulb, text: "Exemplos práticos e casos de aplicação" },
-  { icon: Scale, text: "Doutrina e jurisprudência, sinalizadas para conferência na fonte" },
-  { icon: ListChecks, text: "Questões inéditas no estilo Cebraspe, FGV, VUNESP e mais" },
-];
-
-/**
- * Prévia de conteúdo: o Art. 5º decomposto AGORA pelo motor real do APROVUM (itens e
- * régua de cobertura), ao lado do que cada aula entrega.
- */
-export function LandingContentPreview({ demo, nodes, segments }: { demo: string; nodes: ExtractedNode[]; segments: Array<{ key: string; state: RulerState; title: string }> }) {
-  return (
-    <section id="recursos" className="lp-previa scroll-mt-24">
-      <div id="exemplo" className="lp-previa-conteudo scroll-mt-24">
-        <div className="lp-previa-topo">
-          <span className="lp-previa-icone" aria-hidden>
-            <BookOpenText className="size-6" />
-          </span>
-          <div className="min-w-0">
-            <h2 className="lp-previa-titulo">Exemplo de conteúdo</h2>
-            <p className="lp-previa-trilha">
-              Direito Constitucional <span aria-hidden>•</span> Art. 5º <span aria-hidden>•</span> Direitos e Garantias Fundamentais
-            </p>
-          </div>
-        </div>
-        <figure className="mt-4">
-          <figcaption className="text-[13px] text-[#555]">Trecho do artigo (caput e incisos I a III), decomposto agora pelo motor do APROVUM:</figcaption>
-          <blockquote className="lp-citacao">
-            {demo.split("\n").map((line, i) => (
-              <p key={i}>
-                {i === 0 ? (
-                  <>
-                    <strong>Art. 5º</strong>
-                    {line.replace(/^Art\. 5º/, "")}
-                  </>
-                ) : (
-                  line
-                )}
-              </p>
-            ))}
-          </blockquote>
-          <div className="mt-4">
-            <div className="flex items-baseline justify-between gap-3">
-              <p className="font-semibold">{segments.length} itens a cobrir</p>
-              <p className="text-[12px] text-[#595959]">Progresso ilustrativo</p>
-            </div>
-            <div className="mt-2">
-              <CoverageRuler segments={segments} label="Cobertura do exemplo" size="lg" />
-            </div>
-            <div className="mt-2">
-              <RulerLegend states={["dominado", "ensinado", "nao_verificado", "planejado", "pendente"]} />
-            </div>
-          </div>
-          <ol className="lp-itens">
-            {nodes.slice(0, 14).map((n) => (
-              <li key={n.key} style={{ paddingLeft: `${Math.min(n.depth, 3) * 14}px` }}>
-                <span className="lp-itens-marca">{n.marker ?? ""}</span>
-                <span className={n.requiresDirectCoverage ? "" : "font-semibold"}>{n.title}</span>
-              </li>
-            ))}
-          </ol>
-        </figure>
-      </div>
-      <ul className="lp-beneficios" aria-label="O que cada aula entrega">
-        {BENEFITS.map(({ icon: Icon, text }) => (
-          <li key={text}>
-            <Icon className="lp-beneficio-icone" aria-hidden />
-            <span>{text}</span>
-          </li>
-        ))}
-      </ul>
-    </section>
-  );
-}
-
 /** Banner final de conversão. */
 export function LandingFinalCta({ href, label }: { href: string; label: string }) {
   return (
-    <section className="lp-final" aria-labelledby="lp-final-titulo">
-      <span className="lp-final-arte" aria-hidden />
-      <span className="lp-final-sombra" aria-hidden />
-      <Crosshair className="lp-final-alvo" aria-hidden />
-      <div className="lp-final-texto">
-        <p className="lp-final-kicker">Teste sua estratégia</p>
-        <h2 id="lp-final-titulo" className="lp-final-titulo">
-          Está pronto para
-          <br />
-          fazer parte dessa missão?
-        </h2>
-        <p className="lp-final-sub">Agora é a sua vez.</p>
-      </div>
-      <Link href={href} className="lp-btn lp-btn-vermelho lp-btn-grande lp-final-btn">
-        {label} <ArrowRight className="size-5" aria-hidden />
-      </Link>
-      <div className="lp-final-logo">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/images/aprovum-logo-novo-claro.png" alt="APROVUM — Sua preparação. Seu próximo cargo." width={1000} height={550} />
-      </div>
+    <section className="lx-final" aria-labelledby="lx-final-h">
+      <span className="lx-hero-brilho" aria-hidden />
+      <video className="lx-final-orbe" src="/home/orb.mp4?v=2" autoPlay loop muted playsInline preload="none" aria-hidden />
+      <p className="lx-etiqueta lx-etiqueta-clara">Sua vez</p>
+      <h2 id="lx-final-h" className="lx-h2 lx-h2-claro">Está pronto para fazer parte <span className="lp-pincel">dessa missão?</span></h2>
+      <Link href={href} className="lx-btn lx-btn-vermelho lx-btn-xl">{label} <ArrowRight className="size-5" aria-hidden /></Link>
     </section>
   );
 }
