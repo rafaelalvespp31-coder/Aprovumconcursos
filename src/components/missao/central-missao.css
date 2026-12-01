@@ -620,3 +620,11 @@ html[data-menu-inferior="recolhido"] .hm-col { padding-bottom: calc(40px + env(s
   .hm-falar-texto::after { display: none; }
   .hm-falar-sub { font-size: clamp(7px, 6cqw, 10px); }
 }
+
+/* Logo da esfera: apaga e acende como um néon respirando */
+.hm-logo-esfera { animation: hm-logo-acende 3.6s cubic-bezier(0.45, 0, 0.25, 1) infinite; }
+@keyframes hm-logo-acende {
+  0%, 100% { opacity: 0.1; transform: scale(0.97); filter: drop-shadow(0 0 calc(1 * var(--u)) rgb(255 255 255 / 0.2)) drop-shadow(0 calc(4 * var(--u)) calc(10 * var(--u)) rgb(0 0 0 / 0.55)); }
+  45%, 60% { opacity: 1; transform: scale(1.02); filter: drop-shadow(0 0 calc(2 * var(--u)) rgb(255 255 255 / 0.95)) drop-shadow(0 0 calc(18 * var(--u)) rgb(255 255 255 / 0.7)) drop-shadow(0 calc(4 * var(--u)) calc(10 * var(--u)) rgb(0 0 0 / 0.55)); }
+}
+@media (prefers-reduced-motion: reduce) { .hm-logo-esfera { animation: none; opacity: 1; } }
