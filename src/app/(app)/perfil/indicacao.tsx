@@ -21,7 +21,7 @@ export function Indicacao({ data, origin }: { data: MyReferral; origin: string }
     }
   };
   const compartilhar = async () => {
-    const texto = `Estude para concursos na APROVUM! Use meu ID de indicação ${data.code} no cadastro: ${link}`;
+    const texto = `Estude para concursos na APROVUM! Cadastre-se pelo meu link: ${link}`;
     if (navigator.share) await navigator.share({ title: "APROVUM", text: texto }).catch(() => undefined);
     else await copiar(texto, "link");
   };

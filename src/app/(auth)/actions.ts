@@ -116,11 +116,8 @@ export async function signUp(_: AuthState, form: FormData): Promise<AuthState> {
       referral: form.get("referral") ?? undefined,
     });
   if (!parsed.success) return { fieldErrors: fieldErrors(parsed.error) };
-  // ID de indicação é opcional, mas se foi preenchido precisa existir (o aluno corrige antes de criar a conta).
-  if (parsed.data.referral) {
-    if (!normalizeReferralCode(parsed.data.referral) || !(await referralCodeExists(parsed.data.referral)))
-      return { fieldErrors: { referral: "Não encontramos esse ID de indicação. Confira com seu amigo ou deixe em branco." } };
-  }
+  // A indicação vem só do link (?ref=), sem campo na tela. Código inexistente é ignorado: não trava o cadastro.
+  const indicacao = parsed.data.referral && normalizeReferralCode(parsed.data.referral) && (await referralCodeExists(parsed.data.referral)) ? parsed.data.referral : null;
   if (await rateLimited("signup", 5)) return { error: "Muitas tentativas. Aguarde alguns minutos e tente de novo." };
 
   const supabase = await createUserClient();
@@ -140,7 +137,7 @@ export async function signUp(_: AuthState, form: FormData): Promise<AuthState> {
   if (data.user?.id) await initAvatarForNewUser(data.user.id, parsed.data.gender).catch((e) => console.error("avatar.init", (e as Error).message));
   // Indicação: liga ao amigo que indicou e gera o código do novo aluno (falha aqui não impede o cadastro).
   if (data.user?.id) {
-    if (parsed.data.referral) await registerReferral(data.user.id, parsed.data.referral).catch((e) => console.error("referral.register", (e as Error).message));
+    if (indicacao) await registerReferral(data.user.id, indicacao).catch((e) => console.error("referral.register", (e as Error).message));
     await ensureReferralCode(data.user.id).catch((e) => console.error("referral.code", (e as Error).message));
   }
   // Sem confirmação de e-mail habilitada, a sessão já vem criada.
