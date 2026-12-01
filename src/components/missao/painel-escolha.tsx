@@ -46,7 +46,7 @@ const ICONE_CATEGORIA: Record<CategoriaConcurso, ReactNode> = {
 const ORDEM_CATEGORIAS: CategoriaConcurso[] = ["policia", "militar", "administrativo", "juridico"];
 
 /** Escolha na Central: concursos catalogados e as matérias do catálogo, com busca e filtros em chips. */
-export function PainelEscolha({ concursos, materias, somente }: { concursos: ConcursoCard[]; materias: MateriaCatalogo[]; /** Mostra só os concursos ou só as matérias (a Central abre cada um por um card). */ somente?: "concursos" | "materias" }) {
+export function PainelEscolha({ concursos, materias, somente, interceptar }: { concursos: ConcursoCard[]; materias: MateriaCatalogo[]; /** Antes de abrir um concurso (contas gratuitas): mostra a oferta e só então continua. */ interceptar?: (continuar: () => void) => void; /** Mostra só os concursos ou só as matérias (a Central abre cada um por um card). */ somente?: "concursos" | "materias" }) {
   const [termo, setTermo] = useState("");
   const [aba, setAba] = useState<Aba>("tudo");
   const { salvos, alternar } = useSalvos();
@@ -106,7 +106,7 @@ export function PainelEscolha({ concursos, materias, somente }: { concursos: Con
         )}
       </div>
       <div data-testid="painel-rolagem">
-        {mostrarConcursos && <ConcursosPublicados concursos={concursosVisiveis} salvos={salvos} alternarSalvo={alternar} />}
+        {mostrarConcursos && <ConcursosPublicados concursos={concursosVisiveis} salvos={salvos} alternarSalvo={alternar} interceptar={interceptar} />}
         {mostrarMaterias && <MateriasCatalogo materias={materias} termo={termo} grupos={gruposVisiveis} />}
         <p className="cat-vazio" role="status" aria-live="polite">{nada || (verConcursos && !verMaterias && !concursosVisiveis.length && !termo.trim() && aba === "salvos") ? (termo.trim() ? `Nada encontrado para “${termo.trim()}”.` : "Você ainda não salvou nenhum concurso.") : ""}</p>
       </div>
