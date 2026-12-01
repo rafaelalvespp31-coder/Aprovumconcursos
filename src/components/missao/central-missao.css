@@ -421,3 +421,20 @@ html[data-menu-inferior="recolhido"] .hm-col { padding-bottom: calc(40px + env(s
   .hm-card:hover .hm-card-face::before { transform: translateX(130%); }
 }
 @media (prefers-reduced-motion: reduce) { .hm-card-face::before { transition: none; } }
+
+/* ===== Card CONCURSOS (home): o destaque da Central ===== */
+@property --hm-ang { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+.hm-card[data-card="concursos"] { animation: hm-card-entra 0.7s var(--hm-ease) both, hm-conc-glow 2.8s ease-in-out 1.2s infinite; }
+.hm-card[data-card="concursos"] .hm-card-borda { background: conic-gradient(from var(--hm-ang), #3a070b 0 45%, #ff2d37 62%, #fff 70%, #ff2d37 78%, #3a070b 92% 100%); animation: hm-conc-gira 4.5s linear infinite; }
+.hm-card[data-card="concursos"] .hm-card-face { inset: calc(3.4 * var(--u)); background: linear-gradient(158deg, #ffffff 0%, #ececf0 40%, #d3d3d9 100%); }
+.hm-card[data-card="concursos"] .hm-card-face::before { animation: hm-conc-brilho 3.6s ease-in-out 1.6s infinite; }
+.hm-card[data-card="concursos"] .hm-card-face::after { background: radial-gradient(80% 100% at 0% 100%, rgb(225 29 42 / 0.38), transparent 72%); }
+.hm-card[data-card="concursos"] .hm-card-titulo { font-size: max(13px, calc(29 * var(--u))); color: #08080a; }
+.hm-card[data-card="concursos"] .hm-card-titulo::after { width: calc(56 * var(--u)); height: calc(4 * var(--u)); background: linear-gradient(90deg, #ff2d37, #b3000d 70%, transparent); box-shadow: 0 0 calc(10 * var(--u)) rgb(255 31 45 / 0.6); }
+.hm-card[data-card="concursos"] .hm-card-seta { animation: hm-conc-seta 2s ease-in-out infinite; }
+.hm-card[data-card="concursos"] .hm-card-chip { background: linear-gradient(180deg, #ff3a43, #a70010); border-color: rgb(255 140 146 / 0.7); box-shadow: 0 0 calc(14 * var(--u)) rgb(255 31 45 / 0.7); }
+@keyframes hm-conc-gira { to { --hm-ang: 360deg; } }
+@keyframes hm-conc-glow { 0%, 100% { filter: drop-shadow(0 0 calc(7 * var(--u)) rgb(255 31 45 / 0.45)) drop-shadow(0 calc(10 * var(--u)) calc(16 * var(--u)) rgb(0 0 0 / 0.62)); } 50% { filter: drop-shadow(0 0 calc(18 * var(--u)) rgb(255 31 45 / 0.95)) drop-shadow(0 calc(10 * var(--u)) calc(16 * var(--u)) rgb(0 0 0 / 0.62)); } }
+@keyframes hm-conc-brilho { 0%, 55% { transform: translateX(-130%); } 100% { transform: translateX(130%); } }
+@keyframes hm-conc-seta { 0%, 100% { box-shadow: 0 0 0 calc(2 * var(--u)) rgb(255 255 255 / 0.6), inset 0 1px 0 rgb(255 255 255 / 0.45), 0 0 0 0 rgb(255 59 48 / 0.6); } 50% { box-shadow: 0 0 0 calc(2 * var(--u)) rgb(255 255 255 / 0.6), inset 0 1px 0 rgb(255 255 255 / 0.45), 0 0 0 calc(9 * var(--u)) rgb(255 59 48 / 0); } }
+@media (prefers-reduced-motion: reduce) { .hm-card[data-card="concursos"], .hm-card[data-card="concursos"] .hm-card-borda, .hm-card[data-card="concursos"] .hm-card-face::before, .hm-card[data-card="concursos"] .hm-card-seta { animation: none; } }
