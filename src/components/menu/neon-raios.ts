@@ -33,8 +33,8 @@ export const RAIOS: string[] = (() => {
   const out: string[] = [];
   const bases = [8, 62, 118, 176, 232, 290];
   bases.forEach((b, i) => {
-    out.push(arco(r, b, b + 46 + r() * 22, 73.5, 3.4, 11 + (i % 3)));
-    out.push(ramo(r, b + 20 + r() * 18, 77, 62 + r() * 7, 5));
+    out.push(arco(r, b, b + 46 + r() * 22, 76, 3.6, 11 + (i % 3)));
+    out.push(ramo(r, b + 20 + r() * 18, 83, 71.5 + r() * 2, 4));
   });
   return out;
 })();
