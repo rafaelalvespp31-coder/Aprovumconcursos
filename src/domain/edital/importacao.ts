@@ -170,10 +170,10 @@ export function validarImportacao(bruto: string): ResultadoImportacao {
     if (dm) {
       const nome = dm[2]!.replace(/\s+/g, " ").trim().slice(0, 160);
       // linhas do ciclo de estudo / tabela ("FIXAÇÃO: … questões", "TOTAL | 120 questões") não são disciplinas
-      if (/^(total|aprendizado|fixa[çc][ãa]o|corre[çc][ãa]o|revis[ãa]o|simulados?|bloco\b.*)$/i.test(nome)) { atual = null; continue; }
+      if (/^(total|quantidade|quantitativo|disciplinas?|peso|aprendizado|fixa[çc][ãa]o|corre[çc][ãa]o|revis[ãa]o|simulados?|bloco\b.*)$/i.test(nome)) { atual = null; continue; }
       const chave = nome.toLocaleLowerCase("pt-BR");
       let m = mats.get(chave);
-      if (m) avisos.push(`A disciplina "${nome}" veio em mais de uma parte: os tópicos foram juntados.`);
+      if (m) { /* mesma disciplina em mais de uma parte: junta em silêncio */ }
       else {
         m = { nome, questoes: /n[ãa]o informad/i.test(dm[3]!) ? null : inteiroEm(dm[3]!), prioridade: "", desc: [], focos: [], estrategia: [], incidencia: [], topicos: [], marcas: [] };
         mats.set(chave, m);
@@ -228,10 +228,6 @@ export function validarImportacao(bruto: string): ResultadoImportacao {
     disciplines.push({ name: m.nome, mode: modeOfDiscipline(m.nome), page: 0, topics: m.topicos });
     const inc = m.incidencia.join(" ").replace(/\s+/g, " ").trim();
     materias.push({ nome: m.nome, questoes: m.questoes, prioridade: m.prioridade.slice(0, 60), incidencia: inc.slice(0, 2500), foco: m.focos.join("\n").slice(0, 2500), estrategia: m.estrategia.join(" ").slice(0, 2500), incidenciaTopicos: m.marcas.slice(0, 200) });
-    if (!inc || ehNaoEncontrado(inc)) avisos.push(`"${m.nome}": sem incidência informada.`);
-    if (!m.focos.length) avisos.push(`"${m.nome}": sem “Principais focos de preparação”.`);
-    if (!m.prioridade) avisos.push(`"${m.nome}": sem PRIORIDADE.`);
-    if (m.questoes == null) avisos.push(`"${m.nome}": número de questões não informado.`);
   }
   const info: InfoImportada = {
     nome: campo(cab.CONCURSO, 160),

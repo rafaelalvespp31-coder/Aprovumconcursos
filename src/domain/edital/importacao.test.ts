@@ -122,7 +122,7 @@ describe("raio-x em texto no padrão PCMG", () => {
     expect(m[0]).toMatchObject({ questoes: 10, prioridade: "MUITO ALTA", foco: "Interpretação de textos\nConcordância", estrategia: "Resolver questões todo dia." });
     expect(m[0]!.incidencia).toContain("Concordância vem em seguida");
     expect(m[0]!.incidenciaTopicos).toEqual([{ titulo: "Compreensão e interpretação de textos", nivel: "ALTA" }]);
-    expect(r.avisos.some((a) => a.includes("DIREITO PENAL") && a.includes("incidência"))).toBe(true);
+    expect(r.avisos.some((a) => a.includes("incidência"))).toBe(false);
   });
   it("o mesmo texto também é lido pela análise estratégica (PCMG), com incidência e nota de corte, sem sujar a descrição", () => {
     const a = lerAnalise(texto);
@@ -138,7 +138,7 @@ describe("raio-x em texto no padrão PCMG", () => {
     expect(r.ok).toBe(true);
     if (r.ok) {
       expect(r.resumo.topicos).toBe(2);
-      expect(r.avisos.some((a) => a.includes("mais de uma parte"))).toBe(true);
+      expect(r.avisos.some((a) => a.includes("mais de uma parte"))).toBe(false);
     }
   });
   it("tolera variações do ChatGPT: sem o título da seção, nome com parênteses/dois-pontos e nota de corte numa linha só", () => {
