@@ -628,3 +628,6 @@ html[data-menu-inferior="recolhido"] .hm-col { padding-bottom: calc(40px + env(s
   45%, 60% { opacity: 1; transform: scale(1.02); filter: drop-shadow(0 0 calc(2 * var(--u)) rgb(255 255 255 / 0.95)) drop-shadow(0 0 calc(18 * var(--u)) rgb(255 255 255 / 0.7)) drop-shadow(0 calc(4 * var(--u)) calc(10 * var(--u)) rgb(0 0 0 / 0.55)); }
 }
 @media (prefers-reduced-motion: reduce) { .hm-logo-esfera { animation: none; opacity: 1; } }
+
+/* Logo da esfera: acesa fixa */
+.hm-logo-esfera { animation: none; opacity: 1; transform: none; }
