@@ -4,7 +4,7 @@ import Link from "next/link";
 import { OfertaCurso } from "./oferta-curso";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ArrowLeft, ArrowRight, BarChart3, ChevronDown, FileText, Loader2, RefreshCw, Search, ShieldCheck, TriangleAlert } from "lucide-react";
+import { ArrowLeft, ArrowRight, BarChart3, ChevronDown, FileText, Loader2, RefreshCw, Search, ShieldCheck, Sparkles, TriangleAlert } from "lucide-react";
 import type { ConteudoProgramatico as Conteudo, TopicoConteudo } from "@/server/services/edital";
 import "./conteudo-programatico.css";
 
@@ -250,8 +250,9 @@ export function ConteudoProgramatico({ conteudo: c, lendo, especialista, montar,
         <div className="cp-barra-in">
           <Link href="/painel" className="cp-sec">Escolher outro concurso</Link>
           <button type="button" className="cp-primario" onClick={() => void montarPlano()} disabled={montando || releitura || c.disciplinas.length === 0} data-testid="conteudo-montar-plano">
-            {montando ? <><Loader2 size={16} className="cp-gira" aria-hidden /> Montando…</> : "Montar meu plano de estudo"}
+            {montando ? <><Loader2 size={18} className="cp-gira" aria-hidden /> Montando…</> : <><Sparkles size={20} className="cp-p-ico" aria-hidden />Montar meu plano de estudo<ArrowRight size={20} className="cp-p-seta" aria-hidden /></>}
           </button>
+          {!montando && <span className="cp-p-tag"><i aria-hidden />Próximo passo</span>}
         </div>
       </div>
       {oferta && <OfertaCurso contestId={c.analiseConcursoId ?? null} imagem={null} aoFechar={() => setOferta(false)} />}

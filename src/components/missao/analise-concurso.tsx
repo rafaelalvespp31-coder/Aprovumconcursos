@@ -324,6 +324,8 @@ export function AnaliseConcurso({ dados, voltar, montar, travado = false }: { da
             {infos[1] && <p className="ap-info" style={caixa(404, 398, 135, 66)}><span>{infos[1]}</span></p>}
             {infos[2] && <p className="ap-info" style={caixa(633, 398, 150, 66)}><span>{infos[2]}</span></p>}
 
+            {!montando && <div className="ap-halo" aria-hidden style={caixa(108, 497, 744, 126)} />}
+            {!montando && <p className="ap-toque" aria-hidden style={caixa(108, 462, 744, 40)}><span><i />Toque aqui · Próximo passo</span></p>}
             <button type="button" className="ap-hit ap-plano" style={caixa(108, 497, 744, 126)} onClick={() => void montarPlano()} disabled={montando} aria-busy={montando} data-testid="montar-plano">
               <span className="ap-sr">Montar meu plano de estudo</span>
               <span className="ap-plano-cobre" aria-hidden>{montando && <><Loader2 className="an-gira" aria-hidden /> Montando seu plano…</>}</span>

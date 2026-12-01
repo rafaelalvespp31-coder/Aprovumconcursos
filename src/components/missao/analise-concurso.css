@@ -314,3 +314,14 @@ body:has(.an) { background: #000; }
 .ap-brasao { background-size: cover; background-position: center; -webkit-mask-image: radial-gradient(closest-side, #000 62%, transparent 100%); mask-image: radial-gradient(closest-side, #000 62%, transparent 100%); pointer-events: none; }
 .ap-brasao-g { filter: drop-shadow(0 calc(var(--u) * 18) calc(var(--u) * 30) rgb(0 0 0 / .7)); opacity: .96; }
 .ap-brasao-p { -webkit-mask-image: radial-gradient(closest-side, #000 70%, transparent 100%); mask-image: radial-gradient(closest-side, #000 70%, transparent 100%); }
+
+/* Botão "Montar meu plano de estudo" do cartaz: halo pulsante, brilho e etiqueta para o aluno tocar */
+.ap-halo { border-radius: calc(var(--u) * 52); pointer-events: none; overflow: hidden; animation: ap-pulsa 2s ease-in-out infinite; }
+.ap-halo::after { content: ""; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 38%, rgb(255 255 255 / .3) 50%, transparent 62%); transform: translateX(-120%); animation: ap-brilho 3.2s 1s ease-in-out infinite; }
+.ap-toque { display: flex; align-items: center; justify-content: center; gap: calc(var(--u) * 10); font-size: calc(var(--u) * 20); font-weight: 900; letter-spacing: .16em; text-transform: uppercase; color: #fff; pointer-events: none; }
+.ap-toque span { display: inline-flex; align-items: center; gap: calc(var(--u) * 10); padding: calc(var(--u) * 6) calc(var(--u) * 22); background: #0b0b0b; border: 1px solid #ff3b30; border-radius: 99px; box-shadow: 0 0 calc(var(--u) * 26) rgb(255 59 48 / .65); }
+.ap-toque i { width: calc(var(--u) * 12); height: calc(var(--u) * 12); border-radius: 50%; background: #ff3b30; animation: ap-ponto 1.2s ease-in-out infinite; }
+@keyframes ap-pulsa { 0%, 100% { box-shadow: 0 0 calc(var(--u) * 24) rgb(255 40 30 / .45), 0 0 0 0 rgb(255 59 48 / .6); } 50% { box-shadow: 0 0 calc(var(--u) * 50) rgb(255 40 30 / .9), 0 0 0 calc(var(--u) * 16) rgb(255 59 48 / 0); } }
+@keyframes ap-brilho { 0%, 55% { transform: translateX(-120%); } 100% { transform: translateX(120%); } }
+@keyframes ap-ponto { 50% { opacity: .35; } }
+@media (prefers-reduced-motion: reduce) { .ap-halo, .ap-halo::after, .ap-toque i { animation: none; } }

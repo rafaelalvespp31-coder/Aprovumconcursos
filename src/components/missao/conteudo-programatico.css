@@ -129,3 +129,20 @@ li[data-disp="nao"] .cp-pill { color: var(--cp-nao-t); background: rgb(239 68 68
 @keyframes cp-an-ponto { 0% { box-shadow: 0 0 0 0 rgba(255,255,255,.8); } 100% { box-shadow: 0 0 0 8px rgba(255,255,255,0); } }
 @keyframes cp-an-seta { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(5px); } }
 @media (prefers-reduced-motion: reduce) { .cp-sec.cp-analise, .cp-sec.cp-analise::before, .cp-an-tag i, .cp-an-seta { animation: none; } }
+
+/* "Montar meu plano de estudo": o passo principal da tela, bem à vista */
+.cp-barra { padding-top: 22px; }
+.cp-barra-in { position: relative; }
+.cp-primario { position: relative; isolation: isolate; overflow: hidden; min-height: 60px; gap: 10px; font-size: 16px; font-weight: 900; letter-spacing: .01em; background: linear-gradient(180deg, #ff2a22, #c40500); border: 1px solid #ff6a63; box-shadow: 0 0 0 1px rgb(255 255 255 / .22) inset, 0 10px 30px -6px rgb(227 19 27 / .9); animation: cp-pulsa 2s ease-in-out infinite; }
+.cp-primario:hover:not(:disabled) { background: linear-gradient(180deg, #ff4038, #d90600); }
+.cp-primario::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(105deg, transparent 35%, rgb(255 255 255 / .38) 50%, transparent 65%); transform: translateX(-120%); animation: cp-brilho 3.2s 1s ease-in-out infinite; }
+.cp-primario .cp-p-ico { flex: none; }
+.cp-primario .cp-p-seta { flex: none; animation: cp-seta 1.1s ease-in-out infinite; }
+.cp-primario:disabled { animation: none; }
+.cp-p-tag { position: absolute; left: 50%; top: -14px; translate: -50% 0; z-index: 1; display: inline-flex; align-items: center; gap: 6px; padding: 3px 11px; font-size: 10.5px; font-weight: 900; letter-spacing: .16em; text-transform: uppercase; white-space: nowrap; color: #fff; background: #0b0b0b; border: 1px solid #ff3b30; border-radius: 99px; box-shadow: 0 0 16px rgb(255 59 48 / .6); pointer-events: none; }
+.cp-p-tag i { width: 7px; height: 7px; border-radius: 50%; background: #ff3b30; animation: cp-ponto 1.2s ease-in-out infinite; }
+@keyframes cp-pulsa { 0%, 100% { box-shadow: 0 0 0 1px rgb(255 255 255 / .22) inset, 0 10px 30px -6px rgb(227 19 27 / .9), 0 0 0 0 rgb(255 59 48 / .55); } 50% { box-shadow: 0 0 0 1px rgb(255 255 255 / .22) inset, 0 12px 38px -4px rgb(227 19 27 / 1), 0 0 0 9px rgb(255 59 48 / 0); } }
+@keyframes cp-brilho { 0%, 55% { transform: translateX(-120%); } 100% { transform: translateX(120%); } }
+@keyframes cp-seta { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(5px); } }
+@keyframes cp-ponto { 50% { opacity: .35; } }
+@media (prefers-reduced-motion: reduce) { .cp-primario, .cp-primario::before, .cp-primario .cp-p-seta, .cp-p-tag i { animation: none; } }
