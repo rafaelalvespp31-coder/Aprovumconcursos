@@ -2,7 +2,7 @@ import { getSessionUser, isAdmin } from "@/server/auth";
 import { getPublicCatalogStats } from "@/server/public-stats";
 import { publicEnv } from "@/lib/env";
 import { LandingHeader } from "@/components/landing/header";
-import { LandingFeatures, LandingFinalCta, LandingFooter, LandingHero, LandingHowItWorks, LandingMentor, LandingTicker } from "@/components/landing/sections";
+import { LandingCarreiras, LandingFeatures, LandingFinalCta, LandingFooter, LandingHero, LandingHowItWorks, LandingMentor, LandingTicker } from "@/components/landing/sections";
 
 /**
  * Landing pública do APROVUM: cabeçalho, hero com o Mentor, faixa de carreiras, funcionalidades,
@@ -25,6 +25,7 @@ export default async function Home() {
       <main id="conteudo" className="lp-main">
         <LandingHero primaryHref={primaryHref} primaryLabel={user ? "Começar um estudo" : "Criar conta grátis"} />
         <LandingTicker />
+        <LandingCarreiras href={primaryHref} label={user ? "Começar um estudo" : "Criar conta grátis"} />
         <LandingFeatures stats={stats} />
         <LandingMentor href={primaryHref} label={user ? "Começar um estudo" : "Falar com o Mentor"} />
         <LandingHowItWorks />

@@ -1,9 +1,20 @@
 import Link from "next/link";
 import type { LucideIcon } from "lucide-react";
-import { ArrowRight, BrainCircuit, Check, ChevronRight, ClipboardCheck, FileDown, FileText, Layers3, ListChecks, Mic, PenLine, Play, Sparkles } from "lucide-react";
+import { ArrowRight, BrainCircuit, Check, ChevronRight, ClipboardCheck, Fingerprint, FileDown, FileText, Flame, KeyRound, Landmark, Layers3, ListChecks, Mic, PenLine, Play, Plus, Shield, ShieldCheck, Siren, Sparkles } from "lucide-react";
 import "./landing-x.css";
 
-const CARREIRAS = ["PRF", "Polícia Federal", "Polícia Militar", "Polícia Civil", "Guarda Municipal", "Polícia Penal", "Bombeiros", "INSS", "Tribunais", "ENEM", "Vestibulares"];
+const CARREIRAS = ["PRF", "Polícia Federal", "Polícia Militar", "Polícia Civil", "Guarda Municipal", "Polícia Penal", "Bombeiros"];
+
+const TILES: Array<{ icon: LucideIcon; sigla: string; nome: string }> = [
+  { icon: Shield, sigla: "PRF", nome: "Polícia Rodoviária Federal" },
+  { icon: ShieldCheck, sigla: "PF", nome: "Polícia Federal" },
+  { icon: Siren, sigla: "PM", nome: "Polícia Militar" },
+  { icon: Fingerprint, sigla: "PC", nome: "Polícia Civil" },
+  { icon: Landmark, sigla: "GCM", nome: "Guarda Municipal" },
+  { icon: KeyRound, sigla: "PP", nome: "Polícia Penal" },
+  { icon: Flame, sigla: "CBM", nome: "Bombeiros" },
+  { icon: Plus, sigla: "Mais", nome: "Outras carreiras policiais" },
+];
 
 /** Hero: palco escuro com o Mentor, a esfera viva, promessa objetiva e chamadas. */
 export function LandingHero({ primaryHref, primaryLabel }: { primaryHref: string; primaryLabel: string }) {
@@ -12,13 +23,13 @@ export function LandingHero({ primaryHref, primaryLabel }: { primaryHref: string
       <span className="lx-hero-brilho" aria-hidden />
       <div className="lx-hero-texto">
         <p className="lx-chip">
-          <span className="lx-ponto" aria-hidden /> Concursos · IA + Mentor por voz
+          <span className="lx-ponto" aria-hidden /> Exclusivo · Carreiras policiais
         </p>
         <h1 className="lx-h1">
           <span>Você não precisa estudar mais.</span> <span className="lp-pincel">Precisa aprender melhor.</span>
         </h1>
         <p className="lx-sub">
-          Um tema, um artigo de lei, um capítulo ou uma matéria — sem precisar do edital. Aula sob medida, questões em 3 níveis, redação corrigida por IA e um Mentor que conversa com você em voz.
+          Um tema, um artigo de lei, um capítulo ou uma matéria — sem precisar do edital. Feito só para quem vai vestir a farda: aula sob medida, questões em 3 níveis, redação corrigida por IA e um Mentor que conversa com você em voz.
         </p>
         <div className="lx-botoes">
           <Link href={primaryHref} className="lx-btn lx-btn-vermelho">
@@ -28,6 +39,9 @@ export function LandingHero({ primaryHref, primaryLabel }: { primaryHref: string
             <Play className="size-3.5 fill-current" aria-hidden /> Ver na prática
           </a>
         </div>
+        <ul className="lx-selos" aria-label="Carreiras atendidas">
+          {["PRF", "PF", "PM", "PC", "GCM", "PP", "CBM"].map((c) => <li key={c}>{c}</li>)}
+        </ul>
       </div>
       <div className="lx-hero-arte" aria-hidden>
         {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -45,7 +59,7 @@ export function LandingHero({ primaryHref, primaryLabel }: { primaryHref: string
 export function LandingTicker() {
   const itens = [...CARREIRAS, ...CARREIRAS];
   return (
-    <div className="lx-ticker" aria-label="Para concursos policiais, administrativos, ENEM e vestibulares">
+    <div className="lx-ticker" aria-label="Carreiras policiais atendidas">
       <div className="lx-ticker-trilho" aria-hidden>
         {itens.map((c, i) => (
           <span key={i}>
@@ -55,6 +69,30 @@ export function LandingTicker() {
         ))}
       </div>
     </div>
+  );
+}
+
+/** Seção de foco: só carreiras policiais. */
+export function LandingCarreiras({ href, label }: { href: string; label: string }) {
+  return (
+    <section id="carreiras" className="lx-carr scroll-mt-24" aria-labelledby="lx-carr-h">
+      <span className="lx-hero-brilho lx-carr-brilho" aria-hidden />
+      <header className="lx-cab">
+        <p className="lx-etiqueta lx-etiqueta-ouro">Foco total</p>
+        <h2 id="lx-carr-h" className="lx-h2 lx-h2-claro">Só carreiras policiais. <span className="lp-pincel">Nada de conteúdo genérico.</span></h2>
+        <p className="lx-sub-claro">Conteúdo, questões e redação pensados para quem vai vestir a farda.</p>
+      </header>
+      <ul className="lx-tiles">
+        {TILES.map(({ icon: Icon, sigla, nome }) => (
+          <li key={sigla} className="lx-tile">
+            <Icon aria-hidden />
+            <b>{sigla}</b>
+            <span>{nome}</span>
+          </li>
+        ))}
+      </ul>
+      <Link href={href} className="lx-btn lx-btn-vermelho">{label} <ArrowRight className="size-5" aria-hidden /></Link>
+    </section>
   );
 }
 
@@ -85,6 +123,11 @@ export function LandingFeatures({ stats }: { stats: { lessons: number; questions
               <div key={n} className="lx-barra"><span>{n}</span><i><b style={{ width: `${v}%` }} /></i></div>
             ))}
           </div>
+          <ul className="lx-pontos" aria-label="Exemplo de diagnóstico">
+            <li className="lx-pf"><Check aria-hidden /> Ponto forte <small>exemplo</small></li>
+            <li className="lx-pp"><PenLine aria-hidden /> Onde perde pontos <small>exemplo</small></li>
+            <li className="lx-pm"><Sparkles aria-hidden /> O que mudar, trecho por trecho</li>
+          </ul>
           <span className="lx-selo">no plano gratuito, R$ 5,00 por redação</span>
         </article>
 

@@ -6,6 +6,7 @@ import { Menu, X } from "lucide-react";
 
 const LINKS = [
   { href: "#inicio", label: "Início" },
+  { href: "#carreiras", label: "Carreiras" },
   { href: "#como-funciona", label: "Como Funciona" },
   { href: "#recursos", label: "Recursos" },
 ];
