@@ -606,3 +606,7 @@ html[data-menu-inferior="recolhido"] .hm-col { padding-bottom: calc(40px + env(s
 .hm-falar-eq i { width: clamp(2px, 1.3cqw, 5px); }
 @container (max-width: 250px) { .hm-falar-eq { display: none; } .hm-falar-conteudo { grid-template-columns: auto minmax(0, 1fr); } }
 .hm-falar[data-estado="ao-vivo"] .hm-falar-conteudo { grid-template-columns: auto minmax(0, 1fr) auto; }
+
+/* Energia vermelha animada dentro da esfera, atrás da logo */
+.hm-energia-esfera { position: absolute; z-index: 1; left: calc(487 * var(--u) - 125 * var(--u)); top: calc(527 * var(--u) - 125 * var(--u)); width: calc(250 * var(--u)); height: calc(250 * var(--u)); pointer-events: none; mix-blend-mode: screen; opacity: 0.9; border-radius: 50%; -webkit-mask-image: radial-gradient(circle, #000 52%, transparent 71%); mask-image: radial-gradient(circle, #000 52%, transparent 71%); }
+@media (prefers-reduced-motion: reduce) { .hm-energia-esfera { display: none; } }
