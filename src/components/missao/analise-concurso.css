@@ -275,7 +275,7 @@ body:has(.an) { background: #000; }
 
 /* ===== Cartaz do topo: arte do design de referência (public/analise-concurso/poster.webp) com os dados ao vivo por cima ===== */
 .an-poster { max-width: 600px; margin: 0 auto; container-type: inline-size; }
-.an-poster-in { font-family: var(--font-sans, ui-sans-serif, system-ui, "Helvetica Neue", Arial, sans-serif); --u: calc(100cqw / 941); position: relative; width: 100%; aspect-ratio: 941 / 1672; background: #000 url(/analise-concurso/poster.webp) center / 100% 100% no-repeat; border-radius: calc(var(--u) * 18); overflow: hidden; }
+.an-poster-in { font-family: var(--font-sans, ui-sans-serif, system-ui, "Helvetica Neue", Arial, sans-serif); --u: calc(100cqw / 941); position: relative; width: 100%; aspect-ratio: 941 / 1672; background: #000 url(/analise-concurso/poster-base.webp) center / 100% 100% no-repeat; border-radius: calc(var(--u) * 18); overflow: hidden; }
 .an-poster-in > * { position: absolute; margin: 0; }
 .ap-sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 .ap-hit { display: block; padding: 0; background: none; border: 0; cursor: pointer; color: transparent; -webkit-tap-highlight-color: transparent; transition: background-color .2s, transform .18s var(--ease, ease); }
@@ -309,3 +309,8 @@ body:has(.an) { background: #000; }
 .ap-cob-n { display: flex; align-items: center; color: #fff; font-weight: 800; font-size: calc(var(--u) * 35); font-variant-numeric: tabular-nums; }
 .an-poster .an-plano-aviso { margin: 10px 4px 0; }
 @media (prefers-reduced-motion: reduce) { .ap-anel-arco, .ap-hit { transition: none; } }
+
+/* Brasão do órgão do concurso (o cartaz base não traz brasão de nenhuma instituição). */
+.ap-brasao { background-size: cover; background-position: center; -webkit-mask-image: radial-gradient(closest-side, #000 62%, transparent 100%); mask-image: radial-gradient(closest-side, #000 62%, transparent 100%); pointer-events: none; }
+.ap-brasao-g { filter: drop-shadow(0 calc(var(--u) * 18) calc(var(--u) * 30) rgb(0 0 0 / .7)); opacity: .96; }
+.ap-brasao-p { -webkit-mask-image: radial-gradient(closest-side, #000 70%, transparent 100%); mask-image: radial-gradient(closest-side, #000 70%, transparent 100%); }

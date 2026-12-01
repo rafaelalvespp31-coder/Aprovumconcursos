@@ -1,5 +1,7 @@
 "use client";
 
+import { orgImageFor } from "@/domain/edital/org-images";
+
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent } from "react";
@@ -191,6 +193,7 @@ export function AnaliseConcurso({ dados, voltar, montar }: { dados: AnaliseParaA
   const [aviso, setAviso] = useState<string | null>(null);
   const raiz = useRef<HTMLElement>(null);
   const marcaRef = useRef<HTMLDivElement>(null);
+  const brasao = orgImageFor(c.nome, c.orgao)?.logo ?? null;
   const progresso = useRef<HTMLDivElement>(null);
 
   // Textos do cabeçalho: cargos (divididos em dois) e a banca.
@@ -302,6 +305,8 @@ export function AnaliseConcurso({ dados, voltar, montar }: { dados: AnaliseParaA
         <section className="an-poster" aria-label={`Análise do concurso ${c.nome}`}>
           <div className="an-poster-in" data-busy={montando || undefined}>
             <Link href={voltar} className="ap-hit ap-voltar" style={caixa(36, 22, 160, 54)} aria-label="Voltar"><span className="ap-sr">Voltar</span></Link>
+            {brasao && <div className="ap-brasao ap-brasao-g" aria-hidden style={{ ...caixa(668, 150, 270, 300), backgroundImage: `url(${brasao})` }} />}
+            {brasao && <div className="ap-brasao ap-brasao-p" aria-hidden style={{ ...caixa(50, 392, 70, 74), backgroundImage: `url(${brasao})` }} />}
             <p className="ap-sr">ANÁLISE DO CONCURSO</p>
             <h1 className="ap-nome" style={{ ...caixa(48, 176, 580, 150), fontSize: `calc(var(--u) * ${tamNome(c.nome)})` }}><span>{c.nome}</span></h1>
             {c.orgao && <p className="ap-orgao" style={caixa(57, 322, 560, 28)}>{c.orgao}</p>}
