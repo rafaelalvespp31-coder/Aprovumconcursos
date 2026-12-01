@@ -77,7 +77,7 @@ export function initFx(root, { TK, L, getVelocity }) {
   /* ---- paralaxe de profundidade nas mídias de fundo ---- */
   const bgs = [...root.querySelectorAll(".scene .bg")];
   if (!reduce) {
-    bgs.forEach((b) => { b.style.scale = "1.045"; b.style.willChange = "translate,scale"; });
+    bgs.forEach((b) => { b.classList.add("fx-breathe"); b.style.willChange = "translate,scale"; });
     const st = { x: 0, y: 0 };
     TK(() => {
       st.x += (P.nx - st.x) * .06; st.y += (P.ny - st.y) * .06;
@@ -135,5 +135,5 @@ export function initFx(root, { TK, L, getVelocity }) {
     function st_parx(z) { return P.nx * z * .12; }
   }
 
-  return () => { made.forEach((e) => e.remove()); root.classList.remove("fx-cur"); bgs.forEach((b) => { b.style.translate = ""; b.style.scale = ""; }); };
+  return () => { made.forEach((e) => e.remove()); root.classList.remove("fx-cur"); bgs.forEach((b) => { b.style.translate = ""; b.classList.remove("fx-breathe"); }); };
 }

@@ -29,7 +29,7 @@ gsap.config({force3D:true});
 lenis=null;
 try{
   if(true){
-    lenis=new Lenis({lerp:.09,smoothWheel:true,wheelMultiplier:.9});
+    lenis=new Lenis({lerp:.075,smoothWheel:true,wheelMultiplier:.85});
     lenis.on("scroll",ScrollTrigger.update);
     TK(t=>lenis.raf(t*1000));
   }
@@ -49,7 +49,7 @@ function makeScrub(v,fps){
   });
   return st;
 }
-const tl=(id,len)=>gsap.timeline({defaults:{ease:"none"},scrollTrigger:{trigger:id,start:"top top",end:"+="+len,scrub:.6,pin:true,anticipatePin:1}});
+const tl=(id,len)=>gsap.timeline({defaults:{ease:"none"},scrollTrigger:{trigger:id,start:"top top",end:"+="+len,scrub:.85,pin:true,anticipatePin:1}});
 
 gsap.to("#bar",{scaleX:1,ease:"none",scrollTrigger:{trigger:document.body,start:"top top",end:"bottom bottom",scrub:.3}});
 
@@ -77,9 +77,9 @@ const t1=tl("#s1",5400)
   .fromTo("#vdim",{opacity:0},{opacity:.5,duration:.08,ease:"none"},.1);
 steps.forEach((el,i)=>{
   const [a,b]=T[i], last=i===steps.length-1;
-  t1.fromTo(el,{autoAlpha:0,scale:.92,...FROM[i]},{autoAlpha:1,scale:1,x:0,y:0,rotateX:0,rotateY:0,rotateZ:0,duration:.07,ease:"power2.out"},a);
+  t1.fromTo(el,{autoAlpha:0,scale:.92,filter:"blur(12px)",...FROM[i]},{autoAlpha:1,scale:1,x:0,y:0,rotateX:0,rotateY:0,rotateZ:0,filter:"blur(0px)",duration:.09,ease:"power3.out"},a);
   t1.fromTo(el.querySelectorAll(".fill"),{scaleX:0},{scaleX:1,stagger:.012,duration:.06,ease:"power2.out"},a+.04);
-  if(!last) t1.to(el,{autoAlpha:0,scale:.95,...OUT[i],duration:.05,ease:"power2.in"},b-.05);
+  if(!last) t1.to(el,{autoAlpha:0,scale:.95,filter:"blur(10px)",...OUT[i],duration:.065,ease:"power2.inOut"},b-.065);
   else t1.fromTo(el,{autoAlpha:1,scale:1,rotateZ:0,x:0},{autoAlpha:0,scale:1.8,rotateZ:7,x:60,duration:.014,ease:"power3.in",immediateRender:false},.922*K);   /* o card do Mentor é varrido pela explosão */
 });
 
@@ -482,7 +482,7 @@ t1.to("#s1e",{xPercent:-110,opacity:0,duration:.1},.03);
 const pinsB=()=>["s1","s3","game","s4","s5"].map(id=>ScrollTrigger.getAll().find(x=>x.pin&&x.trigger&&x.trigger.id===id));
 const seam=document.getElementById("seam");
 const bridge=(i,build)=>{
-  const t=gsap.timeline({defaults:{ease:"none"},scrollTrigger:{start:()=>{const a=pinsB()[i];return a?a.end:0},end:()=>{const b=pinsB()[i+1];return b?b.start:1},scrub:true,invalidateOnRefresh:true}});
+  const t=gsap.timeline({defaults:{ease:"none"},scrollTrigger:{start:()=>{const a=pinsB()[i];return a?a.end:0},end:()=>{const b=pinsB()[i+1];return b?b.start:1},scrub:.85,invalidateOnRefresh:true}});
   t.to({},{duration:1},0);                                   /* a linha do tempo dura exatamente 1 = troca de imagem completa */
   /* luz de junção: acompanha, ao pixel, a borda entre a imagem que sai e a que entra */
   t.fromTo(seam,{y:"100vh"},{y:"0vh",duration:1},0)

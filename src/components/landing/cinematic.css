@@ -930,3 +930,12 @@ html.lenis, html.lenis body{height:auto}
 .cz .step .card .opts button:active{transform:scale(.985)}
 @media(hover:none){.cz .fx-spot{display:none}}
 @media(prefers-reduced-motion:reduce){.cz .fx-spot,.cz .fx-vel{display:none}}
+
+/* ===== respiração das cenas e suavidade ===== */
+@keyframes cz-breathe{from{scale:1.045}to{scale:1.085}}
+.cz .scene .bg.fx-breathe{animation:cz-breathe 16s ease-in-out infinite alternate}
+.cz .step{backface-visibility:hidden}
+.cz .step .card h3,.cz .step .card p.d,.cz .step .card .more{transition:opacity .35s ease,transform .5s cubic-bezier(.2,.8,.2,1)}
+/* chegada dos botões e dos itens: nada pula, tudo desliza */
+.cz .s1cta .cta,.cz .nav-r a{transition:transform .5s cubic-bezier(.2,.8,.2,1),box-shadow .35s,background .3s,border-color .3s,color .3s}
+.cz .s1cta .cta:hover,.cz .nav-r a:hover{transform:translateY(-2px)}
