@@ -206,12 +206,22 @@ export function secaoDaLinha(t: string): Secao | null {
 }
 
 // ───────────────────────── leitura ─────────────────────────
+function juntaCab(ls: string[]): string[] {
+  const out: string[] = [];
+  for (let i = 0; i < ls.length; i++) {
+    const a = (ls[i] ?? "").trim(), b = (ls[i + 1] ?? "").trim();
+    if (/^\d+\s*[.)]\s+.+?\s*[—–-]+\s*$/.test(a) && /^\d+\s*quest/i.test(b)) { out.push(`${a} ${b}`); i++; }
+    else out.push(ls[i] ?? "");
+  }
+  return out;
+}
+
 export function lerAnalise(bruto: string): ResultadoAnalise {
   const entrada = bruto.replace(/\u0000/g, "").replace(/\r\n?/g, "\n");
   if (entrada.trim().length < 200) return { ok: false, erros: ["Cole aqui a análise gerada pelo ChatGPT (o texto completo, do título até a observação final)."] };
   if (entrada.length > MAX_TEXTO) return { ok: false, erros: ["Texto grande demais para uma análise."] };
 
-  const linhas = entrada.split("\n").map((l) => limpa(l.replace(/\t+/g, COL))).filter((l) => !/^[\u2E3B—–_=\-\s]{1,}$/.test(l) || l.length < 1);
+  const linhas = juntaCab(entrada.split("\n").map((l) => limpa(l.replace(/\t+/g, COL)))).filter((l) => !/^[\u2E3B—–_=\-\s]{1,}$/.test(l) || l.length < 1);
   const partes = new Map<Secao, string[]>();
   let atual: Secao | null = null;
   let titulo = "";

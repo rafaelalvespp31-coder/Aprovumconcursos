@@ -47,6 +47,16 @@ const semAcento = (s: string): string => s.normalize("NFD").replace(/[\u0300-\u0
 const nuloSeVazio = (s: string): string | null => (s ? s : null);
 const ehNaoEncontrado = (s: string): boolean => /^n[ãa]o encontrad/i.test(s.trim());
 const RX_ROTULO_CAB = /^(CONCURSO|BANCA|ANO|EDITAL)\s*[:：]\s*(.*)$/i;
+/** "2. NOME —" numa linha e "6 QUESTÕES (…)" na seguinte (o chat quebra a linha): junta as duas. */
+export function juntaCabecalhos(ls: string[]): string[] {
+  const out: string[] = [];
+  for (let i = 0; i < ls.length; i++) {
+    const a = ls[i] ?? "", b = (ls[i + 1] ?? "").trim();
+    if (/^\d+\s*[.)]\s+.+?\s*(?:[—–-]+|[:：|(])\s*$/.test(a.trim()) && /^\d+\s*quest/i.test(b)) { out.push(`${a.trim()} ${b}`); i++; }
+    else out.push(a);
+  }
+  return out;
+}
 // "1. NOME — 10 QUESTÕES" e variações que o ChatGPT costuma fazer: hífen/travessão, dois-pontos, parênteses ou barra; o número pode faltar se a linha estiver em MAIÚSCULAS.
 const RX_DISC = /^(\d+)\s*[.)]\s+(.+?)\s*(?:[—–-]+|[:：|(])\s*(.*quest.*?)\)?\s*$/i;
 const RX_DISC_SEM_NUM = /^([A-ZÀ-Ú][A-ZÀ-Ú0-9 ,/&'’.-]{2,}?)\s*(?:[—–-]+|[:：|(])\s*(\d+\s*[Qq][Uu][Ee][Ss][Tt][A-ZÀ-Úa-zà-ú]*.*?)\)?\s*$/;
@@ -68,7 +78,7 @@ export function validarImportacao(bruto: string): ResultadoImportacao {
   if (/^\s*[{[]/.test(entrada) && /"materias"|"topicos"/.test(entrada)) {
     return { ok: false, erros: ["Isto é um JSON do comando antigo. Use o comando atual (Copiar o comando): a resposta agora vem em texto, no modelo “ANÁLISE COMPLETA DO EDITAL”."] };
   }
-  const linhas = entrada.split(/\r?\n/).map(sansMd);
+  const linhas = juntaCabecalhos(entrada.split(/\r?\n/).map(sansMd));
 
   const cab: Record<string, string> = {};
   let titulo = "";

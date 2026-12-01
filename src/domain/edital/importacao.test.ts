@@ -176,6 +176,33 @@ NOTA DE CORTE: 73 pontos líquidos (referência histórica de ampla concorrênci
     if (!r.ok) expect(r.erros[0]).toMatch(/li \d+ linhas; seções reconhecidas: corte/);
   });
 
+  it("junta o cabeçalho da disciplina quebrado em duas linhas (PRF): nome — / N QUESTÕES", () => {
+    const t = `ANÁLISE COMPLETA DO EDITAL — PRF | POLICIAL RODOVIÁRIO FEDERAL
+CONCURSO: PRF
+2. ANÁLISE POR DISCIPLINA
+
+CONHECIMENTOS BÁSICOS
+
+1. LÍNGUA PORTUGUESA — 18 QUESTÕES (15%)
+CONTEÚDO PROGRAMÁTICO COMPLETO:
+1. Compreensão e interpretação de textos.
+2. Domínio da ortografia oficial.
+
+2. RACIOCÍNIO LÓGICO-MATEMÁTICO —
+6 QUESTÕES (DISTRIBUIÇÃO OBSERVADA 2021)
+CONTEÚDO PROGRAMÁTICO COMPLETO:
+1. Noção de função.
+2. Porcentagem.
+
+3. INFORMÁTICA —
+7 QUESTÕES (DISTRIBUIÇÃO OBSERVADA 2021)
+CONTEÚDO PROGRAMÁTICO COMPLETO:
+1. Conceito de internet e intranet.`;
+    const r = validarImportacao(t);
+    expect(r.ok).toBe(true);
+    if (r.ok) expect(r.parsed.disciplines.map((d) => d.name)).toEqual(["LÍNGUA PORTUGUESA", "RACIOCÍNIO LÓGICO", "INFORMÁTICA"]);
+  });
+
   it("erra com mensagem clara: sem disciplina, disciplina sem conteúdo programático e JSON antigo", () => {
     expect(validarImportacao("x".repeat(100))).toMatchObject({ ok: false });
     const sem = validarImportacao(`ANÁLISE COMPLETA DO EDITAL — X | Y\n\n2. ANÁLISE POR DISCIPLINA\n\n1. DIREITO PENAL — 5 QUESTÕES\nPRIORIDADE: ALTA\nTexto da disciplina para passar do mínimo de caracteres.`);
