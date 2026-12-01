@@ -610,3 +610,13 @@ html[data-menu-inferior="recolhido"] .hm-col { padding-bottom: calc(40px + env(s
 /* Energia vermelha animada dentro da esfera, atrás da logo */
 .hm-energia-esfera { position: absolute; z-index: 1; left: calc(487 * var(--u) - 125 * var(--u)); top: calc(527 * var(--u) - 125 * var(--u)); width: calc(250 * var(--u)); height: calc(250 * var(--u)); pointer-events: none; mix-blend-mode: screen; opacity: 0.9; border-radius: 50%; -webkit-mask-image: radial-gradient(circle, #000 52%, transparent 71%); mask-image: radial-gradient(circle, #000 52%, transparent 71%); }
 @media (prefers-reduced-motion: reduce) { .hm-energia-esfera { display: none; } }
+
+/* Slot real do botão é estreito (~38% da largura): versão compacta, sem selo, texto em 2 linhas */
+.hm-falar { min-height: calc(58 * var(--u)); }
+@container (max-width: 200px) {
+  .hm-falar-conteudo { column-gap: 3.2cqw; padding: 2.4cqw 4cqw 2.4cqw 2.6cqw; }
+  .hm-falar-mic { width: 21cqw; min-width: 0; max-width: none; }
+  .hm-falar-texto { font-size: clamp(8px, 8.2cqw, 12px); line-height: 1.12; letter-spacing: -0.005em; }
+  .hm-falar-texto::after { display: none; }
+  .hm-falar-sub { font-size: clamp(7px, 6cqw, 10px); }
+}
