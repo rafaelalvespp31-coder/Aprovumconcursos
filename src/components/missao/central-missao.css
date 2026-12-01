@@ -397,4 +397,5 @@ html[data-menu-inferior="recolhido"] .hm-col { padding-bottom: calc(40px + env(s
   /* desktop: em % do palco; a parte de baixo do anel some atrás dos dedos */
   .dk-orbe { left: 41.1%; top: 16.4%; width: 18.8%; aspect-ratio: 1; height: auto; display: block; pointer-events: none; mix-blend-mode: screen; -webkit-mask-image: linear-gradient(to bottom, #000 56%, transparent 66%); mask-image: linear-gradient(to bottom, #000 56%, transparent 66%); }
 }
-@media (max-width: 999.98px) { .dk-orbe { display: none; } }
+@media (max-width: 999.98px) { .dk-orbe, .dk-dedos { display: none; } }
+@media (min-width: 1000px) { .dk-dedos { left: 0; top: 35.07%; width: 100%; height: auto; display: block; pointer-events: none; user-select: none; } .dk-orbe { -webkit-mask-image: none; mask-image: none; } }

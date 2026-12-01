@@ -226,6 +226,8 @@ export function CentralMissao({ primeiroNome, email, materias, concursos, intro:
           {/* eslint-disable-next-line @next/next/no-img-element -- arte de referência do desktop */}
           <img className="dk-fundo" src="/home/desk-fundo.webp?v=1" alt="" width={1672} height={941} fetchPriority="high" decoding="async" aria-hidden />
           <EsferaViva fase={fase} className="dk-orbe" />
+          {/* eslint-disable-next-line @next/next/no-img-element -- dedos recortados da arte, por cima do orbe */}
+          <img className="dk-dedos" src="/home/desk-dedos.webp?v=1" alt="" width={1672} height={150} decoding="async" aria-hidden />
           <div className="dk-conta">
             <button type="button" className="dk-sino" data-ligado={push.estado === "ligado" ? "" : undefined} aria-label={push.estado === "ligado" ? "Notificações ativadas" : "Notificações"} aria-haspopup="dialog" onClick={() => setAvisos(true)}><Bell aria-hidden /></button>
             <Link href="/perfil" className="dk-perfil" aria-label={`Perfil${nome ? ` de ${nome}` : ""}`}>
