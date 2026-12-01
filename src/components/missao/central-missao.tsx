@@ -140,7 +140,7 @@ export function CentralMissao({ primeiroNome, email, materias, concursos, intro:
             <img className="hm-arte" src="/home/n-hero2.webp?v=3" alt="" width={1030} height={1527} fetchPriority="high" decoding="async" aria-hidden />
             <span className="hm-olho hm-olho-e" aria-hidden />
             <span className="hm-olho hm-olho-d" aria-hidden />
-            <EsferaViva fonte={nivel} fase={fase} />
+            <EsferaViva fase={fase} />
             <span className="hm-brasas" aria-hidden>{BRASAS.map((b, i) => <i key={i} style={{ left: `${b.x}%`, animationDelay: `${b.d}s`, animationDuration: `${b.t}s` }} />)}</span>
             </div>
 
@@ -225,6 +225,7 @@ export function CentralMissao({ primeiroNome, email, materias, concursos, intro:
         <div className="dk-palco">
           {/* eslint-disable-next-line @next/next/no-img-element -- arte de referência do desktop */}
           <img className="dk-fundo" src="/home/desk-fundo.webp?v=1" alt="" width={1672} height={941} fetchPriority="high" decoding="async" aria-hidden />
+          <EsferaViva fase={fase} className="dk-orbe" />
           <div className="dk-conta">
             <button type="button" className="dk-sino" data-ligado={push.estado === "ligado" ? "" : undefined} aria-label={push.estado === "ligado" ? "Notificações ativadas" : "Notificações"} aria-haspopup="dialog" onClick={() => setAvisos(true)}><Bell aria-hidden /></button>
             <Link href="/perfil" className="dk-perfil" aria-label={`Perfil${nome ? ` de ${nome}` : ""}`}>
