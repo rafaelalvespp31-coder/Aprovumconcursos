@@ -5,7 +5,6 @@ import { useEffect, useRef, useState, type PointerEvent as PE } from "react";
 import { usePathname } from "next/navigation";
 import { ChevronDown, ChevronUp, CircleUserRound, Crown, House, Settings } from "lucide-react";
 import "./menu-inferior.css";
-import { RAIOS } from "./neon-raios";
 
 /** Contorno do menu (viewBox 941×258): chanfros nas pontas e ponte central elevada sobre o núcleo. */
 const FORMA = "M0 78 L34 44 L322 44 L366 6 L394 0 L547 0 L575 6 L619 44 L907 44 L941 78 L941 258 L0 258 Z";
@@ -96,14 +95,8 @@ export function MenuInferior({ basePath = "", plano = "gratuito" }: { basePath?:
           <i className="hm-neon-luz" />
           <i className="hm-neon-giro" />
           <svg viewBox="0 0 200 200" focusable="false">
-            <circle className="anel-halo" cx="100" cy="100" r="77" />
-            <circle className="anel-neon" cx="100" cy="100" r="77" />
-            <circle className="anel-fio" cx="100" cy="100" r="77" />
-            {RAIOS.map((d, i) => (
-              <g key={i} className="raio" style={{ animationDelay: `${(i * 0.37) % 2.2}s`, animationDuration: `${1.5 + (i % 4) * 0.35}s` }}>
-                <path d={d} className="r-glow" /><path d={d} className="r-core" />
-              </g>
-            ))}
+            <circle className="bd-luz" cx="100" cy="100" r="71" /><circle className="bd-neon" cx="100" cy="100" r="71" /><circle className="bd-fio" cx="100" cy="100" r="71" />
+            <circle className="bd-luz" cx="100" cy="100" r="82.5" /><circle className="bd-neon" cx="100" cy="100" r="82.5" /><circle className="bd-fio" cx="100" cy="100" r="82.5" />
           </svg>
         </span>
       </div>
