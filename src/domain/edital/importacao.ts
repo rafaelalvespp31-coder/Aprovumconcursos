@@ -47,7 +47,10 @@ const semAcento = (s: string): string => s.normalize("NFD").replace(/[\u0300-\u0
 const nuloSeVazio = (s: string): string | null => (s ? s : null);
 const ehNaoEncontrado = (s: string): boolean => /^n[ãa]o encontrad/i.test(s.trim());
 const RX_ROTULO_CAB = /^(CONCURSO|BANCA|ANO|EDITAL)\s*[:：]\s*(.*)$/i;
-const RX_DISC = /^(\d+)\s*[.)]\s+(.+?)\s+[—–-]+\s+(.*quest.*)$/i;
+// "1. NOME — 10 QUESTÕES" e variações que o ChatGPT costuma fazer: hífen/travessão, dois-pontos, parênteses ou barra; o número pode faltar se a linha estiver em MAIÚSCULAS.
+const RX_DISC = /^(\d+)\s*[.)]\s+(.+?)\s*(?:[—–-]+|[:：|(])\s*(.*quest.*?)\)?\s*$/i;
+const RX_DISC_SEM_NUM = /^([A-ZÀ-Ú][A-ZÀ-Ú0-9 ,/&'’.-]{2,}?)\s*(?:[—–-]+|[:：|(])\s*(\d+\s*[Qq][Uu][Ee][Ss][Tt][A-ZÀ-Úa-zà-ú]*.*?)\)?\s*$/;
+const RX_CORTE_INLINE = /^nota de corte(?:\s*\([^)]*\))?\s*[:：]\s*(.*)$/i;
 const RX_TOPICO = /^(?:(\d+(?:\.\d+)*)\s*[.)\-–—]?|([a-z])\s*\)|[-•·▪●*]\s*)\s*(.+)$/i;
 const RX_NIVEL = /\s*\[(alta|m[ée]dia|media|baixa)\]\s*$/i;
 const RX_BLOCO = /^conhecimentos\s+(b[aá]sicos|espec[ií]ficos|gerais)\s*$/i;
@@ -127,6 +130,20 @@ export function validarImportacao(bruto: string): ResultadoImportacao {
       atual = null;
       continue;
     }
+    // "NOTA DE CORTE: 73 pontos…" numa linha só (comprida demais para ser título): abre a seção de corte.
+    const nc = RX_CORTE_INLINE.exec(l);
+    if (nc && !vistas.has("corte")) {
+      vistas.add("corte");
+      secao = "corte";
+      atual = null;
+      if (nc[1]) corte.push(nc[1]);
+      continue;
+    }
+    // Sem o título "ANÁLISE POR DISCIPLINA" (o chat às vezes o omite ou o renomeia): a primeira linha "NOME — N QUESTÕES" abre as disciplinas.
+    if (secao !== "disciplinas" && secao !== "corte" && !vistas.has("disciplinas") && (RX_DISC.test(l) || RX_DISC_SEM_NUM.test(l))) {
+      vistas.add("disciplinas");
+      secao = "disciplinas";
+    }
     if (!secao) {
       const tit = /^an[aá]lise completa do edital\s*[—–:-]+\s*(.+)$/i.exec(l);
       if (tit && !titulo) { titulo = tit[1]!; continue; }
@@ -138,7 +155,8 @@ export function validarImportacao(bruto: string): ResultadoImportacao {
     if (secao === "corte") { corte.push(l); continue; }
     if (secao !== "disciplinas") continue;
 
-    const dm = RX_DISC.exec(l);
+    const dm0 = RX_DISC.exec(l);
+    const dm = dm0 ?? (() => { const u = RX_DISC_SEM_NUM.exec(l); return u ? ([u[0], "", u[1]!, u[2]!] as unknown as RegExpExecArray) : null; })();
     if (dm) {
       const nome = dm[2]!.replace(/\s+/g, " ").trim().slice(0, 160);
       const chave = nome.toLocaleLowerCase("pt-BR");
@@ -176,7 +194,9 @@ export function validarImportacao(bruto: string): ResultadoImportacao {
   }
 
   if (!mats.size) {
-    return { ok: false, erros: ["Não achei nenhuma disciplina. Cada uma começa com “1. NOME — 10 QUESTÕES” dentro de “2. ANÁLISE POR DISCIPLINA”. Se a resposta foi cortada, peça “continue” e cole tudo junto."] };
+    const lidas = linhas.filter(Boolean).length;
+    const secs = [...vistas].join(", ") || "nenhuma";
+    return { ok: false, erros: [`Não achei nenhuma disciplina (li ${lidas} linhas; seções reconhecidas: ${secs}). Cada disciplina começa com “1. NOME — 10 QUESTÕES” (nome, travessão e o número de questões) dentro de “2. ANÁLISE POR DISCIPLINA”. Confira se você colou o texto inteiro, do título ao fim; se a resposta foi cortada, peça “continue” e cole tudo junto.`] };
   }
   if (mats.size > MAX_MATERIAS) return { ok: false, erros: [`Disciplinas demais (${mats.size}); o limite é ${MAX_MATERIAS}.`] };
   if (total > MAX_TOPICOS) return { ok: false, erros: [`Tópicos demais (mais de ${MAX_TOPICOS}).`] };

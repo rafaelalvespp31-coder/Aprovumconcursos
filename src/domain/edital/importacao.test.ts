@@ -141,6 +141,41 @@ describe("raio-x em texto no padrão PCMG", () => {
       expect(r.avisos.some((a) => a.includes("mais de uma parte"))).toBe(true);
     }
   });
+  it("tolera variações do ChatGPT: sem o título da seção, nome com parênteses/dois-pontos e nota de corte numa linha só", () => {
+    const t = `ANÁLISE COMPLETA DO EDITAL — SEJUSP-MG | POLICIAL PENAL
+CONCURSO: Polícia Penal de Minas Gerais
+BANCA: Consulplan
+ANO: 2026
+
+1. LÍNGUA PORTUGUESA (10 questões)
+
+PRIORIDADE: MUITO ALTA
+
+CONTEÚDO PROGRAMÁTICO COMPLETO:
+1. Compreensão de textos
+2. Concordância
+
+DIREITO PENAL: 10 QUESTÕES
+
+CONTEÚDO PROGRAMÁTICO COMPLETO:
+1. Princípios
+2. Crimes contra a pessoa
+
+NOTA DE CORTE: 73 pontos líquidos (referência histórica de ampla concorrência, 2021). Pontuação máxima: 120. Não equivale a nota de nomeação.`;
+    const r = validarImportacao(t);
+    expect(r.ok).toBe(true);
+    if (r.ok) {
+      expect(r.parsed.disciplines.map((d) => d.name)).toEqual(["LÍNGUA PORTUGUESA", "DIREITO PENAL"]);
+      expect(r.info.notaCorte).toMatch(/^73 pontos/);
+    }
+  });
+
+  it("o erro de 'nenhuma disciplina' mostra o que foi lido", () => {
+    const r = validarImportacao("NOTA DE CORTE: 73 pontos líquidos (referência histórica de ampla concorrência, 2021). Pontuação máxima: 120. Não equivale a nota de nomeação ou aprovação final.");
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.erros[0]).toMatch(/li \d+ linhas; seções reconhecidas: corte/);
+  });
+
   it("erra com mensagem clara: sem disciplina, disciplina sem conteúdo programático e JSON antigo", () => {
     expect(validarImportacao("x".repeat(100))).toMatchObject({ ok: false });
     const sem = validarImportacao(`ANÁLISE COMPLETA DO EDITAL — X | Y\n\n2. ANÁLISE POR DISCIPLINA\n\n1. DIREITO PENAL — 5 QUESTÕES\nPRIORIDADE: ALTA\nTexto da disciplina para passar do mínimo de caracteres.`);
