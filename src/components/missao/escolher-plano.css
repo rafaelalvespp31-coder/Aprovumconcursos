@@ -18,3 +18,18 @@
 .ep-erro { margin-top: 14px; font-size: 13px; color: #ff6b61; }
 @keyframes ep-gira { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .ep-gira { animation: none; } .ep-plano { transition: none; } }
+.ep-item { display: flex; align-items: stretch; gap: 8px; }
+.ep-item .ep-plano { flex: 1; min-width: 0; }
+.ep-lixo { display: grid; place-items: center; flex: none; width: 52px; border-radius: 16px; color: #ff8a8f; cursor: pointer; background: rgb(255 255 255 / 0.05); border: 1px solid rgb(255 255 255 / 0.14); transition: background 0.2s, border-color 0.2s, transform 0.15s; }
+.ep-lixo:hover:not(:disabled) { background: rgb(225 6 0 / 0.16); border-color: rgb(255 80 88 / 0.7); }
+.ep-lixo:active:not(:disabled) { transform: scale(0.95); }
+.ep-lixo:disabled { opacity: 0.5; }
+.ep-lixo:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.ep-confirma { display: grid; gap: 12px; width: 100%; padding: 14px 16px; border-radius: 16px; background: rgb(225 6 0 / 0.1); border: 1px solid rgb(255 80 88 / 0.6); }
+.ep-confirma p { display: grid; gap: 4px; margin: 0; font-size: 15px; }
+.ep-confirma small { font-size: 12.5px; color: #cfcfd4; }
+.ep-confirma-bt { display: flex; gap: 8px; }
+.ep-confirma-bt button { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 46px; border-radius: 13px; font: inherit; font-weight: 800; cursor: pointer; }
+.ep-nao { color: #fff; background: rgb(255 255 255 / 0.08); border: 1px solid rgb(255 255 255 / 0.2); }
+.ep-sim { color: #fff; background: linear-gradient(180deg, #e0121c, #9c0a13); border: 1px solid rgb(255 255 255 / 0.2); }
+.ep-confirma-bt button:disabled { opacity: 0.6; cursor: progress; }

@@ -2,7 +2,7 @@ import { createAdminClient } from "@/server/supabase";
 import { getMentorGoal } from "@/server/services/mentor-goal";
 
 /** Um plano de estudo = um concurso que o aluno montou (guardado em profiles.preferences.planos_estudo, na ordem em que foram montados). */
-export interface PlanoAluno { editalId: string; nome: string; cargo: string | null; ativo: boolean; desde: string }
+export interface PlanoAluno { editalId: string; nome: string; cargo: string | null; ativo: boolean; desde: string; /** Todas as cópias do mesmo concurso que o aluno tem (o plano é um só). */ ids: string[] }
 
 interface Guardado { editalId: string; em: string }
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -44,8 +44,38 @@ export async function listarPlanos(userId: string): Promise<PlanoAluno[]> {
   const { data } = await db.from("edital_preparations").select("id, contest_name, role_name, status").eq("user_id", userId).in("id", lista.map((p) => p.editalId));
   const preps = new Map(((data ?? []) as Array<{ id: string; contest_name: string | null; role_name: string | null; status: string }>).filter((p) => ["concluido", "conferencia"].includes(p.status)).map((p) => [p.id, p]));
   const atual = (await getMentorGoal(userId).catch(() => null))?.editalId;
-  return lista.filter((p) => preps.has(p.editalId)).map((p) => {
-    const e = preps.get(p.editalId)!;
-    return { editalId: p.editalId, nome: e.contest_name?.trim() || "Meu concurso", cargo: e.role_name, ativo: p.editalId === atual, desde: p.em };
-  });
+  const comSch = new Set(((sch.data ?? []) as Array<{ edital_id: string | null }>).map((r) => r.edital_id).filter((x): x is string => !!x));
+  const grupos = new Map<string, PlanoAluno>();
+  for (const p of lista) {
+    const e = preps.get(p.editalId);
+    if (!e) continue;
+    const nome = e.contest_name?.trim() || "Meu concurso";
+    const chave = `${nome}|${e.role_name ?? ""}`.toLowerCase().replace(/\s+/g, " ");
+    const novo: PlanoAluno = { editalId: p.editalId, nome, cargo: e.role_name, ativo: p.editalId === atual0, desde: p.em, ids: [p.editalId] };
+    const g = grupos.get(chave);
+    if (!g) { grupos.set(chave, novo); continue; }
+    // Mesmo concurso em duplicidade: fica um só (o atual; senão o que tem cronograma; senão o mais recente).
+    const nota = (x: PlanoAluno) => (x.ativo ? 2 : 0) + (comSch.has(x.editalId) ? 1 : 0);
+    const melhor = nota(novo) > nota(g) || (nota(novo) === nota(g) && novo.desde > g.desde) ? novo : g;
+    grupos.set(chave, { ...melhor, ativo: novo.ativo || g.ativo, ids: [...g.ids, p.editalId] });
+  }
+  return [...grupos.values()];
+}
+
+/** Exclui o plano: tira da lista e apaga os cronogramas (e atividades) daquele edital. O edital em si não é apagado. */
+export async function excluirPlano(userId: string, editalIds: string[]): Promise<void> {
+  const alvos = editalIds.filter((x) => UUID.test(x));
+  if (!alvos.length) return;
+  const { lista, prefs } = await lerGuardados(userId);
+  const db = createAdminClient();
+  const sch = await db.from("study_schedules").select("id").eq("user_id", userId).in("edital_id", alvos);
+  const ids = ((sch.data ?? []) as Array<{ id: string }>).map((x) => x.id);
+  if (ids.length) {
+    const a = await db.from("study_activities").delete().eq("user_id", userId).in("schedule_id", ids);
+    if (a.error) throw new Error(a.error.message);
+    const d = await db.from("study_schedules").delete().eq("user_id", userId).in("id", ids);
+    if (d.error) throw new Error(d.error.message);
+  }
+  const up = await db.from("profiles").update({ preferences: { ...prefs, planos_estudo: lista.filter((p) => !alvos.includes(p.editalId)) } }).eq("id", userId);
+  if (up.error) throw new Error(up.error.message);
 }

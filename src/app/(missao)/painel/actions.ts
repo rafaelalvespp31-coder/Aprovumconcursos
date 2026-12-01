@@ -4,7 +4,7 @@ import { setMentorGoalAction } from "@/app/(app)/mentor/actions";
 import { getSessionUser, requireUser } from "@/server/auth";
 import { gerarPlano, temDisponibilidade } from "@/server/services/inteligencia";
 import { getMentorGoal } from "@/server/services/mentor-goal";
-import { listarPlanos, registrarPlano } from "@/server/services/planos-aluno";
+import { excluirPlano, listarPlanos, registrarPlano } from "@/server/services/planos-aluno";
 import { analiseDoBanco } from "@/domain/edital/analise";
 import { createAdminClient } from "@/server/supabase";
 import { escolherConcursoPeloRaioX, escolherConcursoPublicado } from "@/server/services/edital";
@@ -102,4 +102,24 @@ export async function continuarPlanoAction(editalId: string): Promise<EscolhaRes
   if (!r.ok) return { ok: false, error: r.error };
   await trocarCronograma(user.id, plano.editalId);
   return { ok: true, destino: "/meu-plano-de-estudo/meu-dia" };
+}
+
+/** Exclui um plano de estudo do aluno. Se era o atual, passa para outro plano (ou fica sem plano). */
+export async function excluirPlanoAction(editalId: string): Promise<{ ok: true; restantes: number } | { ok: false; error: string }> {
+  const user = await requireUser("/escolher-plano");
+  try {
+    const antes = await listarPlanos(user.id);
+    const alvo = antes.find((p) => p.editalId === editalId || p.ids.includes(editalId));
+    if (!alvo) return { ok: false, error: "Esse plano não está mais disponível." };
+    await excluirPlano(user.id, alvo.ids);
+    const resto = antes.filter((p) => p !== alvo);
+    if (alvo.ativo) {
+      const prox = resto[0];
+      if (prox) { await setMentorGoalAction(prox.nome, prox.editalId); await trocarCronograma(user.id, prox.editalId); }
+      else await setMentorGoalAction("");
+    }
+    return { ok: true, restantes: resto.length };
+  } catch {
+    return { ok: false, error: "Não foi possível excluir agora. Tente de novo." };
+  }
 }
