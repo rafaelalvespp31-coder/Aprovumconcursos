@@ -11,7 +11,7 @@ import { seguir, soltar } from "./materias-catalogo";
 import "./catalogo-pagina.css";
 
 /** Concursos catalogados: com edital publicado, um toque abre o conteúdo programático (sem anexar nada); os demais mostram a análise ou "em breve". */
-export function ConcursosPublicados({ concursos, salvos, alternarSalvo, interceptar }: { concursos: ConcursoCard[]; salvos: ReadonlySet<string>; alternarSalvo: (id: string) => void; interceptar?: (continuar: () => void) => void }) {
+export function ConcursosPublicados({ concursos, salvos, alternarSalvo, interceptar }: { concursos: ConcursoCard[]; salvos: ReadonlySet<string>; alternarSalvo: (id: string) => void; interceptar?: (c: ConcursoCard, continuar: () => void) => void }) {
   const router = useRouter();
   const [abrindo, setAbrindo] = useState<string | null>(null);
   const [erro, setErro] = useState<string | null>(null);
@@ -77,7 +77,7 @@ export function ConcursosPublicados({ concursos, salvos, alternarSalvo, intercep
             <li key={c.id} style={{ "--k": i } as CSSProperties}>
               <div className="cc" data-estado={c.estado}>
                 {c.estado === "pronto" && (
-                  <button type="button" className="cc-corpo" disabled={!!abrindo} aria-busy={abrindo === c.id} aria-label={`${rotulo}. Estudar este concurso`} onPointerMove={seguir} onPointerLeave={soltar} onClick={() => (interceptar ? interceptar(() => abrir(c)) : abrir(c))}>
+                  <button type="button" className="cc-corpo" disabled={!!abrindo} aria-busy={abrindo === c.id} aria-label={`${rotulo}. Estudar este concurso`} onPointerMove={seguir} onPointerLeave={soltar} onClick={() => (interceptar ? interceptar(c, () => abrir(c)) : abrir(c))}>
                     {interior(abrindo === c.id, abrindo === c.id ? "Abrindo…" : <><Play aria-hidden />Estudar agora</>, true)}
                   </button>
                 )}

@@ -8,7 +8,7 @@ import type { Bands } from "@/components/mentor/skull-orb-fx";
 import { FalarComMentor, type FaseMentor } from "./falar-mentor";
 import { useNavegarPorVoz } from "./navegar-por-voz";
 import { PainelEscolha } from "./painel-escolha";
-import { OfertaCurso, RX_PMSP } from "./oferta-curso";
+import { OfertaCurso } from "./oferta-curso";
 import { IntroMentor } from "./intro-mentor";
 import { EsferaViva } from "./esfera-viva";
 import { FolhaAvisos } from "./folha-avisos";
@@ -88,11 +88,9 @@ export function CentralMissao({ primeiroNome, email, materias, concursos, intro:
   const [fase, setFase] = useState<FaseMentor>("repouso");
   const [folha, setFolha] = useState<Folha | null>(null);
   const [toque, setToque] = useState<string | null>(null);
-  // Contas gratuitas e em degustação veem o card do curso da PM SP só ao tocar em "Estudar agora".
-  const [oferta, setOferta] = useState<{ continuar?: () => void } | null>(null);
-  const jaTemPmsp = concursos.some((c) => cursos.includes(c.id) && RX_PMSP.test(c.nome.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "")));
-  const gratuito = plano === "gratuito" && !jaTemPmsp;
-  const imagemPmsp = concursos.find((c) => RX_PMSP.test(c.nome.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "")) && c.imagem)?.imagem ?? null;
+  // Contas gratuitas e em degustação veem o card do curso da PM SP só ao tocar em "Estudar agora", com o curso do concurso escolhido.
+  const [oferta, setOferta] = useState<{ contestId: string; imagem: string | null; continuar?: () => void } | null>(null);
+  const gratuito = plano === "gratuito";
   const nivel = useRef<(() => Bands) | null>(null);
   const gatilho = useRef<HTMLElement | null>(null);
   const fechar = useRef<HTMLButtonElement>(null);
@@ -308,12 +306,12 @@ export function CentralMissao({ primeiroNome, email, materias, concursos, intro:
                   <img className="cat-cab-trofeu" src="/home/catalogo/trofeu.webp" alt="" width={404} height={336} decoding="async" />
                 )}
               </header>
-              <PainelEscolha concursos={concursos} materias={materias} somente={folha} interceptar={gratuito ? (continuar) => setOferta({ continuar }) : undefined} />
+              <PainelEscolha concursos={concursos} materias={materias} somente={folha} interceptar={(c, continuar) => (gratuito && !cursos.includes(c.id) ? setOferta({ contestId: c.id, imagem: c.imagem, continuar }) : continuar())} />
             </div>
           </div>
         </div>
       )}
-      {oferta && <OfertaCurso imagem={imagemPmsp} aoFechar={fecharOferta} />}
+      {oferta && <OfertaCurso contestId={oferta.contestId} imagem={oferta.imagem} aoFechar={fecharOferta} />}
       {avisos && <FolhaAvisos aoFechar={() => setAvisos(false)} push={push} />}
       {abrindo && (
         <div className="hm-abrindo" role="status" aria-live="polite"><Loader2 size={18} className="hm-gira" aria-hidden />{abrindo}</div>

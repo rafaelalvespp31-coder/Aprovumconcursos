@@ -46,7 +46,7 @@ const ICONE_CATEGORIA: Record<CategoriaConcurso, ReactNode> = {
 const ORDEM_CATEGORIAS: CategoriaConcurso[] = ["policia", "militar", "administrativo", "juridico"];
 
 /** Escolha na Central: concursos catalogados e as matérias do catálogo, com busca e filtros em chips. */
-export function PainelEscolha({ concursos, materias, somente, interceptar }: { concursos: ConcursoCard[]; materias: MateriaCatalogo[]; /** Antes de abrir um concurso (contas gratuitas): mostra a oferta e só então continua. */ interceptar?: (continuar: () => void) => void; /** Mostra só os concursos ou só as matérias (a Central abre cada um por um card). */ somente?: "concursos" | "materias" }) {
+export function PainelEscolha({ concursos, materias, somente, interceptar }: { concursos: ConcursoCard[]; materias: MateriaCatalogo[]; /** Antes de abrir um concurso (contas gratuitas): mostra a oferta e só então continua. */ interceptar?: (c: ConcursoCard, continuar: () => void) => void; /** Mostra só os concursos ou só as matérias (a Central abre cada um por um card). */ somente?: "concursos" | "materias" }) {
   const [termo, setTermo] = useState("");
   const [aba, setAba] = useState<Aba>("tudo");
   const { salvos, alternar } = useSalvos();
