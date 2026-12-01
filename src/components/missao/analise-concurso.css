@@ -294,7 +294,7 @@ body:has(.an) { background: #000; }
 .ap-cta:active { transform: scale(.992); }
 .ap-nome { display: flex; font-family: "Arial Black", "Helvetica Neue", Arial, sans-serif; align-items: center; font-weight: 900; font-style: italic; line-height: .95; letter-spacing: -.03em; text-transform: uppercase; }
 .ap-nome span { display: block; max-width: 100%; background: linear-gradient(180deg, #fff 0%, #e4e4e6 30%, #8b8b90 52%, #f4f4f5 68%, #b3b3b8 100%); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 calc(var(--u) * 6) calc(var(--u) * 10) rgb(230 20 10 / .5)) drop-shadow(0 calc(var(--u) * 2) 0 rgb(0 0 0 / .6)); padding-right: .08em; }
-.ap-orgao { display: flex; align-items: center; color: #f4f4f4; font-weight: 600; font-size: calc(var(--u) * 22); letter-spacing: .3em; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ap-orgao { display: flex; align-items: center; color: #f4f4f4; font-weight: 600; text-transform: uppercase; white-space: nowrap; overflow: visible; }
 .ap-info { display: flex; align-items: center; color: #ececec; font-size: calc(var(--u) * 18); line-height: 1.25; }
 .ap-info span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .ap-cards > dd { position: absolute; }

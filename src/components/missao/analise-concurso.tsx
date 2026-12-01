@@ -134,6 +134,13 @@ function Cartoes({ topicos, termo, aula }: { topicos: TopicoVisao[]; termo: stri
 /** Posição e tamanho em pixels do cartaz de referência (941 × 1672), convertidos em porcentagem para escalar com a largura. */
 const caixa = (x: number, y: number, w: number, h: number): CSSProperties => ({ left: `${(x / 941) * 100}%`, top: `${(y / 1672) * 100}%`, width: `${(w / 941) * 100}%`, height: `${(h / 1672) * 100}%` });
 /** Tamanho da fonte (em px do cartaz) do nome do concurso: o maior que cabe na faixa do título. */
+/** O nome do órgão sempre cabe inteiro: nomes longos diminuem a letra e o espaçamento em vez de serem cortados. */
+const ajusteOrgao = (nome: string): CSSProperties => {
+  const n = Math.max(8, nome.trim().length);
+  const esp = n <= 24 ? 0.3 : 0.12;
+  const tam = Math.min(22, 600 / (n * (0.66 + esp)));
+  return { fontSize: `calc(var(--u) * ${tam.toFixed(2)})`, letterSpacing: `${esp}em` };
+};
 const tamNome = (nome: string) => Math.max(46, Math.min(150, Math.round(560 / Math.max(3, nome.trim().length) / 0.62)));
 
 /** Anel do cartaz: trilho cromado + arco vermelho com brilho; o arco cresce ao aparecer. */
@@ -194,7 +201,7 @@ export function AnaliseConcurso({ dados, voltar, montar, travado = false }: { da
   const [aviso, setAviso] = useState<string | null>(null);
   const raiz = useRef<HTMLElement>(null);
   const marcaRef = useRef<HTMLDivElement>(null);
-  const brasao = orgImageFor(c.nome, c.orgao)?.logo ?? null;
+  const brasao = orgImageFor(c.nome, c.orgao)?.logo ?? "/icons/aprovum-mark.png";
   const progresso = useRef<HTMLDivElement>(null);
 
   // Textos do cabeçalho: cargos (divididos em dois) e a banca.
@@ -312,7 +319,7 @@ export function AnaliseConcurso({ dados, voltar, montar, travado = false }: { da
             {brasao && <div className="ap-brasao ap-brasao-p" aria-hidden style={{ ...caixa(50, 392, 70, 74), backgroundImage: `url(${brasao})` }} />}
             <p className="ap-sr">ANÁLISE DO CONCURSO</p>
             <h1 className="ap-nome" style={{ ...caixa(48, 176, 580, 150), fontSize: `calc(var(--u) * ${tamNome(c.nome)})` }}><span>{c.nome}</span></h1>
-            {c.orgao && <p className="ap-orgao" style={caixa(57, 322, 560, 28)}>{c.orgao}</p>}
+            {c.orgao && <p className="ap-orgao" style={{ ...caixa(57, 322, 600, 28), ...ajusteOrgao(c.orgao) }}>{c.orgao}</p>}
             {infos[0] && <p className="ap-info" style={caixa(135, 398, 175, 66)}><span>{infos[0]}</span></p>}
             {infos[1] && <p className="ap-info" style={caixa(404, 398, 135, 66)}><span>{infos[1]}</span></p>}
             {infos[2] && <p className="ap-info" style={caixa(633, 398, 150, 66)}><span>{infos[2]}</span></p>}
