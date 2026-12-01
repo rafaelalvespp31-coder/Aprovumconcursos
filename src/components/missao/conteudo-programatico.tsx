@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ArrowLeft, BarChart3, ChevronDown, FileText, Loader2, RefreshCw, Search, ShieldCheck, TriangleAlert } from "lucide-react";
+import { ArrowLeft, ArrowRight, BarChart3, ChevronDown, FileText, Loader2, RefreshCw, Search, ShieldCheck, TriangleAlert } from "lucide-react";
 import type { ConteudoProgramatico as Conteudo, TopicoConteudo } from "@/server/services/edital";
 import "./conteudo-programatico.css";
 
@@ -133,7 +133,13 @@ export function ConteudoProgramatico({ conteudo: c, lendo, especialista, montar,
         </dl>
         {c.analiseConcursoId && (
           <Link href={`/analise-concurso/${c.analiseConcursoId}?voltar=${encodeURIComponent(`/conteudo-programatico/${c.id}`)}`} className="cp-sec cp-analise" data-testid="ver-analise">
-            <BarChart3 size={16} aria-hidden /> Ver a análise do concurso (peso das matérias e estratégia)
+            <span className="cp-an-ico" aria-hidden><BarChart3 size={22} /></span>
+            <span className="cp-an-txt">
+              <span className="cp-an-tag"><i aria-hidden /> Toque aqui · Raio-X do concurso</span>
+              <strong>Veja o peso de cada matéria e a estratégia</strong>
+              <small>Quantas questões caem de cada uma e por onde começar</small>
+            </span>
+            <ArrowRight size={22} className="cp-an-seta" aria-hidden />
           </Link>
         )}
         <ul className="cp-legenda" aria-label="Legenda">
