@@ -216,12 +216,27 @@ function juntaCab(ls: string[]): string[] {
   return out;
 }
 
+/**
+ * Texto colado sem quebras de linha (acontece ao colar do celular): devolve com as quebras no lugar,
+ * antes de títulos, rótulos (PRIORIDADE:, CONTEÚDO PROGRAMÁTICO COMPLETO:…), disciplinas e itens numerados.
+ * Só age quando o texto é longo e tem quase nenhuma quebra.
+ */
+export function reflow(entrada: string): string {
+  const n = entrada.split(/\r?\n/).filter((l) => l.trim()).length;
+  if (entrada.length < 300 || n > 4) return entrada;
+  const rotulos = "ANÁLISE COMPLETA DO EDITAL|CONCURSO:|BANCA:|ANO:|EDITAL:|CARGO:|PRIORIDADE|FOCOS|ESTRATÉGIA|INCIDÊNCIA|CONTEÚDO PROGRAMÁTICO COMPLETO|NOTA DE CORTE|ÚLTIMAS EDIÇÕES|LEITURA DA NOTA|OBSERVAÇÃO|CONHECIMENTOS BÁSICOS|CONHECIMENTOS ESPECÍFICOS|CONHECIMENTOS GERAIS|Principais focos|Bloco\\s+I|Leitura estratégica|⸻";
+  return entrada
+    .replace(new RegExp(`\\s+(?=(?:${rotulos}))`, "g"), "\n")
+    .replace(/\s+(?=(?:\d{1,3}(?:\.\d+)*[.)]|\d{1,3}(?:\.\d+)+|[a-z]\))\s+[A-ZÀ-Ú])/g, "\n")
+    .replace(/\s+(?=[•●▪*]\s)/g, "\n");
+}
+
 export function lerAnalise(bruto: string): ResultadoAnalise {
   const entrada = bruto.replace(/\u0000/g, "").replace(/\r\n?/g, "\n");
   if (entrada.trim().length < 200) return { ok: false, erros: ["Cole aqui a análise gerada pelo ChatGPT (o texto completo, do título até a observação final)."] };
   if (entrada.length > MAX_TEXTO) return { ok: false, erros: ["Texto grande demais para uma análise."] };
 
-  const linhas = juntaCab(entrada.split("\n").map((l) => limpa(l.replace(/\t+/g, COL)))).filter((l) => !/^[\u2E3B—–_=\-\s]{1,}$/.test(l) || l.length < 1);
+  const linhas = juntaCab(reflow(entrada).split("\n").map((l) => limpa(l.replace(/\t+/g, COL)))).filter((l) => !/^[\u2E3B—–_=\-\s]{1,}$/.test(l) || l.length < 1);
   const partes = new Map<Secao, string[]>();
   let atual: Secao | null = null;
   let titulo = "";

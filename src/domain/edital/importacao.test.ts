@@ -203,6 +203,17 @@ CONTEÚDO PROGRAMÁTICO COMPLETO:
     if (r.ok) expect(r.parsed.disciplines.map((d) => d.name)).toEqual(["LÍNGUA PORTUGUESA", "RACIOCÍNIO LÓGICO", "INFORMÁTICA"]);
   });
 
+  it("aceita o texto colado inteiro numa linha só (colagem do celular)", () => {
+    const linha = texto.split("\n").join(" ").replace(/\t/g, " ");
+    const r = validarImportacao(linha);
+    expect(r.ok).toBe(true);
+    const ref = validarImportacao(texto);
+    if (r.ok && ref.ok) {
+      expect(r.parsed.disciplines.map((d) => d.name)).toEqual(ref.parsed.disciplines.map((d) => d.name));
+      expect(r.parsed.disciplines.map((d) => d.topics.length)).toEqual(ref.parsed.disciplines.map((d) => d.topics.length));
+    }
+  });
+
   it("erra com mensagem clara: sem disciplina, disciplina sem conteúdo programático e JSON antigo", () => {
     expect(validarImportacao("x".repeat(100))).toMatchObject({ ok: false });
     const sem = validarImportacao(`ANÁLISE COMPLETA DO EDITAL — X | Y\n\n2. ANÁLISE POR DISCIPLINA\n\n1. DIREITO PENAL — 5 QUESTÕES\nPRIORIDADE: ALTA\nTexto da disciplina para passar do mínimo de caracteres.`);

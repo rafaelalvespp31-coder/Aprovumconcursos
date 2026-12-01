@@ -1,6 +1,6 @@
 import { modeOfDiscipline } from "./disciplines";
 import type { ParsedDiscipline, ParsedEdital, ParsedTopic } from "./parser";
-import { COMANDO_ANALISE, comandoAnaliseParaCargo, secaoDaLinha } from "./analise";
+import { COMANDO_ANALISE, comandoAnaliseParaCargo, reflow, secaoDaLinha } from "./analise";
 import { titleKey } from "./text";
 
 /**
@@ -78,7 +78,7 @@ export function validarImportacao(bruto: string): ResultadoImportacao {
   if (/^\s*[{[]/.test(entrada) && /"materias"|"topicos"/.test(entrada)) {
     return { ok: false, erros: ["Isto é um JSON do comando antigo. Use o comando atual (Copiar o comando): a resposta agora vem em texto, no modelo “ANÁLISE COMPLETA DO EDITAL”."] };
   }
-  const linhas = juntaCabecalhos(entrada.split(/\r?\n/).map(sansMd));
+  const linhas = juntaCabecalhos(reflow(entrada).split(/\r?\n/).map(sansMd));
 
   const cab: Record<string, string> = {};
   let titulo = "";
