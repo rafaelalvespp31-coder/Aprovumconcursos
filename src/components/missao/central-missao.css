@@ -580,7 +580,7 @@ html[data-menu-inferior="recolhido"] .hm-col { padding-bottom: calc(40px + env(s
 .hm-falar-mic svg { width: 52%; stroke-width: 2; filter: none; }
 .hm-falar-mic::before, .hm-falar-mic::after { content: ""; position: absolute; inset: 0; border-radius: 50%; border: 1.5px solid rgb(255 70 80 / 0.85); opacity: 0; animation: hm-sonar 2.4s ease-out infinite; }
 .hm-falar-mic::after { animation-delay: 1.2s; }
-@keyframes hm-sonar { 0% { transform: scale(1); opacity: 0.8; } 100% { transform: scale(1.9); opacity: 0; } }
+@keyframes hm-sonar { 0% { transform: scale(1); opacity: 0.8; } 100% { transform: scale(1.4); opacity: 0; } }
 .hm-falar-texto { font-size: max(9.5px, calc(18 * var(--u))); font-weight: 800; letter-spacing: -0.01em; line-height: 1.1; }
 .hm-falar-texto::after { content: "IA · VOZ AO VIVO"; display: block; margin-top: calc(4 * var(--u)); font-size: max(7px, calc(10.5 * var(--u))); font-weight: 700; letter-spacing: 0.16em; color: #ff7078; }
 .hm-falar[data-estado="ao-vivo"] .hm-falar-texto::after, .hm-falar[data-estado="conectando"] .hm-falar-texto::after { display: none; }
@@ -593,3 +593,16 @@ html[data-menu-inferior="recolhido"] .hm-col { padding-bottom: calc(40px + env(s
 
 /* Logo da esfera: centro medido na arte renderizada (u = largura/941) */
 .hm-logo-esfera { left: calc(487 * var(--u) - 92 * var(--u)); top: calc(527 * var(--u) - 49 * var(--u)); width: calc(184 * var(--u)); }
+
+/* ===== Botão do Mentor: grade estruturada (orbe | texto | equalizador), escala pela largura do próprio botão ===== */
+.hm-falar { container-type: inline-size; height: auto; min-height: calc(76 * var(--u)); aspect-ratio: auto; }
+.hm-falar-conteudo { position: relative; inset: auto; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; column-gap: 4.2cqw; min-height: inherit; padding: 3cqw 5cqw 3cqw 3.4cqw; box-sizing: border-box; }
+.hm-falar-mic { width: 13.5cqw; min-width: 34px; max-width: 54px; }
+.hm-falar-col { display: grid; gap: 0.9cqw; align-content: center; min-width: 0; }
+.hm-falar-texto { font-size: clamp(12px, 5.2cqw, 19px); line-height: 1.12; text-wrap: balance; }
+.hm-falar-texto::after { font-size: clamp(8px, 2.7cqw, 11px); letter-spacing: 0.14em; margin-top: 1.2cqw; }
+.hm-falar-sub { font-size: clamp(9px, 3cqw, 12px); }
+.hm-falar-eq { height: clamp(18px, 8.6cqw, 32px); gap: 1.1cqw; justify-self: end; }
+.hm-falar-eq i { width: clamp(2px, 1.3cqw, 5px); }
+@container (max-width: 250px) { .hm-falar-eq { display: none; } .hm-falar-conteudo { grid-template-columns: auto minmax(0, 1fr); } }
+.hm-falar[data-estado="ao-vivo"] .hm-falar-conteudo { grid-template-columns: auto minmax(0, 1fr) auto; }
