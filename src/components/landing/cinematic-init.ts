@@ -3,6 +3,7 @@
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Lenis from "lenis";
+import { initFx } from "./cinematic-fx";
 
 /** Landing cinematográfica (portada do artefato). Devolve a função que desmonta tudo. */
 export function initCinematic(root, opts) {
@@ -17,7 +18,7 @@ export function initCinematic(root, opts) {
     const sg = document.getElementById("s1sign"); sg.setAttribute("href", "/painel"); sg.firstChild.textContent = "Ir para o painel";
     const sgo = document.getElementById("s1go"); if (sgo) sgo.remove();
   }
-  let lenis = null;
+  let lenis = null, fxOff = null;
   const ctx = gsap.context(() => {
 
 
@@ -562,8 +563,10 @@ stepsEl.forEach((el,i)=>{
 }
 
 
+    try { fxOff = initFx(root, { TK, L, getVelocity: () => (lenis ? lenis.velocity : 0) }); } catch (e) { fxOff = null; }
   }, root);
   return () => {
+    try { fxOff && fxOff(); } catch (e) {}
     try { ScrollTrigger.getAll().forEach((s) => s.kill()); } catch (e) {}
     ticks.forEach((f) => gsap.ticker.remove(f));
     unl.forEach((f) => f());

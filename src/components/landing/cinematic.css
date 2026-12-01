@@ -901,3 +901,32 @@ html.lenis, html.lenis body{height:auto}
 @media(max-width:700px){.cz .step .card{background:linear-gradient(180deg,#14151b,#0b0c10)!important;padding:18px 18px 16px!important}.cz .step .card::after{left:18px}}
 .cz .step .card .qt,.cz .step .card .res,.cz .step .card .quote{padding:10px 12px!important}
 .cz .logo{filter:drop-shadow(0 2px 10px rgba(0,0,0,.6))}
+
+/* ===== imersão: cursor, luz, brasas, ondas, velocidade ===== */
+.cz .fx-embers{position:fixed;inset:0;width:100%;height:100%;z-index:4;pointer-events:none;mix-blend-mode:screen}
+.cz .fx-spot{position:fixed;left:0;top:0;width:640px;height:640px;margin:-320px 0 0 -320px;z-index:12;pointer-events:none;border-radius:50%;
+  background:radial-gradient(circle,rgba(255,150,90,.11),rgba(227,19,27,.05) 40%,transparent 68%);mix-blend-mode:screen}
+.cz .fx-vel{position:fixed;inset:0;z-index:12;pointer-events:none;opacity:0;
+  background:radial-gradient(100% 80% at 50% 50%,transparent 38%,rgba(0,0,0,.55) 100%),linear-gradient(180deg,rgba(227,19,27,.08),transparent 30%,transparent 70%,rgba(227,19,27,.08))}
+.cz.fx-cur,.cz.fx-cur a,.cz.fx-cur button,.cz.fx-cur .card{cursor:none}
+.cz.fx-cur input,.cz.fx-cur textarea{cursor:text}
+.cz .fx-ring,.cz .fx-dot{position:fixed;left:0;top:0;z-index:200;pointer-events:none;border-radius:50%;will-change:transform}
+.cz .fx-ring{width:38px;height:38px;margin:-19px 0 0 -19px;border:1px solid rgba(255,255,255,.55);display:grid;place-items:center;
+  transition:width .28s cubic-bezier(.2,.8,.2,1),height .28s cubic-bezier(.2,.8,.2,1),margin .28s cubic-bezier(.2,.8,.2,1),background .25s,border-color .25s,opacity .2s}
+.cz .fx-ring.hot{width:64px;height:64px;margin:-32px 0 0 -32px;background:rgba(227,19,27,.14);border-color:rgba(255,90,70,.9)}
+.cz .fx-ring.oncard{width:54px;height:54px;margin:-27px 0 0 -27px;border-color:rgba(255,255,255,.35);background:rgba(255,255,255,.04)}
+.cz .fx-ring.txt{width:3px;height:26px;margin:-13px 0 0 -1px;border-radius:2px;background:#fff;border:0}
+.cz .fx-ring.dn{width:26px;height:26px;margin:-13px 0 0 -13px;background:rgba(227,19,27,.35)}
+.cz .fx-ring.out,.cz .fx-dot.out{opacity:0}
+.cz .fx-dot{width:6px;height:6px;margin:-3px 0 0 -3px;background:#fff;box-shadow:0 0 12px 2px rgba(255,60,40,.8)}
+.cz .fx-lab{font:700 9px/1 "Chakra Petch",sans-serif;letter-spacing:.18em;text-transform:uppercase;color:#fff}
+.cz .fx-wave{position:fixed;z-index:199;width:220px;height:220px;margin:-110px 0 0 -110px;border-radius:50%;pointer-events:none;
+  border:1.5px solid rgba(255,90,70,.9);box-shadow:0 0 30px rgba(227,19,27,.55),inset 0 0 30px rgba(227,19,27,.25)}
+/* respiro tátil nos cards e botões */
+.cz .step .card{transition:box-shadow .4s}
+.cz .step .card:hover{box-shadow:inset 0 0 0 1px rgba(255,255,255,.14),inset 0 1px 0 rgba(255,255,255,.16),0 1px 2px rgba(0,0,0,.5),0 34px 80px -14px rgba(0,0,0,.85),0 0 60px -20px rgba(227,19,27,.35)!important}
+.cz .step .card .opts button,.cz .step .card .chips b,.cz .step .card .row{transition:transform .25s cubic-bezier(.2,.8,.2,1),background .25s,border-color .25s}
+.cz .step .card .opts button:hover,.cz .step .card .chips b:hover,.cz .step .card .row:hover{transform:translateX(4px);border-color:rgba(255,90,70,.45)!important;background:rgba(255,255,255,.06)!important}
+.cz .step .card .opts button:active{transform:scale(.985)}
+@media(hover:none){.cz .fx-spot{display:none}}
+@media(prefers-reduced-motion:reduce){.cz .fx-spot,.cz .fx-vel{display:none}}
