@@ -939,3 +939,11 @@ html.lenis, html.lenis body{height:auto}
 /* chegada dos botões e dos itens: nada pula, tudo desliza */
 .cz .s1cta .cta,.cz .nav-r a{transition:transform .5s cubic-bezier(.2,.8,.2,1),box-shadow .35s,background .3s,border-color .3s,color .3s}
 .cz .s1cta .cta:hover,.cz .nav-r a:hover{transform:translateY(-2px)}
+
+/* olho: íris com borda suavizada (máscara) em vez de recorte seco */
+@property --r{syntax:"<percentage>";inherits:false;initial-value:0%}
+.cz #eye{clip-path:none!important;--r:0%;
+  -webkit-mask-image:radial-gradient(circle at 38% 54%,#000 calc(var(--r) - 16%),transparent var(--r));
+  mask-image:radial-gradient(circle at 38% 54%,#000 calc(var(--r) - 16%),transparent var(--r))}
+/* um só cursor: o novo (anel + ponto) substitui o antigo */
+.cz #cur{display:none!important}

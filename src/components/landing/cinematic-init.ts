@@ -114,7 +114,7 @@ steps.forEach((el,i)=>{
 });
 
 /* O OLHO abre do ponto da explosão, no mesmo instante do clarão, e revela a imagem 2 já alinhado */
-t1.fromTo("#eye",{clipPath:"circle(0% at 38% 54%)"},{clipPath:"circle(150% at 38% 54%)",duration:.075,ease:"power2.in"},.924*K)
+t1.fromTo("#eye",{"--r":"0%"},{"--r":"200%",duration:.085,ease:"power2.inOut"},.924*K)
   .fromTo("#eyeimg",{scale:1.7},{scale:1,duration:.1,ease:"power2.out"},.924*K)
   .fromTo("#eyek",{autoAlpha:0,y:60},{autoAlpha:1,y:0,duration:.05,ease:"power2.out"},.924*K+.06)
   .to({},{duration:.12},1);   /* mantém a imagem 2 na tela um instante antes de soltar para a próxima */
@@ -502,6 +502,7 @@ const PULL=[
 PULL.forEach((c,i)=>bridge(i,t=>{
   t.fromTo(stages[i],{y:0,scale:1,opacity:1},{y:(c.f*100)+"vh",scale:c.sc,opacity:c.op,duration:1,ease:"none"},0)
    .fromTo(stages[i+1],{y:(-c.g*100)+"vh",scale:c.gs},{y:0,scale:1,duration:1,ease:"none"},0);
+  if(fine&&!reduce) t.fromTo(stages[i],{filter:"blur(0px) brightness(1)"},{filter:"blur(5px) brightness(.7)",duration:1,ease:"none"},0).set(stages[i],{filter:"none"},1);
   if(i===0){
     /* o tiro abre uma fresta de luz no centro da base, que se alarga e rasga a tela para cima */
     t.fromTo(flare,{y:"100vh"},{y:"0vh",duration:1},0)

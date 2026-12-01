@@ -28,10 +28,10 @@ export function initFx(root, { TK, L, getVelocity }) {
   /* ---- cursor ---- */
   if (fine && !reduce) {
     const ring = mk("div", "fx-ring"), dot = mk("div", "fx-dot"), lab = mk("span", "fx-lab", ring);
-    root.classList.add("fx-cur");
+    root.classList.add("fx-cur"); ring.classList.add("out"); dot.classList.add("out");
     const rx = gsap.quickTo(ring, "x", { duration: .35, ease: "power3" }), ry = gsap.quickTo(ring, "y", { duration: .35, ease: "power3" });
     const dx = gsap.quickTo(dot, "x", { duration: .08 }), dy = gsap.quickTo(dot, "y", { duration: .08 });
-    L(window, "pointermove", (e) => { rx(e.clientX); ry(e.clientY); dx(e.clientX); dy(e.clientY); }, { passive: true });
+    L(window, "pointermove", (e) => { ring.classList.remove("out"); dot.classList.remove("out"); rx(e.clientX); ry(e.clientY); dx(e.clientX); dy(e.clientY); }, { passive: true });
     const HOT = "a,button,[role=button],label,.card,.opts button,summary";
     const TXT = "input,textarea,select";
     L(document, "pointerover", (e) => {
@@ -59,7 +59,7 @@ export function initFx(root, { TK, L, getVelocity }) {
 
   /* ---- botões magnéticos ---- */
   if (fine && !reduce) {
-    const MAG = ".cta,.nav-r a,.nav-r button,.more,.login-botao,.login-botao-sec,.gbtns button,.mic,.lg-create";
+    const MAG = ".cta,.nav-r a:not(#navgo),.nav-r button:not(#navgo),.more,.login-botao,.login-botao-sec,.gbtns button,.mic,.lg-create";
     const bind = (el) => {
       if (el._mag) return; el._mag = 1;
       const qx = gsap.quickTo(el, "x", { duration: .45, ease: "power3" }), qy = gsap.quickTo(el, "y", { duration: .45, ease: "power3" });
