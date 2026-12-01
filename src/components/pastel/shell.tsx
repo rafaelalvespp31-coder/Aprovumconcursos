@@ -202,6 +202,8 @@ export function PastelShell({
 
   // cabeçalho premium nas páginas comuns (estudos, aula e questões em andamento têm cabeçalho próprio)
   const premium = !isEstudos && !isAula && !isNotebookRun;
+  /** Cabeçalho único do celular (arte de referência): todas as páginas, menos a home (tem o próprio) e o caderno em execução (imersivo). */
+  const showCab = !isPainel && !isNotebookRun;
   const inicial = (summary.name ?? "").trim().charAt(0).toUpperCase();
   return (
     <ToastCtx.Provider value={setToast}>
@@ -243,8 +245,13 @@ export function PastelShell({
           )}
 
           <div className="min-w-0 flex-1">
+            {showCab && (
+              <header className="mv-cabecalho sticky top-0 z-20 lg:hidden" style={{ top: "env(safe-area-inset-top, 0px)" }}>
+                <CabMobile summary={summary} basePath={basePath} menuRef={menuRef} />
+              </header>
+            )}
             <header
-              className={`mv-cabecalho sticky top-0 z-20 ${premium ? "ph" : "border-b backdrop-blur-[18px]"} ${premium ? "" : dark ? "border-transparent bg-[#070707] text-white" : "border-black/[0.06] bg-white/75"} ${isNotebookRun ? "max-lg:border-transparent max-lg:bg-transparent max-lg:backdrop-blur-none" : ""} ${isPainel || isPerfilPage ? "max-lg:hidden" : ""}`}
+              className={`mv-cabecalho sticky top-0 z-20 ${premium ? "ph" : "border-b backdrop-blur-[18px]"} ${premium ? "" : dark ? "border-transparent bg-[#070707] text-white" : "border-black/[0.06] bg-white/75"} ${isNotebookRun ? "max-lg:border-transparent max-lg:bg-transparent max-lg:backdrop-blur-none" : ""} ${isPainel || isPerfilPage || isNotebookRun || showCab ? "max-lg:hidden" : ""}`}
               style={{ top: "env(safe-area-inset-top, 0px)" }}
               data-aside={collapsed ? "fechado" : undefined}
             >
@@ -294,7 +301,7 @@ export function PastelShell({
               )}
             </header>
 
-            {(isPainel || isPerfilPage) && (
+            {isPainel && (
               <div className="fixed left-3 z-30 lg:hidden" style={{ top: "calc(env(safe-area-inset-top, 0px) + 10px)" }}>
                 <span className="flex rounded-[12px] bg-black/55 backdrop-blur-md"><MenuButton menuRef={menuRef} dark /></span>
               </div>
@@ -525,6 +532,21 @@ function RunHeader({ summary, basePath, menuRef }: { summary: ShellSummary; base
 // ---------------------------------------------------------------------------
 // Cabeçalho da página de Estudos
 // ---------------------------------------------------------------------------
+/** Cabeçalho do celular, igual em todas as páginas: arte de referência (852×236) com os botões, o logo e o número do sino vivos. */
+function CabMobile({ summary, basePath, menuRef }: { summary: ShellSummary; basePath: string; menuRef: React.RefObject<HTMLDialogElement | null> }) {
+  return (
+      <div className="cab lg:hidden">
+        {/* eslint-disable-next-line @next/next/no-img-element -- arte de referência do cabeçalho */}
+        <img className="cab-fundo" src="/home/cab-mobile.webp?v=1" alt="" width={852} height={236} fetchPriority="high" decoding="async" aria-hidden />
+        <button type="button" onClick={() => menuRef.current?.showModal()} aria-label="Abrir menu" aria-haspopup="dialog" className="cab-z cab-menu" />
+        <Link href={`${basePath}/painel`} aria-label="APROVUM — ir para o painel" className="cab-z cab-logo" />
+        <Link href={`${basePath}/revisoes`} aria-label={`Revisões pendentes: ${summary.counts.dueReviews}`} className="cab-z cab-sino" />
+        {summary.counts.dueReviews > 0 && <span className="cab-selo" aria-hidden>{summary.counts.dueReviews > 99 ? "99+" : summary.counts.dueReviews}</span>}
+        <Link href={`${basePath}/perfil`} aria-label="Perfil" className="cab-z cab-perfil" />
+      </div>
+  );
+}
+
 function EstudosHeader({ summary, basePath, items, searchRef, menuRef, mobileOnly = false }: { summary: ShellSummary; basePath: string; items: NavItem[]; searchRef: React.RefObject<HTMLInputElement | null>; menuRef: React.RefObject<HTMLDialogElement | null>; mobileOnly?: boolean }) {
   const bell = (
     <Link
@@ -545,16 +567,6 @@ function EstudosHeader({ summary, basePath, items, searchRef, menuRef, mobileOnl
   );
   return (
     <>
-      {/* Celular: cabeçalho da arte de referência (852×236); só os botões, o logo e o número do sino são vivos */}
-      <div className="cab lg:hidden">
-        {/* eslint-disable-next-line @next/next/no-img-element -- arte de referência do cabeçalho */}
-        <img className="cab-fundo" src="/home/cab-mobile.webp?v=1" alt="" width={852} height={236} fetchPriority="high" decoding="async" aria-hidden />
-        <button type="button" onClick={() => menuRef.current?.showModal()} aria-label="Abrir menu" aria-haspopup="dialog" className="cab-z cab-menu" />
-        <Link href={`${basePath}/painel`} aria-label="APROVUM — ir para o painel" className="cab-z cab-logo" />
-        <Link href={`${basePath}/revisoes`} aria-label={`Revisões pendentes: ${summary.counts.dueReviews}`} className="cab-z cab-sino" />
-        {summary.counts.dueReviews > 0 && <span className="cab-selo" aria-hidden>{summary.counts.dueReviews > 99 ? "99+" : summary.counts.dueReviews}</span>}
-        <Link href={`${basePath}/perfil`} aria-label="Perfil" className="cab-z cab-perfil" />
-      </div>
       {/* Desktop: saudação com o nome real, busca, avisos e perfil */}
       <div className={`hidden h-[88px] items-center justify-between gap-4 px-10 ${mobileOnly ? "" : "lg:flex"}`}>
         <div className="flex min-w-0 items-center gap-5">
