@@ -136,10 +136,10 @@ html[data-menu-inferior] .mentor-flut { display: block; }
 .hm-menu-neon svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .hm-neon-luz { position: absolute; inset: 6%; border-radius: 50%; background: radial-gradient(circle, transparent 56%, rgb(255 40 55 / 0.55) 70%, rgb(255 30 45 / 0.18) 82%, transparent 92%); mix-blend-mode: screen; animation: mi-neon-respira 3.4s ease-in-out infinite; }
 .hm-neon-giro { position: absolute; inset: 11%; border-radius: 50%; background: conic-gradient(from 0deg, transparent 0 62%, rgb(255 120 130 / 0.0) 62%, rgb(255 90 100 / 0.85) 92%, #fff 99%, transparent 100%); -webkit-mask: radial-gradient(circle, transparent 0 87%, #000 88% 100%); mask: radial-gradient(circle, transparent 0 87%, #000 88% 100%); animation: mi-neon-gira 3.6s linear infinite; }
-.hm-menu-neon .bd-luz { fill: none; stroke: rgb(255 255 255 / 0.5); stroke-width: 5; }
-.hm-menu-neon .bd-neon { fill: none; stroke: rgb(255 255 255 / 0.95); stroke-width: 1.8; }
-.hm-menu-neon .bd-fio { fill: none; stroke: #fff; stroke-width: 0.7; }
-.hm-menu-neon svg { filter: drop-shadow(0 0 2px rgb(255 255 255 / 0.9)) drop-shadow(0 0 6px rgb(255 255 255 / 0.55)); }
+.hm-menu-neon .bd-luz { fill: none; stroke: rgb(255 36 52 / 0.75); stroke-width: 5.5; }
+.hm-menu-neon .bd-neon { fill: none; stroke: #ff8c96; stroke-width: 2; }
+.hm-menu-neon .bd-fio { fill: none; stroke: #fff2f3; stroke-width: 0.7; }
+.hm-menu-neon svg { filter: drop-shadow(0 0 2px rgb(255 120 130 / 0.95)) drop-shadow(0 0 7px rgb(255 30 45 / 0.8)); }
 @keyframes mi-neon-respira { 0%, 100% { opacity: 0.75; transform: scale(0.98); } 50% { opacity: 1; transform: scale(1.03); } }
 @keyframes mi-neon-gira { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .hm-neon-giro, .hm-neon-luz { animation: none; } }
