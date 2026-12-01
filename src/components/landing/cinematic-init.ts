@@ -13,6 +13,9 @@ export function initCinematic(root, opts) {
   if (opts.loggedIn) {
     const nb = document.getElementById("navgo"); nb.textContent = "Meu painel"; nb.setAttribute("href", "/painel");
     const go = document.querySelector(".lg-go"); if (go) go.hidden = false;
+    const ns = document.getElementById("navsign"); if (ns) ns.remove();
+    const sg = document.getElementById("s1sign"); sg.setAttribute("href", "/painel"); sg.firstChild.textContent = "Ir para o painel";
+    const sgo = document.getElementById("s1go"); if (sgo) sgo.remove();
   }
   let lenis = null;
   const ctx = gsap.context(() => {
@@ -64,6 +67,7 @@ const OUT=[{x:-70,y:-20},{x:70,y:20},{y:-80},{x:70,y:-30},{y:-90}];
 const t1=tl("#s1",5400)
   .fromTo(p1,{t:0},{t:D1,duration:1,onUpdate:seek1},0)
   .to("#s1k",{xPercent:-110,opacity:0,duration:.1},.03)
+  .to("#s1cta",{xPercent:-60,opacity:0,duration:.08},.03)
   .to(".hint",{opacity:0,duration:.04},0)
   .fromTo("#scrim",{opacity:0},{opacity:1,duration:.06},.1)
   .fromTo("#vdim",{opacity:0},{opacity:.5,duration:.08,ease:"none"},.1);
@@ -350,7 +354,7 @@ tl("#s5",3200)
 })();
 
 /* botão do menu leva ao card de login */
-if(!opts.loggedIn) document.getElementById("navgo").addEventListener("click",e=>{e.preventDefault();(lenis?lenis.scrollTo(document.documentElement.scrollHeight,{duration:2.2}):window.scrollTo({top:document.documentElement.scrollHeight,behavior:"smooth"}))});
+if(!opts.loggedIn) ["navgo","s1go"].forEach(id=>document.getElementById(id).addEventListener("click",e=>{e.preventDefault();(lenis?lenis.scrollTo(document.documentElement.scrollHeight,{duration:2.2}):window.scrollTo({top:document.documentElement.scrollHeight,behavior:"smooth"}))}));
 
 
 /* ================= CAMADA CINEMATOGRÁFICA ================= */
@@ -388,7 +392,8 @@ function splitWords(el){
 const words=splitWords(q("s1k")), eb=q("s1e").firstElementChild;
 gsap.set(words,{yPercent:118});
 gsap.set(eb,{clipPath:"inset(0 100% 0 0)"});
-gsap.set([".nav .logo","#navgo"],{y:-26,opacity:0});
+gsap.set([".nav .logo","#navsign","#navgo"],{y:-26,opacity:0});
+gsap.set("#s1cta .cta",{y:26,opacity:0});
 
 /* barra de progresso real: fontes + imagens + buffer do vídeo */
 const pn=q("pre-n"), pb=q("pre-bar"), t0=performance.now();
@@ -407,7 +412,8 @@ function finish(){
     .fromTo("#s1v",{scale:1.18},{scale:1.04,duration:3.4,ease:"power3.out"},.3)
     .to(eb,{clipPath:"inset(0 0% 0 0)",duration:1.2,ease:"power3.out"},.85)
     .to(words,{yPercent:0,duration:1.35,stagger:.09,ease:"expo.out"},.95)
-    .to([".nav .logo","#navgo"],{y:0,opacity:1,duration:1,stagger:.12,ease:"expo.out"},1.1);
+    .to([".nav .logo","#navsign","#navgo"],{y:0,opacity:1,duration:1,stagger:.1,ease:"expo.out"},1.1)
+    .to("#s1cta .cta",{y:0,opacity:1,duration:1,stagger:.12,ease:"expo.out"},1.9);
   if(reduce) tI.timeScale(6);
 }
 const tick=()=>{
