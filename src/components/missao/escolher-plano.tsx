@@ -24,9 +24,9 @@ export function EscolherPlano({ planos, continuar }: { planos: PlanoAluno[]; con
 
   return (
     <main className="ep-pag">
-      <p className="ep-tag">Seus planos de estudo</p>
-      <h1 className="ep-tit">Qual plano você quer continuar estudando?</h1>
-      <p className="ep-sub">Você montou mais de um plano. O que você não escolher fica guardado, com o seu progresso, e você troca quando quiser.</p>
+      <p className="ep-tag">Planos de estudo ativos</p>
+      <h1 className="ep-tit">Qual concurso você quer estudar agora?</h1>
+      <p className="ep-sub">Escolha um plano para continuar. Os outros ficam guardados, com o seu progresso, e você troca quando quiser.</p>
       <ul className="ep-lista">
         {planos.map((p) => (
           <li key={p.editalId}>

@@ -31,9 +31,16 @@ export async function registrarPlano(userId: string, editalId: string, anterior?
 
 /** Planos do aluno (só os que ainda têm edital dele), com o atual marcado. */
 export async function listarPlanos(userId: string): Promise<PlanoAluno[]> {
-  const { lista } = await lerGuardados(userId);
-  if (!lista.length) return [];
+  const { lista: guardados } = await lerGuardados(userId);
   const db = createAdminClient();
+  // Planos de antes desta lista existir: o concurso atual e os que já têm cronograma também contam.
+  const atual0 = (await getMentorGoal(userId).catch(() => null))?.editalId;
+  const sch = await db.from("study_schedules").select("edital_id, created_at").eq("user_id", userId).order("created_at", { ascending: true });
+  const lista: Guardado[] = [...guardados];
+  const tem = (id: string) => lista.some((p) => p.editalId === id);
+  for (const r of ((sch.data ?? []) as Array<{ edital_id: string | null; created_at: string }>)) if (r.edital_id && UUID.test(r.edital_id) && !tem(r.edital_id)) lista.push({ editalId: r.edital_id, em: r.created_at });
+  if (atual0 && !tem(atual0)) lista.push({ editalId: atual0, em: "" });
+  if (!lista.length) return [];
   const { data } = await db.from("edital_preparations").select("id, contest_name, role_name, status").eq("user_id", userId).in("id", lista.map((p) => p.editalId));
   const preps = new Map(((data ?? []) as Array<{ id: string; contest_name: string | null; role_name: string | null; status: string }>).filter((p) => ["concluido", "conferencia"].includes(p.status)).map((p) => [p.id, p]));
   const atual = (await getMentorGoal(userId).catch(() => null))?.editalId;

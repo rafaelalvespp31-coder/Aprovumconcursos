@@ -288,3 +288,20 @@ textarea.ip-input { padding-top: 10px; padding-bottom: 10px; }
   .ip-mini-stats li { padding: 16px 10px; }
 }
 @media (min-width: 1400px) { .ip { max-width: min(1320px, 100%); } }
+
+/* ===== Página inteira: o plano ocupa toda a tela (sem cartão flutuante) ===== */
+main:has(> .mv-pagina > .ip) { padding-left: 0; padding-right: 0; padding-top: 0; }
+.ip { max-width: none; width: 100%; min-height: 100dvh; margin: 0; border-radius: 0; box-shadow: none; padding: max(18px, env(safe-area-inset-top)) clamp(14px, 4vw, 40px) 11rem; }
+@media (min-width: 1024px) { .ip { max-width: none; padding: 32px clamp(28px, 4vw, 64px) 56px; } }
+@media (min-width: 1400px) { .ip { max-width: none; } }
+.ip > * { max-width: 1180px; margin-inline: auto; }
+
+/* botão: Planos de Estudo Ativos */
+.ip-ativos { display: flex; align-items: center; gap: 12px; margin: 0 auto 12px; padding: 12px 14px; border-radius: 18px; color: #fff; text-decoration: none; background: linear-gradient(180deg, rgb(255 255 255 / 0.08), rgb(255 255 255 / 0.03)); border: 1px solid rgb(255 255 255 / 0.16); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.12); transition: transform 0.15s, border-color 0.2s, background 0.2s; }
+.ip-ativos:hover { border-color: rgb(255 59 70 / 0.7); }
+.ip-ativos:active { transform: scale(0.985); }
+.ip-ativos:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.ip-ativos-ic { display: grid; place-items: center; flex: none; width: 40px; height: 40px; border-radius: 12px; background: linear-gradient(180deg, #ff4651, #c4121d); box-shadow: 0 6px 16px rgb(225 18 32 / 0.5), inset 0 1px 0 rgb(255 255 255 / 0.4); }
+.ip-ativos-tx { display: grid; gap: 1px; flex: 1; min-width: 0; }
+.ip-ativos-tx b { font-size: 15px; font-weight: 800; letter-spacing: -0.01em; }
+.ip-ativos-tx small { font-size: 12px; color: var(--ip-tx2); }
