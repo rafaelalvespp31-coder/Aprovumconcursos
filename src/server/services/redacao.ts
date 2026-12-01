@@ -5,6 +5,7 @@ import { isAdmin } from "../auth";
 import { aiIsConfigured, AIError } from "@/ai";
 import { UserFacingError, enforceRateLimit } from "./trails";
 import { brDay, redacaoDailyLimit, redacaoIaLimit, redacaoIaMessage, redacaoLimitMessage, type RedacaoIaKind } from "@/domain/plans/limits";
+import { REDACAO_OFFER, REDACAO_PAGAMENTO_MSG } from "@/domain/payments/redacao";
 import { getMyPlan } from "./plans";
 import { MODALIDADES, rubricaDaModalidade } from "@/domain/redacao/rubricas";
 import { MAX_CHARS, contar, validarParaEnvio } from "@/domain/redacao/texto";
@@ -88,6 +89,13 @@ export async function saveDraft(userId: string, input: DraftInput): Promise<{ id
   return { id: ins.data.id as string };
 }
 
+/** A redação já tem o PIX de R$ 5,00 aprovado? (Uma redação é corrigida uma vez; se a correção falhar, o reenvio continua coberto.) */
+export async function redacaoPaga(userId: string, submissionId: string): Promise<boolean> {
+  const { count, error } = await db().from("mp_payments").select("id", { count: "exact", head: true }).eq("user_id", userId).eq("offer", REDACAO_OFFER).eq("submission_id", submissionId).eq("status", "aprovado");
+  if (error) throw new Error(error.message);
+  return (count ?? 0) > 0;
+}
+
 /** Envia o rascunho para correção: valida conteúdo, limites e IA; cria a avaliação "processando". A execução é disparada pela ação. */
 export async function submitForCorrection(userId: string, id: string): Promise<{ evaluationId: string; created: boolean }> {
   uuid.parse(id);
@@ -104,14 +112,17 @@ export async function submitForCorrection(userId: string, id: string): Promise<{
   exigirIA();
   await enforceRateLimit(userId, "redacao:enviar", 6, 60);
   if (!(await isAdmin().catch(() => false))) {
-    // Limite diário no servidor: gratuito = 1 por dia; pago/degustação = limite geral da redação.
     const plan = await getMyPlan(userId);
-    const limite = redacaoDailyLimit(plan, limiteDiario());
-    // Fecha a brecha de dois envios simultâneos no gratuito (a contagem abaixo não é atômica).
-    if (!plan.unlimited) await enforceRateLimit(userId, "redacao:enviar_gratis", 1, 15);
-    const { start } = brDay();
-    const q = await admin.from("writing_submissions").select("id", { count: "exact", head: true }).eq("user_id", userId).gte("submitted_at", start).in("status", ["processando", "concluida"]);
-    if ((q.count ?? 0) >= limite) throw new UserFacingError(redacaoLimitMessage(limite, !plan.unlimited), "limit");
+    if (plan.unlimited) {
+      // Plano pago e degustação: limite geral de correções por dia.
+      const limite = redacaoDailyLimit(limiteDiario());
+      const { start } = brDay();
+      const q = await admin.from("writing_submissions").select("id", { count: "exact", head: true }).eq("user_id", userId).gte("submitted_at", start).in("status", ["processando", "concluida"]);
+      if ((q.count ?? 0) >= limite) throw new UserFacingError(redacaoLimitMessage(limite), "limit");
+    } else if (!(await redacaoPaga(userId, id))) {
+      // Plano gratuito: a correção por IA só sai depois do PIX de R$ 5,00 dessa redação.
+      throw new UserFacingError(REDACAO_PAGAMENTO_MSG, "payment_required");
+    }
   }
   const rub = rubricaDaModalidade(s.data.modality as string);
   const ins = await admin.from("writing_evaluations").insert({ submission_id: id, user_id: userId, status: "processando", stage: "Na fila", rubric_key: rub.key, rubric_version: rub.version, modality: s.data.modality, estimated: rub.estimated, max_score: rub.max }).select("id").single();

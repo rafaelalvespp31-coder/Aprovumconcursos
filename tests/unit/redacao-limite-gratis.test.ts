@@ -1,4 +1,4 @@
-/** Redação por IA: plano gratuito = 1 envio por dia; pago/degustação = limite geral; admin sem limite. */
+/** Redação por IA: plano gratuito paga R$ 5,00 por redação (PIX); pago/degustação = limite geral; admin sem limite. */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { redacaoDailyLimit, redacaoIaLimit } from "@/domain/plans/limits";
 
@@ -47,24 +47,41 @@ beforeEach(() => {
   tables.writing_submissions = [{ id: SUB, user_id: U, body, modality: "dissertativa", status: "rascunho" }];
 });
 
-describe("limite diário de redação", () => {
-  it("regra: gratuito 1, pago/degustação o limite geral", () => {
-    expect(redacaoDailyLimit({ unlimited: false }, 5)).toBe(1);
-    expect(redacaoDailyLimit({ unlimited: true }, 5)).toBe(5);
+describe("correção de redação: gratuito paga R$ 5,00 por redação", () => {
+  const pago = (status = "aprovado") => ({ user_id: U, offer: "redacao", submission_id: SUB, status });
+  it("regra: pago/degustação seguem o limite geral", () => {
+    expect(redacaoDailyLimit(5)).toBe(5);
   });
-  it("gratuito: o primeiro envio do dia passa", async () => {
+  it("gratuito sem pagamento: o envio é barrado e pede o PIX", async () => {
+    await expect(submitForCorrection(U, SUB)).rejects.toThrow(/R\$ 5,00/);
+  });
+  it("gratuito com PIX pendente (não aprovado): continua barrado", async () => {
+    tables.mp_payments = [pago("pendente")];
+    await expect(submitForCorrection(U, SUB)).rejects.toThrow(/R\$ 5,00/);
+  });
+  it("gratuito com pagamento aprovado de OUTRA redação: barrado", async () => {
+    tables.mp_payments = [{ ...pago(), submission_id: "00000000-0000-4000-8000-00000000bb99" }];
+    await expect(submitForCorrection(U, SUB)).rejects.toThrow(/R\$ 5,00/);
+  });
+  it("gratuito com pagamento aprovado dessa redação: envia", async () => {
+    tables.mp_payments = [pago()];
     await expect(submitForCorrection(U, SUB)).resolves.toMatchObject({ created: true });
   });
-  it("gratuito: o segundo envio no mesmo dia é barrado", async () => {
-    tables.writing_submissions!.push({ id: "outra", user_id: U, status: "concluida", submitted_at: today() });
-    await expect(submitForCorrection(U, SUB)).rejects.toThrow(/plano gratuito libera 1 redação por dia/);
+  it("gratuito: pagamento aprovado de outro aluno não vale", async () => {
+    tables.mp_payments = [{ ...pago(), user_id: "00000000-0000-4000-8000-00000000aa02" }];
+    await expect(submitForCorrection(U, SUB)).rejects.toThrow(/R\$ 5,00/);
   });
-  it("pago: com 1 envio hoje ainda pode enviar", async () => {
+  it("pago: com 1 envio hoje ainda pode enviar, sem pagar nada", async () => {
     plan = { unlimited: true };
     tables.writing_submissions!.push({ id: "outra", user_id: U, status: "concluida", submitted_at: today() });
     await expect(submitForCorrection(U, SUB)).resolves.toMatchObject({ created: true });
   });
-  it("admin não tem limite", async () => {
+  it("pago: passou do limite geral do dia é barrado", async () => {
+    plan = { unlimited: true };
+    for (let i = 0; i < 5; i++) tables.writing_submissions!.push({ id: `o${i}`, user_id: U, status: "concluida", submitted_at: today() });
+    await expect(submitForCorrection(U, SUB)).rejects.toThrow(/limite de 5 correções/);
+  });
+  it("admin não tem limite nem cobrança", async () => {
     admin = true;
     for (let i = 0; i < 6; i++) tables.writing_submissions!.push({ id: `o${i}`, user_id: U, status: "concluida", submitted_at: today() });
     await expect(submitForCorrection(U, SUB)).resolves.toMatchObject({ created: true });

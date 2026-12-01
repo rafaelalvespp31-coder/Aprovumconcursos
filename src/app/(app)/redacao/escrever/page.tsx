@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { requireUser } from "@/server/auth";
-import { getSubmission, getTheme, temaComoTexto } from "@/server/services/redacao";
+import { getSubmission, getTheme, redacaoPaga, temaComoTexto } from "@/server/services/redacao";
+import { getMyPlan } from "@/server/services/plans";
 import { Editor, type EditorInicial } from "@/components/redacao/editor";
 
 export const metadata = { title: "Escrever redação" };
@@ -24,5 +25,8 @@ export default async function EscreverPage({ searchParams }: { searchParams: Pro
       proposta = true;
     }
   }
-  return <Editor inicial={inicial} temaDaProposta={proposta} />;
+  const plan = await getMyPlan(user.id);
+  const cobrar = !plan.unlimited;
+  const pago = cobrar && inicial.id ? await redacaoPaga(user.id, inicial.id) : false;
+  return <Editor inicial={inicial} temaDaProposta={proposta} cobrar={cobrar} pago={pago} />;
 }

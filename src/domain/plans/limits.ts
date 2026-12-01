@@ -10,8 +10,6 @@ export const FREE_LIMITS = {
   questionsPerDay: 5,
   /** Questões do Modo Jogo por dia no plano gratuito (pago, degustação e admin: ilimitado). */
   gameQuestionsPerDay: 5,
-  /** Redações enviadas para correção por IA por dia (plano pago e degustação seguem o limite geral da redação). */
-  redacoesPerDay: 1,
 } as const;
 
 export const PLAN_IDS = ["free", "pro", "premium"] as const;
@@ -70,15 +68,13 @@ export function limitMessage(kind: QuotaKind): string {
   return `Você fez as ${FREE_LIMITS.gameQuestionsPerDay} questões do Modo Jogo de hoje do plano gratuito. O jogo está travado e libera amanhã, a partir da meia-noite (horário de Brasília). Planos pagos jogam sem limite.`;
 }
 
-/** Correções de redação por dia: o gratuito tem o limite do plano; pago/degustação, o limite geral; admin não tem. */
-export function redacaoDailyLimit(plan: { unlimited: boolean }, generalLimit: number): number {
-  return plan.unlimited ? generalLimit : FREE_LIMITS.redacoesPerDay;
+/** Correções de redação por dia (plano pago e degustação; admin não tem limite). O plano gratuito não corrige de graça: paga R$ 5,00 por redação. */
+export function redacaoDailyLimit(generalLimit: number): number {
+  return generalLimit;
 }
 
-export function redacaoLimitMessage(limit: number, free: boolean): string {
-  return free
-    ? `O plano gratuito libera ${limit} redação por dia e a de hoje já foi enviada. Volte amanhã ou assine um plano para corrigir mais redações.`
-    : `Você atingiu o limite de ${limit} correções por dia. Volte amanhã ou reescreva depois.`;
+export function redacaoLimitMessage(limit: number): string {
+  return `Você atingiu o limite de ${limit} correções por dia. Volte amanhã ou reescreva depois.`;
 }
 
 /** Usos de IA da redação por dia (além da correção): gratuito x pago/degustação. Ajuste aqui. */

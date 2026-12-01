@@ -27,7 +27,8 @@ export interface EditorInicial {
 
 const campo = "w-full rounded-[10px] border border-[#D9DBE0] bg-white px-3 py-2 text-[14px] text-[#08090B] outline-none focus:border-[#E50914] focus:ring-2 focus:ring-[#E50914]/15";
 
-export function Editor({ inicial, temaDaProposta }: { inicial: EditorInicial; temaDaProposta: boolean }) {
+/** cobrar = plano gratuito (R$ 5,00 por correção); pago = esta redação já tem o PIX aprovado. */
+export function Editor({ inicial, temaDaProposta, cobrar = false, pago = false }: { inicial: EditorInicial; temaDaProposta: boolean; cobrar?: boolean; pago?: boolean }) {
   const router = useRouter();
   const [s, setS] = useState(inicial);
   const [msg, setMsg] = useState<{ tom: "info" | "erro" | "alerta"; texto: string } | null>(null);
@@ -92,6 +93,14 @@ export function Editor({ inicial, temaDaProposta }: { inicial: EditorInicial; te
     const v = validarParaEnvio(s.body);
     if (!v.ok) return setMsg({ tom: "alerta", texto: v.error });
     setMsg(null);
+    if (cobrar && !pago) {
+      // Plano gratuito: salva e abre a página do PIX (o QR Code é gerado ao abrir).
+      start(async () => {
+        const novoId = await salvar(s);
+        if (novoId) router.push(`/redacao/pagar/${novoId}`);
+      });
+      return;
+    }
     start(async () => {
       const r = await enviarAction(payload(s)).catch(() => null);
       if (!r || !r.ok) return setMsg({ tom: "erro", texto: r && !r.ok ? r.error : "Não foi possível enviar agora." });
@@ -163,9 +172,11 @@ export function Editor({ inicial, temaDaProposta }: { inicial: EditorInicial; te
           {s.lineLimit ? <span>Limite informado: {s.lineLimit} linhas</span> : null}
         </div>
         {msg && <Aviso tom={msg.tom}>{msg.texto}</Aviso>}
+        {cobrar && !pago && <p className="text-[12.5px] text-[#64666D]" data-testid="redacao-aviso-preco">No plano gratuito a correção por IA custa <b>R$ 5,00 por redação</b>, paga por PIX. Escrever e salvar rascunhos continua grátis.</p>}
+        {pago && <Aviso>Correção já paga. É só enviar.</Aviso>}
         <div className="flex flex-wrap items-center gap-2">
           <button type="button" onClick={enviar} disabled={pend} className="pc-botao" data-testid="redacao-enviar">
-            <Send className="h-4 w-4" aria-hidden /> {pend ? "Enviando…" : "Enviar para correção"}
+            <Send className="h-4 w-4" aria-hidden /> {pend ? "Aguarde…" : cobrar && !pago ? "Pagar R$ 5,00 e corrigir" : "Enviar para correção"}
           </button>
           <button type="button" onClick={salvarAgora} disabled={pend} className="mentor-sec inline-flex items-center gap-1.5">
             <Save className="h-4 w-4" aria-hidden /> Salvar

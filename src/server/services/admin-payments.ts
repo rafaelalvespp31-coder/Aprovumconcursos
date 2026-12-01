@@ -1,6 +1,7 @@
+import { paidItemLabel } from "@/domain/payments/redacao";
 import "server-only";
 import { createAdminClient } from "../supabase";
-import { OFFERS, isOfferKey } from "@/domain/plans/offers";
+import { OFFERS } from "@/domain/plans/offers";
 import { motivoPagamento } from "@/domain/payments/motivos";
 
 export type PagamentoSituacao = "pago" | "pix_aguardando" | "pix_expirado" | "recusado" | "reembolsado" | "cancelado" | "pendente";
@@ -57,7 +58,7 @@ export async function listAdminPayments(limit = 300): Promise<AdminPagamento[]> 
     const p = nome.get(r.user_id);
     return {
       id: r.id, userId: r.user_id, nome: p?.display_name ?? null, email: email.get(r.user_id) ?? null, whatsapp: p?.whatsapp ?? null,
-      plano: isOfferKey(r.offer) ? OFFERS[r.offer].label : r.offer, valorCents: r.amount_cents,
+      plano: paidItemLabel(r.offer, OFFERS), valorCents: r.amount_cents,
       forma: pix ? "PIX" : `Cartão${r.installments && r.installments > 1 ? ` ${r.installments}x` : ""}`,
       situacao, motivo, mpId: r.mp_payment_id, criadoEm: r.created_at,
     };

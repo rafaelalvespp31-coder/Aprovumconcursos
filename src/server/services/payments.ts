@@ -9,6 +9,8 @@ import { accessEnd, isValidCpf, mapStatus, toCents, type PayStatus } from "@/dom
 import { effectivePlan } from "@/domain/plans/limits";
 import { cancelOnRefund, rewardOnPurchase } from "./referral";
 import { recordRedemption, resolveCoupon, syncRedemption } from "./coupons";
+import { REDACAO_LABEL, REDACAO_OFFER, REDACAO_PRICE_CENTS } from "@/domain/payments/redacao";
+import { validarParaEnvio } from "@/domain/redacao/texto";
 
 /** Configuração do Mercado Pago (o Access Token fica só no servidor). */
 export function mpConfigured(): boolean {
@@ -24,7 +26,8 @@ const siteUrl = () => (process.env.NEXT_PUBLIC_SITE_URL ?? "https://aprovumconcu
 interface Row {
   id: string;
   user_id: string;
-  offer: OfferKey;
+  offer: OfferKey | typeof REDACAO_OFFER;
+  submission_id: string | null;
   amount_cents: number;
   status: PayStatus;
   mp_payment_id: number | null;
@@ -40,7 +43,7 @@ interface Row {
   applied_at: string | null;
   created_at: string;
 }
-const COLS = "id, user_id, offer, amount_cents, status, mp_payment_id, mp_status, mp_status_detail, method, installments, total_paid_cents, pix_qr_code, pix_qr_base64, pix_expires_at, approved_at, applied_at, created_at";
+const COLS = "id, user_id, offer, submission_id, amount_cents, status, mp_payment_id, mp_status, mp_status_detail, method, installments, total_paid_cents, pix_qr_code, pix_qr_base64, pix_expires_at, approved_at, applied_at, created_at";
 
 /** Resposta do Mercado Pago (só os campos que usamos). */
 interface MpPayment {
@@ -69,6 +72,8 @@ export interface CreateInput {
   /** IP do comprador (antifraude do Mercado Pago). */
   ip?: string | null;
   email: string | null;
+  /** Redação que será corrigida (só para offer = "redacao"). */
+  submissionId?: unknown;
   /** Código do cupom de parceiro (opcional). O desconto é calculado aqui, no servidor. */
   coupon?: unknown;
   /** Origem guardada pelo link do parceiro (cookies do servidor). */
@@ -78,7 +83,8 @@ export interface CreateInput {
 
 export interface PublicPayment {
   id: string;
-  offer: OfferKey;
+  offer: OfferKey | typeof REDACAO_OFFER;
+  submissionId: string | null;
   status: PayStatus;
   method: string | null;
   installments: number | null;
@@ -93,6 +99,7 @@ function toPublic(r: Row): PublicPayment {
   return {
     id: r.id,
     offer: r.offer,
+    submissionId: r.submission_id,
     status: r.status,
     method: r.method,
     installments: r.installments,
@@ -106,6 +113,7 @@ function toPublic(r: Row): PublicPayment {
 
 /** Cria o pagamento no Mercado Pago. O valor vem do catálogo do servidor, nunca do navegador. */
 export async function createPayment(userId: string, input: CreateInput): Promise<PublicPayment> {
+  if (input.offer === REDACAO_OFFER) return createRedacaoPayment(userId, input);
   if (!isOfferKey(input.offer)) throw new UserFacingError("Plano inválido.", "invalid_plan");
   const offer = input.offer;
   const fd = (input.formData && typeof input.formData === "object" ? input.formData : {}) as Record<string, unknown>;
@@ -207,6 +215,78 @@ export async function createPayment(userId: string, input: CreateInput): Promise
   return toPublic(updated);
 }
 
+
+/**
+ * Correção avulsa de redação (plano gratuito): R$ 5,00 por redação, só PIX. O valor é o do servidor.
+ * Reaproveita o PIX ainda válido da mesma redação (abrir a página de novo não gera outra cobrança)
+ * e devolve o pagamento aprovado se a redação já foi paga.
+ */
+async function createRedacaoPayment(userId: string, input: CreateInput): Promise<PublicPayment> {
+  const submissionId = typeof input.submissionId === "string" ? input.submissionId : "";
+  if (!/^[0-9a-f-]{36}$/i.test(submissionId)) throw new UserFacingError("Redação inválida.", "invalid_input");
+  const db = createAdminClient();
+  const sub = await db.from("writing_submissions").select("id, body, status").eq("id", submissionId).eq("user_id", userId).maybeSingle();
+  if (!sub.data) throw new UserFacingError("Redação não encontrada.", "not_found");
+  if (!["rascunho", "falhou"].includes(sub.data.status as string)) throw new UserFacingError("Esta redação já foi enviada para correção.", "locked");
+  const v = validarParaEnvio(sub.data.body as string);
+  if (!v.ok) throw new UserFacingError(v.error, "invalid");
+
+  const prev = await db.from("mp_payments").select(COLS).eq("user_id", userId).eq("offer", REDACAO_OFFER).eq("submission_id", submissionId).in("status", ["aprovado", "pendente"]).order("created_at", { ascending: false }).limit(5);
+  const rows = (prev.data ?? []) as unknown as Row[];
+  const paid = rows.find((r) => r.status === "aprovado");
+  if (paid) return toPublic(paid);
+  const open = rows.find((r) => r.pix_qr_code && r.pix_expires_at && Date.parse(r.pix_expires_at) > Date.now() + 2 * 60 * 1000);
+  if (open) return toPublic(open);
+
+  const fd = (input.formData && typeof input.formData === "object" ? input.formData : {}) as Record<string, unknown>;
+  const payerIn = (fd.payer && typeof fd.payer === "object" ? fd.payer : {}) as Record<string, unknown>;
+  const email = str(payerIn.email, 120) || input.email || "";
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) throw new UserFacingError("Informe um e-mail válido para o pagamento.", "invalid_input");
+  const idIn = (payerIn.identification && typeof payerIn.identification === "object" ? payerIn.identification : null) as Record<string, unknown> | null;
+  const cpf = idIn ? str(idIn.number, 20).replace(/\D/g, "") : "";
+  // O antifraude do Mercado Pago recusa PIX sem o CPF do pagador.
+  if (!isValidCpf(cpf)) throw new UserFacingError("Informe um CPF válido para gerar o PIX.", "invalid_input");
+
+  await enforceRateLimit(userId, "pay_create", 8);
+  const ins = await db.from("mp_payments").insert({ user_id: userId, offer: REDACAO_OFFER, submission_id: submissionId, amount_cents: REDACAO_PRICE_CENTS, list_amount_cents: REDACAO_PRICE_CENTS, discount_cents: 0, method: "pix", installments: 1 }).select(COLS).single();
+  if (ins.error || !ins.data) throw new Error(ins.error?.message ?? "falha ao registrar o pagamento");
+  const row = ins.data as unknown as Row;
+
+  const prof = await db.from("profiles").select("display_name").eq("id", userId).maybeSingle();
+  const [firstName, ...rest] = str(prof.data?.display_name, 80).split(/\s+/).filter(Boolean);
+  const lastName = rest.join(" ");
+  const deviceId = str(input.deviceId, 120).replace(/[^\w.\-:]/g, "");
+  const ip = str(input.ip, 60).replace(/[^0-9a-fA-F:.]/g, "");
+  let mp: MpPayment;
+  try {
+    const body: Record<string, unknown> = {
+      transaction_amount: REDACAO_PRICE_CENTS / 100,
+      description: `APROVUM — ${REDACAO_LABEL}`,
+      payment_method_id: "pix",
+      installments: 1,
+      payer: { email, ...(firstName ? { first_name: firstName } : {}), ...(lastName ? { last_name: lastName } : {}), identification: { type: "CPF", number: cpf } },
+      additional_info: {
+        items: [{ id: REDACAO_OFFER, title: `APROVUM — ${REDACAO_LABEL}`, description: "Correção de uma redação pela IA da APROVUM", category_id: "learnings", quantity: 1, unit_price: REDACAO_PRICE_CENTS / 100 }],
+        ...(ip ? { ip_address: ip } : {}),
+      },
+      external_reference: row.id,
+      notification_url: `${siteUrl()}/api/webhooks/mercadopago`,
+      statement_descriptor: "APROVUM",
+      metadata: { user_id: userId, offer: REDACAO_OFFER, submission_id: submissionId },
+      date_of_expiration: new Date(Date.now() + 60 * 60 * 1000).toISOString().replace("Z", "-00:00"),
+    };
+    mp = (await payments().create({ body: body as never, requestOptions: { idempotencyKey: row.id, ...(deviceId ? { meliSessionId: deviceId } : {}) } })) as MpPayment;
+  } catch (e) {
+    const err = e as { message?: string; status?: number };
+    const why = `${err?.status ?? ""} ${String(err?.message ?? e)}`.trim();
+    await db.from("mp_payments").update({ status: "recusado", mp_status: "error", mp_status_detail: why.slice(0, 280), updated_at: new Date().toISOString() }).eq("id", row.id);
+    await logEvent("payments.create.failed", { error: why.slice(0, 300), offer: REDACAO_OFFER });
+    if (e instanceof UserFacingError) throw e;
+    throw new UserFacingError("Não foi possível gerar o PIX agora. Tente novamente.", "payment_failed");
+  }
+  return toPublic(await recordFromMp(row, mp));
+}
+
 /** Grava o que o Mercado Pago informou e, se aprovado e conferido, libera o plano. */
 async function recordFromMp(row: Row, mp: MpPayment): Promise<Row> {
   const db = createAdminClient();
@@ -233,6 +313,11 @@ async function recordFromMp(row: Row, mp: MpPayment): Promise<Row> {
   if (error || !data) throw new Error(error?.message ?? "falha ao atualizar o pagamento");
   const out = data as unknown as Row;
   await syncRedemption(out.id, out.status, out.approved_at);
+  if (out.offer === REDACAO_OFFER) {
+    // Correção avulsa: não mexe na assinatura. Aprovado = a redação pode ser enviada (ver redacaoPaga).
+    if (out.status === "aprovado" && !row.approved_at) await sendPushToAudience("admins", { title: "Correção de redação paga", body: "R$ 5,00 · PIX", url: "/admin/pagamentos", tag: `pago-${row.id}` }).catch(() => undefined);
+    return out;
+  }
   if (out.status === "aprovado") await activate(out);
   else if (out.status === "reembolsado" && out.applied_at) await revoke(out);
   return out;
@@ -240,6 +325,7 @@ async function recordFromMp(row: Row, mp: MpPayment): Promise<Row> {
 
 /** Libera o plano uma única vez (idempotente): quem "reivindica" o applied_at é quem aplica. */
 async function activate(row: Row): Promise<void> {
+  if (row.offer === REDACAO_OFFER) return;
   const db = createAdminClient();
   const claim = await db.from("mp_payments").update({ applied_at: new Date().toISOString() }).eq("id", row.id).eq("status", "aprovado").is("applied_at", null).select("id");
   if (claim.error) throw new Error(claim.error.message);
@@ -278,6 +364,7 @@ async function activate(row: Row): Promise<void> {
 
 /** Reembolso/estorno de um pagamento já liberado: volta ao gratuito se foi o último pagamento aplicado. */
 async function revoke(row: Row): Promise<void> {
+  if (row.offer === REDACAO_OFFER) return;
   const db = createAdminClient();
   const { data: last } = await db.from("mp_payments").select("id").eq("user_id", row.user_id).not("applied_at", "is", null).in("status", ["aprovado", "reembolsado"]).order("applied_at", { ascending: false }).limit(1);
   if (last?.[0]?.id !== row.id) return;

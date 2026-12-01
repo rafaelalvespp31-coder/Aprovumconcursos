@@ -4,6 +4,7 @@ import { normalizeCouponCode } from "@/domain/partners/coupon";
 import { PARTNER_COOKIE, VISITOR_COOKIE, linkReferralToUser } from "@/server/services/referrals";
 import { listMyPayments, mpConfigured } from "@/server/services/payments";
 import { OFFERS } from "@/domain/plans/offers";
+import { paidItemLabel } from "@/domain/payments/redacao";
 import { PAY_STATUS_LABEL } from "@/domain/payments/mercadopago";
 import { getProfile } from "@/server/queries";
 import { effectivePlan } from "@/domain/plans/limits";
@@ -35,7 +36,7 @@ export default async function PlanoPage() {
             {history.map((p) => (
               <li key={p.id}>
                 <span>{new Date(p.createdAt).toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" })}</span>
-                <span>{OFFERS[p.offer].label}</span>
+                <span>{paidItemLabel(p.offer, OFFERS)}</span>
                 <span>{(p.amountCents / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}</span>
                 <span>{p.method === "pix" ? "PIX" : p.installments && p.installments > 1 ? `Cartão ${p.installments}x` : "Cartão"}</span>
                 <b className={`plano-st plano-st-${p.status}`}>{PAY_STATUS_LABEL[p.status]}</b>
