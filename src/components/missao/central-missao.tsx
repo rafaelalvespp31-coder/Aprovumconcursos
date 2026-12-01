@@ -88,7 +88,7 @@ export function CentralMissao({ primeiroNome, email, materias, concursos, intro:
   const [fase, setFase] = useState<FaseMentor>("repouso");
   const [folha, setFolha] = useState<Folha | null>(null);
   const [toque, setToque] = useState<string | null>(null);
-  // Contas gratuitas e em degustação veem o card do curso da PM SP ao abrir a página, os Concursos e "Estudar agora".
+  // Contas gratuitas e em degustação veem o card do curso da PM SP só ao tocar em "Estudar agora".
   const [oferta, setOferta] = useState<{ continuar?: () => void } | null>(null);
   const jaTemPmsp = concursos.some((c) => cursos.includes(c.id) && RX_PMSP.test(c.nome.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "")));
   const gratuito = plano === "gratuito" && !jaTemPmsp;
@@ -110,7 +110,7 @@ export function CentralMissao({ primeiroNome, email, materias, concursos, intro:
     setToque(qual);
     clearTimeout(temporizador.current);
     // dá tempo da elevação do card antes da folha cobrir a tela
-    temporizador.current = setTimeout(() => { setFolha(qual); setToque(null); if (qual === "concursos" && gratuito) setOferta({}); }, 220);
+    temporizador.current = setTimeout(() => { setFolha(qual); setToque(null); }, 220);
   };
   useEffect(() => () => clearTimeout(temporizador.current), []);
 
@@ -133,16 +133,6 @@ export function CentralMissao({ primeiroNome, email, materias, concursos, intro:
     return () => window.removeEventListener("keydown", tecla);
   }, [folha, voltar]);
 
-  // uma vez por sessão, quando a página termina de abrir
-  useEffect(() => {
-    if (!gratuito || intro !== "fim") return;
-    try {
-      if (sessionStorage.getItem("oferta-curso-pagina") === "1") return;
-      sessionStorage.setItem("oferta-curso-pagina", "1");
-    } catch { /* sem sessionStorage: mostra mesmo assim */ }
-    const t = setTimeout(() => setOferta((o) => o ?? {}), 600);
-    return () => clearTimeout(t);
-  }, [gratuito, intro]);
   const fecharOferta = useCallback(() => setOferta((o) => { o?.continuar?.(); return null; }), []);
 
   const pct = Math.max(0, Math.min(100, indicadores?.concluido ?? 0));
