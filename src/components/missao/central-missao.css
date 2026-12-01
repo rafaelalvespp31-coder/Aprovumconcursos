@@ -392,7 +392,7 @@ html[data-menu-inferior="recolhido"] .hm-col { padding-bottom: calc(40px + env(s
 @media (prefers-reduced-motion: reduce) { .dk-card, .dk-mb { transition: none; } }
 
 /* Orbe (vídeo em loop, fundo preto + screen) — mobile: centro do soquete da arte, em unidades --u */
-.hm-orbe { position: absolute; z-index: 1; left: calc(294 * var(--u)); top: calc(349 * var(--u)); width: calc(380 * var(--u)); aspect-ratio: 1; display: block; pointer-events: none; mix-blend-mode: screen; user-select: none; }
+.hm-orbe { will-change: transform; position: absolute; z-index: 1; left: calc(294 * var(--u)); top: calc(349 * var(--u)); width: calc(380 * var(--u)); aspect-ratio: 1; display: block; pointer-events: none; mix-blend-mode: screen; user-select: none; }
 @media (min-width: 1000px) {
   /* desktop: em % do palco; a parte de baixo do anel some atrás dos dedos */
   .dk-orbe { left: 41.1%; top: 16.4%; width: 18.8%; aspect-ratio: 1; height: auto; display: block; pointer-events: none; mix-blend-mode: screen; -webkit-mask-image: linear-gradient(to bottom, #000 56%, transparent 66%); mask-image: linear-gradient(to bottom, #000 56%, transparent 66%); }

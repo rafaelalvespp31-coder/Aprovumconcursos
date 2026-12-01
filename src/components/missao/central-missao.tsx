@@ -215,7 +215,7 @@ export function CentralMissao({ primeiroNome, email, materias, concursos, intro:
           </nav>
           {/* os dedos passam por cima dos cards (cópia recortada da mão), como se saíssem da tela */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img className="hm-dedos" src="/home/n-hero2-dedos.webp?v=5" alt="" width={2060} height={440} decoding="async" aria-hidden />
+          <img className="hm-dedos" src="/home/n-hero2-dedos.webp?v=6" alt="" width={2060} height={440} decoding="async" aria-hidden />
 
         </div>
       </div>

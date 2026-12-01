@@ -7,7 +7,7 @@ import type { FaseMentor } from "./falar-mentor";
 
 /**
  * Orbe da mão da caveira: anel de luz líquido (vídeo em loop, vermelho → branco). Fundo preto + mix-blend "screen"
- * (o preto some). Parado ele se move devagar e "respira"; quando o Mentor fala, pulsa no ritmo da voz
+ * (o preto some). Parado ele flutua devagar (vídeo já em câmera lenta e suave) e "respira"; quando o Mentor fala, pulsa no ritmo da voz
  * (volume da voz do Mentor, com ataque rápido e queda suave).
  */
 export function EsferaViva({ fonte, fase, className = "hm-orbe" }: { fonte?: RefObject<(() => Bands) | null>; fase: FaseMentor; className?: string }) {
@@ -19,7 +19,7 @@ export function EsferaViva({ fonte, fase, className = "hm-orbe" }: { fonte?: Ref
     const v = ref.current;
     if (!v) return;
     const reduz = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    v.playbackRate = 0.45;
+    v.playbackRate = 1; // a lentidão já está no próprio vídeo (interpolado a 60 fps): mudar a velocidade em tempo real engasga
     void v.play().catch(() => {});
     let raf = 0, env = 0, t0 = performance.now();
     const loop = (agora: number) => {
@@ -34,9 +34,7 @@ export function EsferaViva({ fonte, fase, className = "hm-orbe" }: { fonte?: Ref
       const resp = reduz ? 0 : Math.sin(((agora - t0) / 1000) * 0.9) * 0.012; // respiração lenta
       const escala = 1 + resp + env * 0.17;
       v.style.transform = `scale(${escala.toFixed(4)})`;
-      v.style.filter = `brightness(${(1 + env * 0.75).toFixed(3)}) saturate(${(1 + env * 0.25).toFixed(3)})`;
-      const ritmo = f === "respondendo" ? 0.7 + env * 0.8 : f === "escutando" || f === "processando" ? 0.6 : 0.45;
-      if (Math.abs(v.playbackRate - ritmo) > 0.03) v.playbackRate = ritmo;
+      v.style.filter = env > 0.01 ? `brightness(${(1 + env * 0.75).toFixed(3)}) saturate(${(1 + env * 0.25).toFixed(3)})` : "";
       raf = requestAnimationFrame(loop);
     };
     raf = requestAnimationFrame(loop);
@@ -44,6 +42,6 @@ export function EsferaViva({ fonte, fase, className = "hm-orbe" }: { fonte?: Ref
   }, [fonte]);
 
   return (
-    <video ref={ref} className={className} src="/home/orb.mp4?v=1" autoPlay loop muted playsInline preload="auto" aria-hidden tabIndex={-1} />
+    <video ref={ref} className={className} src="/home/orb.mp4?v=2" autoPlay loop muted playsInline preload="auto" aria-hidden tabIndex={-1} />
   );
 }
