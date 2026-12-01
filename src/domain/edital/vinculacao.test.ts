@@ -78,4 +78,22 @@ describe("palavras genéricas não ligam aulas de outro assunto", () => {
   it("'Furto' continua ligando", () => {
     expect(matchTopic(cat, "Furto", "direito_penal", null).links[0]!.catalogId).toBe("furto");
   });
+
+  it("lê por semelhança: assunto do edital com complementos casa com o nome/sinônimo enxuto da aula (Leitura e interpretação)", () => {
+    const cat: CatalogEntry[] = [
+      { id: "ic", title: "Interpretação e compreensão textual", aliases: ["leitura e interpretação", "interpretação de textos", "compreensão textual"], mode: "lingua_portuguesa", group: "Elementos de construção do texto e seu sentido", lawCode: null, articles: [] },
+      e("cr", "Crase: emprego e casos facultativos", "lingua_portuguesa", "Crase"),
+    ];
+    const i2 = buildIndex(cat);
+    for (const t of [
+      "Leitura e interpretação de diversos tipos de textos (literários e não literários).",
+      "Compreensão e interpretação de textos de gêneros variados.",
+      "Interpretação de textos jurídicos e administrativos",
+    ]) {
+      const r = matchTopic(i2, t, "lingua_portuguesa", null);
+      expect(r.links[0]?.catalogId, t).toBe("ic");
+      expect(["completa", "parcial"]).toContain(r.status);
+    }
+    expect(matchTopic(i2, "Concordância verbal e nominal.", "lingua_portuguesa", null).links.length).toBe(0);
+  });
 });

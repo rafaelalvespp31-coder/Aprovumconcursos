@@ -113,6 +113,10 @@ function scoreClause(idx: CatalogIndex, clauseText: string, mode: string | null,
     const factor = mode ? (mesmaArea(m, mode) ? 1 : GENERIC_MODES.has(m) ? 0.85 : 0.6) : 0.92;
     let rName = 0;
     for (const n of it.names) rName = Math.max(rName, recall(idx, clause, n.set));
+    // Semelhança por inclusão: o edital escreve o assunto com complementos ("Leitura e interpretação de diversos tipos de textos (literários e não literários)")
+    // e a aula do catálogo tem o nome/sinônimo enxuto ("leitura e interpretação"). Se TODAS as palavras de um nome da aula (2+) estão no assunto, é o mesmo assunto.
+    const contido = it.names.some((n) => n.all.length >= 2 && n.all.every((t) => clause.set.has(t)));
+    if (contido) rName = Math.max(rName, rName >= 0.45 ? 0.9 : 0.65);
     const rUnion = recall(idx, clause, it.union);
     // O assunto do edital é, palavra por palavra, o grupo (tópico) das aulas: elas são os subtópicos dele (ex.: "O Brasil político: nação e território").
     const gset = it.entry.group ? tokensOf(it.entry.group).set : null;
@@ -144,7 +148,7 @@ function scoreClause(idx: CatalogIndex, clauseText: string, mode: string | null,
     // Assunto de uma palavra só ("Procedimento", "Trabalho") só liga quando é exatamente o título ou um sinônimo da aula.
     if (!exact && !lawHit && clause.all.length < 2) continue;
     // A palavra mais característica do assunto (a mais rara no catálogo) tem de estar no nome/sinônimos da aula.
-    if (!exact && !lawHit && rGroup < 0.8) {
+    if (!exact && !lawHit && rGroup < 0.8 && !contido) {
       const chave = [...clause.all].sort((a, b) => weight(idx, b) - weight(idx, a))[0];
       if (chave && !it.names.some((n) => n.set.has(chave))) continue;
     }

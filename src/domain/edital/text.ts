@@ -10,7 +10,7 @@ export const fold = (s: string) =>
     .trim();
 
 const STOP = new Set(
-  "de da do das dos e a o as os em no na nos nas para por com sem ao aos um uma uns umas sobre entre seu sua seus suas ou que se como mais menos ate pela pelo pelas pelos sob ser ter tem foi sao esta este esse essa isso art arts artigo artigos lei leis n no nº inciso incisos paragrafo paragrafos caput etc inclusive bem alem quando onde cada outros outras outro outra demais respectivo respectiva respectivos respectivas".split(" "),
+  "de da do das dos e a o as os em no na nos nas para por com sem ao aos um uma uns umas sobre entre seu sua seus suas ou que se como mais menos ate pela pelo pelas pelos sob ser ter tem foi sao esta este esse essa isso art arts artigo artigos lei leis n no nº inciso incisos paragrafo paragrafos caput etc inclusive bem alem quando onde cada outros outras outro outra diverso diversa diversos diversas variado variada variados variadas nao demais respectivo respectiva respectivos respectivas".split(" "),
 );
 
 /** Palavras amplas demais para provar que uma aula cobre o assunto (só contam se não sobrar outra). */
