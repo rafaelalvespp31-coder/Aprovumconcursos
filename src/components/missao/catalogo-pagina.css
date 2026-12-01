@@ -210,3 +210,25 @@ div.cc-corpo { cursor: default; }
 @keyframes cc-ab-onda { 0% { transform: scale(0.5); opacity: 0.9; } 100% { transform: scale(1.6); opacity: 0; } }
 @keyframes cc-ab-borda { 0%, 100% { box-shadow: 0 0 14px -4px rgb(34 224 122 / 0.45), inset 0 1px 0 rgb(255 255 255 / 0.16); } 50% { box-shadow: 0 0 30px 0 rgb(34 224 122 / 0.8), inset 0 1px 0 rgb(255 255 255 / 0.16); } }
 @media (prefers-reduced-motion: reduce) { .cc-aberto::after, .cc-live::before, .cc[data-aberto] .cc-corpo { animation: none; } }
+
+/* ===== Mais ênfase nos cards: arte viva, nome gigante, vagas em destaque, CTA que chama ===== */
+.cc { filter: drop-shadow(0 12px 22px rgb(0 0 0 / 0.55)); transition: transform 0.25s var(--hm-ease); }
+.cc:active { transform: scale(0.98); }
+.cc-arte { filter: saturate(1.25) contrast(1.12) brightness(1.02); }
+.cc-veu { background: linear-gradient(180deg, rgb(0 0 0 / 0) 0%, rgb(0 0 0 / 0.12) 28%, rgb(8 2 4 / 0.78) 56%, rgb(6 1 3 / 0.96) 100%), radial-gradient(90% 55% at 0% 100%, rgb(225 20 30 / 0.4), transparent 70%); }
+.cc-nome { font-size: clamp(18px, 11.2cqw, 44px); font-weight: 900; letter-spacing: -0.03em; text-transform: uppercase; }
+.cc-nome::after { width: 16cqw; height: 4px; margin-top: 2.6cqw; background: linear-gradient(90deg, #ff2d37, #ff7a45 70%, transparent); box-shadow: 0 0 12px rgb(255 45 55 / 0.8); }
+.cc-orgao { font-size: clamp(12.5px, 6.2cqw, 24px); font-weight: 700; color: #fff; }
+.cc-meta { font-size: clamp(11px, 4.5cqw, 18px); font-weight: 600; }
+.cc-meta span:first-child { padding: 0.25em 0.8em; border-radius: 99px; color: #fff; background: linear-gradient(180deg, rgb(255 45 55 / 0.9), rgb(160 0 14 / 0.9)); box-shadow: 0 0 14px -2px rgb(255 37 45 / 0.8); font-weight: 800; }
+.cc-cta { min-height: clamp(44px, 15.5cqw, 68px); font-size: clamp(13px, 5.6cqw, 22px); font-weight: 900; letter-spacing: 0.02em; text-transform: uppercase; }
+.cc-cta[data-v="forte"] { background: linear-gradient(180deg, #ff4650 0%, #e0000f 50%, #8d000a 100%); box-shadow: 0 8px 26px -4px rgb(255 37 45 / 0.95), inset 0 1px 0 rgb(255 255 255 / 0.55), inset 0 -8px 14px rgb(0 0 0 / 0.25); }
+.cc > .cc-corpo { border-width: 1.5px; }
+.cc[data-aberto] .cc-cta[data-v="forte"] { background: linear-gradient(180deg, #2cf08a 0%, #0fb85a 52%, #07803d 100%); border-color: rgb(150 255 200 / 0.7); color: #02170b; box-shadow: 0 8px 28px -4px rgb(34 224 122 / 0.95), inset 0 1px 0 rgb(255 255 255 / 0.6), inset 0 -8px 14px rgb(0 0 0 / 0.2); }
+.cc[data-aberto] .cc-cta[data-v="forte"] > span svg { fill: #02170b; }
+.cc[data-aberto] .cc-cta > svg:last-child { animation: cc-seta 1.1s ease-in-out infinite; }
+.cc[data-aberto] .cc-nome::after { background: linear-gradient(90deg, #22e07a, #9bffc9 70%, transparent); box-shadow: 0 0 12px rgb(34 224 122 / 0.8); }
+.cc-aberto { min-height: clamp(30px, 9.6cqw, 44px); font-size: clamp(11px, 3.8cqw, 17px); }
+.cc[data-aberto] .cc-topo { padding-top: calc(clamp(30px, 9.6cqw, 44px) + 3.2cqw); }
+@keyframes cc-seta { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(5px); } }
+@media (prefers-reduced-motion: reduce) { .cc[data-aberto] .cc-cta > svg:last-child { animation: none; } }
