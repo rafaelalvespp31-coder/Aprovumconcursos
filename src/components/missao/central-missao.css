@@ -311,7 +311,7 @@ html[data-menu-inferior="recolhido"] .hm-col { padding-bottom: calc(40px + env(s
 .hm-voz { left: calc(664 * var(--u)); top: calc(636 * var(--u)); }
 /* a mão passa por cima dos cards: recorte nítido (alfa) da própria arte, idêntico ao que está embaixo, sem fade */
 .hm-dedos { top: calc(917.9 * var(--u)); transform-origin: 55% calc(-239.9 * var(--u)); clip-path: none;
-  -webkit-mask-image: none; mask-image: none;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 calc(9 * var(--u))); mask-image: linear-gradient(180deg, transparent 0, #000 calc(9 * var(--u)));
   filter: drop-shadow(0 calc(3 * var(--u)) calc(5 * var(--u)) rgb(0 0 0 / 0.5)); }
 
 /* ===== DESKTOP (≥1000px): faixa horizontal com a caveira na metade de cima (saudação à esquerda, Mentor à direita), cards embaixo e menu em largura total ===== */
@@ -392,9 +392,9 @@ html[data-menu-inferior="recolhido"] .hm-col { padding-bottom: calc(40px + env(s
 @media (prefers-reduced-motion: reduce) { .dk-card, .dk-mb { transition: none; } }
 
 /* Orbe (vídeo em loop, fundo preto + screen) — mobile: centro do soquete da arte, em unidades --u */
-.hm-orbe { position: absolute; z-index: 1; left: calc(349.5 * var(--u)); top: calc(404.5 * var(--u)); width: calc(269 * var(--u)); aspect-ratio: 1; display: block; pointer-events: none; mix-blend-mode: screen; user-select: none; }
+.hm-orbe { position: absolute; z-index: 1; left: calc(294 * var(--u)); top: calc(349 * var(--u)); width: calc(380 * var(--u)); aspect-ratio: 1; display: block; pointer-events: none; mix-blend-mode: screen; user-select: none; }
 @media (min-width: 1000px) {
   /* desktop: em % do palco; a parte de baixo do anel some atrás dos dedos */
-  .dk-orbe { left: 44.65%; top: 22.2%; width: 11.8%; aspect-ratio: 1; height: auto; display: block; pointer-events: none; mix-blend-mode: screen; -webkit-mask-image: linear-gradient(to bottom, #000 42%, transparent 52%); mask-image: linear-gradient(to bottom, #000 42%, transparent 52%); }
+  .dk-orbe { left: 41.1%; top: 16.4%; width: 18.8%; aspect-ratio: 1; height: auto; display: block; pointer-events: none; mix-blend-mode: screen; -webkit-mask-image: linear-gradient(to bottom, #000 56%, transparent 66%); mask-image: linear-gradient(to bottom, #000 56%, transparent 66%); }
 }
 @media (max-width: 999.98px) { .dk-orbe { display: none; } }
