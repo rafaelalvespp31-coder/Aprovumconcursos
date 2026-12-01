@@ -196,3 +196,17 @@ div.cc-corpo { cursor: default; }
 .cc[data-estado="breve"] .cc-corpo::before { animation: none; background: none; }
 @media (hover: hover) { .cc-corpo:hover { box-shadow: 0 0 48px -2px rgb(255 37 45 / 0.85), 0 22px 40px -16px rgb(0 0 0 / 0.9), inset 0 0 30px rgb(255 37 45 / 0.22), inset 0 1px 0 rgb(255 255 255 / 0.3); } }
 @media (prefers-reduced-motion: reduce) { .cc-corpo::before, .cc-cta[data-v="forte"], .cc-cta[data-v="forte"]::before { animation: none; } }
+
+/* ===== EDITAL ABERTO: faixa verde ao vivo no topo, borda que respira e urgência do prazo ===== */
+.cc-aberto { position: absolute; z-index: 5; left: 0; right: 0; top: 0; display: flex; align-items: center; gap: 2.2cqw; min-height: clamp(26px, 8.4cqw, 38px); padding: 0 4.6cqw; font-size: clamp(10px, 3.3cqw, 15px); text-transform: uppercase; color: #04210f; background: linear-gradient(90deg, #22e07a, #12b85c 55%, #0f9e4f); box-shadow: 0 4px 18px -4px rgb(34 224 122 / 0.8); overflow: hidden; pointer-events: none; }
+.cc-aberto b { font-weight: 900; letter-spacing: 0.12em; }
+.cc-aberto em { margin-left: auto; padding: 0.15em 0.7em; font-style: normal; font-weight: 800; letter-spacing: 0.06em; color: #fff; border-radius: 99px; background: #0a3d20; }
+.cc-aberto::after { content: ""; position: absolute; inset: 0; background: linear-gradient(110deg, transparent 35%, rgb(255 255 255 / 0.55) 50%, transparent 65%); transform: translateX(-120%); animation: cc-ab-brilho 3.2s ease-in-out infinite; }
+.cc-live { position: relative; flex: none; width: 0.85em; height: 0.85em; border-radius: 50%; background: #04210f; }
+.cc-live::before { content: ""; position: absolute; inset: -0.35em; border-radius: 50%; border: 2px solid #04210f; opacity: 0; animation: cc-ab-onda 1.6s ease-out infinite; }
+.cc[data-aberto] .cc-topo { padding-top: calc(clamp(26px, 8.4cqw, 38px) + 3.2cqw); }
+.cc[data-aberto] .cc-corpo { border-color: rgb(34 224 122 / 0.85); animation: cc-ab-borda 2.4s ease-in-out infinite; }
+@keyframes cc-ab-brilho { 0%, 45% { transform: translateX(-120%); } 100% { transform: translateX(120%); } }
+@keyframes cc-ab-onda { 0% { transform: scale(0.5); opacity: 0.9; } 100% { transform: scale(1.6); opacity: 0; } }
+@keyframes cc-ab-borda { 0%, 100% { box-shadow: 0 0 14px -4px rgb(34 224 122 / 0.45), inset 0 1px 0 rgb(255 255 255 / 0.16); } 50% { box-shadow: 0 0 30px 0 rgb(34 224 122 / 0.8), inset 0 1px 0 rgb(255 255 255 / 0.16); } }
+@media (prefers-reduced-motion: reduce) { .cc-aberto::after, .cc-live::before, .cc[data-aberto] .cc-corpo { animation: none; } }

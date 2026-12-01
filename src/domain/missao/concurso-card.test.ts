@@ -20,3 +20,20 @@ describe("cartão de concurso", () => {
     expect(quandoDoConcurso({ situacao: "prova_realizada", provaEm: "2025-01-01", inscricaoAte: null })).toBe("Prova realizada");
   });
 });
+
+import { diasParaInscricao as _dias, editalAberto as _aberto, urgenciaDaInscricao as _urg } from "./concurso-card";
+describe("edital aberto", () => {
+  const hoje = new Date("2026-12-01T15:00:00Z");
+  it("aberto só com inscrições abertas e prazo não vencido", () => {
+    expect(_aberto({ situacao: "inscricoes_abertas", inscricaoAte: "2026-12-22" }, hoje)).toBe(true);
+    expect(_aberto({ situacao: "inscricoes_abertas", inscricaoAte: null }, hoje)).toBe(true);
+    expect(_aberto({ situacao: "inscricoes_abertas", inscricaoAte: "2026-11-30" }, hoje)).toBe(false);
+    expect(_aberto({ situacao: "autorizado", inscricaoAte: "2026-12-22" }, hoje)).toBe(false);
+  });
+  it("urgência", () => {
+    expect(_dias({ inscricaoAte: "2026-12-22" }, hoje)).toBe(21);
+    expect(_urg({ inscricaoAte: "2026-12-22" }, hoje)).toBe("Faltam 21 dias");
+    expect(_urg({ inscricaoAte: "2026-12-01" }, hoje)).toBe("Último dia");
+    expect(_urg({ inscricaoAte: "2027-03-01" }, hoje)).toBeNull();
+  });
+});

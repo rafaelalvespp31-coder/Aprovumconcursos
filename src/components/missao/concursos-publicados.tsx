@@ -5,7 +5,7 @@ import { useState, useTransition, type CSSProperties } from "react";
 import Link from "next/link";
 import { Bookmark, CalendarDays, ChevronRight, Clock, FileText, Landmark, Loader2, Play, Star } from "lucide-react";
 import type { ConcursoCard } from "@/domain/missao/materias";
-import { chipDoConcurso, formatarVagas, quandoDoConcurso } from "@/domain/missao/concurso-card";
+import { chipDoConcurso, editalAberto, formatarVagas, quandoDoConcurso, urgenciaDaInscricao } from "@/domain/missao/concurso-card";
 import { abrirConcursoAction } from "@/app/(missao)/painel/actions";
 import { seguir, soltar } from "./materias-catalogo";
 import "./catalogo-pagina.css";
@@ -38,6 +38,8 @@ export function ConcursosPublicados({ concursos, salvos, alternarSalvo, intercep
       <ul className="cat-grade">
         {concursos.map((c, i) => {
           const chip = chipDoConcurso(c);
+          const aberto = editalAberto(c);
+          const urgencia = aberto ? urgenciaDaInscricao(c) : null;
           const arte = c.imagem ? ({ "--img": `url("${c.imagem.replace(/"/g, "%22")}")` } as CSSProperties) : undefined;
           const salvo = salvos.has(c.id);
           const rotulo = `${c.nome}${c.cargo ? `, ${c.cargo}` : ""}`;
@@ -47,6 +49,13 @@ export function ConcursosPublicados({ concursos, salvos, alternarSalvo, intercep
               {!c.imagem && <Landmark className="cc-marca" aria-hidden strokeWidth={1.1} />}
               <span className="cc-veu" aria-hidden />
               <span className="cc-brilho" aria-hidden />
+              {aberto && (
+                <span className="cc-aberto" data-testid="edital-aberto">
+                  <i className="cc-live" aria-hidden />
+                  <b>Edital aberto</b>
+                  {urgencia ? <em suppressHydrationWarning>{urgencia}</em> : null}
+                </span>
+              )}
               <span className="cc-topo">
                 <span className="cc-chip" data-t={chip.tipo === "destaque" ? "destaque" : undefined}>
                   {chip.tipo === "destaque" ? <Star aria-hidden fill="currentColor" /> : chip.tipo === "relogio" ? <Clock aria-hidden /> : <i className="cc-ponto" data-c={chip.tipo === "amarelo" ? "amarelo" : undefined} aria-hidden />}
@@ -75,7 +84,7 @@ export function ConcursosPublicados({ concursos, salvos, alternarSalvo, intercep
           );
           return (
             <li key={c.id} style={{ "--k": i } as CSSProperties}>
-              <div className="cc" data-estado={c.estado}>
+              <div className="cc" data-estado={c.estado} data-aberto={aberto || undefined}>
                 {c.estado === "pronto" && (
                   <button type="button" className="cc-corpo" disabled={!!abrindo} aria-busy={abrindo === c.id} aria-label={`${rotulo}. Estudar este concurso`} onPointerMove={seguir} onPointerLeave={soltar} onClick={() => (interceptar ? interceptar(c, () => abrir(c)) : abrir(c))}>
                     {interior(abrindo === c.id, abrindo === c.id ? "Abrindo…" : <><Play aria-hidden />Estudar agora</>, true)}
