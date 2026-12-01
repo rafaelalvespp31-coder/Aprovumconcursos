@@ -3,6 +3,8 @@
 import { setMentorGoalAction } from "@/app/(app)/mentor/actions";
 import { getSessionUser, requireUser } from "@/server/auth";
 import { gerarPlano } from "@/server/services/inteligencia";
+import { getMentorGoal } from "@/server/services/mentor-goal";
+import { listarPlanos, registrarPlano } from "@/server/services/planos-aluno";
 import { analiseDoBanco } from "@/domain/edital/analise";
 import { createAdminClient } from "@/server/supabase";
 import { escolherConcursoPeloRaioX, escolherConcursoPublicado } from "@/server/services/edital";
@@ -15,9 +17,19 @@ export type EscolhaResultado = { ok: true; destino: string } | { ok: false; erro
  * e o aluno vai ao "Meu plano de estudo"; sem plano, o Mentor continua a conversa a partir do objetivo salvo.
  */
 export async function escolherConcursoAction(nome: string, editalId?: string): Promise<EscolhaResultado> {
+  const anterior = await idDoUsuario().then((u) => (u ? getMentorGoal(u).then((g) => g?.editalId, () => undefined) : undefined)).catch(() => undefined);
   const r = await setMentorGoalAction(typeof nome === "string" ? nome : "", typeof editalId === "string" && editalId ? editalId : undefined);
   if (!r.ok) return { ok: false, error: r.error };
-  if (typeof editalId === "string" && editalId) await trocarCronograma(await idDoUsuario(), editalId);
+  let segundo = false;
+  if (typeof editalId === "string" && editalId) {
+    const uid = await idDoUsuario();
+    if (uid) {
+      await trocarCronograma(uid, editalId);
+      // Montou o 2º (ou mais) plano: o aluno escolhe qual continua estudando.
+      segundo = await registrarPlano(uid, editalId, anterior).then((x) => x.novo && x.total >= 2).catch(() => false);
+    }
+  }
+  if (segundo) return { ok: true, destino: "/escolher-plano" };
   // Com plano, ou sem edital do concurso (a página mostra como enviar o edital): vai ao plano; senão, ao Mentor.
   return { ok: true, destino: r.plan || r.goal?.semEdital ? "/meu-plano-de-estudo" : "/mentor" };
 }
@@ -67,8 +79,22 @@ async function trocarCronograma(userId: string | null, editalId: string): Promis
     const a = ativo.data as { id: string; edital_id: string | null } | null;
     if (!a || a.edital_id === editalId) return;
     await db.from("study_schedules").update({ active: false }).eq("id", a.id).eq("user_id", userId);
+    // Plano que o aluno já tinha cronograma: volta com ele (o progresso fica). Senão, gera um novo.
+    const antigo = await db.from("study_schedules").select("id").eq("user_id", userId).eq("edital_id", editalId).order("version", { ascending: false }).limit(1).maybeSingle();
+    if (antigo.data) { await db.from("study_schedules").update({ active: true }).eq("id", (antigo.data as { id: string }).id).eq("user_id", userId); return; }
     await gerarPlano(userId).catch(() => undefined);
   } catch {
     /* o concurso já foi escolhido; o cronograma pode ser gerado em "Meu dia" */
   }
+}
+
+/** Na página "Escolher plano": o aluno diz qual plano continua estudando. Só planos dele. */
+export async function continuarPlanoAction(editalId: string): Promise<EscolhaResultado> {
+  const user = await requireUser("/escolher-plano");
+  const plano = (await listarPlanos(user.id).catch(() => [])).find((p) => p.editalId === editalId);
+  if (!plano) return { ok: false, error: "Esse plano não está mais disponível." };
+  const r = await setMentorGoalAction(plano.nome, plano.editalId);
+  if (!r.ok) return { ok: false, error: r.error };
+  await trocarCronograma(user.id, plano.editalId);
+  return { ok: true, destino: "/meu-plano-de-estudo/meu-dia" };
 }
