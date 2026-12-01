@@ -290,8 +290,10 @@ textarea.ip-input { padding-top: 10px; padding-bottom: 10px; }
 @media (min-width: 1400px) { .ip { max-width: min(1320px, 100%); } }
 
 /* ===== Página inteira: o plano ocupa toda a tela (sem cartão flutuante) ===== */
-main:has(> .mv-pagina > .ip) { padding-left: 0; padding-right: 0; padding-top: 0; }
-.ip { max-width: none; width: 100%; min-height: 100dvh; margin: 0; border-radius: 0; box-shadow: none; padding: max(18px, env(safe-area-inset-top)) clamp(14px, 4vw, 40px) 11rem; }
+main:has(> .mv-pagina > .ip) { padding: 0; background: #07070a; }
+html:has(.ip), body:has(.ip) { background: #07070a; }
+.mv-pagina:has(> .ip) { min-height: 100%; background: #07070a; }
+.ip { max-width: none; width: 100%; min-height: 70dvh; margin: 0; border-radius: 0; box-shadow: none; padding: 18px clamp(14px, 4vw, 40px) calc(7rem + env(safe-area-inset-bottom)); }
 @media (min-width: 1024px) { .ip { max-width: none; padding: 32px clamp(28px, 4vw, 64px) 56px; } }
 @media (min-width: 1400px) { .ip { max-width: none; } }
 .ip > * { max-width: 1180px; margin-inline: auto; }
