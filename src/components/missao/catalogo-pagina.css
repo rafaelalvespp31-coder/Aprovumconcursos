@@ -232,3 +232,19 @@ div.cc-corpo { cursor: default; }
 .cc[data-aberto] .cc-topo { padding-top: calc(clamp(30px, 9.6cqw, 44px) + 3.2cqw); }
 @keyframes cc-seta { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(5px); } }
 @media (prefers-reduced-motion: reduce) { .cc[data-aberto] .cc-cta > svg:last-child { animation: none; } }
+
+/* ===== EDITAL ABERTO, versão refinada: pílula de vidro, anel neon girando e aurora verde ===== */
+@property --cc-ang { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+.cc[data-aberto]::before, .cc[data-aberto]::after { content: ""; position: absolute; inset: -2.5px; z-index: 0; border-radius: calc(clamp(18px, 4.4cqw, 34px) + 2.5px); background: conic-gradient(from var(--cc-ang), rgb(34 224 122 / 0) 0 50%, #22e07a 68%, #d4ffe8 80%, #22d3ee 90%, rgb(34 224 122 / 0) 100%); animation: cc-ab-gira 5s linear infinite; pointer-events: none; }
+.cc[data-aberto]::after { filter: blur(14px); opacity: 0.75; }
+.cc[data-aberto] .cc-corpo { z-index: 1; animation: none; border-color: rgb(120 255 190 / 0.35); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.18); }
+.cc[data-aberto] .cc-veu { background: linear-gradient(180deg, rgb(0 0 0 / 0) 0%, rgb(0 0 0 / 0.12) 28%, rgb(4 8 6 / 0.8) 56%, rgb(2 6 4 / 0.97) 100%), radial-gradient(80% 45% at 15% 0%, rgb(34 224 122 / 0.32), transparent 70%), radial-gradient(90% 55% at 0% 100%, rgb(34 224 122 / 0.22), transparent 70%); }
+.cc-aberto { left: 4.2cqw; right: auto; top: 4cqw; min-height: clamp(26px, 8cqw, 38px); padding: 0 3.4cqw 0 3cqw; gap: 2cqw; color: #eafff4; border-radius: 99px; background: linear-gradient(180deg, rgb(34 224 122 / 0.28), rgb(6 60 34 / 0.6)); border: 1px solid rgb(120 255 190 / 0.6); backdrop-filter: blur(10px) saturate(1.4); -webkit-backdrop-filter: blur(10px) saturate(1.4); box-shadow: 0 0 22px -2px rgb(34 224 122 / 0.75), inset 0 1px 0 rgb(255 255 255 / 0.35); }
+.cc-aberto b { font-weight: 900; letter-spacing: 0.16em; text-shadow: 0 0 10px rgb(34 224 122 / 0.9); }
+.cc-aberto em { margin-left: 0; padding: 0; font-weight: 800; color: #9bffc9; background: none; border-left: 1px solid rgb(155 255 201 / 0.5); padding-left: 2cqw; letter-spacing: 0.08em; }
+.cc-live { background: #22e07a; box-shadow: 0 0 10px #22e07a; }
+.cc-live::before { border-color: #22e07a; }
+.cc[data-aberto] .cc-topo { padding-top: calc(clamp(26px, 8cqw, 38px) + 7cqw); }
+.cc[data-aberto] .cc-chip[data-t="destaque"] { background: linear-gradient(180deg, rgb(255 255 255 / 0.18), rgb(255 255 255 / 0.06)); border-color: rgb(255 255 255 / 0.4); box-shadow: none; }
+@keyframes cc-ab-gira { to { --cc-ang: 360deg; } }
+@media (prefers-reduced-motion: reduce) { .cc[data-aberto]::before, .cc[data-aberto]::after { animation: none; } }
