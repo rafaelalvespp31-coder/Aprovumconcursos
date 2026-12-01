@@ -24,7 +24,7 @@
 .cz .tag{position:absolute;font-size:11px;letter-spacing:.32em;text-transform:uppercase;color:var(--ember);font-weight:600;will-change:transform,opacity}
 .cz .progress{position:fixed;left:0;top:0;height:3px;width:100%;background:var(--ember);transform-origin:0 50%;transform:scaleX(0);z-index:20}
 .cz .nav{position:fixed;top:0;left:0;right:0;z-index:15;display:flex;justify-content:space-between;align-items:center;padding:18px 5vw;mix-blend-mode:normal}
-.cz .logo{height:clamp(30px,5vw,46px);width:auto;filter:invert(1) hue-rotate(180deg)}
+.cz .logo{height:clamp(30px,5vw,46px);width:auto}
 .cz .logo.big{position:absolute;left:50%;top:9%;height:clamp(44px,8vw,84px);z-index:2}
 .cz .nav a{font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:#fff;text-decoration:none;border:1px solid rgba(255,255,255,.4);padding:9px 16px;border-radius:99px;background:rgba(0,0,0,.35);backdrop-filter:blur(6px)}
 .cz .hint{position:absolute;bottom:4%;left:50%;transform:translateX(-50%);font-size:11px;letter-spacing:.3em;text-transform:uppercase;opacity:.7}
@@ -615,7 +615,7 @@ html.lenis, html.lenis body{height:auto}
 .cz .lg .login-aviso a{display:inline}
 .cz #pre{position:fixed;inset:0;z-index:100;background:radial-gradient(70% 60% at 50% 45%,#240a0c,#070506 70%);display:grid;place-items:center;clip-path:inset(0 0 0 0)}
 .cz #pre .pre-in{width:min(78vw,420px);display:flex;flex-direction:column;align-items:center;gap:26px}
-.cz #pre .logo{height:clamp(38px,7vw,64px);filter:invert(1) hue-rotate(180deg) drop-shadow(0 0 22px rgba(227,19,27,.35))}
+.cz #pre .logo{height:clamp(38px,7vw,64px);filter:drop-shadow(0 0 22px rgba(227,19,27,.35))}
 .cz #pre .pre-line{width:100%;height:2px;background:rgba(255,255,255,.12);position:relative;overflow:hidden}
 .cz #pre .pre-line i{position:absolute;inset:0;background:linear-gradient(90deg,#7a0b10,var(--ember),#ff6a4a);transform:scaleX(0);transform-origin:0 50%;box-shadow:0 0 14px rgba(227,19,27,.9)}
 .cz #pre .pre-row{width:100%;display:flex;justify-content:space-between;font:600 11px/1 "Chakra Petch",sans-serif;letter-spacing:.3em;text-transform:uppercase;color:rgba(232,223,211,.7)}
@@ -860,3 +860,44 @@ html.lenis, html.lenis body{height:auto}
 .cz .s1cta .cta.p{clip-path:none;border-radius:5px;overflow:hidden}
 .cz .gbtns button{clip-path:none!important;border-radius:6px}
 .cz .mic{clip-path:none;border-radius:5px}
+
+/* ===== cards v6: minimalista, preenchido, premium ===== */
+.cz .step .card{
+  background:linear-gradient(180deg,#14151b 0%,#0b0c10 100%)!important;
+  backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+  clip-path:none!important;border:0!important;border-radius:16px;overflow:hidden;
+  padding:22px 24px 20px!important;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.07),inset 0 1px 0 rgba(255,255,255,.10),0 1px 2px rgba(0,0,0,.5),0 24px 60px -12px rgba(0,0,0,.75)!important}
+.cz .step{box-shadow:none!important}
+.cz .step .card::before{background:radial-gradient(320px circle at var(--mx,80%) var(--my,0%),rgba(255,255,255,.055),transparent 65%)!important}
+.cz .step .card::after{display:block!important;content:"";position:absolute;left:24px;top:0;width:34px;height:2px;bottom:auto;border-radius:0 0 2px 2px;background:#e10600!important;box-shadow:none!important}
+.cz .step .card .edge,.cz .step .card .sheen,.cz .step .card>.scan,.cz .step .br,.cz .step .card .corner{display:none!important}
+.cz .step .card .tg{letter-spacing:.22em!important;font-size:10.5px;font-weight:600!important;margin-bottom:2px}
+.cz .step .card .tg b{background:none!important;border:0!important;padding:0!important;color:#e10600!important;font-weight:700!important}
+.cz .step .card .tg b::before{content:none!important}
+.cz .step .card .tg b span{color:#e10600!important}
+.cz .step .card .tg em{color:rgba(255,255,255,.5)!important;letter-spacing:.2em!important}
+.cz .step .card .live-dot{width:6px;height:6px;box-shadow:0 0 0 3px rgba(225,6,0,.18)}
+.cz .step .card h3{font-weight:700!important;letter-spacing:.02em!important;font-size:clamp(18px,3.4vw,25px)!important;line-height:1.14!important;color:#fff;text-shadow:none!important;-webkit-text-stroke:0!important}
+.cz .step .card h3 i,.cz .step .card h3 i .sw,.cz .step .card h3 i .si{color:#ff3b30!important;text-shadow:none!important;-webkit-text-stroke:0!important}
+.cz .step .card *{text-shadow:none!important}
+.cz .step .card p.d{color:rgba(255,255,255,.66)!important;font-weight:400!important;font-size:13.5px!important;line-height:1.6}
+.cz .step .card .vis::before{height:1px;background:rgba(255,255,255,.08)!important;box-shadow:none!important}
+.cz .step .card .ex{color:rgba(255,255,255,.42)!important;letter-spacing:.2em!important;font-weight:600!important}
+.cz .step .card .ex::before{content:none}
+.cz .step .card .badge{width:38px!important;height:38px!important;border-radius:50%!important;background:rgba(255,255,255,.04)!important;border:1px solid rgba(255,255,255,.12)!important;box-shadow:none!important;right:22px!important;top:20px!important}
+.cz .step .card .badge::before{display:none}
+.cz .step .card .badge svg{width:19px;height:19px;stroke:#fff;stroke-width:1.6;opacity:.9}
+.cz .step .card .chips b,.cz .step .card .row,.cz .step .card .res,.cz .step .card .qt,.cz .step .card .quote,.cz .step .card .mods li,.cz .step .card .opts button{
+  background:rgba(255,255,255,.035)!important;border:1px solid rgba(255,255,255,.08)!important;box-shadow:none!important;border-radius:8px;font-weight:500!important}
+.cz .step .card .chips b{color:rgba(255,255,255,.85)!important}
+.cz .step .card ul.x li{color:rgba(255,255,255,.72)!important;font-weight:400!important}
+.cz .step .card ul.x li::before{width:5px;height:5px;transform:none;border-radius:50%;top:15px}
+.cz .step .card .more{background:#e10600!important;border:0!important;color:#fff!important;border-radius:8px!important;box-shadow:0 6px 18px -6px rgba(225,6,0,.7)!important;font-weight:600!important;letter-spacing:.14em}
+.cz .step .card .more::before{display:none}
+.cz .step .card .trail button{background:rgba(255,255,255,.18)!important;box-shadow:none!important}
+.cz .step .card .trail button.on,.cz .step .card .trail button[aria-current]{background:#e10600!important}
+.cz .step .card .trail .cnt{color:rgba(255,255,255,.5)!important}
+@media(max-width:700px){.cz .step .card{background:linear-gradient(180deg,#14151b,#0b0c10)!important;padding:18px 18px 16px!important}.cz .step .card::after{left:18px}}
+.cz .step .card .qt,.cz .step .card .res,.cz .step .card .quote{padding:10px 12px!important}
+.cz .logo{filter:drop-shadow(0 2px 10px rgba(0,0,0,.6))}
