@@ -214,6 +214,21 @@ CONTEÚDO PROGRAMÁTICO COMPLETO:
     }
   });
 
+  it("ignora o ciclo de estudo e a linha TOTAL: FIXAÇÃO/REVISÃO/SIMULADO não viram disciplinas (PM SP)", () => {
+    const t = texto + `
+
+3. ORGANIZAÇÃO DE ESTUDO
+
+APRENDIZADO: aula e estudo ativo do tópico.
+1. FIXAÇÃO: resolver 20 questões logo após o tópico.
+2. REVISÃO: revisões espaçadas.
+3. SIMULADO — 2 questões por bloco para treino.
+TOTAL | 120 questões | 100%`;
+    const r = validarImportacao(t);
+    expect(r.ok).toBe(true);
+    if (r.ok) expect(r.parsed.disciplines.map((d) => d.name)).not.toContain("FIXAÇÃO");
+  });
+
   it("erra com mensagem clara: sem disciplina, disciplina sem conteúdo programático e JSON antigo", () => {
     expect(validarImportacao("x".repeat(100))).toMatchObject({ ok: false });
     const sem = validarImportacao(`ANÁLISE COMPLETA DO EDITAL — X | Y\n\n2. ANÁLISE POR DISCIPLINA\n\n1. DIREITO PENAL — 5 QUESTÕES\nPRIORIDADE: ALTA\nTexto da disciplina para passar do mínimo de caracteres.`);

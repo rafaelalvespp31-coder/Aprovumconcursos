@@ -58,7 +58,7 @@ export function juntaCabecalhos(ls: string[]): string[] {
   return out;
 }
 // "1. NOME — 10 QUESTÕES" e variações que o ChatGPT costuma fazer: hífen/travessão, dois-pontos, parênteses ou barra; o número pode faltar se a linha estiver em MAIÚSCULAS.
-const RX_DISC = /^(\d+)\s*[.)]\s+(.+?)\s*(?:[—–-]+|[:：|(])\s*(.*quest.*?)\)?\s*$/i;
+const RX_DISC = /^(\d+)\s*[.)]\s+(.+?)\s*(?:[—–-]+|[:：|(](?=\s*\d+\s*quest))\s*(.*quest.*?)\)?\s*$/i;
 const RX_DISC_SEM_NUM = /^([A-ZÀ-Ú][A-ZÀ-Ú0-9 ,/&'’.-]{2,}?)\s*(?:[—–-]+|[:：|(])\s*(\d+\s*[Qq][Uu][Ee][Ss][Tt][A-ZÀ-Úa-zà-ú]*.*?)\)?\s*$/;
 const RX_CORTE_INLINE = /^nota de corte(?:\s*\([^)]*\))?\s*[:：]\s*(.*)$/i;
 const RX_TOPICO = /^(?:(\d+(?:\.\d+)*)\s*[.)\-–—]?|([a-z])\s*\)|[-•·▪●*]\s*)\s*(.+)$/i;
@@ -169,6 +169,8 @@ export function validarImportacao(bruto: string): ResultadoImportacao {
     const dm = dm0 ?? (() => { const u = RX_DISC_SEM_NUM.exec(l); return u ? ([u[0], "", u[1]!, u[2]!] as unknown as RegExpExecArray) : null; })();
     if (dm) {
       const nome = dm[2]!.replace(/\s+/g, " ").trim().slice(0, 160);
+      // linhas do ciclo de estudo / tabela ("FIXAÇÃO: … questões", "TOTAL | 120 questões") não são disciplinas
+      if (/^(total|aprendizado|fixa[çc][ãa]o|corre[çc][ãa]o|revis[ãa]o|simulados?|bloco\b.*)$/i.test(nome)) { atual = null; continue; }
       const chave = nome.toLocaleLowerCase("pt-BR");
       let m = mats.get(chave);
       if (m) avisos.push(`A disciplina "${nome}" veio em mais de uma parte: os tópicos foram juntados.`);
