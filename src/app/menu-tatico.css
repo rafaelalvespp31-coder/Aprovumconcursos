@@ -65,11 +65,15 @@
 /* ------------------------------------------------------------------ topo */
 .mt-topo { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 16px 14px 12px 16px; flex: none; }
 .mt-topo::after { content: ""; position: absolute; left: 14px; right: 14px; bottom: 0; height: 1px; background: linear-gradient(90deg, transparent, rgba(255, 30, 30, 0.75), transparent); }
-.mt-logo { display: block; min-width: 0; flex: 1; transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.3s; }
+.mt-logo { display: flex; justify-content: center; min-width: 0; flex: 1; outline: none; border: 0; box-shadow: none; -webkit-tap-highlight-color: transparent; transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.3s; }
 .mt-logo img { display: block; width: auto; max-width: 100%; height: 64px; filter: drop-shadow(0 0 14px rgba(255, 30, 30, 0.35)); }
 .mt-logo:hover { transform: scale(1.03); filter: brightness(1.12); }
 .mt-movel .mt-topo { padding: 18px 16px 14px 18px; }
-.mt-movel .mt-logo img { height: 64px; }
+.mt-movel .mt-topo { justify-content: center; padding: 18px 64px 14px; }
+.mt-movel .mt-logo { flex: none; max-width: 100%; }
+.mt-movel .mt-logo img { height: clamp(46px, 13vw, 64px); }
+.mt-movel .mt-fechar { position: absolute; right: 14px; top: 50%; translate: 0 -50%; width: clamp(36px, 10vw, 42px); height: clamp(36px, 10vw, 42px); }
+.mt-logo:focus, .mt-logo:focus-visible { outline: none; box-shadow: none; }
 .mt-fechar { display: grid; place-items: center; width: 42px; height: 42px; flex: none; border-radius: 999px; color: #fff; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.28); transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.2s, border-color 0.2s, box-shadow 0.2s; }
 .mt-fechar svg { width: 20px; height: 20px; transition: transform 0.35s; }
 .mt-fechar:hover { background: rgba(255, 30, 30, 0.2); border-color: var(--r); box-shadow: 0 0 18px rgba(255, 30, 30, 0.55); }
