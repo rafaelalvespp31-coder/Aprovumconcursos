@@ -438,3 +438,35 @@ html[data-menu-inferior="recolhido"] .hm-col { padding-bottom: calc(40px + env(s
 @keyframes hm-conc-brilho { 0%, 55% { transform: translateX(-130%); } 100% { transform: translateX(130%); } }
 @keyframes hm-conc-seta { 0%, 100% { box-shadow: 0 0 0 calc(2 * var(--u)) rgb(255 255 255 / 0.6), inset 0 1px 0 rgb(255 255 255 / 0.45), 0 0 0 0 rgb(255 59 48 / 0.6); } 50% { box-shadow: 0 0 0 calc(2 * var(--u)) rgb(255 255 255 / 0.6), inset 0 1px 0 rgb(255 255 255 / 0.45), 0 0 0 calc(9 * var(--u)) rgb(255 59 48 / 0); } }
 @media (prefers-reduced-motion: reduce) { .hm-card[data-card="concursos"], .hm-card[data-card="concursos"] .hm-card-borda, .hm-card[data-card="concursos"] .hm-card-face::before, .hm-card[data-card="concursos"] .hm-card-seta { animation: none; } }
+
+/* ===== Cards da home: a borda é EXATAMENTE o recorte do card (mesmo corte, espessura uniforme) ===== */
+.hm-card { --w: calc(3 * var(--u)); --c: calc(22 * var(--u)); }
+.hm-card-borda { clip-path: polygon(var(--c) 0, 100% 0, 100% calc(100% - var(--c)), calc(100% - var(--c)) 100%, 0 100%, 0 var(--c)); }
+/* Face = borda recuada em w: no corte de 45°, o recuo uniforme pede c − 0,586·w. */
+.hm-card-face, .hm-card[data-card="concursos"] .hm-card-face, .hm-card[data-card="materias"] .hm-card-face {
+  inset: var(--w); --c: calc(22 * var(--u) - 0.586 * var(--w));
+  clip-path: polygon(var(--c) 0, 100% 0, 100% calc(100% - var(--c)), calc(100% - var(--c)) 100%, 0 100%, 0 var(--c));
+}
+.hm-card-borda { background: linear-gradient(135deg, #ff5560 0, #8a1019 14%, #2a0c10 34%, #1a0a0c 50%, #2a0c10 66%, #8a1019 86%, #ff5560 100%); }
+
+/* ===== CONCURSOS e MATÉRIAS: preto preenchido, premium ===== */
+.hm-card[data-card="concursos"], .hm-card[data-card="materias"] { --w: calc(3.4 * var(--u)); }
+.hm-card[data-card="materias"] { animation: hm-card-entra 0.7s var(--hm-ease) both, hm-conc-glow 2.8s ease-in-out 1.9s infinite; }
+.hm-card[data-card="materias"] .hm-card-borda { background: conic-gradient(from var(--hm-ang), #3a070b 0 45%, #ff2d37 62%, #fff 70%, #ff2d37 78%, #3a070b 92% 100%); animation: hm-conc-gira 4.5s linear 0.8s infinite; }
+.hm-card[data-card="concursos"] .hm-card-face, .hm-card[data-card="materias"] .hm-card-face {
+  background:
+    radial-gradient(90% 70% at 0% 100%, rgb(225 29 42 / 0.45), transparent 70%),
+    radial-gradient(70% 60% at 100% 0%, rgb(255 255 255 / 0.07), transparent 65%),
+    repeating-linear-gradient(135deg, rgb(255 255 255 / 0.035) 0 1px, transparent 1px calc(7 * var(--u))),
+    linear-gradient(160deg, #101012 0%, #050506 55%, #000 100%);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.1), inset 0 0 calc(24 * var(--u)) rgb(225 29 42 / 0.18);
+}
+.hm-card[data-card="concursos"] .hm-card-face::before, .hm-card[data-card="materias"] .hm-card-face::before { background: linear-gradient(115deg, transparent 38%, rgb(255 255 255 / 0.16) 49%, transparent 60%); animation: hm-conc-brilho 3.6s ease-in-out 1.6s infinite; }
+.hm-card[data-card="concursos"] .hm-card-face::after, .hm-card[data-card="materias"] .hm-card-face::after { height: 60%; background: radial-gradient(80% 100% at 0% 100%, rgb(225 29 42 / 0.32), transparent 72%); }
+.hm-card[data-card="concursos"] .hm-card-arte, .hm-card[data-card="materias"] .hm-card-arte { filter: brightness(0.72) contrast(1.18) saturate(1.1); }
+.hm-card[data-card="concursos"] .hm-card-titulo, .hm-card[data-card="materias"] .hm-card-titulo { color: #fff; text-shadow: 0 2px 10px rgb(0 0 0 / 0.8), 0 0 calc(14 * var(--u)) rgb(255 31 45 / 0.35); font-size: max(13px, calc(29 * var(--u))); }
+.hm-card[data-card="materias"] .hm-card-titulo::after { width: calc(56 * var(--u)); height: calc(4 * var(--u)); background: linear-gradient(90deg, #ff2d37, #b3000d 70%, transparent); box-shadow: 0 0 calc(10 * var(--u)) rgb(255 31 45 / 0.6); }
+.hm-card[data-card="concursos"] .hm-card-desc, .hm-card[data-card="materias"] .hm-card-desc { color: #e6e6ea; font-weight: 600; text-shadow: 0 1px 6px rgb(0 0 0 / 0.9); }
+.hm-card[data-card="materias"] .hm-card-chip { background: linear-gradient(180deg, #ff3a43, #a70010); border-color: rgb(255 140 146 / 0.7); box-shadow: 0 0 calc(14 * var(--u)) rgb(255 31 45 / 0.7); }
+.hm-card[data-card="materias"] .hm-card-seta { animation: hm-conc-seta 2s ease-in-out 0.6s infinite; }
+@media (prefers-reduced-motion: reduce) { .hm-card[data-card="materias"], .hm-card[data-card="materias"] .hm-card-borda, .hm-card[data-card="materias"] .hm-card-face::before, .hm-card[data-card="materias"] .hm-card-seta { animation: none; } }
