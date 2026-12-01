@@ -2,7 +2,8 @@
 
 import { requireUser } from "@/server/auth";
 import { MSG_CURSO, podeMontarPlano } from "@/server/services/curso-acesso";
-import { abrirConcursoAction, abrirConcursoPeloRaioXAction, escolherConcursoAction, type EscolhaResultado } from "../../painel/actions";
+import { escolherConcursoPublicado } from "@/server/services/edital";
+import { abrirConcursoPeloRaioXAction, escolherConcursoAction, type EscolhaResultado } from "../../painel/actions";
 
 /**
  * "Montar meu plano de estudo" direto da análise. Com edital oficial publicado, usa a cópia dele; sem edital (ainda não saiu),
@@ -16,8 +17,11 @@ export async function montarPlanoDoConcursoAction(contestId: string, nome: strin
     if (!r.ok) return r;
     return escolherConcursoAction(nome, r.editalId);
   }
-  const aberto = await abrirConcursoAction(contestId);
-  if (!aberto.ok) return aberto;
-  const editalId = aberto.destino.split("/").pop() ?? "";
-  return escolherConcursoAction(nome, editalId);
+  // O edital do aluno vem direto do serviço (o destino de abrirConcursoAction agora pode ser a análise, não o conteúdo programático).
+  try {
+    const { id } = await escolherConcursoPublicado(user.id, contestId);
+    return escolherConcursoAction(nome, id);
+  } catch (e) {
+    return { ok: false, error: e instanceof Error ? e.message : "Não consegui abrir este concurso agora." };
+  }
 }
