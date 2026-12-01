@@ -524,3 +524,10 @@ html[data-menu-inferior="recolhido"] .hm-col { padding-bottom: calc(40px + env(s
 .hm-card-arte { filter: brightness(0.82) contrast(1.15) saturate(1.2); }
 @keyframes hm-aurora { to { background-position: 100% 100%, 0% 0%, 0 0, 0 0, 0 0; } }
 @media (prefers-reduced-motion: reduce) { .hm-card-face { animation: none; } }
+
+/* Logo APROVUM no centro da esfera da mão da caveira */
+.hm-logo-esfera { position: absolute; z-index: 2; left: calc(540 * var(--u) - 125 * var(--u)); top: calc(533 * var(--u) - 66 * var(--u)); width: calc(250 * var(--u)); height: auto; pointer-events: none; user-select: none;
+  filter: drop-shadow(0 0 calc(2 * var(--u)) rgb(255 255 255 / 0.95)) drop-shadow(0 0 calc(14 * var(--u)) rgb(255 255 255 / 0.55)) drop-shadow(0 calc(4 * var(--u)) calc(10 * var(--u)) rgb(0 0 0 / 0.55));
+  animation: hm-logo-pulsa 3.2s ease-in-out infinite; }
+@keyframes hm-logo-pulsa { 0%, 100% { opacity: 0.92; transform: scale(0.985); } 50% { opacity: 1; transform: scale(1.02); } }
+@media (prefers-reduced-motion: reduce) { .hm-logo-esfera { animation: none; } }

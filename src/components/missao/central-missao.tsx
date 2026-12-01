@@ -149,6 +149,8 @@ export function CentralMissao({ primeiroNome, email, materias, concursos, intro:
             <span className="hm-olho hm-olho-e" aria-hidden />
             <span className="hm-olho hm-olho-d" aria-hidden />
             <EsferaViva fonte={nivel} fase={fase} />
+            {/* eslint-disable-next-line @next/next/no-img-element -- logo no centro da esfera da mão (WebP transparente em public/home) */}
+            <img className="hm-logo-esfera" src="/home/logo-esfera.webp?v=1" alt="" width={640} height={339} decoding="async" aria-hidden />
             <span className="hm-brasas" aria-hidden>{BRASAS.map((b, i) => <i key={i} style={{ left: `${b.x}%`, animationDelay: `${b.d}s`, animationDuration: `${b.t}s` }} />)}</span>
             </div>
 
