@@ -137,7 +137,7 @@ export function CentralMissao({ primeiroNome, email, materias, concursos, intro:
             {/* arte única do herói (caveira, esfera com o A, mão e pedras); tudo o que é vivo fica por cima */}
             <div className="hm-cena">
             {/* eslint-disable-next-line @next/next/no-img-element -- arte do Mentor; WebP já otimizado em public/home */}
-            <img className="hm-arte" src="/home/n-hero2.webp?v=3" alt="" width={1030} height={1527} fetchPriority="high" decoding="async" aria-hidden />
+            <img className="hm-arte" src="/home/n-hero2.webp?v=4" alt="" width={1030} height={1527} fetchPriority="high" decoding="async" aria-hidden />
             <span className="hm-olho hm-olho-e" aria-hidden />
             <span className="hm-olho hm-olho-d" aria-hidden />
             <EsferaViva fonte={nivel} fase={fase} />
@@ -224,7 +224,7 @@ export function CentralMissao({ primeiroNome, email, materias, concursos, intro:
       <div className="dk">
         <div className="dk-palco">
           {/* eslint-disable-next-line @next/next/no-img-element -- arte de referência do desktop */}
-          <img className="dk-fundo" src="/home/desk-fundo.webp?v=1" alt="" width={1672} height={941} fetchPriority="high" decoding="async" aria-hidden />
+          <img className="dk-fundo" src="/home/desk-fundo.webp?v=2" alt="" width={1672} height={941} fetchPriority="high" decoding="async" aria-hidden />
           <EsferaViva fonte={nivel} fase={fase} className="dk-orbe" />
           {/* eslint-disable-next-line @next/next/no-img-element -- dedos recortados da arte, por cima do orbe */}
           <img className="dk-dedos" src="/home/desk-dedos.webp?v=1" alt="" width={1672} height={150} decoding="async" aria-hidden />
