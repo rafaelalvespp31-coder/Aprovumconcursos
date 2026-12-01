@@ -1,4 +1,4 @@
-import { modeOfDiscipline } from "./disciplines";
+import { DISCIPLINE_HINT, modeOfDiscipline } from "./disciplines";
 import type { ParsedDiscipline, ParsedEdital, ParsedTopic } from "./parser";
 import { COMANDO_ANALISE, comandoAnaliseParaCargo, reflow, secaoDaLinha } from "./analise";
 import { titleKey } from "./text";
@@ -63,6 +63,8 @@ const RX_DISC_SEM_NUM = /^([A-ZÀ-Ú][A-ZÀ-Ú0-9 ,/&'’.-]{2,}?)\s*(?:[—–-
 const RX_CORTE_INLINE = /^nota de corte(?:\s*\([^)]*\))?\s*[:：]\s*(.*)$/i;
 const RX_TOPICO = /^(?:(\d+(?:\.\d+)*)\s*[.)\-–—]?|([a-z])\s*\)|[-•·▪●*]\s*)\s*(.+)$/i;
 const RX_NIVEL = /\s*\[(alta|m[ée]dia|media|baixa)\]\s*$/i;
+/** Item de lista (marcador ou numeração): no modo tolerante, sem o rótulo “CONTEÚDO PROGRAMÁTICO”, vira tópico. */
+const RX_ITEM_LISTA = /^(?:[-•·▪●*]\s+|\d+(?:\.\d+)*\s*[.)]\s+|[a-z]\)\s+)\S/i;
 const RX_BLOCO = /^conhecimentos\s+(b[aá]sicos|espec[ií]ficos|gerais)\s*$/i;
 const inteiroEm = (s: string): number | null => {
   const m = /\d+/.exec(s.replace(/\./g, ""));
@@ -79,7 +81,77 @@ export function validarImportacao(bruto: string): ResultadoImportacao {
     return { ok: false, erros: ["Isto é um JSON do comando antigo. Use o comando atual (Copiar o comando): a resposta agora vem em texto, no modelo “ANÁLISE COMPLETA DO EDITAL”."] };
   }
   const linhas = juntaCabecalhos(reflow(entrada).split(/\r?\n/).map(sansMd));
+  const r = lerLinhas(linhas, false);
+  if (r.ok || !/^Não achei nenhuma disciplina/.test(r.erros[0] ?? "")) return r;
+  // O chat fugiu do modelo (disciplinas sem o “NOME — N QUESTÕES”): acha os títulos pelos nomes da distribuição e lê de novo, de forma tolerante.
+  const norm = normalizarSemTitulos(linhas);
+  if (norm) {
+    const r2 = lerLinhas(norm, true);
+    if (r2.ok) return r2;
+  }
+  if (!r.ok) {
+    const titulos = linhas.filter((x) => x.length >= 4 && x.length <= 60 && !/[.;,]$/.test(x)).slice(0, 14).map((x) => `“${x}”`).join(" · ");
+    return { ok: false, erros: [...r.erros, `Linhas que parecem títulos no que você colou: ${titulos || "nenhuma"}. Se as disciplinas estão aí com outro formato, me mande este texto que eu ajusto.`] };
+  }
+  return r;
+}
 
+/** Nomes das disciplinas na seção de distribuição ("Língua Portuguesa — 10", "- Matemática: 5 questões", "| Informática | 5 |"), com as questões. */
+function nomesDaDistribuicao(linhas: string[]): Map<string, { nome: string; q: number }> {
+  const mapa = new Map<string, { nome: string; q: number }>();
+  let dentro = false;
+  for (const l of linhas) {
+    const sec = secaoDaLinha(l);
+    if (sec) { dentro = sec === "distribuicao"; continue; }
+    if (!dentro || !l) continue;
+    const t = l.replace(/^[-•·▪●*]\s*/, "").replace(/^\d+\s*[.)]\s+/, "").replace(/\|/g, " | ").replace(/\s+/g, " ").trim();
+    const m = /^([A-Za-zÀ-ú][A-Za-zÀ-ú0-9 ,/&'’.()-]{2,70}?)\s*(?:[—–:|-]|\s)\s*\|?\s*(\d{1,3})\b/.exec(t);
+    if (!m) continue;
+    const nome = m[1]!.replace(/[\s|:—–-]+$/, "").trim();
+    const q = Number(m[2]);
+    if (!nome || /^(total|quantidade|quantitativo|disciplinas?|peso|bloco|pontos?|quest[õo]es|n[ºo°]?)$/i.test(nome) || q < 1 || q > 200) continue;
+    mapa.set(semAcento(nome), { nome, q });
+  }
+  return mapa;
+}
+
+/** Texto sem "NOME — N QUESTÕES": reescreve cada título de disciplina (achado pelos nomes da distribuição ou por nome conhecido) no modelo esperado. */
+function normalizarSemTitulos(linhas: string[]): string[] | null {
+  const dist = nomesDaDistribuicao(linhas);
+  const out: string[] = [];
+  const achadas = new Set<string>();
+  const listadas = new Set<string>();
+  let secaoAtual: string | null = null;
+  let n = 0;
+  for (const l of linhas) {
+    const sec = secaoDaLinha(l);
+    if (sec) secaoAtual = sec;
+    // não procura títulos dentro de distribuição, conclusão, corte etc.
+    if (!l || sec || (secaoAtual && !["disciplinas", "estrutura", "distribuicao", "outra"].includes(secaoAtual))) { out.push(l); continue; }
+    // outro título numerado em maiúsculas (“4. CONTEÚDO DETALHADO”) encerra a distribuição
+    if (!sec && /^\d+\s*[.)]\s+[A-ZÀ-Ú][A-ZÀ-Ú0-9 ,/&'’:()-]{3,}$/.test(l) && !/QUEST/.test(l)) { secaoAtual = "outra"; out.push(l); continue; }
+    const limpa = l.replace(/^[-•·▪●*]\s*/, "").replace(/^\d+\s*[.)]\s+/, "").replace(/\s*(?:[—–:|(-]\s*)?\d+\s*quest[^)]*\)?\s*$/i, "").replace(/[:：\s]+$/, "").trim();
+    const chave = semAcento(limpa);
+    const curto = limpa.length >= 3 && limpa.length <= 70 && !/[.;]$/.test(limpa) && limpa.split(" ").length <= 9;
+    const d = dist.get(chave);
+    const conhecida = !dist.size && curto && (modeOfDiscipline(limpa) !== null || (limpa === limpa.toUpperCase() && DISCIPLINE_HINT.test(limpa.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""))));
+    // dentro da distribuição, a 1ª vez que o nome aparece é a lista; a 2ª já é o título da disciplina
+    if (secaoAtual === "distribuicao" && d && !listadas.has(chave)) { listadas.add(chave); out.push(l); continue; }
+    if (secaoAtual === "distribuicao" && !(d && listadas.has(chave))) { out.push(l); continue; }
+    if (curto && (d || conhecida) && !achadas.has(chave)) {
+      achadas.add(chave);
+      if (!n++) out.push("2. ANÁLISE POR DISCIPLINA");
+      const q = d ? `${d.q} QUESTÕES` : (/(\d+)\s*quest/i.exec(l)?.[1] ? `${/(\d+)\s*quest/i.exec(l)![1]} QUESTÕES` : "NÃO INFORMADO QUESTÕES");
+      out.push(`${n}. ${limpa} — ${q}`);
+      secaoAtual = "disciplinas";
+      continue;
+    }
+    out.push(l);
+  }
+  return n >= 2 ? out : null;
+}
+
+function lerLinhas(linhas: string[], tolerante: boolean): ResultadoImportacao {
   const cab: Record<string, string> = {};
   let titulo = "";
   let secao: string | null = null;
@@ -202,6 +274,7 @@ export function validarImportacao(bruto: string): ResultadoImportacao {
     else if (modo === "focos") { const b = /^[*•·▪‣-]\s+(.+)$/.exec(l); if (b) atual.focos.push(b[1]!.replace(/[.;]\s*$/, "")); }
     else if (modo === "estr") atual.estrategia.push(l);
     else if (modo === "inc") atual.incidencia.push(l);
+    else if (tolerante && RX_ITEM_LISTA.test(l)) tratarTopico(atual, l);
     else atual.desc.push(l);
   }
 

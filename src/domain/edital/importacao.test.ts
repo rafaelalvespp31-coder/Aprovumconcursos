@@ -246,3 +246,69 @@ describe("comando do raio-x", () => {
     expect(COMANDO_CHATGPT).not.toContain('"materias"');
   });
 });
+
+describe("validarImportacao: títulos de disciplina fora do modelo", () => {
+  const texto = [
+    "ANÁLISE COMPLETA DO EDITAL — PRF | Policial Rodoviário Federal",
+    "CONCURSO: PRF 2027",
+    "BANCA: Cebraspe",
+    "1. VISÃO GERAL DA PROVA",
+    "Prova objetiva com 120 questões.",
+    "3. DISTRIBUIÇÃO DAS QUESTÕES",
+    "Língua Portuguesa — 10",
+    "Matemática — 5",
+    "Informática: 5 questões",
+    "4. CONTEÚDO DETALHADO",
+    "Língua Portuguesa",
+    "Prioridade: ALTA",
+    "Conteúdo programático completo:",
+    "1. Compreensão e interpretação de textos",
+    "2. Domínio da ortografia oficial",
+    "Matemática",
+    "- Conjuntos numéricos",
+    "- Razão e proporção",
+    "Informática",
+    "- Conceitos de internet",
+    "- Segurança da informação",
+    "CONCLUSÃO",
+    "1. Estude com constância.",
+    "2. Faça simulados.",
+  ].join("\n");
+  it("acha as disciplinas pelos nomes da distribuição", () => {
+    const r = validarImportacao(texto);
+    expect(r.ok).toBe(true);
+    if (r.ok) {
+      expect(r.resumo.porMateria.map((m) => m.nome)).toEqual(["Língua Portuguesa", "Matemática", "Informática"]);
+      expect(r.resumo.topicos).toBe(6);
+      expect(r.info.raioX.materias[0]!.questoes).toBe(10);
+    }
+  });
+});
+
+describe("validarImportacao: outras variações", () => {
+  it("distribuição sem título seguinte: o 2º aparecimento do nome é o título", () => {
+    const t = [
+      "RAIO-X — PRF", "CONCURSO: PRF", "DISTRIBUIÇÃO DAS QUESTÕES", "Língua Portuguesa: 10 questões", "Matemática: 5 questões",
+      "Língua Portuguesa", "- Interpretação de textos", "- Ortografia", "Matemática", "- Frações", "- Porcentagem",
+      "CONCLUSÃO", "1. Estude.",
+    ].join("\n");
+    const r = validarImportacao(t);
+    expect(r.ok).toBe(true);
+    if (r.ok) expect(r.resumo.topicos).toBe(4);
+  });
+  it("sem distribuição: títulos em maiúsculas de disciplinas conhecidas", () => {
+    const t = [
+      "RAIO-X DO CONCURSO PRF 2027 COM TODAS AS INFORMAÇÕES DO EDITAL", "CONCURSO: PRF",
+      "LÍNGUA PORTUGUESA", "- Interpretação de textos", "- Ortografia", "DIREITO PENAL", "- Princípios", "- Crimes contra a vida",
+      "CONCLUSÃO", "1. Estude.",
+    ].join("\n");
+    const r = validarImportacao(t);
+    expect(r.ok).toBe(true);
+    if (r.ok) expect(r.resumo.materias).toBe(2);
+  });
+  it("quando nada casa, o erro mostra as linhas que parecem títulos", () => {
+    const r = validarImportacao("Olá, segue o texto do raio-x que você pediu com bastante conteúdo escrito em prosa corrida, sem listas, sem títulos de disciplinas nem nada parecido com o modelo.\nFim");
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.erros.join(" ")).toMatch(/parecem títulos/);
+  });
+});
