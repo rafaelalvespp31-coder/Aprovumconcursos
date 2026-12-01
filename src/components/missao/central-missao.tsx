@@ -88,6 +88,34 @@ export function CentralMissao({ primeiroNome, email, materias, concursos, intro:
   const [fase, setFase] = useState<FaseMentor>("repouso");
   const [folha, setFolha] = useState<Folha | null>(null);
   const [toque, setToque] = useState<string | null>(null);
+  /** Interação dos cards: inclinação 3D, luz que segue o dedo, parallax da arte e onda no toque. */
+  const mover = (e: React.PointerEvent<HTMLElement>) => {
+    const el = e.currentTarget;
+    const r = el.getBoundingClientRect();
+    const x = (e.clientX - r.left) / r.width;
+    const y = (e.clientY - r.top) / r.height;
+    el.style.setProperty("--mx", `${(x * 100).toFixed(1)}%`);
+    el.style.setProperty("--my", `${(y * 100).toFixed(1)}%`);
+    el.style.setProperty("--ry", `${((x - 0.5) * 14).toFixed(2)}deg`);
+    el.style.setProperty("--rx", `${((0.5 - y) * 12).toFixed(2)}deg`);
+    el.style.setProperty("--px", ((x - 0.5) * 2).toFixed(3));
+    el.style.setProperty("--py", ((y - 0.5) * 2).toFixed(3));
+    el.dataset.vivo = "";
+  };
+  const soltar = (e: React.PointerEvent<HTMLElement>) => {
+    const el = e.currentTarget;
+    for (const k of ["--rx", "--ry", "--px", "--py"]) el.style.removeProperty(k);
+    delete el.dataset.vivo;
+  };
+  const onda = (e: React.PointerEvent<HTMLElement>) => {
+    mover(e);
+    const el = e.currentTarget;
+    el.classList.remove("hm-onda");
+    void el.offsetWidth; // reinicia a animação
+    el.classList.add("hm-onda");
+    if (typeof navigator !== "undefined" && "vibrate" in navigator) navigator.vibrate?.(8);
+  };
+  const eventosCard = { onPointerMove: mover, onPointerDown: onda, onPointerLeave: soltar, onPointerUp: soltar, onPointerCancel: soltar };
   // Contas gratuitas e em degustação veem o card do curso da PM SP só ao tocar em "Estudar agora", com o curso do concurso escolhido.
   const [oferta, setOferta] = useState<{ contestId: string; imagem: string | null; continuar?: () => void } | null>(null);
   const gratuito = plano === "gratuito";
@@ -203,6 +231,8 @@ export function CentralMissao({ primeiroNome, email, materias, concursos, intro:
                 <>
                   <span className="hm-card-borda" aria-hidden />
                   <span className="hm-card-face">
+                    <span className="hm-card-luz" aria-hidden />
+                    <span className="hm-card-onda" aria-hidden />
                     {/* eslint-disable-next-line @next/next/no-img-element -- arte do card, WebP em public/home */}
                     <img className="hm-card-arte" src={`/home/n-card-${c.arte}.webp`} alt="" width={232} height={180} loading={i < 2 ? "eager" : "lazy"} decoding="async" />
                     <span className="hm-card-ico" aria-hidden><Ic /></span>
@@ -217,9 +247,9 @@ export function CentralMissao({ primeiroNome, email, materias, concursos, intro:
               );
               const estilo = { ["--k" as string]: i };
               return c.folha ? (
-                <button key={c.id} type="button" className="hm-card" data-card={c.id} data-toca={toque === c.id ? "" : undefined} style={estilo} onClick={(e) => abrir(c.folha!, e.currentTarget)}>{corpo}</button>
+                <button key={c.id} type="button" className="hm-card" {...eventosCard} data-card={c.id} data-toca={toque === c.id ? "" : undefined} style={estilo} onClick={(e) => abrir(c.folha!, e.currentTarget)}>{corpo}</button>
               ) : (
-                <Link key={c.id} href={c.href!} className="hm-card" data-card={c.id} style={estilo}>{corpo}</Link>
+                <Link key={c.id} href={c.href!} className="hm-card" {...eventosCard} data-card={c.id} style={estilo}>{corpo}</Link>
               );
             })}
           </nav>

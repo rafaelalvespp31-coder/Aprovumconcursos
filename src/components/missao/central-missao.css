@@ -531,3 +531,39 @@ html[data-menu-inferior="recolhido"] .hm-col { padding-bottom: calc(40px + env(s
   animation: hm-logo-pulsa 3.2s ease-in-out infinite; }
 @keyframes hm-logo-pulsa { 0%, 100% { opacity: 0.92; transform: scale(0.985); } 50% { opacity: 1; transform: scale(1.02); } }
 @media (prefers-reduced-motion: reduce) { .hm-logo-esfera { animation: none; } }
+
+/* ===== Cards interativos: inclinação 3D, luz que segue o dedo, parallax em camadas, onda no toque, "respira" ao tocar ===== */
+.hm .hm-card { --rx: 0deg; --ry: 0deg; --px: 0; --py: 0; --mx: 50%; --my: 50%;
+  transform: perspective(620px) rotateX(var(--rx)) rotateY(var(--ry)); transition: transform 0.18s ease-out, filter 0.3s; will-change: transform; }
+.hm .hm-card[data-vivo] { transition: transform 0.06s linear, filter 0.3s; filter: drop-shadow(0 0 calc(16 * var(--u)) rgb(var(--g1) / 0.85)) drop-shadow(0 calc(14 * var(--u)) calc(18 * var(--u)) rgb(0 0 0 / 0.7)); z-index: 3; }
+.hm .hm-card:active { transform: perspective(620px) rotateX(var(--rx)) rotateY(var(--ry)) scale(0.965); }
+/* luz: um foco branco-avermelhado segue o dedo e a borda acelera */
+.hm-card-luz { position: absolute; inset: 0; z-index: 1; pointer-events: none; opacity: 0; transition: opacity 0.25s;
+  background: radial-gradient(circle at var(--mx) var(--my), rgb(255 255 255 / 0.35), rgb(var(--g1) / 0.28) 26%, transparent 55%); mix-blend-mode: screen; }
+.hm-card[data-vivo] .hm-card-luz { opacity: 1; }
+.hm-card[data-vivo] .hm-card-borda { animation-duration: 1.6s !important; }
+/* parallax: a arte anda contra o movimento, texto e ícone a favor (camadas em profundidades diferentes) */
+.hm-card-arte { transition: transform 0.18s ease-out; transform: translate(calc(var(--px) * -10px), calc(var(--py) * -7px)) scale(1.1); }
+.hm-card-texto { transition: transform 0.18s ease-out; transform: translate(calc(var(--px) * 5px), calc(var(--py) * 4px)); }
+.hm-card-ico { transition: transform 0.18s ease-out; transform: translate(calc(var(--px) * 9px), calc(var(--py) * 7px)); }
+.hm-card-seta { transition: transform 0.18s ease-out, background 0.2s; transform: translate(calc(var(--px) * 12px), calc(var(--py) * 9px)); }
+.hm-card[data-vivo] .hm-card-seta { background: #fff; color: #0a0a0c; }
+/* onda de energia a partir do ponto tocado */
+.hm-card-onda { position: absolute; z-index: 1; left: var(--mx); top: var(--my); width: 20px; aspect-ratio: 1; margin: -10px 0 0 -10px; border-radius: 50%; pointer-events: none; opacity: 0;
+  background: radial-gradient(circle, rgb(255 255 255 / 0.7), rgb(var(--g1) / 0.5) 40%, transparent 70%); }
+.hm-card.hm-onda .hm-card-onda { animation: hm-onda 0.7s ease-out; }
+@keyframes hm-onda { from { opacity: 1; transform: scale(1); } to { opacity: 0; transform: scale(22); } }
+/* "respira": enquanto ninguém toca, um card por vez dá um pulso de luz convidando ao toque */
+.hm-card-face { --conv: 0; }
+@keyframes hm-convida { 0%, 86%, 100% { box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.09), inset 0 0 calc(22 * var(--u)) rgb(var(--g1) / 0.2); } 93% { box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.4), inset 0 0 calc(46 * var(--u)) rgb(var(--g1) / 0.75); } }
+.hm-card:not([data-vivo]) .hm-card-face { animation: hm-aurora 9s ease-in-out infinite alternate, hm-convida 12s ease-in-out infinite; }
+.hm-card[data-card="materias"] .hm-card-face { animation-delay: -3s, 2s; }
+.hm-card[data-card="redacao"] .hm-card-face { animation-delay: -5s, 4s; }
+.hm-card[data-card="aulas"] .hm-card-face { animation-delay: -2s, 6s; }
+.hm-card[data-card="jogo"] .hm-card-face { animation-delay: -6s, 8s; }
+.hm-card[data-card="questoes"] .hm-card-face { animation-delay: -4s, 10s; }
+@media (hover: none) { .hm .hm-card:hover { transform: perspective(620px) rotateX(var(--rx)) rotateY(var(--ry)); } }
+@media (prefers-reduced-motion: reduce) {
+  .hm .hm-card, .hm-card-arte, .hm-card-texto, .hm-card-ico, .hm-card-seta { transform: none !important; transition: none; }
+  .hm-card:not([data-vivo]) .hm-card-face, .hm-card.hm-onda .hm-card-onda { animation: none; }
+}
