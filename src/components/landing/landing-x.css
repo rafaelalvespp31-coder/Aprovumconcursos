@@ -225,3 +225,86 @@
 .lx-pontos svg { flex: none; width: 18px; height: 18px; padding: 3px; border-radius: 50%; color: #fff; }
 .lx-pf svg { background: #1f8a54; } .lx-pp svg { background: #d9101b; } .lx-pm svg { background: #08090B; }
 .lx-pontos small { margin-left: auto; font-size: 10px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #8a8b92; }
+
+/* ===== Paleta APROVUM: preto, vermelho, branco e prata ===== */
+.lp { --lx-ouro: #E4E6EC; --lx-ouro2: #9EA3AE; --lx-bg: #07070A; background: #050507; color: #fff; }
+.lp-textura { background: radial-gradient(60% 40% at 90% 0%, rgba(242, 13, 24, 0.16), transparent 70%), radial-gradient(50% 35% at 0% 40%, rgba(242, 13, 24, 0.08), transparent 70%), repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.022) 0 1px, transparent 1px 36px); }
+.lp-main { padding-top: 6px; }
+.lp a:focus-visible, .lp button:focus-visible { outline-color: #ff6a71; }
+
+/* Cabeçalho */
+.lxh { position: sticky; top: 0; z-index: 50; padding: 10px 12px 0; pointer-events: none; }
+.lxh-barra { pointer-events: auto; position: relative; display: flex; align-items: center; gap: 10px; max-width: 1200px; margin: 0 auto; padding: 7px 8px 7px 14px; border-radius: 20px; background: linear-gradient(180deg, rgba(22, 21, 26, 0.78), rgba(10, 10, 13, 0.7)); border: 1px solid rgba(255, 255, 255, 0.1); backdrop-filter: blur(18px) saturate(1.3); -webkit-backdrop-filter: blur(18px) saturate(1.3); box-shadow: 0 1px 0 rgba(255, 255, 255, 0.08) inset, 0 12px 30px -18px rgba(0, 0, 0, 0.8); transition: box-shadow 0.25s, background 0.25s, border-color 0.25s; }
+.lxh-barra::after { content: ""; position: absolute; left: 24px; right: 24px; bottom: -1px; height: 1px; background: linear-gradient(90deg, transparent, rgba(242, 13, 24, 0.9), transparent); opacity: 0; transition: opacity 0.3s; }
+.lxh[data-rolou] .lxh-barra { background: linear-gradient(180deg, rgba(18, 17, 22, 0.92), rgba(8, 8, 11, 0.9)); border-color: rgba(255, 255, 255, 0.14); box-shadow: 0 1px 0 rgba(255, 255, 255, 0.08) inset, 0 22px 44px -20px rgba(0, 0, 0, 0.95), 0 0 0 1px rgba(0, 0, 0, 0.4); }
+.lxh[data-rolou] .lxh-barra::after { opacity: 1; }
+.lxh-logo { display: block; flex: none; }
+.lxh-logo img { display: block; width: auto; height: 46px; margin: -4px -4px -4px -6px; }
+.lxh-nav { display: none; margin: 0 auto; gap: 2px; padding: 4px; border-radius: 14px; background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.06); }
+.lxh-nav a { padding: 8px 16px; border-radius: 10px; font-size: 13.5px; font-weight: 600; letter-spacing: -0.005em; color: rgba(255, 255, 255, 0.7); transition: color 0.2s, background 0.2s; }
+.lxh-nav a:hover { color: #fff; }
+.lxh-nav a[aria-current="true"] { color: #fff; background: linear-gradient(180deg, rgba(242, 13, 24, 0.32), rgba(242, 13, 24, 0.14)); box-shadow: 0 0 0 1px rgba(242, 13, 24, 0.5) inset, 0 6px 16px -8px rgba(242, 13, 24, 0.8); }
+.lxh-acoes { display: none; align-items: center; gap: 8px; }
+.lxh-btn { position: relative; display: inline-flex; align-items: center; justify-content: center; min-height: 42px; padding: 0 18px; border-radius: 12px; font-size: 14px; font-weight: 700; white-space: nowrap; transition: transform 0.18s, filter 0.2s, background 0.2s; }
+.lxh-btn:active { transform: scale(0.97); }
+.lxh-btn-vermelho { color: #fff; background: linear-gradient(180deg, #FF3B3B, #F20D18 52%, #C9000B); box-shadow: 0 12px 26px -10px rgba(242, 13, 24, 0.85), 0 1px 0 rgba(255, 255, 255, 0.4) inset, 0 -2px 0 rgba(0, 0, 0, 0.2) inset; }
+.lxh-btn-vidro { color: #fff; background: rgba(255, 255, 255, 0.07); border: 1px solid rgba(255, 255, 255, 0.16); }
+@media (hover: hover) { .lxh-btn-vermelho:hover { filter: brightness(1.1); } .lxh-btn-vidro:hover { background: rgba(255, 255, 255, 0.14); } }
+.lxh-menu-btn { margin-left: auto; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 13px; color: #fff; background: rgba(255, 255, 255, 0.07); border: 1px solid rgba(255, 255, 255, 0.14); }
+.lxh-menu { pointer-events: auto; max-width: 1200px; margin: 8px auto 0; padding: 10px; border-radius: 20px; background: linear-gradient(180deg, rgba(20, 19, 24, 0.97), rgba(9, 9, 12, 0.97)); border: 1px solid rgba(255, 255, 255, 0.12); backdrop-filter: blur(18px); box-shadow: 0 30px 60px -20px rgba(0, 0, 0, 0.9); animation: lxh-abre 0.22s cubic-bezier(0.2, 0.8, 0.2, 1); transform-origin: top; }
+@keyframes lxh-abre { from { opacity: 0; transform: translateY(-8px) scale(0.98); } }
+.lxh-menu-nav { display: flex; flex-direction: column; }
+.lxh-menu-nav a { display: flex; align-items: center; justify-content: space-between; padding: 15px 14px; border-radius: 12px; font-size: 16px; font-weight: 700; color: #fff; }
+.lxh-menu-nav a::after { content: "›"; font-size: 20px; color: #ff6a71; }
+.lxh-menu-nav a:active { background: rgba(255, 255, 255, 0.08); }
+.lxh-menu-acoes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 10px 4px 4px; margin-top: 6px; border-top: 1px solid rgba(255, 255, 255, 0.09); }
+.lxh-menu-acoes .lxh-btn { min-height: 48px; }
+@media (min-width: 900px) {
+  .lxh { padding-top: 14px; }
+  .lxh-barra { padding: 8px 10px 8px 18px; gap: 18px; }
+  .lxh-nav, .lxh-acoes { display: flex; }
+  .lxh-menu-btn, .lxh-menu { display: none; }
+  .lxh-logo img { height: 58px; margin-block: -7px; }
+}
+
+/* Faixa */
+.lx-ticker { background: linear-gradient(180deg, rgba(255, 255, 255, 0.035), transparent); border-block-color: rgba(255, 255, 255, 0.08); }
+.lx-ticker-trilho span { color: #d5d8df; }
+
+/* Títulos e textos */
+.lx-h2 { color: #fff; }
+.lx-sub-escuro { color: rgba(255, 255, 255, 0.62); }
+.lx-etiqueta { color: #ff5560; }
+.lx-etiqueta-ouro { color: #ff8a91; }
+.lx-chip { color: #fff; background: linear-gradient(180deg, rgba(242, 13, 24, 0.22), rgba(242, 13, 24, 0.08)); border-color: rgba(242, 13, 24, 0.55); }
+.lx-chip .lx-ponto { background: #ff3b44; box-shadow: 0 0 10px rgba(255, 59, 68, 0.9); }
+.lx-selos li { color: #e8eaef; border-color: rgba(255, 255, 255, 0.2); background: rgba(255, 255, 255, 0.05); }
+.lx-tile svg { color: #ff5560; }
+
+/* Cartões: vidro escuro */
+.lx-card { background: linear-gradient(180deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.022)); border-color: rgba(255, 255, 255, 0.09); box-shadow: 0 1px 0 rgba(255, 255, 255, 0.09) inset, 0 30px 60px -36px rgba(0, 0, 0, 0.9); }
+.lx-card h3 { color: #fff; } .lx-card p { color: rgba(255, 255, 255, 0.66); }
+.lx-num { color: #fff !important; }
+.lx-card.lx-card-escuro { background: radial-gradient(90% 80% at 80% 0%, rgba(242, 13, 24, 0.28), transparent 70%), linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.02)); border-color: rgba(242, 13, 24, 0.3); }
+@media (hover: hover) { .lx-card:hover { border-color: rgba(242, 13, 24, 0.5); box-shadow: 0 1px 0 rgba(255, 255, 255, 0.12) inset, 0 30px 60px -30px rgba(242, 13, 24, 0.5); } }
+.lx-selo { color: #ffb6bb; background: rgba(242, 13, 24, 0.12); border-color: rgba(242, 13, 24, 0.4); }
+.lx-aula span { color: #e9eaee; background: rgba(255, 255, 255, 0.06); border-color: rgba(255, 255, 255, 0.12); }
+.lx-pontos li { color: #eceef2; background: rgba(255, 255, 255, 0.05); border-color: rgba(255, 255, 255, 0.1); }
+.lx-pontos small { color: rgba(255, 255, 255, 0.45); }
+.lx-niveis b { box-shadow: 0 1px 0 rgba(255, 255, 255, 0.2) inset; }
+/* a "folha" da correção continua clara, como papel */
+.lx-nota { box-shadow: 0 20px 40px -22px rgba(0, 0, 0, 0.8); }
+
+/* Passos */
+.lx-passos li { background: linear-gradient(180deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.022)); border-color: rgba(255, 255, 255, 0.09); box-shadow: 0 1px 0 rgba(255, 255, 255, 0.09) inset, 0 30px 60px -36px rgba(0, 0, 0, 0.9); }
+.lx-passos h3 { color: #fff; } .lx-passos p { color: rgba(255, 255, 255, 0.64); }
+.lx-passo-icone { color: rgba(255, 255, 255, 0.3); }
+
+/* Painéis escuros ganham contraste com o fundo */
+.lx-hero, .lx-carr, .lx-mentor-sec, .lx-final { background-color: #0b0a0e; }
+
+/* Rodapé */
+.lp-rodape { border-top-color: rgba(255, 255, 255, 0.1); }
+.lp-rodape-nav a { color: rgba(255, 255, 255, 0.82); }
+.lp-rodape-nav a:hover { color: #ff5560; }
+.lp-rodape-copy { color: rgba(255, 255, 255, 0.5); }

@@ -18,6 +18,7 @@ const LINKS = [
 export function LandingHeader({ loggedIn, admin = false }: { loggedIn: boolean; admin?: boolean }) {
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState("#inicio");
+  const [rolou, setRolou] = useState(false);
   const btnRef = useRef<HTMLButtonElement>(null);
 
   // Destaca o link da seção visível.
@@ -37,6 +38,13 @@ export function LandingHeader({ loggedIn, admin = false }: { loggedIn: boolean; 
   }, []);
 
   useEffect(() => {
+    const on = () => setRolou(window.scrollY > 12);
+    on();
+    window.addEventListener("scroll", on, { passive: true });
+    return () => window.removeEventListener("scroll", on);
+  }, []);
+
+  useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
@@ -50,55 +58,55 @@ export function LandingHeader({ loggedIn, admin = false }: { loggedIn: boolean; 
 
   const actions = loggedIn ? (
     <>
-      <Link href="/painel" className="lp-btn lp-btn-vermelho">
+      <Link href="/painel" className="lxh-btn lxh-btn-vermelho">
         Ir para o painel
       </Link>
       {admin && (
-        <Link href="/admin" className="lp-btn lp-btn-contorno" data-testid="botao-admin">
+        <Link href="/admin" className="lxh-btn lxh-btn-vidro" data-testid="botao-admin">
           Painel de admin
         </Link>
       )}
     </>
   ) : (
     <>
-      <Link href="/entrar" className="lp-btn lp-btn-vermelho">
+      <Link href="/entrar" className="lxh-btn lxh-btn-vidro">
         Entrar
       </Link>
-      <Link href="/cadastro" className="lp-btn lp-btn-contorno">
+      <Link href="/cadastro" className="lxh-btn lxh-btn-vermelho">
         Criar conta
       </Link>
     </>
   );
 
   return (
-    <header className="lp-header">
-      <div className="lp-header-in">
-        <Link href="/" aria-label="APROVUM — início" className="lp-logo">
+    <header className="lxh" data-rolou={rolou ? 1 : undefined}>
+      <div className="lxh-barra">
+        <Link href="/" aria-label="APROVUM — início" className="lxh-logo">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/images/aprovum-logo-novo.png" alt="APROVUM — Sua preparação. Seu próximo cargo." width={1000} height={550} />
+          <img src="/images/aprovum-logo-novo-claro.png" alt="APROVUM — Sua preparação. Seu próximo cargo." width={1000} height={550} />
         </Link>
-        <nav aria-label="Seções da página" className="lp-nav">
+        <nav aria-label="Seções da página" className="lxh-nav">
           {LINKS.map((l) => (
             <a key={l.href} href={l.href} aria-current={active === l.href ? "true" : undefined}>
               {l.label}
             </a>
           ))}
         </nav>
-        <div className="lp-header-acoes">{actions}</div>
-        <button ref={btnRef} type="button" className="lp-menu-btn" aria-label={open ? "Fechar menu" : "Abrir menu"} aria-expanded={open} aria-controls="lp-menu" onClick={() => setOpen((o) => !o)}>
-          {open ? <X className="size-6" aria-hidden /> : <Menu className="size-6" aria-hidden />}
+        <div className="lxh-acoes">{actions}</div>
+        <button ref={btnRef} type="button" className="lxh-menu-btn" aria-label={open ? "Fechar menu" : "Abrir menu"} aria-expanded={open} aria-controls="lp-menu" onClick={() => setOpen((o) => !o)}>
+          {open ? <X className="size-5" aria-hidden /> : <Menu className="size-5" aria-hidden />}
         </button>
       </div>
       {open && (
-        <div id="lp-menu" className="lp-menu">
-          <nav aria-label="Menu" className="flex flex-col">
+        <div id="lp-menu" className="lxh-menu">
+          <nav aria-label="Menu" className="lxh-menu-nav">
             {LINKS.map((l) => (
               <a key={l.href} href={l.href} onClick={() => setOpen(false)}>
                 {l.label}
               </a>
             ))}
           </nav>
-          <div className="lp-menu-acoes">{actions}</div>
+          <div className="lxh-menu-acoes">{actions}</div>
         </div>
       )}
     </header>
