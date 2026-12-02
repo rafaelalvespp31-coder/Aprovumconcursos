@@ -5624,3 +5624,39 @@ dialog[data-testid="feedback-aula"]::backdrop { background: rgb(10 10 10 / 0.5);
 .ap-modulos .ap-paginas .tr-it[data-estado="inicio"][data-atual] .tr-nome { top: auto; }
 .ap-modulos .ap-paginas .tr-it[data-estado="livre"] .tr-card:hover { transform: translateY(-2px); }
 .ap-modulos .ap-paginas .tr-it:active .tr-card { transform: scale(0.97); }
+
+/* Login no celular e no iPad (<900px): logo minimalista centralizada no topo e card compacto */
+@media (max-width: 899px) {
+  .login-tela .login-topo { flex-direction: column; align-items: center; justify-content: center; gap: 0.5rem; padding: max(0.9rem, env(safe-area-inset-top)) 1rem 0; }
+  .login-tela .login-topo-logo { width: clamp(96px, 26vw, 128px); margin: 0 auto; }
+  .login-tela .login-topo .login-indicadores { flex-direction: row; justify-content: center; flex-wrap: wrap; width: auto; gap: 0.2rem 1rem; font-size: 0.54rem; letter-spacing: 0.14em; opacity: 0.85; }
+  .login-tela .login-topo .login-indicadores li { white-space: nowrap; gap: 0.4rem; }
+  .login-tela .login-topo .login-indicadores li:first-child { padding-bottom: 0; border-bottom: 0; }
+  .login-tela .login-arte img { height: clamp(120px, 34vw, 240px); object-position: 62% 30%; }
+  .login-tela .login-painel-wrap { max-width: 380px; margin-top: -1.25rem; }
+  .login-tela .login-painel { --c: 18px; }
+  .login-tela .login-painel-miolo { padding: 1.1rem 1.1rem 1.2rem; clip-path: polygon(0 9.4px, 9.4px 0, calc(100% - 17.4px) 0, 100% 17.4px, 100% calc(100% - 17.4px), calc(100% - 17.4px) 100%, 17.4px 100%, 0 calc(100% - 17.4px)); }
+  .login-tela .login-barras-titulo { font-size: 1rem; }
+  .login-tela .login-titulo { margin-top: 0.3rem; font-size: clamp(1.1rem, 5vw, 1.45rem); letter-spacing: 0.035em; }
+  .login-tela .login-painel-miolo > div.mt-6 { margin-top: 0.75rem; }
+  .login-tela .login-campo { height: 2.75rem; gap: 0.65rem; padding: 0 0.8rem; }
+  .login-tela .login-campo input { font-size: 16px; }
+  .login-tela .login-campo-icone { width: 1.1rem; height: 1.1rem; }
+  .login-tela .login-olho { width: 2.25rem; height: 2.25rem; }
+  .login-tela .login-painel-miolo form > div.mt-3\.5 { margin-top: 0.5rem; }
+  .login-tela .login-painel-miolo form > div.mt-2\.5 { margin-top: 0.15rem; }
+  .login-tela .login-link { font-size: 0.8rem; }
+  .login-tela .login-check { min-height: 2.25rem; font-size: 0.82rem; gap: 0.5rem; margin-top: 0; }
+  .login-tela .login-botao, .login-tela .login-botao-sec { height: 2.75rem; font-size: 0.78rem; letter-spacing: 0.14em; gap: 0.6rem; }
+  .login-tela .login-botao { margin-top: 0.4rem; }
+  .login-tela .login-ou { margin: 0.5rem 0; font-size: 0.68rem; }
+  .login-tela .login-aviso { font-size: 0.78rem; padding: 0.5rem 0.65rem; }
+}
+@media (min-width: 640px) and (max-width: 899px) {
+  .login-tela .login-topo-logo { width: 140px; }
+  .login-tela .login-arte img { height: clamp(220px, 32vw, 300px); }
+  .login-tela .login-painel-wrap { max-width: 430px; }
+  .login-tela .login-painel-miolo { padding: 1.4rem 1.5rem 1.5rem; }
+  .login-tela .login-titulo { font-size: 1.6rem; }
+  .login-tela .login-campo, .login-tela .login-botao, .login-tela .login-botao-sec { height: 3rem; }
+}
