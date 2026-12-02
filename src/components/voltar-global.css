@@ -1,10 +1,12 @@
 /* Botão "Voltar" flutuante: cápsula de vidro escuro com filete vermelho, canto superior esquerdo, abaixo da área segura. */
-.vg { position: fixed; z-index: 45; left: max(12px, env(safe-area-inset-left)); top: calc(env(safe-area-inset-top, 0px) + 10px); display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 14px 0 10px; border-radius: 999px; font: 800 13px/1 inherit; letter-spacing: 0.02em; color: #fff; cursor: pointer;
-  background: linear-gradient(160deg, rgb(28 14 16 / 0.92), rgb(8 4 5 / 0.92)); border: 1px solid rgb(255 255 255 / 0.14); box-shadow: 0 0 0 1px rgb(225 29 42 / 0.35), 0 0 18px rgb(255 31 45 / 0.35), 0 8px 18px rgb(0 0 0 / 0.5), inset 0 1px 0 rgb(255 255 255 / 0.16);
-  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); transition: transform 0.2s ease, box-shadow 0.25s; -webkit-tap-highlight-color: transparent; }
-.vg svg { width: 18px; height: 18px; stroke-width: 2.6; color: #ff6a73; transition: transform 0.25s ease; }
+.vg { position: fixed; z-index: 30; left: max(12px, env(safe-area-inset-left)); top: calc(env(safe-area-inset-top, 0px) + 88px); display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; padding: 0; border-radius: 50%; color: #fff; cursor: pointer;
+  background: rgb(10 6 7 / 0.55); border: 1px solid rgb(255 255 255 / 0.16); box-shadow: 0 4px 12px rgb(0 0 0 / 0.35);
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); transition: transform 0.2s ease, border-color 0.2s, background 0.2s; -webkit-tap-highlight-color: transparent; }
+.vg span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+@media (min-width: 1024px) { .vg { top: calc(env(safe-area-inset-top, 0px) + 104px); left: 40px; } }
+.vg svg { width: 18px; height: 18px; stroke-width: 2.4; color: #fff; transition: transform 0.25s ease; }
 .vg:active { transform: scale(0.95); }
 .vg:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
-@media (hover: hover) { .vg:hover { box-shadow: 0 0 0 1px rgb(255 70 80 / 0.7), 0 0 24px rgb(255 31 45 / 0.6), 0 8px 18px rgb(0 0 0 / 0.5), inset 0 1px 0 rgb(255 255 255 / 0.2); } .vg:hover svg { transform: translateX(-3px); } }
+@media (hover: hover) { .vg:hover { border-color: rgb(255 70 80 / 0.7); background: rgb(30 10 12 / 0.7); } .vg:hover svg { transform: translateX(-2px); } }
 @media (prefers-reduced-motion: reduce) { .vg, .vg svg { transition: none; } }
 @media print { .vg { display: none; } }
