@@ -946,3 +946,33 @@ html.lenis, html.lenis body{height:auto}
   mask-image:radial-gradient(circle at 38% 54%,#000 calc(var(--r) - 16%),transparent var(--r))}
 /* um só cursor: o novo (anel + ponto) substitui o antigo */
 .cz #cur{display:none!important}
+
+/* ===== Tela de acesso no desktop: grade em 3 faixas (cabeçalho · conteúdo · rodapé) que sempre cabe na janela ===== */
+@media (min-width: 900px) {
+  .cz .lg { display: grid; grid-template-rows: auto minmax(0, 1fr) auto auto; min-height: 0; height: 100%; overflow: hidden; }
+  .cz .lg-head { max-width: 1480px; padding: clamp(.9rem, 2.4vh, 1.6rem) clamp(1.5rem, 4vw, 4rem) 0; align-items: flex-start; }
+  /* logo proporcional (era fixa em 380 px e dominava a tela) */
+  .cz .lg-logo { width: clamp(120px, min(10.5vw, 15vh * 1.85), 200px); }
+  .cz .lg .login-indicadores { font-size: clamp(.58rem, .5rem + .25vw, .72rem); }
+  .cz .lg .login-palco { max-width: 1480px; min-height: 0; padding: 0 clamp(1.5rem, 4vw, 4rem); grid-template-columns: minmax(0, 1fr) minmax(360px, clamp(380px, 30vw, 470px)); align-content: center; }
+  .cz .lg .login-painel-wrap { margin: 0; max-width: none; align-self: center; }
+  .cz .lg .login-pilares { max-width: 1480px; width: 100%; margin: 0 auto; padding: clamp(.6rem, 1.6vh, 1.2rem) clamp(1.5rem, 4vw, 4rem) .2rem; }
+  .cz .lg .login-rodape { max-width: 1480px; width: 100%; margin: 0 auto; padding-left: clamp(1.5rem, 4vw, 4rem); padding-right: clamp(1.5rem, 4vw, 4rem); }
+
+  /* arte dos soldados: ancorada embaixo, altura da cena, sem estourar para o painel */
+  .cz .login-cena::after {
+    top: auto; bottom: 0; left: 0; height: calc(100% - clamp(5.5rem, 17vh, 9.5rem)); width: min(calc((100svh - clamp(5.5rem, 17vh, 9.5rem)) * 700 / 1040), 46vw); aspect-ratio: auto;
+    background-size: cover; background-position: 60% 30%;
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 14%, #000 72%, transparent 100%), linear-gradient(to right, #000 70%, transparent 100%);
+    mask-image: linear-gradient(to bottom, transparent 0, #000 14%, #000 72%, transparent 100%), linear-gradient(to right, #000 72%, transparent 100%);
+    -webkit-mask-composite: source-in; mask-composite: intersect;
+  }
+  /* fumaça: só um véu leve embaixo, sem cobrir o fundo */
+  .cz .login-cena::before { opacity: .05; }
+  .cz .login-fumo { width: min(640px, 44vw); left: -8%; bottom: -22%; filter: blur(2px); animation-name: cz-fumo-leve; }
+  .cz .login-fumo.b { left: 6%; bottom: -26%; width: min(560px, 38vw); animation-name: cz-fumo-leve-b; }
+  .cz .login-fumo.c { left: -12%; bottom: -14%; width: min(600px, 40vw); animation-name: cz-fumo-leve; }
+}
+@keyframes cz-fumo-leve { 0% { opacity: 0; transform: translate3d(-3%, 10%, 0) scale(.92); } 25% { opacity: .2; } 60% { opacity: .14; } 100% { opacity: 0; transform: translate3d(8%, -26%, 0) scale(1.12); } }
+@keyframes cz-fumo-leve-b { 0% { opacity: 0; transform: translate3d(6%, 12%, 0) scale(.95); } 28% { opacity: .17; } 65% { opacity: .12; } 100% { opacity: 0; transform: translate3d(-6%, -28%, 0) scale(1.15); } }
+@media (min-width: 900px) and (prefers-reduced-motion: reduce) { .cz .login-fumo.a { opacity: .1; } }
