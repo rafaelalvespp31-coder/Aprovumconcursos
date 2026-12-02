@@ -165,6 +165,31 @@ export function CentralMissao({ primeiroNome, email, materias, concursos, intro:
   const contagem = (id: string) =>
     id === "concursos" && concursos.length ? `${concursos.length} ${concursos.length === 1 ? "concurso" : "concursos"}` : id === "materias" && materias.length ? `${materias.length} ${materias.length === 1 ? "matéria" : "matérias"}` : null;
 
+  /** Miolo do card (mobile e desktop usam o mesmo desenho). */
+  const corpoCard = (c: CardDef, i: number) => {
+    const Ic = c.icone;
+    const chip = contagem(c.id);
+    return (
+            <>
+              <span className="hm-card-borda" aria-hidden />
+              <span className="hm-card-face">
+                <span className="hm-card-luz" aria-hidden />
+                <span className="hm-card-onda" aria-hidden />
+                {/* eslint-disable-next-line @next/next/no-img-element -- arte do card, WebP em public/home */}
+                <img className="hm-card-arte" src={`/home/n-card-${c.arte}.webp`} alt="" width={232} height={180} loading={i < 2 ? "eager" : "lazy"} decoding="async" />
+                <span className="hm-card-num" aria-hidden>{String(i + 1).padStart(2, "0")}</span>
+                <span className="hm-card-ico" aria-hidden><Ic /></span>
+                {chip && <span className="hm-card-chip">{chip}</span>}
+                <span className="hm-card-texto">
+                  <span className="hm-card-titulo">{c.titulo}</span>
+                  <span className="hm-card-desc">{c.texto}</span>
+                </span>
+                <span className="hm-card-seta" aria-hidden><ChevronRight /></span>
+              </span>
+            </>
+    );
+  };
+
   return (
     <main className="hm" data-fase={fase} data-folha={folha ?? undefined} data-intro={intro} data-menu={intro === "fim" ? "1" : undefined}>
       <div className="hm-rolagem">
@@ -226,27 +251,7 @@ export function CentralMissao({ primeiroNome, email, materias, concursos, intro:
           <nav className="hm-cards" aria-label="Escolha por onde começar">
             <p className="hm-cards-cab"><span>Central de missão</span><b>Por onde você começa hoje?</b></p>
             {CARDS.map((c, i) => {
-              const Ic = c.icone;
-              const chip = contagem(c.id);
-              const corpo = (
-                <>
-                  <span className="hm-card-borda" aria-hidden />
-                  <span className="hm-card-face">
-                    <span className="hm-card-luz" aria-hidden />
-                    <span className="hm-card-onda" aria-hidden />
-                    {/* eslint-disable-next-line @next/next/no-img-element -- arte do card, WebP em public/home */}
-                    <img className="hm-card-arte" src={`/home/n-card-${c.arte}.webp`} alt="" width={232} height={180} loading={i < 2 ? "eager" : "lazy"} decoding="async" />
-                    <span className="hm-card-num" aria-hidden>{String(i + 1).padStart(2, "0")}</span>
-                    <span className="hm-card-ico" aria-hidden><Ic /></span>
-                    {chip && <span className="hm-card-chip">{chip}</span>}
-                    <span className="hm-card-texto">
-                      <span className="hm-card-titulo">{c.titulo}</span>
-                      <span className="hm-card-desc">{c.texto}</span>
-                    </span>
-                    <span className="hm-card-seta" aria-hidden><ChevronRight /></span>
-                  </span>
-                </>
-              );
+              const corpo = corpoCard(c, i);
               const estilo = { ["--k" as string]: i };
               return c.folha ? (
                 <button key={c.id} type="button" className="hm-card" {...eventosCard} data-card={c.id} data-toca={toque === c.id ? "" : undefined} style={estilo} onClick={(e) => abrir(c.folha!, e.currentTarget)}>{corpo}</button>
@@ -268,6 +273,9 @@ export function CentralMissao({ primeiroNome, email, materias, concursos, intro:
           {/* eslint-disable-next-line @next/next/no-img-element -- arte de referência do desktop */}
           <img className="dk-fundo" src="/home/desk-fundo.webp?v=2" alt="" width={1672} height={941} fetchPriority="high" decoding="async" aria-hidden />
           <EsferaViva fonte={nivel} fase={fase} className="dk-orbe" />
+          <video className="dk-energia" src="/home/esfera-energia.mp4" autoPlay loop muted playsInline preload="auto" disablePictureInPicture tabIndex={-1} aria-hidden />
+          {/* eslint-disable-next-line @next/next/no-img-element -- logo branca no centro da esfera */}
+          <img className="dk-logo-esfera" src="/home/logo-esfera.webp?v=3" alt="" width={640} height={339} decoding="async" aria-hidden />
           {/* eslint-disable-next-line @next/next/no-img-element -- dedos recortados da arte, por cima do orbe */}
           <img className="dk-dedos" src="/home/desk-dedos.webp?v=1" alt="" width={1672} height={150} decoding="async" aria-hidden />
           <div className="dk-conta">
@@ -295,18 +303,17 @@ export function CentralMissao({ primeiroNome, email, materias, concursos, intro:
           <div className="dk-voz" data-ativo={falando ? "" : undefined}>
             {desk && <FalarComMentor navegacao={navegar} ativo={falando} onAtivo={setFalando} onNivel={(fn) => { nivel.current = fn; }} onConn={() => {}} onFase={aoFase} />}
           </div>
-          {CARDS.map((c) => {
-            const chip = contagem(c.id);
+          {CARDS.map((c, i) => {
             const pos = dkEstilo(DK_CARD[c.id]!);
             const rotulo = `${c.titulo.replace("\n", " ")}. ${c.texto}`;
+            const estilo = { ["--k" as string]: i };
             return (
               <div key={c.id} className="dk-cartao" style={pos}>
                 {c.folha ? (
-                  <button type="button" className="dk-card" data-card={c.id} aria-label={rotulo} onClick={(e) => abrir(c.folha!, e.currentTarget)} />
+                  <button type="button" className="hm-card" {...eventosCard} data-card={c.id} data-toca={toque === c.id ? "" : undefined} style={estilo} aria-label={rotulo} onClick={(e) => abrir(c.folha!, e.currentTarget)}>{corpoCard(c, i)}</button>
                 ) : (
-                  <Link href={c.href!} className="dk-card" data-card={c.id} aria-label={rotulo} />
+                  <Link href={c.href!} className="hm-card" {...eventosCard} data-card={c.id} style={estilo} aria-label={rotulo}>{corpoCard(c, i)}</Link>
                 )}
-                {chip && <span className="dk-chip" data-card={c.id}>{chip}</span>}
               </div>
             );
           })}
@@ -314,6 +321,14 @@ export function CentralMissao({ primeiroNome, email, materias, concursos, intro:
             <Link href="/painel" className="dk-mb dk-mb-1" aria-label="Início" aria-current="page" />
             <Link href="/area-do-aluno" className="dk-mb dk-mb-2" aria-label="Área do Aluno" />
             <Link href="/mentor" className="dk-mb dk-mb-3" aria-label="Mentor" />
+            <span className="hm-menu-neon dk-neon" aria-hidden>
+              <i className="hm-neon-luz" />
+              <i className="hm-neon-giro" />
+              <svg viewBox="0 0 200 200" focusable="false">
+                <circle className="bd-luz" cx="100" cy="100" r="71" /><circle className="bd-neon" cx="100" cy="100" r="71" /><circle className="bd-fio" cx="100" cy="100" r="71" />
+                <circle className="bd-luz" cx="100" cy="100" r="82.5" /><circle className="bd-neon" cx="100" cy="100" r="82.5" /><circle className="bd-fio" cx="100" cy="100" r="82.5" />
+              </svg>
+            </span>
             <Link href="/plano" className="dk-mb dk-mb-4" aria-label="Meu Plano" />
             <Link href="/perfil" className="dk-mb dk-mb-5" aria-label="Configurações" />
           </nav>
