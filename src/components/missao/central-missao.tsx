@@ -317,6 +317,8 @@ export function CentralMissao({ primeiroNome, email, materias, concursos, intro:
               </div>
             );
           })}
+          {/* eslint-disable-next-line @next/next/no-img-element -- mão do caveira recortada da arte, por cima dos cards */}
+          <img className="dk-mao" src="/home/desk-mao.webp?v=2" alt="" width={430} height={106} decoding="async" aria-hidden />
           <nav className="dk-menu" aria-label="Menu principal">
             <Link href="/painel" className="dk-mb dk-mb-1" aria-label="Início" aria-current="page" />
             <Link href="/area-do-aluno" className="dk-mb dk-mb-2" aria-label="Área do Aluno" />

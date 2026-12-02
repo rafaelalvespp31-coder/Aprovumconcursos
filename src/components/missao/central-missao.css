@@ -721,3 +721,10 @@ video.hm-energia-esfera { object-fit: cover; background: #000; opacity: 0.85; wi
   .dk-cartao .hm-card-titulo, .dk-cartao .hm-card[data-card] .hm-card-titulo { font-size: clamp(12px, 5.2cqw, 20px); padding-right: 12cqw; }
   .dk-cartao .hm-card-desc { padding-right: 12cqw; }
 }
+
+/* mão do caveira à frente dos cards (como na arte original) e rolagem sem a barra que deixava uma faixa vazia à direita */
+@media (min-width: 1000px) {
+  .dk-mao { left: 35.89%; top: 47.4%; width: 25.72%; height: auto; z-index: 4; pointer-events: none; user-select: none; }
+  .dk { scrollbar-width: none; -ms-overflow-style: none; }
+  .dk::-webkit-scrollbar { width: 0; height: 0; display: none; }
+}
