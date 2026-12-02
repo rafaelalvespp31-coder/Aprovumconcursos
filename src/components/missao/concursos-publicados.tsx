@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState, useTransition, type CSSProperties } from "react";
 import Link from "next/link";
-import { Bookmark, Lock, CalendarDays, ChevronRight, Clock, FileText, Flame, Landmark, Loader2, Play, Star } from "lucide-react";
+import { Bookmark, Lock, ScanSearch, CalendarDays, ChevronRight, Clock, FileText, Flame, Landmark, Loader2, Play, Star } from "lucide-react";
 import type { ConcursoCard } from "@/domain/missao/materias";
 import { chipDoConcurso, editalAberto, formatarVagas, quandoDoConcurso, urgenciaDaInscricao } from "@/domain/missao/concurso-card";
 import { abrirConcursoAction } from "@/app/(missao)/painel/actions";
@@ -85,7 +85,7 @@ export function ConcursosPublicados({ concursos, salvos, alternarSalvo, intercep
           );
           return (
             <li key={c.id} style={{ "--k": i } as CSSProperties}>
-              <div className="cc" data-estado={c.estado} data-aberto={aberto || undefined}>
+              <div className="cc" data-estado={c.estado} data-aberto={aberto || undefined} data-duplo={c.estado === "pronto" && c.temRaioX ? "" : undefined}>
                 {c.estado === "pronto" && (
                   <button type="button" className="cc-corpo" disabled={!!abrindo} aria-busy={abrindo === c.id} aria-label={travados?.has(c.id) ? `${rotulo}. Bloqueado: compre o curso deste concurso` : `${rotulo}. Estudar este concurso`} data-travado={travados?.has(c.id) || undefined} onPointerMove={seguir} onPointerLeave={soltar} onClick={() => (interceptar ? interceptar(c, () => abrir(c)) : abrir(c))}>
                     {interior(abrindo === c.id, abrindo === c.id ? "Abrindo…" : travados?.has(c.id) ? <><Lock aria-hidden />Comprar o curso</> : <><Play aria-hidden />Estudar agora</>, true)}
@@ -100,6 +100,11 @@ export function ConcursosPublicados({ concursos, salvos, alternarSalvo, intercep
                   <div className="cc-corpo" role="group" aria-label={`${rotulo}. Em breve: o edital ainda está sendo preparado`}>
                     {interior(false, <><Clock aria-hidden />Edital em breve</>, false)}
                   </div>
+                )}
+                {c.estado === "pronto" && c.temRaioX && (
+                  <button type="button" className="cc-raiox" disabled={!!abrindo} aria-label={`Raio-X de ${rotulo}: análise do edital`} onClick={() => { const ir = () => router.push(`/analise-concurso/${c.id}?voltar=%2Fpainel`); if (interceptar) interceptar(c, ir); else ir(); }}>
+                    <ScanSearch aria-hidden /><span>Raio-X</span>
+                  </button>
                 )}
                 <span className="cc-acoes">
                   {botaoSalvar}

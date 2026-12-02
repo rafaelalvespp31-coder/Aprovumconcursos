@@ -70,7 +70,7 @@ export async function carregarMissao(userId: string): Promise<DadosMissao> {
     objetivo: objetivo?.contest ?? null,
     materias,
     concursos: concursos.map((c): ConcursoCard => ({
-      estado: c.estado, id: c.id, nome: c.name, orgao: c.orgao || c.institution, cargo: c.roleName, uf: c.uf ?? null, imagem: c.imageUrl,
+      estado: c.estado, temRaioX: c.temRaioX, id: c.id, nome: c.name, orgao: c.orgao || c.institution, cargo: c.roleName, uf: c.uf ?? null, imagem: c.imageUrl,
       vagas: c.vacancies, destaque: !!c.featured, situacao: c.status, provaEm: c.examDateConfirmed ? c.examDate : null, inscricaoAte: c.registrationEnd ?? null, banca: c.banca ?? null,
       categoria: classificarConcurso(`${c.orgao || ""} ${c.institution} ${c.name} ${c.roleName ?? ""}`),
     })),

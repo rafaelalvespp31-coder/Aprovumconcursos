@@ -60,6 +60,8 @@ export type EstadoConcurso = "pronto" | "analise" | "breve";
 /** Concurso catalogado pela equipe, para os quadrados "Concursos" da Central. */
 export interface ConcursoCard {
   estado: EstadoConcurso;
+  /** A equipe já publicou o Raio-X (análise do edital) deste concurso. */
+  temRaioX?: boolean;
   id: string;
   nome: string;
   /** Órgão/instituição. */

@@ -74,7 +74,7 @@ export async function listarConcursosParaEstudo(): Promise<Contest[]> {
 }
 
 /** Todos os concursos ativos do catálogo, com o estado de cada um: prontos para estudar primeiro, depois só com análise, depois "em breve". */
-export async function listarConcursosCatalogados(): Promise<Array<Contest & { estado: EstadoConcurso }>> {
+export async function listarConcursosCatalogados(): Promise<Array<Contest & { estado: EstadoConcurso; temRaioX: boolean }>> {
   const db = createAdminClient();
   const [lista, comAnalise] = await Promise.all([
     db.from("contest_catalog").select("*").eq("active", true).order("featured", { ascending: false }).order("name").limit(200),
@@ -91,6 +91,6 @@ export async function listarConcursosCatalogados(): Promise<Array<Contest & { es
   }
   const ordem: Record<EstadoConcurso, number> = { pronto: 0, analise: 1, breve: 2 };
   return linhas
-    .map((l) => ({ ...toContest(l), estado: (l.edital_prep_id && prontos.has(l.edital_prep_id) ? "pronto" : idsAnalise.has(l.id) ? "analise" : "breve") as EstadoConcurso }))
+    .map((l) => ({ ...toContest(l), temRaioX: idsAnalise.has(l.id), estado: (l.edital_prep_id && prontos.has(l.edital_prep_id) ? "pronto" : idsAnalise.has(l.id) ? "analise" : "breve") as EstadoConcurso }))
     .sort((a, b) => ordem[a.estado] - ordem[b.estado]);
 }
