@@ -5660,3 +5660,9 @@ dialog[data-testid="feedback-aula"]::backdrop { background: rgb(10 10 10 / 0.5);
   .login-tela .login-titulo { font-size: 1.6rem; }
   .login-tela .login-campo, .login-tela .login-botao, .login-tela .login-botao-sec { height: 3rem; }
 }
+
+/* Módulos da aula: carrossel horizontal (um ao lado do outro), deslizando com o dedo e encaixando card a card. */
+.ap-modulos .ap-paginas { position: relative; display: flex; flex-wrap: nowrap; gap: 10px; overflow-x: auto; overflow-y: hidden; padding: 6px 4px 12px; margin: 4px -4px 0; scroll-snap-type: x proximity; scroll-padding-inline: 4px; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; scrollbar-width: none; }
+.ap-modulos .ap-paginas::-webkit-scrollbar { display: none; }
+.ap-modulos .ap-paginas .tr-it { flex: 0 0 auto; width: clamp(104px, 31vw, 132px); height: 70px; position: relative; scroll-snap-align: start; }
+@media (min-width: 900px) { .ap-modulos .ap-paginas { scrollbar-width: thin; } .ap-modulos .ap-paginas::-webkit-scrollbar { display: block; height: 6px; } .ap-modulos .ap-paginas::-webkit-scrollbar-thumb { background: #d4d4da; border-radius: 6px; } }
