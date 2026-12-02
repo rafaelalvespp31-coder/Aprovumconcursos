@@ -1,5 +1,5 @@
-/* Botão "Voltar" flutuante: cápsula de vidro escuro com filete vermelho, canto inferior esquerdo, acima da área segura. */
-.vg { position: fixed; z-index: 45; left: max(12px, env(safe-area-inset-left)); bottom: calc(env(safe-area-inset-bottom, 0px) + 16px); display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px 0 12px; border-radius: 999px; font: 800 13px/1 inherit; letter-spacing: 0.02em; color: #fff; cursor: pointer;
+/* Botão "Voltar" flutuante: cápsula de vidro escuro com filete vermelho, canto superior esquerdo, abaixo da área segura. */
+.vg { position: fixed; z-index: 45; left: max(12px, env(safe-area-inset-left)); top: calc(env(safe-area-inset-top, 0px) + 10px); display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 14px 0 10px; border-radius: 999px; font: 800 13px/1 inherit; letter-spacing: 0.02em; color: #fff; cursor: pointer;
   background: linear-gradient(160deg, rgb(28 14 16 / 0.92), rgb(8 4 5 / 0.92)); border: 1px solid rgb(255 255 255 / 0.14); box-shadow: 0 0 0 1px rgb(225 29 42 / 0.35), 0 0 18px rgb(255 31 45 / 0.35), 0 8px 18px rgb(0 0 0 / 0.5), inset 0 1px 0 rgb(255 255 255 / 0.16);
   -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); transition: transform 0.2s ease, box-shadow 0.25s; -webkit-tap-highlight-color: transparent; }
 .vg svg { width: 18px; height: 18px; stroke-width: 2.6; color: #ff6a73; transition: transform 0.25s ease; }
