@@ -246,12 +246,12 @@ export function PastelShell({
 
           <div className="min-w-0 flex-1">
             {showCab && (
-              <header className="mv-cabecalho sticky top-0 z-20" style={{ top: "env(safe-area-inset-top, 0px)" }}>
+              <header className="mv-cabecalho relative z-20" style={{ top: "env(safe-area-inset-top, 0px)" }}>
                 <CabMobile summary={summary} basePath={basePath} menuRef={menuRef} />
               </header>
             )}
             <header
-              className={`mv-cabecalho sticky top-0 z-20 ${premium ? "ph" : "border-b backdrop-blur-[18px]"} ${premium ? "" : dark ? "border-transparent bg-[#070707] text-white" : "border-black/[0.06] bg-white/75"} ${isNotebookRun ? "max-lg:border-transparent max-lg:bg-transparent max-lg:backdrop-blur-none" : ""} ${showCab ? "hidden" : isPainel || isPerfilPage || isNotebookRun ? "max-lg:hidden" : ""}`}
+              className={`mv-cabecalho relative z-20 ${premium ? "ph" : "border-b backdrop-blur-[18px]"} ${premium ? "" : dark ? "border-transparent bg-[#070707] text-white" : "border-black/[0.06] bg-white/75"} ${isNotebookRun ? "max-lg:border-transparent max-lg:bg-transparent max-lg:backdrop-blur-none" : ""} ${showCab ? "hidden" : isPainel || isPerfilPage || isNotebookRun ? "max-lg:hidden" : ""}`}
               style={{ top: "env(safe-area-inset-top, 0px)" }}
               data-aside={collapsed ? "fechado" : undefined}
             >
