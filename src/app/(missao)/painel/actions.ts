@@ -47,7 +47,7 @@ export async function abrirConcursoAction(contestId: string): Promise<AbrirConcu
   if (!(await podeAcessarConcurso(user.id, contestId).catch(() => false))) return { ok: false, error: MSG_TRAVADO };
   try {
     const { id } = await escolherConcursoPublicado(user.id, contestId);
-    return { ok: true, destino: `/conteudo-programatico/${id}` };
+    return { ok: true, destino: `/estudar/${id}` };
   } catch (e) {
     return { ok: false, error: e instanceof UserFacingError ? e.message : "Não foi possível abrir este concurso agora." };
   }

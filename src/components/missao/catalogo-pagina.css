@@ -363,3 +363,16 @@ div.cc-corpo { cursor: default; }
   .cc-t-lg { display: none; }
   .cc-t-sm { display: inline; }
 }
+
+/* Celular: "Estudar agora" inteiro em cima, Raio-X em largura total logo abaixo (cada botão com área de toque cheia). */
+@media (max-width: 699px) {
+  .cc[data-duplo] { aspect-ratio: 456 / 560; }
+  .cc[data-duplo] .cc-raiox { left: clamp(10px, 3.4cqw, 16px); right: clamp(10px, 3.4cqw, 16px); width: auto; min-height: 44px; padding: 0 3cqw; font-size: clamp(12px, 4.6cqw, 15px); letter-spacing: 0.05em; }
+  .cc[data-duplo] .cc-raiox svg { display: inline-block; }
+  .cc[data-duplo] .cc-cta { margin-right: clamp(10px, 3.4cqw, 16px); margin-bottom: calc(clamp(10px, 3.4cqw, 16px) * 2 + 44px); min-height: 48px; padding: 0 3cqw 0 4cqw; }
+  .cc[data-duplo] .cc-cta > span { font-size: clamp(13px, 5.2cqw, 17px); letter-spacing: 0.02em; gap: 0.45em; }
+  .cc[data-duplo] .cc-cta > span svg { display: inline-block; }
+  .cc[data-duplo] .cc-cta > svg:last-child { display: block; }
+  .cc-t-lg { display: inline; }
+  .cc-t-sm { display: none; }
+}
