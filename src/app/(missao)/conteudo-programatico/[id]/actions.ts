@@ -3,7 +3,7 @@
 import { requireUser } from "@/server/auth";
 import { MSG_CURSO, podeMontarPlano } from "@/server/services/curso-acesso";
 import { refazerLeitura } from "@/server/services/edital";
-import { abrirAulaDoCatalogo } from "@/server/services/mentor-navegacao";
+import { abrirAulaDoCatalogoDetalhado } from "@/server/services/mentor-navegacao";
 import { escolherConcursoAction, type EscolhaResultado } from "../../painel/actions";
 
 /** Monta o plano a partir do conteúdo programático que o aluno acabou de conferir. */
@@ -28,6 +28,6 @@ export async function refazerLeituraAction(editalId: string): Promise<{ ok: true
 export async function abrirAulaDoConteudoAction(editalId: string, catalogId: string, titulo: string): Promise<{ ok: true; destino: string } | { ok: false; error: string }> {
   const user = await requireUser(`/conteudo-programatico/${editalId}`);
   if (typeof catalogId !== "string" || !/^[0-9a-f-]{36}$/i.test(catalogId)) return { ok: false, error: "Aula inválida." };
-  const destino = await abrirAulaDoCatalogo(user.id, catalogId, String(titulo ?? "").slice(0, 200)).catch(() => null);
-  return destino ? { ok: true, destino } : { ok: false, error: "Não consegui abrir essa aula agora. Tente de novo." };
+  const r = await abrirAulaDoCatalogoDetalhado(user.id, catalogId, String(titulo ?? "").slice(0, 200)).catch(() => ({ destino: null, erro: null }));
+  return r.destino ? { ok: true, destino: r.destino } : { ok: false, error: r.erro ?? "Não consegui abrir essa aula agora. Tente de novo." };
 }

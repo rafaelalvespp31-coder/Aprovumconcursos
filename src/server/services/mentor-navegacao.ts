@@ -51,18 +51,23 @@ export async function resolverAulaPorVoz(userId: string, consulta: string): Prom
  * dele, abre a que já existe; senão cria o estudo a partir do catálogo (sem duplicar) e abre a primeira aula.
  */
 export async function abrirAulaDoCatalogo(userId: string, catalogTopicId: string, titulo: string): Promise<string | null> {
+  return (await abrirAulaDoCatalogoDetalhado(userId, catalogTopicId, titulo)).destino;
+}
+
+/** Igual a `abrirAulaDoCatalogo`, mas devolve também o motivo (mensagem ao aluno) quando não consegue abrir. */
+export async function abrirAulaDoCatalogoDetalhado(userId: string, catalogTopicId: string, titulo: string): Promise<{ destino: string | null; erro: string | null }> {
   const db = createAdminClient();
   const minhas = await db.from("lessons").select("id, title").eq("user_id", userId).order("created_at", { ascending: false }).limit(1000);
   const ja = acharAula(titulo, ((minhas.data ?? []) as Array<{ id: string; title: string }>).map((l) => ({ id: l.id, titulo: l.title, origem: "aluno" as const })));
-  if (ja.tipo !== "nenhum" && ja.tipo !== "varios" && ja.escolhido.origem === "aluno" && normalizar(ja.escolhido.titulo) === normalizar(titulo)) return `/aula/${ja.escolhido.id}`;
+  if (ja.tipo !== "nenhum" && ja.tipo !== "varios" && ja.escolhido.origem === "aluno" && normalizar(ja.escolhido.titulo) === normalizar(titulo)) return { destino: `/aula/${ja.escolhido.id}`, erro: null };
   try {
     await enforceRateLimit(userId, "mentor_navegar", 40);
     const { trailId } = await createTrail(userId, { board: "outra", otherBoardName: "Várias bancas", contentType: contentTypeOf(titulo), content: titulo, title: titulo }, { useCatalog: true, catalogTopicId });
     const primeira = await db.from("lessons").select("id").eq("trail_id", trailId).eq("user_id", userId).order("sort_order").limit(1).maybeSingle();
     const id = (primeira.data as { id?: string } | null)?.id;
-    return id ? `/aula/${id}` : `/trilhas/${trailId}?catalogo=1`;
+    return { destino: id ? `/aula/${id}` : `/trilhas/${trailId}?catalogo=1`, erro: null };
   } catch (err) {
     await logEvent("plano.abrir_aula.erro", { userId, error: (err as Error).message.slice(0, 200) });
-    return null;
+    return { destino: null, erro: err instanceof UserFacingError ? err.message : null };
   }
 }
