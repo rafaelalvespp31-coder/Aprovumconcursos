@@ -6,6 +6,7 @@ import { ensureDisciplines } from "@/server/services/disciplines";
 import { signOut } from "../(auth)/actions";
 import { LogoutButton } from "./logout-button";
 import { Suspense } from "react";
+import { VoltarGlobal } from "@/components/voltar-global";
 import { EquipePopup } from "@/components/mentor/equipe-popup";
 import { DailyPlanReminder } from "@/components/mentor/daily-plan-reminder";
 import { MentorFloat } from "@/components/mentor/mentor-float";
@@ -53,6 +54,7 @@ export default async function AppLayout({
       >
         {children}
       </PastelShell>
+      <VoltarGlobal />
       <EquipePopup />
       <DesafioWatcher />
       <BoasVindas />

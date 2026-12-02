@@ -1,4 +1,5 @@
 import { requireUser } from "@/server/auth";
+import { VoltarGlobal } from "@/components/voltar-global";
 import { EquipePopup } from "@/components/mentor/equipe-popup";
 import { Suspense } from "react";
 import { MentorFloat } from "@/components/mentor/mentor-float";
@@ -11,6 +12,7 @@ export default async function MissaoLayout({ children }: { children: React.React
     <>
       {children}
       <Suspense fallback={null}><MentorFloat loginId={user.signedInAt ?? "s"} /></Suspense>
+      <VoltarGlobal />
       <EquipePopup />
       <DesafioWatcher />
     </>
