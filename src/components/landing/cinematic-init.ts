@@ -29,7 +29,7 @@ gsap.config({force3D:true});
 lenis=null;
 try{
   if(true){
-    lenis=new Lenis({lerp:.075,smoothWheel:true,wheelMultiplier:.85});
+    lenis=new Lenis({lerp:.09,smoothWheel:true,wheelMultiplier:.9});
     lenis.on("scroll",ScrollTrigger.update);
     TK(t=>lenis.raf(t*1000));
   }
@@ -49,7 +49,7 @@ function makeScrub(v,fps){
   });
   return st;
 }
-const tl=(id,len)=>gsap.timeline({defaults:{ease:"none"},scrollTrigger:{trigger:id,start:"top top",end:"+="+len,scrub:.85,pin:true,anticipatePin:1}});
+const tl=(id,len)=>gsap.timeline({defaults:{ease:"none"},scrollTrigger:{trigger:id,start:"top top",end:"+="+len,scrub:.5,pin:true,anticipatePin:1}});
 
 gsap.to("#bar",{scaleX:1,ease:"none",scrollTrigger:{trigger:document.body,start:"top top",end:"bottom bottom",scrub:.3}});
 
@@ -57,7 +57,7 @@ gsap.to("#bar",{scaleX:1,ease:"none",scrollTrigger:{trigger:document.body,start:
 
 /* 1 — vídeo do herói avança com o scroll (homem → caveira → olho → campo de batalha) */
 const v1=document.getElementById("s1v"), p1={t:0}, D1=17.95, K=18.62/17.95;   /* corta a cauda preta do vídeo; K reescala os tempos já marcados em 18,62 s */
-{const hs=(window.matchMedia("(max-width:700px)").matches?"/landing/hero-m.mp4":"/landing/hero.mp4");fetch(hs,{method:"HEAD"}).then(r=>{if(r.ok&&/video/.test(r.headers.get("content-type")||""))v1.src=hs}).catch(()=>{});}
+{const hs=(window.matchMedia("(max-width:700px)").matches?"/landing/hero-m.mp4?v=g3":"/landing/hero.mp4?v=g3");fetch(hs,{method:"HEAD"}).then(r=>{if(r.ok&&/video/.test(r.headers.get("content-type")||""))v1.src=hs}).catch(()=>{});}
 const sc1=makeScrub(v1,48);
 const seek1=()=>{sc1.t=p1.t;};
 const unlock1=()=>{v1.play().then(()=>v1.pause()).catch(()=>{});};
@@ -77,9 +77,9 @@ const t1=tl("#s1",5400)
   .fromTo("#vdim",{opacity:0},{opacity:.5,duration:.08,ease:"none"},.1);
 steps.forEach((el,i)=>{
   const [a,b]=T[i], last=i===steps.length-1;
-  t1.fromTo(el,{autoAlpha:0,scale:.92,filter:"blur(12px)",...FROM[i]},{autoAlpha:1,scale:1,x:0,y:0,rotateX:0,rotateY:0,rotateZ:0,filter:"blur(0px)",duration:.09,ease:"power3.out"},a);
+  t1.fromTo(el,{autoAlpha:0,scale:.92,...FROM[i]},{autoAlpha:1,scale:1,x:0,y:0,rotateX:0,rotateY:0,rotateZ:0,duration:.09,ease:"power3.out"},a);
   t1.fromTo(el.querySelectorAll(".fill"),{scaleX:0},{scaleX:1,stagger:.012,duration:.06,ease:"power2.out"},a+.04);
-  if(!last) t1.to(el,{autoAlpha:0,scale:.95,filter:"blur(10px)",...OUT[i],duration:.065,ease:"power2.inOut"},b-.065);
+  if(!last) t1.to(el,{autoAlpha:0,scale:.95,...OUT[i],duration:.065,ease:"power2.inOut"},b-.065);
   else t1.fromTo(el,{autoAlpha:1,scale:1,rotateZ:0,x:0},{autoAlpha:0,scale:1.8,rotateZ:7,x:60,duration:.014,ease:"power3.in",immediateRender:false},.922*K);   /* o card do Mentor é varrido pela explosão */
 });
 
@@ -434,7 +434,9 @@ TK(tick);
 
 /* cena ativa + trilho lateral */
 const ids=["s1","s3","game","s4","s5"];
-const pins=()=>ids.map(id=>ScrollTrigger.getAll().find(s=>s.pin&&s.trigger&&s.trigger.id===id));
+let pinCache=null;
+const pins=()=>{if(pinCache)return pinCache;const a=ids.map(id=>ScrollTrigger.getAll().find(s=>s.pin&&s.trigger&&s.trigger.id===id));if(a.every(Boolean))pinCache=a;return a};
+ScrollTrigger.addEventListener("refresh",()=>{pinCache=null});
 const rail=q("rail"), rb=Array.from(rail.querySelectorAll("button"));
 let act=-1;
 rb.forEach((b,i)=>b.addEventListener("click",()=>{
@@ -450,7 +452,10 @@ function updRail(){
   rail.classList.toggle("off",!ready||login);
 }
 
-TK(updRail);
+/* só ao rolar (antes rodava em todo quadro do ticker, varrendo os gatilhos) */
+let railRaf=0;
+L(window,"scroll",()=>{if(railRaf)return;railRaf=requestAnimationFrame(()=>{railRaf=0;updRail()})},{passive:true});
+ScrollTrigger.addEventListener("refresh",updRail);
 
 /* cursor em anel + botão de entrar magnético (só com mouse) */
 if(fine&&!reduce){
@@ -482,7 +487,7 @@ t1.to("#s1e",{xPercent:-110,opacity:0,duration:.1},.03);
 const pinsB=()=>["s1","s3","game","s4","s5"].map(id=>ScrollTrigger.getAll().find(x=>x.pin&&x.trigger&&x.trigger.id===id));
 const seam=document.getElementById("seam");
 const bridge=(i,build)=>{
-  const t=gsap.timeline({defaults:{ease:"none"},scrollTrigger:{start:()=>{const a=pinsB()[i];return a?a.end:0},end:()=>{const b=pinsB()[i+1];return b?b.start:1},scrub:.85,invalidateOnRefresh:true}});
+  const t=gsap.timeline({defaults:{ease:"none"},scrollTrigger:{start:()=>{const a=pinsB()[i];return a?a.end:0},end:()=>{const b=pinsB()[i+1];return b?b.start:1},scrub:.5,invalidateOnRefresh:true}});
   t.to({},{duration:1},0);                                   /* a linha do tempo dura exatamente 1 = troca de imagem completa */
   /* luz de junção: acompanha, ao pixel, a borda entre a imagem que sai e a que entra */
   t.fromTo(seam,{y:"100vh"},{y:"0vh",duration:1},0)
@@ -502,7 +507,6 @@ const PULL=[
 PULL.forEach((c,i)=>bridge(i,t=>{
   t.fromTo(stages[i],{y:0,scale:1,opacity:1},{y:(c.f*100)+"vh",scale:c.sc,opacity:c.op,duration:1,ease:"none"},0)
    .fromTo(stages[i+1],{y:(-c.g*100)+"vh",scale:c.gs},{y:0,scale:1,duration:1,ease:"none"},0);
-  if(fine&&!reduce) t.fromTo(stages[i],{filter:"blur(0px) brightness(1)"},{filter:"blur(5px) brightness(.7)",duration:1,ease:"none"},0).set(stages[i],{filter:"none"},1);
   if(i===0){
     /* o tiro abre uma fresta de luz no centro da base, que se alarga e rasga a tela para cima */
     t.fromTo(flare,{y:"100vh"},{y:"0vh",duration:1},0)
