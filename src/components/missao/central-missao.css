@@ -634,3 +634,17 @@ html[data-menu-inferior="recolhido"] .hm-col { padding-bottom: calc(40px + env(s
 
 /* Energia: vídeo H.264 leve (decodificação por hardware); o preto some pelo blend screen */
 video.hm-energia-esfera { object-fit: cover; background: #000; opacity: 0.85; will-change: auto; }
+
+/* ===== Cards da página central maiores e mais chamativos: mais altura, menos vão, tipografia e ícones maiores, brilho mais forte ===== */
+.hm-cards { grid-template-rows: minmax(calc(262 * var(--u)), 1.1fr) minmax(calc(252 * var(--u)), 1fr) minmax(calc(232 * var(--u)), 0.96fr); gap: calc(10 * var(--u)) calc(10 * var(--u)); padding: 0 calc(7 * var(--u)); }
+.hm-card { --c: calc(26 * var(--u)); filter: drop-shadow(0 0 calc(9 * var(--u)) rgb(255 31 45 / 0.55)) drop-shadow(0 calc(10 * var(--u)) calc(16 * var(--u)) rgb(0 0 0 / 0.65)); }
+.hm-card-face { --c: calc(22 * var(--u)); }
+.hm-card-texto { left: 46%; right: calc(8 * var(--u)); top: 33%; gap: calc(10 * var(--u)); }
+.hm-card-titulo, .hm-card[data-card="concursos"] .hm-card-titulo, .hm-card[data-card="materias"] .hm-card-titulo { font-size: max(15px, calc(35 * var(--u))); line-height: 1.02; }
+.hm-card-titulo::after, .hm-card[data-card="concursos"] .hm-card-titulo::after, .hm-card[data-card="materias"] .hm-card-titulo::after { width: calc(64 * var(--u)); height: calc(5 * var(--u)); margin-top: calc(10 * var(--u)); }
+.hm-card-desc { font-size: max(11px, calc(21 * var(--u))); line-height: 1.22; padding-right: calc(42 * var(--u)); }
+.hm-card-ico { width: max(32px, calc(66 * var(--u))); right: calc(16 * var(--u)); top: calc(14 * var(--u)); }
+.hm-card-seta { width: max(30px, calc(52 * var(--u))); right: calc(14 * var(--u)); bottom: calc(14 * var(--u)); }
+.hm-card-chip { font-size: max(9px, calc(15 * var(--u))); padding: calc(5 * var(--u)) calc(13 * var(--u)); left: calc(14 * var(--u)); bottom: calc(14 * var(--u)); }
+.hm-card-arte { width: 56%; }
+.hm-card[data-toca] { transform: translateY(calc(-8 * var(--u))) scale(1.03); }
