@@ -366,13 +366,30 @@ div.cc-corpo { cursor: default; }
 
 /* Celular: "Estudar agora" inteiro em cima, Raio-X em largura total logo abaixo (cada botão com área de toque cheia). */
 @media (max-width: 699px) {
-  .cc[data-duplo] { aspect-ratio: 456 / 560; }
   .cc[data-duplo] .cc-raiox { left: clamp(10px, 3.4cqw, 16px); right: clamp(10px, 3.4cqw, 16px); width: auto; min-height: 44px; padding: 0 3cqw; font-size: clamp(12px, 4.6cqw, 15px); letter-spacing: 0.05em; }
   .cc[data-duplo] .cc-raiox svg { display: inline-block; }
   .cc[data-duplo] .cc-cta { margin-right: clamp(10px, 3.4cqw, 16px); margin-bottom: calc(clamp(10px, 3.4cqw, 16px) * 2 + 44px); min-height: 48px; padding: 0 3cqw 0 4cqw; }
-  .cc[data-duplo] .cc-cta > span { font-size: clamp(13px, 5.2cqw, 17px); letter-spacing: 0.02em; gap: 0.45em; }
+  .cc[data-duplo] .cc-cta > span { font-size: clamp(12px, 4.9cqw, 16px); letter-spacing: 0; gap: 0.4em; }
   .cc[data-duplo] .cc-cta > span svg { display: inline-block; }
-  .cc[data-duplo] .cc-cta > svg:last-child { display: block; }
   .cc-t-lg { display: inline; }
   .cc-t-sm { display: none; }
+}
+
+/* Celular (2 colunas): card mais alto e com reserva fixa no topo, então selo e salvar nunca cobrem o nome; textos em destaque. */
+@media (max-width: 699px) {
+  .cc, .cc[data-duplo] { aspect-ratio: 456 / 920; }
+  .cc-corpo { padding-top: calc(var(--pad) * 2 + 42px); }
+  .cc-nome { font-size: clamp(21px, 11.6cqw, 30px); font-weight: 900; line-height: 1.04; color: #fff; text-shadow: 0 2px 14px rgb(0 0 0 / 0.85); }
+  .cc-orgao { font-size: clamp(12.5px, 5.2cqw, 16px); font-weight: 600; color: #f4eeee; -webkit-line-clamp: 2; }
+  .cc-meta { font-size: clamp(12px, 4.7cqw, 15px); font-weight: 600; color: #fff; gap: 2.2cqw; }
+  .cc-meta span:first-child { font-weight: 800; }
+  .cc-meta svg { opacity: 0.85; }
+}
+@media (max-width: 699px) {
+  .cc:not([data-duplo]) .cc-cta > span { font-size: clamp(12px, 4.7cqw, 15px); letter-spacing: 0; gap: 0.35em; }
+  .cc:not([data-duplo]) .cc-cta { padding-right: 1.4cqw; }
+}
+@media (max-width: 699px) {
+  .cc:not([data-duplo]) .cc-cta > svg:last-child { display: none; }
+  .cc .cc-chip { font-size: clamp(8px, 2.6cqw, 10.5px); letter-spacing: 0.04em; padding: 0 2.2cqw; }
 }
