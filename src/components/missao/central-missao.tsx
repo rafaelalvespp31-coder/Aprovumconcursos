@@ -236,6 +236,7 @@ export function CentralMissao({ primeiroNome, email, materias, concursos, intro:
                     <span className="hm-card-onda" aria-hidden />
                     {/* eslint-disable-next-line @next/next/no-img-element -- arte do card, WebP em public/home */}
                     <img className="hm-card-arte" src={`/home/n-card-${c.arte}.webp`} alt="" width={232} height={180} loading={i < 2 ? "eager" : "lazy"} decoding="async" />
+                    <span className="hm-card-num" aria-hidden>{String(i + 1).padStart(2, "0")}</span>
                     <span className="hm-card-ico" aria-hidden><Ic /></span>
                     {chip && <span className="hm-card-chip">{chip}</span>}
                     <span className="hm-card-texto">

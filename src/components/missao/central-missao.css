@@ -648,3 +648,48 @@ video.hm-energia-esfera { object-fit: cover; background: #000; opacity: 0.85; wi
 .hm-card-chip { font-size: max(9px, calc(15 * var(--u))); padding: calc(5 * var(--u)) calc(13 * var(--u)); left: calc(14 * var(--u)); bottom: calc(14 * var(--u)); }
 .hm-card-arte { width: 56%; }
 .hm-card[data-toca] { transform: translateY(calc(-8 * var(--u))) scale(1.03); }
+
+/* ===== Card estruturado: o próprio card é o contêiner (cqw), três zonas fixas — topo (nº + ícone), centro (título, filete, descrição), base (contagem + seta) ===== */
+.hm-card { container-type: inline-size; }
+.hm-card-num { position: absolute; z-index: 2; left: 7cqw; top: 6.4cqw; font-size: clamp(9px, 3.6cqw, 13px); font-weight: 800; letter-spacing: 0.22em; color: rgb(255 255 255 / 0.55); font-variant-numeric: tabular-nums; transition: color 0.25s, letter-spacing 0.35s var(--hm-ease), text-shadow 0.25s; }
+.hm-card-num::after { content: ""; display: inline-block; width: 6cqw; height: 1px; margin-left: 2.4cqw; vertical-align: middle; background: linear-gradient(90deg, rgb(255 80 90 / 0.9), transparent); }
+.hm-card-ico { width: clamp(28px, 15cqw, 46px); right: 6cqw; top: 5.4cqw; }
+.hm-card-texto { left: 43%; right: 5.5cqw; top: 0; bottom: 0; justify-content: center; gap: 2.6cqw; padding: 21cqw 0 17cqw; box-sizing: border-box; }
+.hm-card-titulo, .hm-card[data-card="concursos"] .hm-card-titulo, .hm-card[data-card="materias"] .hm-card-titulo { font-size: clamp(13px, 7.6cqw, 23px); line-height: 1.04; text-wrap: balance; }
+.hm-card-titulo::after, .hm-card[data-card="concursos"] .hm-card-titulo::after, .hm-card[data-card="materias"] .hm-card-titulo::after { width: 14cqw; height: 0.9cqw; min-height: 2px; margin-top: 2.6cqw; transition: width 0.45s var(--hm-ease); }
+.hm-card-desc { padding: 0; font-size: clamp(10px, 4.5cqw, 14px); line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; transition: color 0.25s; }
+.hm-card-seta { width: clamp(28px, 12cqw, 40px); right: 5.5cqw; bottom: 5.5cqw; transition: transform 0.3s var(--hm-ease), background 0.2s, box-shadow 0.3s; }
+.hm-card-seta svg { transition: transform 0.3s var(--hm-ease); }
+.hm-card-chip { left: 6cqw; bottom: 5.5cqw; font-size: clamp(8px, 3.5cqw, 12px); padding: 1.6cqw 3.4cqw; }
+/* interação: filete cresce, número abre, seta gira para cima e emite onda */
+.hm-card[data-toca] .hm-card-titulo::after, .hm-card:active .hm-card-titulo::after, .hm-card[data-vivo] .hm-card-titulo::after { width: 100%; }
+.hm-card[data-toca] .hm-card-num, .hm-card[data-vivo] .hm-card-num { color: #ff7078; letter-spacing: 0.32em; text-shadow: 0 0 10px rgb(255 40 55 / 0.8); }
+.hm-card[data-toca] .hm-card-desc, .hm-card[data-vivo] .hm-card-desc { color: #fff; }
+.hm-card[data-toca] .hm-card-seta svg, .hm-card[data-vivo] .hm-card-seta svg { transform: rotate(-45deg); }
+.hm-card[data-toca] .hm-card-seta, .hm-card[data-vivo] .hm-card-seta { box-shadow: 0 0 0 1.2cqw rgb(255 255 255 / 0.5), 0 0 5cqw rgb(255 50 60 / 0.9); }
+@media (hover: hover) {
+  .hm-card:hover .hm-card-titulo::after { width: 100%; }
+  .hm-card:hover .hm-card-num { color: #ff7078; letter-spacing: 0.32em; text-shadow: 0 0 10px rgb(255 40 55 / 0.8); }
+  .hm-card:hover .hm-card-desc { color: #fff; }
+  .hm-card:hover .hm-card-seta svg { transform: rotate(-45deg); }
+}
+/* cards estreitos (telas pequenas): descrição em 2 linhas e margens menores */
+@container (max-width: 190px) { .hm-card-desc { -webkit-line-clamp: 2; } .hm-card-texto { left: 41%; padding-top: 19cqw; } .hm-card-num::after { display: none; } }
+@media (prefers-reduced-motion: reduce) { .hm-card-num, .hm-card-seta, .hm-card-seta svg, .hm-card-titulo::after { transition: none; } }
+
+/* Ajuste de zonas pela ALTURA real do card (cqh): ícone e chip à esquerda sobre a arte, nº e seta à direita, texto no meio sem colisões */
+.hm-card { container-type: size; }
+.hm-card-ico { right: auto; left: 5cqw; top: 9cqh; width: min(13cqw, 34cqh); min-width: 26px; }
+.hm-card-num { left: auto; right: 5.5cqw; top: 10cqh; font-size: clamp(9px, 3.4cqw, 12px); }
+.hm-card-num::after { display: none; }
+.hm-card-chip { left: 5cqw; bottom: 9cqh; max-width: 38cqw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: clamp(7.5px, 3.1cqw, 11px); padding: 1.3cqw 2.8cqw; }
+.hm-card-seta { right: 5cqw; bottom: 9cqh; width: min(11.5cqw, 30cqh); min-width: 24px; }
+.hm-card-texto { left: 44%; right: 5cqw; top: 24cqh; bottom: 9cqh; padding: 0; gap: 2.2cqh; justify-content: center; }
+.hm-card-titulo, .hm-card[data-card="concursos"] .hm-card-titulo, .hm-card[data-card="materias"] .hm-card-titulo { font-size: clamp(12px, 7cqw, 22px); }
+.hm-card-titulo::after, .hm-card[data-card="concursos"] .hm-card-titulo::after, .hm-card[data-card="materias"] .hm-card-titulo::after { margin-top: 2cqh; }
+.hm-card-desc { font-size: clamp(9.5px, 4.2cqw, 13px); padding-right: 13cqw; -webkit-line-clamp: 2; }
+@container (max-width: 190px) { .hm-card-texto { left: 43%; padding-top: 0; } }
+.hm-card-chip { max-width: 42cqw; letter-spacing: 0.04em; }
+.hm-card[data-toca] .hm-card-seta svg, .hm-card[data-vivo] .hm-card-seta svg { transform: translateX(8%) scale(1.12); }
+@media (hover: hover) { .hm-card:hover .hm-card-seta svg { transform: translateX(8%) scale(1.12); } }
+@container (max-height: 100px) { .hm-card-desc { -webkit-line-clamp: 2; font-size: 9px; line-height: 1.15; padding-right: 11cqw; } .hm-card-titulo, .hm-card[data-card] .hm-card-titulo { font-size: clamp(11px, 6.6cqw, 20px); } .hm-card-texto { top: 20cqh; gap: 1.2cqh; } .hm-card-chip { padding: 1cqw 2.4cqw; } }
