@@ -335,6 +335,7 @@ div.cc-corpo { cursor: default; }
 
 /* Card pronto com Raio-X: "Estudar agora" e "Raio-X" lado a lado, na mesma linha, em qualquer largura. */
 .cc-raiox { display: none; }
+.cc-t-sm { display: none; }
 .cc[data-duplo] .cc-raiox {
   position: absolute; z-index: 2; display: inline-flex; align-items: center; justify-content: center; gap: 0.45em;
   right: clamp(10px, 3.4cqw, 16px); bottom: clamp(10px, 3.4cqw, 16px); width: 30cqw; min-height: clamp(38px, 14cqw, 62px); padding: 0 2cqw;
@@ -352,12 +353,13 @@ div.cc-corpo { cursor: default; }
 .cc[data-duplo] .cc-cta > svg:last-child { display: none; }
 .cc[data-duplo] .cc-cta > span { font-size: 0.92em; }
 @media (prefers-reduced-motion: reduce) { .cc[data-duplo] .cc-raiox { transition: none; } }
-/* Cards estreitos (grade de 2 colunas no celular): Raio-X vira um botão quadrado só com o ícone, ao lado do "Estudar". */
+/* Cards estreitos (grade de 2 colunas no celular): "Estudar agora" e "Raio-X" lado a lado, os dois com texto, sem ícones. */
 @container (max-width: 250px) {
-  .cc[data-duplo] .cc-raiox { width: clamp(38px, 14cqw, 62px); padding: 0; }
-  .cc[data-duplo] .cc-raiox span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-  .cc[data-duplo] .cc-raiox svg { width: 1.7em; height: 1.7em; }
-  .cc[data-duplo] .cc-cta { margin-right: calc(clamp(10px, 3.4cqw, 16px) * 2 + clamp(38px, 14cqw, 62px)); padding: 0 2cqw; }
-  .cc[data-duplo] .cc-cta > span { font-size: 0.8em; gap: 0.3em; }
+  .cc[data-duplo] .cc-raiox { width: 37cqw; padding: 0 1cqw; font-size: clamp(10px, 4.4cqw, 13px); letter-spacing: 0.02em; }
+  .cc[data-duplo] .cc-raiox svg { display: none; }
+  .cc[data-duplo] .cc-cta { margin-right: calc(clamp(10px, 3.4cqw, 16px) * 2 + 37cqw); padding: 0 1.5cqw; }
+  .cc[data-duplo] .cc-cta > span { font-size: clamp(10px, 4.4cqw, 13px); letter-spacing: 0; gap: 0.3em; }
   .cc[data-duplo] .cc-cta > span svg { display: none; }
+  .cc-t-lg { display: none; }
+  .cc-t-sm { display: inline; }
 }

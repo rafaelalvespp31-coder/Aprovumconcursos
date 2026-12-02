@@ -88,7 +88,7 @@ export function ConcursosPublicados({ concursos, salvos, alternarSalvo, intercep
               <div className="cc" data-estado={c.estado} data-aberto={aberto || undefined} data-duplo={c.estado === "pronto" && c.temRaioX ? "" : undefined}>
                 {c.estado === "pronto" && (
                   <button type="button" className="cc-corpo" disabled={!!abrindo} aria-busy={abrindo === c.id} aria-label={travados?.has(c.id) ? `${rotulo}. Bloqueado: compre o curso deste concurso` : `${rotulo}. Estudar este concurso`} data-travado={travados?.has(c.id) || undefined} onPointerMove={seguir} onPointerLeave={soltar} onClick={() => (interceptar ? interceptar(c, () => abrir(c)) : abrir(c))}>
-                    {interior(abrindo === c.id, abrindo === c.id ? "Abrindo…" : travados?.has(c.id) ? <><Lock aria-hidden />Comprar o curso</> : <><Play aria-hidden />Estudar agora</>, true)}
+                    {interior(abrindo === c.id, abrindo === c.id ? "Abrindo…" : travados?.has(c.id) ? <><Lock aria-hidden />Comprar o curso</> : <><Play aria-hidden />{c.temRaioX ? <><span className="cc-t-lg">Estudar agora</span><span className="cc-t-sm">Estudar</span></> : "Estudar agora"}</>, true)}
                   </button>
                 )}
                 {c.estado === "analise" && (

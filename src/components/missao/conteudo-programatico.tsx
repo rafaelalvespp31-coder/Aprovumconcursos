@@ -4,8 +4,9 @@ import Link from "next/link";
 import { OfertaCurso } from "./oferta-curso";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ArrowLeft, ArrowRight, BarChart3, ChevronDown, FileText, Loader2, RefreshCw, Search, ShieldCheck, Sparkles, TriangleAlert } from "lucide-react";
+import { ArrowLeft, ArrowRight, BarChart3, ChevronDown, ChevronRight, FileText, Loader2, Play, RefreshCw, Search, ShieldCheck, Sparkles, TriangleAlert } from "lucide-react";
 import type { ConteudoProgramatico as Conteudo, TopicoConteudo } from "@/server/services/edital";
+import { abrirAulaDoConteudoAction } from "@/app/(missao)/conteudo-programatico/[id]/actions";
 import "./conteudo-programatico.css";
 
 type Resultado = { ok: true; destino: string } | { ok: false; error: string };
@@ -39,6 +40,7 @@ export function ConteudoProgramatico({ conteudo: c, lendo, especialista, montar,
   const [fechadas, setFechadas] = useState<Set<string>>(new Set());
   const [montando, setMontando] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
+  const [abrindoAula, setAbrindoAula] = useState<string | null>(null);
   const [releitura, setReleitura] = useState(lendo);
   const [progresso, setProgresso] = useState<string | null>(null);
   const rodada = useRef(0);
@@ -64,6 +66,15 @@ export function ConteudoProgramatico({ conteudo: c, lendo, especialista, montar,
   );
   const alternar = (id: string) => setFechadas((a) => { const b = new Set(a); if (b.has(id)) b.delete(id); else b.add(id); return b; });
 
+  const abrirAula = async (catalogId: string, titulo: string) => {
+    if (abrindoAula) return;
+    if (travado) { setOferta(true); return; }
+    setErro(null);
+    setAbrindoAula(catalogId);
+    const r = await abrirAulaDoConteudoAction(c.id, catalogId, titulo).catch((): { ok: false; error: string } => ({ ok: false, error: "Sem conexão. Tente de novo." }));
+    if (!r.ok) { setAbrindoAula(null); setErro(r.error); return; }
+    router.push(r.destino);
+  };
   const montarPlano = async () => {
     if (montando) return;
     if (travado) { setOferta(true); return; }
@@ -225,7 +236,13 @@ export function ConteudoProgramatico({ conteudo: c, lendo, especialista, montar,
                         <p className="cp-t">{t.codigo && <b>{t.codigo}</b>}<span>{t.titulo}</span></p>
                         <div className="cp-aulas">
                           <span className="cp-pill">{ROTULO[t.status]}</span>
-                          {t.aulas.map((a, k) => <span key={k} className="cp-aula" title={a.titulo}>{a.titulo}</span>)}
+                          {t.aulas.map((a, k) => (
+                            <button key={k} type="button" className="cp-aula" title={`Abrir a aula: ${a.titulo}`} aria-label={`Abrir a aula ${a.titulo}`} aria-busy={abrindoAula === a.catalogId} disabled={!!abrindoAula} onClick={() => void abrirAula(a.catalogId, a.titulo)} data-testid="conteudo-abrir-aula">
+                              {abrindoAula === a.catalogId ? <Loader2 size={13} className="cp-gira" aria-hidden /> : <Play size={12} aria-hidden />}
+                              <span>{a.titulo}</span>
+                              <ChevronRight size={13} aria-hidden />
+                            </button>
+                          ))}
                         </div>
                       </div>
                     </li>

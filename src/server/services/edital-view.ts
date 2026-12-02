@@ -185,7 +185,7 @@ export async function carregarConteudoCompleto(userId: string, id: string): Prom
         titulo: t.title,
         pagina: t.page,
         status: t.status,
-        aulas: t.lessons.map((l) => ({ titulo: l.title, cobertura: l.coverage })),
+        aulas: t.lessons.map((l) => ({ titulo: l.title, cobertura: l.coverage, catalogId: l.catalogId })),
       })),
     })),
   };

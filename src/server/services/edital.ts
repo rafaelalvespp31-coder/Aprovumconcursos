@@ -709,7 +709,7 @@ export interface TopicoConteudo {
   pagina: number | null;
   /** Há aula do Aprovum para o tópico? (completa/parcial/a conferir = sim; nao_encontrado = ainda não.) */
   status: DisponibilidadeAula;
-  aulas: Array<{ titulo: string; cobertura: "completa" | "parcial" | "conferencia" }>;
+  aulas: Array<{ titulo: string; cobertura: "completa" | "parcial" | "conferencia"; /** Assunto do catálogo: abre a aula do aluno. */ catalogId: string }>;
 }
 export interface ConteudoProgramatico {
   id: string;
