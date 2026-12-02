@@ -5666,3 +5666,6 @@ dialog[data-testid="feedback-aula"]::backdrop { background: rgb(10 10 10 / 0.5);
 .ap-modulos .ap-paginas::-webkit-scrollbar { display: none; }
 .ap-modulos .ap-paginas .tr-it { flex: 0 0 auto; width: clamp(104px, 31vw, 132px); height: 70px; position: relative; scroll-snap-align: start; }
 @media (min-width: 900px) { .ap-modulos .ap-paginas { scrollbar-width: thin; } .ap-modulos .ap-paginas::-webkit-scrollbar { display: block; height: 6px; } .ap-modulos .ap-paginas::-webkit-scrollbar-thumb { background: #d4d4da; border-radius: 6px; } }
+/* O selo de estado (cadeado, ✓, ▶) fica no canto do card e não cobre mais o nome do módulo. */
+.ap-modulos .ap-paginas .tr-it .tr-card::before { left: 9px !important; top: 9px !important; transform: none !important; }
+.ap-modulos .ap-paginas .tr-it .tr-card::after { display: none !important; }
