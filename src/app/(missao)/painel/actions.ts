@@ -1,5 +1,6 @@
 "use server";
 
+import { podeAcessarConcurso, MSG_TRAVADO } from "@/server/services/curso-acesso";
 import { setMentorGoalAction } from "@/app/(app)/mentor/actions";
 import { getSessionUser, requireUser } from "@/server/auth";
 import { gerarPlano, temDisponibilidade } from "@/server/services/inteligencia";
@@ -44,6 +45,7 @@ export type AbrirConcursoResultado = { ok: true; destino: string } | { ok: false
 /** O aluno clicou num concurso cujo edital a equipe já publicou: recebe a estrutura pronta e vai à análise (Raio-X), se existir, ou ao conteúdo programático. */
 export async function abrirConcursoAction(contestId: string): Promise<AbrirConcursoResultado> {
   const user = await requireUser("/painel");
+  if (!(await podeAcessarConcurso(user.id, contestId).catch(() => false))) return { ok: false, error: MSG_TRAVADO };
   try {
     const { id } = await escolherConcursoPublicado(user.id, contestId);
     const conteudo = `/conteudo-programatico/${id}`;
@@ -59,6 +61,7 @@ export async function abrirConcursoAction(contestId: string): Promise<AbrirConcu
 /** Concurso sem edital oficial: cria a cópia do aluno a partir do Raio-X (a análise já feita) e devolve o id da preparação. */
 export async function abrirConcursoPeloRaioXAction(contestId: string): Promise<{ ok: true; editalId: string } | { ok: false; error: string }> {
   const user = await requireUser("/painel");
+  if (!(await podeAcessarConcurso(user.id, contestId).catch(() => false))) return { ok: false, error: MSG_TRAVADO };
   try {
     const { id } = await escolherConcursoPeloRaioX(user.id, contestId);
     return { ok: true, editalId: id };

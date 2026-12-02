@@ -41,6 +41,8 @@ export interface CentralMissaoProps {
   plano?: "gratuito" | "pago" | "vitalicio";
   /** Concursos cujo curso o aluno já comprou. */
   cursos?: string[];
+  /** Vindo de uma página travada: abre direto a oferta do curso deste concurso. */
+  abrirCurso?: string | null;
   indicadores?: IndicadoresHome | null;
 }
 
@@ -81,7 +83,7 @@ const CARDS: CardDef[] = [
 ];
 
 /** Home pós-login (celular): saudação com os números reais, Mentor por voz, seis caminhos e menu técnico inferior. */
-export function CentralMissao({ primeiroNome, email, materias, concursos, intro: introInicial = false, indicadores = null, plano = "gratuito", cursos = [] }: CentralMissaoProps) {
+export function CentralMissao({ primeiroNome, email, materias, concursos, intro: introInicial = false, indicadores = null, plano = "gratuito", cursos = [], abrirCurso = null }: CentralMissaoProps) {
   // abertura: "ativa" (cobre a Central), "revelando" (a Central entra por baixo do clarão), "fim"
   const [intro, setIntro] = useState<"ativa" | "revelando" | "fim">(introInicial ? "ativa" : "fim");
   const [falando, setFalando] = useState(false);
@@ -117,8 +119,20 @@ export function CentralMissao({ primeiroNome, email, materias, concursos, intro:
   };
   const eventosCard = { onPointerMove: mover, onPointerDown: onda, onPointerLeave: soltar, onPointerUp: soltar, onPointerCancel: soltar };
   // Contas gratuitas e em degustação veem o card do curso da PM SP só ao tocar em "Estudar agora", com o curso do concurso escolhido.
+  useEffect(() => {
+    if (!abrirCurso) return;
+    const c = concursos.find((x) => x.id === abrirCurso);
+    if (c) setOferta({ contestId: c.id, imagem: c.imagem });
+    // só na chegada
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [abrirCurso]);
   const [oferta, setOferta] = useState<{ contestId: string; imagem: string | null; continuar?: () => void } | null>(null);
   const gratuito = plano === "gratuito";
+  // Cursos pagos nesta sessão (liberam na hora, antes do servidor recarregar a lista).
+  const [liberados, setLiberados] = useState<string[]>([]);
+  const pagoAgora = useRef(false);
+  const travado = (id: string) => gratuito && !cursos.includes(id) && !liberados.includes(id);
+  const travados = new Set(concursos.filter((c) => travado(c.id)).map((c) => c.id));
   const nivel = useRef<(() => Bands) | null>(null);
   const gatilho = useRef<HTMLElement | null>(null);
   const fechar = useRef<HTMLButtonElement>(null);
@@ -159,7 +173,9 @@ export function CentralMissao({ primeiroNome, email, materias, concursos, intro:
     return () => window.removeEventListener("keydown", tecla);
   }, [folha, voltar]);
 
-  const fecharOferta = useCallback(() => setOferta((o) => { o?.continuar?.(); return null; }), []);
+  // Travado de verdade: fechar a oferta NÃO abre o concurso; só entra quem pagou (aoComprado liberou).
+  const fecharOferta = useCallback(() => setOferta((o) => { if (pagoAgora.current) o?.continuar?.(); pagoAgora.current = false; return null; }), []);
+  const aoComprado = useCallback((id: string) => { pagoAgora.current = true; setLiberados((l) => (l.includes(id) ? l : [...l, id])); }, []);
 
   const pct = Math.max(0, Math.min(100, indicadores?.concluido ?? 0));
   const contagem = (id: string) =>
@@ -357,12 +373,12 @@ export function CentralMissao({ primeiroNome, email, materias, concursos, intro:
                   <img className="cat-cab-trofeu" src="/home/catalogo/trofeu.webp" alt="" width={404} height={336} decoding="async" />
                 )}
               </header>
-              <PainelEscolha concursos={concursos} materias={materias} somente={folha} interceptar={(c, continuar) => (gratuito && !cursos.includes(c.id) ? setOferta({ contestId: c.id, imagem: c.imagem, continuar }) : continuar())} />
+              <PainelEscolha concursos={concursos} materias={materias} somente={folha} travados={travados} interceptar={(c, continuar) => (travado(c.id) ? setOferta({ contestId: c.id, imagem: c.imagem, continuar }) : continuar())} />
             </div>
           </div>
         </div>
       )}
-      {oferta && <OfertaCurso contestId={oferta.contestId} imagem={oferta.imagem} aoFechar={fecharOferta} />}
+      {oferta && <OfertaCurso contestId={oferta.contestId} imagem={oferta.imagem} aoFechar={fecharOferta} aoComprado={() => aoComprado(oferta.contestId)} />}
       {avisos && <FolhaAvisos aoFechar={() => setAvisos(false)} push={push} />}
       {abrindo && (
         <div className="hm-abrindo" role="status" aria-live="polite"><Loader2 size={18} className="hm-gira" aria-hidden />{abrindo}</div>

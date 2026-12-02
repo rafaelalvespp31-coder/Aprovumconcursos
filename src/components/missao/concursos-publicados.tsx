@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState, useTransition, type CSSProperties } from "react";
 import Link from "next/link";
-import { Bookmark, CalendarDays, ChevronRight, Clock, FileText, Flame, Landmark, Loader2, Play, Star } from "lucide-react";
+import { Bookmark, Lock, CalendarDays, ChevronRight, Clock, FileText, Flame, Landmark, Loader2, Play, Star } from "lucide-react";
 import type { ConcursoCard } from "@/domain/missao/materias";
 import { chipDoConcurso, editalAberto, formatarVagas, quandoDoConcurso, urgenciaDaInscricao } from "@/domain/missao/concurso-card";
 import { abrirConcursoAction } from "@/app/(missao)/painel/actions";
@@ -11,7 +11,7 @@ import { seguir, soltar } from "./materias-catalogo";
 import "./catalogo-pagina.css";
 
 /** Concursos catalogados: com edital publicado, um toque abre o conteúdo programático (sem anexar nada); os demais mostram a análise ou "em breve". */
-export function ConcursosPublicados({ concursos, salvos, alternarSalvo, interceptar }: { concursos: ConcursoCard[]; salvos: ReadonlySet<string>; alternarSalvo: (id: string) => void; interceptar?: (c: ConcursoCard, continuar: () => void) => void }) {
+export function ConcursosPublicados({ concursos, salvos, alternarSalvo, interceptar, travados }: { concursos: ConcursoCard[]; travados?: ReadonlySet<string>; salvos: ReadonlySet<string>; alternarSalvo: (id: string) => void; interceptar?: (c: ConcursoCard, continuar: () => void) => void }) {
   const router = useRouter();
   const [abrindo, setAbrindo] = useState<string | null>(null);
   const [erro, setErro] = useState<string | null>(null);
@@ -87,8 +87,8 @@ export function ConcursosPublicados({ concursos, salvos, alternarSalvo, intercep
             <li key={c.id} style={{ "--k": i } as CSSProperties}>
               <div className="cc" data-estado={c.estado} data-aberto={aberto || undefined}>
                 {c.estado === "pronto" && (
-                  <button type="button" className="cc-corpo" disabled={!!abrindo} aria-busy={abrindo === c.id} aria-label={`${rotulo}. Estudar este concurso`} onPointerMove={seguir} onPointerLeave={soltar} onClick={() => (interceptar ? interceptar(c, () => abrir(c)) : abrir(c))}>
-                    {interior(abrindo === c.id, abrindo === c.id ? "Abrindo…" : <><Play aria-hidden />Estudar agora</>, true)}
+                  <button type="button" className="cc-corpo" disabled={!!abrindo} aria-busy={abrindo === c.id} aria-label={travados?.has(c.id) ? `${rotulo}. Bloqueado: compre o curso deste concurso` : `${rotulo}. Estudar este concurso`} data-travado={travados?.has(c.id) || undefined} onPointerMove={seguir} onPointerLeave={soltar} onClick={() => (interceptar ? interceptar(c, () => abrir(c)) : abrir(c))}>
+                    {interior(abrindo === c.id, abrindo === c.id ? "Abrindo…" : travados?.has(c.id) ? <><Lock aria-hidden />Comprar o curso</> : <><Play aria-hidden />Estudar agora</>, true)}
                   </button>
                 )}
                 {c.estado === "analise" && (

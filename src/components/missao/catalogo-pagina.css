@@ -328,3 +328,7 @@ div.cc-corpo { cursor: default; }
 @container (min-width: 420px) {
   .cc-meta { grid-template-columns: auto auto 1fr; align-items: center; gap: 3cqw; }
 }
+
+/* Concurso com curso não comprado: arte levemente apagada e botão em destaque. */
+.cc-corpo[data-travado] .cc-arte { filter: saturate(.55) brightness(.8); }
+.cc-corpo[data-travado] .cc-cta svg:first-child { width: 1em; height: 1em; }

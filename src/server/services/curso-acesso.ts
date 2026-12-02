@@ -16,3 +16,8 @@ export async function podeMontarPlano(userId: string, contestId?: string | null)
 }
 
 export const MSG_CURSO = "O plano de estudo faz parte do curso. Adquira o curso para montar o seu.";
+
+/** Acesso às páginas de um concurso do catálogo (análise, conteúdo, estudo): assinante, admin ou quem comprou o curso DAQUELE concurso. Gratuito e degustação ficam travados até o pagamento. */
+export const podeAcessarConcurso = podeMontarPlano;
+
+export const MSG_TRAVADO = "Este concurso é liberado com a compra do curso. Adquira o curso para ter acesso.";

@@ -10,7 +10,8 @@ export const metadata = { title: "Central de Missão" };
 export const dynamic = "force-dynamic";
 
 /** Home pós-login: Mentor, a pergunta e os quadrados dos concursos publicados e das matérias catalogadas. O restante do app segue nas rotas de sempre. */
-export default async function MissaoPage() {
+export default async function MissaoPage({ searchParams }: { searchParams: Promise<{ curso?: string }> }) {
+  const { curso } = await searchParams;
   const user = await requireUser("/painel");
   // O plano pinta o menu inferior do celular (mesmas cores do resto do app); em paralelo, sem atrasar a home.
   const [dados, plano, indicadores, cursos] = await Promise.all([
@@ -32,5 +33,5 @@ export default async function MissaoPage() {
   ]);
   // a abertura com o retrato aparece uma vez por sessão do navegador (cookie de sessão gravado ao tocar em "Começar a estudar")
   const intro = (await cookies()).get(COOKIE_INTRO)?.value !== "1";
-  return <CentralMissao {...dados} email={user.email} intro={intro} plano={plano} indicadores={indicadores} cursos={cursos} />;
+  return <CentralMissao {...dados} email={user.email} intro={intro} plano={plano} indicadores={indicadores} cursos={cursos} abrirCurso={curso && /^[0-9a-f-]{36}$/i.test(curso) ? curso : null} />;
 }
