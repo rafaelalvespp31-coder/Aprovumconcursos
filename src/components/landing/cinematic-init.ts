@@ -37,13 +37,27 @@ try{
 gsap.ticker.lagSmoothing(0);
 /* scrub de vídeo: no máximo 1 busca por quadro, só quando a anterior terminou */
 function makeScrub(v,fps){
-  /* o alvo vem do scroll; o tempo exibido o persegue com suavização, e cada busca só sai quando a anterior terminou */
-  const st={t:0,last:-1,cur:0,fps:fps};
-  v.pause();
+  /* Avançando: o vídeo TOCA (decodificação contínua, sem buscas) com velocidade proporcional à distância até o alvo do scroll.
+     Recuando ou em saltos grandes: busca quadro a quadro (uma por vez), suavizada. */
+  const st={t:0,last:-1,cur:0,fps:fps,modo:"busca"};
+  v.pause(); v.muted=true;
+  const parar=()=>{ if(!v.paused) v.pause(); };
   TK(()=>{
+    if(v.readyState<2) return;
     const d=(v.duration||1)-.05, tgt=Math.min(Math.max(st.t,0),d);
+    const diff=tgt-v.currentTime;
+    if(!v.seeking && diff>.035 && diff<2.5){
+      st.modo="toca";
+      const rate=Math.min(6,Math.max(.12,diff*4.5));
+      if(Math.abs(v.playbackRate-rate)>.04) v.playbackRate=rate;
+      if(v.paused){ const pr=v.play(); if(pr&&pr.catch) pr.catch(()=>{}); }
+      return;
+    }
+    if(Math.abs(diff)<=.035){ parar(); return; }
+    parar();
+    if(st.modo==="toca"){ st.cur=v.currentTime; st.modo="busca"; }
+    if(v.seeking) return;
     st.cur+=(tgt-st.cur)*.32; if(Math.abs(tgt-st.cur)<.004) st.cur=tgt;
-    if(v.seeking||v.readyState<2) return;
     const q=Math.round(st.cur*st.fps)/st.fps;
     if(q!==st.last){st.last=q; v.currentTime=q}
   });
