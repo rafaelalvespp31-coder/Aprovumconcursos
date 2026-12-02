@@ -271,7 +271,7 @@ export function CentralMissao({ primeiroNome, email, materias, concursos, intro:
       <div className="dk">
         <div className="dk-palco">
           {/* eslint-disable-next-line @next/next/no-img-element -- arte de referência do desktop */}
-          <img className="dk-fundo" src="/home/desk-fundo.webp?v=2" alt="" width={1672} height={941} fetchPriority="high" decoding="async" aria-hidden />
+          <img className="dk-fundo" src="/home/desk-fundo.webp?v=3" alt="" width={1672} height={941} fetchPriority="high" decoding="async" aria-hidden />
           <EsferaViva fonte={nivel} fase={fase} className="dk-orbe" />
           <video className="dk-energia" src="/home/esfera-energia.mp4" autoPlay loop muted playsInline preload="auto" disablePictureInPicture tabIndex={-1} aria-hidden />
           {/* eslint-disable-next-line @next/next/no-img-element -- logo branca no centro da esfera */}
