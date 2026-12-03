@@ -1,0 +1,11 @@
+/* Borda viva: fio de luz de 1px que gira em volta do elemento e, quando há dedo/mouse, aponta para ele. Use a classe .bv. */
+@property --ang { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+.bv { position: relative; }
+.bv.bv::before { content: ""; position: absolute; inset: 0; z-index: 7; padding: 1px; border-radius: inherit; pointer-events: none; opacity: 0.85; background: none; transform: none;
+  background: conic-gradient(from var(--ang), transparent 0%, transparent 58%, rgb(255 58 72 / 0.25) 70%, rgb(255 58 72 / 0.95) 88%, rgb(255 255 255 / 0.95) 92%, transparent 97%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  animation: bv-gira 6s linear infinite; transition: opacity 0.25s; }
+.bv.bv[data-bv]::before { animation: none; --ang: calc(var(--pa, 0deg) - 317deg); opacity: 1; }
+.bv.bv:active::before { background: conic-gradient(from var(--ang), rgb(255 58 72 / 0.9), rgb(255 255 255 / 0.9), rgb(255 58 72 / 0.9)); }
+@keyframes bv-gira { to { --ang: 360deg; } }
+@media (prefers-reduced-motion: reduce) { .bv::before { animation: none; } }

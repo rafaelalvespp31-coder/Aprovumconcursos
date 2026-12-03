@@ -4,6 +4,8 @@ import Link from "next/link";
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type PointerEvent as PE } from "react";
 import { usePathname } from "next/navigation";
 import { ChevronRight, Crown, Gamepad2, LayoutDashboard, PenLine, Settings, SquareCheckBig, X } from "lucide-react";
+import "@/components/ui/borda-viva.css";
+import { useBordaViva } from "@/components/ui/borda-viva";
 import "./menu-app.css";
 
 /** Atalhos do "Mais": tudo o que a home antiga oferecia além dos três acessos, mais o que o menu antigo tinha. */
@@ -68,6 +70,7 @@ export function MenuApp({ basePath = "" }: { basePath?: string }) {
   const fechar = useRef<HTMLButtonElement>(null);
   const raiz = useRef<HTMLElement>(null);
   const barra = useRef<HTMLDivElement>(null);
+  useBordaViva();
   const [rip, setRip] = useState<{ k: string; x: number; y: number; n: number } | null>(null);
   const ativo = rel === "/painel" || rel.startsWith("/painel/") ? "inicio" : rel.startsWith("/desempenho") ? "desempenho" : rel.startsWith("/trilhas") || rel.startsWith("/aula") || rel.startsWith("/estudar") ? "aulas" : null;
 
@@ -154,6 +157,7 @@ export function MenuApp({ basePath = "" }: { basePath?: string }) {
     <>
       <nav ref={raiz} className="ma" aria-label="Menu principal" data-testid="menu-inferior" onPointerDown={() => { try { navigator.vibrate?.(6); } catch { /* sem vibração neste aparelho */ } }}>
         <div className="ma-barra" ref={barra} onPointerMove={olhar} onPointerDown={olhar} onPointerUp={desolhar} onPointerLeave={desolhar} onPointerCancel={desolhar}>
+          <span className="ma-borda bv" aria-hidden />
           <span className="ma-lente" aria-hidden />
           <Link href={`${basePath}/painel`} className="ma-i" data-i="inicio" aria-label="Início" aria-current={ativo === "inicio" ? "page" : undefined} onPointerDown={(e) => ondas(e, "inicio")}><IcoInicio /><span>Início</span>{rip?.k === "inicio" && <Onda r={rip} fim={() => setRip(null)} />}</Link>
           <Link href={`${basePath}/desempenho`} className="ma-i" data-i="desempenho" aria-label="Desempenho" aria-current={ativo === "desempenho" ? "page" : undefined} onPointerDown={(e) => ondas(e, "desempenho")}><IcoDesempenho /><span>Desempenho</span>{rip?.k === "desempenho" && <Onda r={rip} fim={() => setRip(null)} />}</Link>
@@ -175,7 +179,7 @@ export function MenuApp({ basePath = "" }: { basePath?: string }) {
             <div className="ma-mais-cab"><b>Mais</b><button ref={fechar} type="button" aria-label="Fechar" onClick={() => setMais(false)}><X aria-hidden /></button></div>
             <ul>
               {MAIS.map((m) => (
-                <li key={m.href}><Link href={`${basePath}${m.href}`} onClick={() => setMais(false)}><span className="ma-mais-ico" aria-hidden><m.Icone /></span><span>{m.rotulo}</span><ChevronRight aria-hidden /></Link></li>
+                <li key={m.href}><Link href={`${basePath}${m.href}`} className="bv" onClick={() => setMais(false)}><span className="ma-mais-ico" aria-hidden><m.Icone /></span><span>{m.rotulo}</span><ChevronRight aria-hidden /></Link></li>
               ))}
             </ul>
           </div>

@@ -539,14 +539,14 @@ function CabMobile({ summary, basePath, menuRef }: { summary: ShellSummary; base
   const inicial = (summary.name?.trim()[0] ?? "").toUpperCase();
   return (
     <div className="cl">
-      <button type="button" onClick={() => menuRef.current?.showModal()} aria-label="Abrir menu" aria-haspopup="dialog" className="cl-btn"><Menu aria-hidden /></button>
+      <button type="button" onClick={() => menuRef.current?.showModal()} aria-label="Abrir menu" aria-haspopup="dialog" className="cl-btn bv"><Menu aria-hidden /></button>
       <Link href={`${basePath}/painel`} aria-label="APROVUM — ir para o painel" className="cl-logo">
         {/* eslint-disable-next-line @next/next/no-img-element -- logo oficial para fundo claro */}
         <img src="/images/aprovum-logo-novo.png" alt="APROVUM Concursos" width={1000} height={542} decoding="async" />
       </Link>
       <span className="cl-esp" />
-      <Link href={`${basePath}/revisoes`} aria-label={`Revisões pendentes: ${n}`} className="cl-btn"><Bell aria-hidden />{n > 0 && <span className="cl-selo" aria-hidden>{n > 99 ? "99+" : n}</span>}</Link>
-      <Link href={`${basePath}/perfil`} aria-label="Perfil" className="cl-perfil">{inicial ? <span aria-hidden>{inicial}</span> : <UserRound aria-hidden />}</Link>
+      <Link href={`${basePath}/revisoes`} aria-label={`Revisões pendentes: ${n}`} className="cl-btn bv"><Bell aria-hidden />{n > 0 && <span className="cl-selo" aria-hidden>{n > 99 ? "99+" : n}</span>}</Link>
+      <Link href={`${basePath}/perfil`} aria-label="Perfil" className="cl-perfil bv">{inicial ? <span aria-hidden>{inicial}</span> : <UserRound aria-hidden />}</Link>
     </div>
   );
 }

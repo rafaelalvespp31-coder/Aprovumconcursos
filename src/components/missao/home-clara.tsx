@@ -6,6 +6,7 @@ import { BookOpenText, Bell, ChartNoAxesCombined, ChevronDown, ChevronRight, Loa
 import { MentorVoz, type EstadoVoz, type ResultadoComando } from "@/components/mentor/mentor-voz";
 import type { Comando } from "@/domain/mentor/navegacao";
 import type { Bands } from "@/components/mentor/voz-orbe";
+import "@/components/ui/borda-viva.css";
 import "./home-clara.css";
 
 type Folha = "concursos" | "materias";
@@ -127,10 +128,10 @@ export function HomeClara({ concursos = [], metas = {}, indicadores = null, saud
             <button type="button" onClick={() => window.dispatchEvent(new Event("hc:mais"))}>Mais</button>
           </nav>
           <div className="hc-conta">
-            <button type="button" className="hc-sino" data-ligado={sinoLigado ? "" : undefined} aria-label={sinoLigado ? "Notificações ativadas" : "Notificações"} aria-haspopup="dialog" onClick={aoSino}>
+            <button type="button" className="hc-sino bv" data-ligado={sinoLigado ? "" : undefined} aria-label={sinoLigado ? "Notificações ativadas" : "Notificações"} aria-haspopup="dialog" onClick={aoSino}>
               <Bell aria-hidden />
             </button>
-            <Link href="/perfil" className="hc-perfil" aria-label={`Perfil${nomeLabel ? ` de ${nomeLabel}` : ""}`}>
+            <Link href="/perfil" className="hc-perfil bv" aria-label={`Perfil${nomeLabel ? ` de ${nomeLabel}` : ""}`}>
               <span className="hc-perfil-foto" aria-hidden>{inicial}</span>
               <ChevronDown aria-hidden />
             </Link>
@@ -166,9 +167,9 @@ export function HomeClara({ concursos = [], metas = {}, indicadores = null, saud
               </>
             );
             return "folha" in c ? (
-              <button key={c.id} type="button" className="hc-card" style={{ "--i": CARDS.indexOf(c) } as React.CSSProperties} onPointerMove={inclinar} onPointerDown={onda} onPointerLeave={soltar} onPointerCancel={soltar} data-card={c.id} data-toca={toque === c.id ? "" : undefined} aria-label={`${c.titulo}. ${c.texto}`} onClick={(e) => aoAbrirFolha(c.folha, e.currentTarget)}>{corpo}</button>
+              <button key={c.id} type="button" className="hc-card bv" style={{ "--i": CARDS.indexOf(c) } as React.CSSProperties} onPointerMove={inclinar} onPointerDown={onda} onPointerLeave={soltar} onPointerCancel={soltar} data-card={c.id} data-toca={toque === c.id ? "" : undefined} aria-label={`${c.titulo}. ${c.texto}`} onClick={(e) => aoAbrirFolha(c.folha, e.currentTarget)}>{corpo}</button>
             ) : (
-              <Link key={c.id} href={c.href} className="hc-card" style={{ "--i": CARDS.indexOf(c) } as React.CSSProperties} onPointerMove={inclinar} onPointerDown={onda} onPointerLeave={soltar} onPointerCancel={soltar} data-card={c.id} aria-label={`${c.titulo}. ${c.texto}`}>{corpo}</Link>
+              <Link key={c.id} href={c.href} className="hc-card bv" style={{ "--i": CARDS.indexOf(c) } as React.CSSProperties} onPointerMove={inclinar} onPointerDown={onda} onPointerLeave={soltar} onPointerCancel={soltar} data-card={c.id} aria-label={`${c.titulo}. ${c.texto}`}>{corpo}</Link>
             );
           })}
         </nav>
@@ -213,14 +214,14 @@ function MentorFaixa({ navegacao, falando, aoFalando }: { navegacao: Props["nave
         {/* eslint-disable-next-line @next/next/no-img-element -- robô do Mentor (recorte da arte aprovada) */}
         <img src="/home/ref/robo.webp" alt="" width={564} height={340} decoding="async" fetchPriority="high" />
       </span>
-      <div className="hc-mentor-pill">
+      <div className="hc-mentor-pill bv">
         {aoVivo && <Frequencia nivel={nivelRef} />}
         <div className="hc-mentor-txt">
           <span className="hc-mentor-nome"><b>Mentor IA</b><i className="hc-on" aria-hidden /></span>
           <span className={aoVivo ? "hc-mentor-sub sr" : "hc-mentor-sub"} role="status" aria-live="polite">{sub}</span>
         </div>
-        <Link href="/mentor" className="hc-mentor-seta" aria-label="Conversar com o Mentor IA por texto"><ChevronRight aria-hidden /></Link>
-        <button type="button" className="hc-mic" aria-pressed={aoVivo} disabled={conectando} aria-label={aoVivo ? "Encerrar conversa por voz" : "Falar com o Mentor IA por voz"} onClick={alternar}>
+        <Link href="/mentor" className="hc-mentor-seta bv" aria-label="Conversar com o Mentor IA por texto"><ChevronRight aria-hidden /></Link>
+        <button type="button" className="hc-mic bv" aria-pressed={aoVivo} disabled={conectando} aria-label={aoVivo ? "Encerrar conversa por voz" : "Falar com o Mentor IA por voz"} onClick={alternar}>
           <span className="hc-mic-halo" aria-hidden />
           <span className="hc-mic-bola" aria-hidden>
             {/* eslint-disable-next-line @next/next/no-img-element -- orbe animado (WebP) em vermelho, no lugar do ícone de microfone */}
@@ -319,7 +320,7 @@ function useContar(alvo: number, dec = 0) {
 function Tile({ rotulo, valor, dec = 0, sufixo = "", anel }: { rotulo: string; valor: number; dec?: number; sufixo?: string; anel?: number }) {
   const { ref, texto } = useContar(valor, dec);
   return (
-    <div className="hc-tile" ref={ref as React.RefObject<HTMLDivElement>}>
+    <div className="hc-tile bv" ref={ref as React.RefObject<HTMLDivElement>}>
       <span className="hc-tile-rot">{rotulo}</span>
       <b className="hc-tile-num">{texto}<small>{sufixo}</small></b>
       {anel != null ? (

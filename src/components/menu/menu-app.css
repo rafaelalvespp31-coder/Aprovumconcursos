@@ -113,3 +113,9 @@
 .ma-i span:not(.ma-onda):not(.ma-clip) { transition: transform 0.4s cubic-bezier(.34,1.55,.5,1), color 0.2s; }
 .ma-i[aria-current="page"] span:not(.ma-onda):not(.ma-clip) { transform: translateY(-1px); text-shadow: 0 0 10px rgb(255 58 72 / 0.55); }
 @media (prefers-reduced-motion: reduce) { .ma-i svg { transform: none !important; } }
+
+/* borda viva da barra (com o recorte do encaixe do botão A) */
+.ma-borda { position: absolute; inset: 0; z-index: 1; border-radius: 26px; pointer-events: none; }
+.ma-borda.bv::before { -webkit-mask: radial-gradient(circle var(--enc) at 50% -4px, transparent 98%, #000 100%), linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: source-in, xor;
+  mask: radial-gradient(circle var(--enc) at 50% -4px, transparent 98%, #000 100%) intersect, linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+.ma-mais li a.bv { border-radius: inherit; }

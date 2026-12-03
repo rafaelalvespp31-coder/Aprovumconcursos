@@ -10,3 +10,5 @@
 .cl-perfil { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; border: 1px solid #dcdce2; background: #fff; color: #111; font-weight: 800; font-size: 15px; text-decoration: none; }
 .cl-perfil svg { width: 19px; height: 19px; }
 .cl :focus-visible { outline: 2px solid #e50918; outline-offset: 2px; }
+
+.cl-btn, .cl-perfil { --ang: 0deg; }
