@@ -126,7 +126,7 @@ export function ConcursosView({
             {f.q && <button type="button" className="cx-busca-x" onClick={() => set("q", "")} aria-label="Limpar busca"><X aria-hidden /></button>}
           </form>
 
-          <Link href="/concursos/3d" className="cx-3d" data-hero>Ver editais em 3D <ArrowRight aria-hidden /></Link>
+          <Link href="/concursos" className="cx-3d" data-hero>Voltar aos editais em 3D <ArrowRight aria-hidden /></Link>
 
           <dl className="cx-numeros" data-hero>
             <div><dt>Editais abertos</dt><dd data-testid="total-abertos">{abertosTotal}</dd></div>

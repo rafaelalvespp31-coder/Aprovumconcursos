@@ -1,18 +1,18 @@
 import { requireUser } from "@/server/auth";
 import { loadAllContests, loadContestPrefs } from "@/server/services/gamification";
-import { ConcursosView } from "@/components/concursos/concursos-view";
-import { toggleAlertAction, toggleFavoriteAction } from "./actions";
+import { Concursos3D } from "@/components/concursos-3d/concursos-3d";
+import { toggleFavoriteAction } from "./actions";
 
 export const metadata = { title: "Concursos" };
 export const dynamic = "force-dynamic";
 
-export default async function ConcursosPage() {
+/** Concursos em 3D: editais abertos e previstos do catálogo, num carrossel de cartões. */
+export default async function Concursos3DPage() {
   const user = await requireUser("/concursos");
   const today = new Date().toLocaleDateString("en-CA", { timeZone: "America/Sao_Paulo" });
-  // Falha ao carregar o catálogo é diferente de "não há concursos": a tela mostra o erro com "Tentar novamente".
   const [contests, prefs] = await Promise.all([
-    loadAllContests().catch(() => null),
-    loadContestPrefs(user.id).catch(() => ({ favorites: [], alerts: [] })),
+    loadAllContests().catch(() => []),
+    loadContestPrefs(user.id).catch(() => ({ favorites: [] as string[], alerts: [] as string[] })),
   ]);
-  return <ConcursosView contests={contests ?? []} erro={contests === null} today={today} favorites={prefs.favorites} alerts={prefs.alerts} toggleFavorite={toggleFavoriteAction} toggleAlert={toggleAlertAction} />;
+  return <Concursos3D contests={contests} today={today} favorites={prefs.favorites} toggleFavorite={toggleFavoriteAction} />;
 }
