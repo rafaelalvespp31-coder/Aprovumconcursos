@@ -1443,46 +1443,58 @@ test.describe("menu lateral: Depoimentos, Evolução e plano", () => {
 });
 
 test.describe("Concursos, Área do Aluno e Meu Plano (neon)", () => {
-  test("Concursos: quatro grupos, 27 estados no mapa e painel do estado", async ({ page }) => {
+  test("Concursos: editais abertos e previstos, cargo em destaque e botão do edital", async ({ page }) => {
     await page.goto(`${G}/concursos`);
-    for (const g of ["abertos", "andamento", "concluidos", "embreve"]) await expect(page.getByTestId(`grupo-${g}`)).toBeVisible();
-    await expect(page.getByTestId("grupo-embreve-n")).toHaveText("+1");
-    await expect(page.getByTestId("mapa-brasil").locator("path[data-uf]")).toHaveCount(27);
-    await expect(page.getByTestId("painel-destaques")).toBeVisible();
-    // Estado com concurso cadastrado
-    await page.getByTestId("uf-MG").dispatchEvent("click");
-    await expect(page.getByTestId("estado-nome")).toHaveText("MINAS GERAIS");
-    await expect(page.getByTestId("painel-estado").getByTestId("concurso")).toHaveCount(1);
-    // Estado sem concurso: mensagem elegante
-    await page.getByTestId("uf-AC").dispatchEvent("click");
-    await expect(page.getByTestId("estado-vazio")).toContainText("Ainda não existem concursos disponíveis para Acre");
-    await page.getByRole("button", { name: "Voltar ao mapa completo" }).click();
-    await expect(page.getByTestId("painel-destaques")).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "CONCURSOS" })).toBeVisible();
+    await expect(page.getByTestId("secao-abertos")).toBeVisible();
+    await expect(page.getByTestId("secao-previstos")).toBeVisible();
+    await expect(page.getByTestId("total-abertos")).toHaveText("4");
+    await expect(page.getByTestId("total-previstos")).toHaveText("2");
+    await expect(page.getByTestId("concurso-destaque")).toContainText("Soldado");
+    await expect(page.getByTestId("secao-previstos")).toContainText("Previsão não é edital publicado");
   });
 
-  test("Concursos: os 26 estados e o DF respondem ao clique", async ({ page }) => {
+  test("Concursos: busca e filtros funcionam em conjunto e podem ser limpos", async ({ page, isMobile }) => {
     await page.goto(`${G}/concursos`);
-    const ufs = ["AC","AL","AP","AM","BA","CE","DF","ES","GO","MA","MT","MS","MG","PA","PB","PR","PE","PI","RJ","RN","RS","RO","RR","SC","SP","SE","TO"];
-    for (const u of ufs) {
-      await page.getByTestId(`uf-${u}`).dispatchEvent("click");
-      await expect(page.getByTestId("painel-estado")).toBeVisible();
-      await expect(page.getByTestId(`uf-${u}`)).toHaveAttribute("aria-pressed", "true");
+    await page.getByTestId("busca-concursos").fill("rodoviária");
+    await expect(page.getByTestId("contagem")).toContainText("1 concurso encontrado");
+    await page.getByTestId("limpar-filtros").click();
+    await expect(page.getByTestId("contagem")).toContainText("8 concursos");
+    if (isMobile) {
+      await page.getByTestId("abrir-filtros").click();
+      await page.locator("#m-uf").selectOption("MG");
+      await page.getByRole("button", { name: /^Ver \d+ concursos?/ }).click();
+    } else {
+      await page.locator("#d-uf").selectOption("MG");
     }
+    await expect(page.getByTestId("contagem")).toContainText("3 concursos");
+    await page.getByTestId("busca-concursos").fill("policial penal");
+    await expect(page.getByTestId("contagem")).toContainText("1 concurso encontrado");
+    await page.getByTestId("limpar-filtros").click();
+    await expect(page.getByTestId("contagem")).toContainText("8 concursos");
   });
 
-  test("Concursos: cada card abre a sua lista; Em breve tem painel exclusivo com alerta", async ({ page }) => {
+  test("Concursos: ordenação, favoritar e visualização detalhada", async ({ page }) => {
     await page.goto(`${G}/concursos`);
-    await page.getByTestId("grupo-abertos").click();
-    await expect(page.getByTestId("painel-grupo").getByTestId("concurso")).toHaveCount(1);
-    await page.getByTestId("grupo-embreve").click();
-    await expect(page.getByTestId("painel-embreve")).toContainText("previsão");
-    await page.getByTestId("alerta-todos").click();
-    await expect(page.getByTestId("alerta-todos")).toHaveAttribute("aria-pressed", "true");
+    await page.getByTestId("ordenar").selectOption("salario");
+    await page.getByTestId("concurso-destaque").scrollIntoViewIfNeeded(); // os cards aparecem ao rolar
+    await expect(page.getByTestId("concurso-destaque")).toBeVisible();
+    await page.getByTestId("concurso-destaque").getByTestId("favoritar").click();
+    await expect(page.getByTestId("concurso-destaque").getByTestId("favoritar")).toHaveAttribute("aria-pressed", "true");
+    await page.getByTestId("so-favoritos").click();
+    await expect(page.getByTestId("contagem")).toContainText("1 concurso encontrado");
+    await page.getByTestId("concurso-destaque").getByTestId("detalhes").click();
+    await expect(page.getByTestId("detalhe-concurso")).toContainText("Acessar edital original");
+    await page.keyboard.press("Escape");
+    await expect(page.getByTestId("detalhe-concurso")).toHaveCount(0);
   });
 
-  test("Concursos sem cadastro mostra mensagem vazia", async ({ page }) => {
+  test("Concursos sem cadastro e com erro mostram estados próprios", async ({ page }) => {
     await page.goto(`${G}/concursos?vazio=1`);
     await expect(page.getByTestId("destaques-vazio")).toBeVisible();
+    await page.goto(`${G}/concursos?erro=1`);
+    await expect(page.getByTestId("concursos-erro")).toBeVisible();
+    await expect(page.getByRole("button", { name: "Tentar novamente" })).toBeVisible();
   });
 
   test("Área do Aluno (celular) reúne os menus que não estão no menu inferior", async ({ page }) => {

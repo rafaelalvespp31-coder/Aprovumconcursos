@@ -148,7 +148,7 @@ export const TUTORIAIS: Tutorial[] = [
     resumo: "Concursos, vagas e o edital do seu concurso.",
     rota: "/concursos",
     passos: [
-      { id: "lista", titulo: "CONCURSOS", rota: "/concursos", alvos: ['[data-testid="concursos-lista"]', '[data-testid="mapa-brasil"]', "#conteudo"], lado: "top", texto: "Veja os concursos cadastrados, as vagas e as datas de prova." },
+      { id: "lista", titulo: "CONCURSOS", rota: "/concursos", alvos: ['[data-testid="busca-concursos"]', '[data-testid="concursos-lista"]', "#conteudo"], lado: "bottom", texto: "Busque por concurso, órgão ou cargo, filtre por estado, banca e salário e veja os editais abertos e previstos, com vagas e prazos." },
     ],
   },
   {

@@ -9,6 +9,10 @@ export const dynamic = "force-dynamic";
 export default async function ConcursosPage() {
   const user = await requireUser("/concursos");
   const today = new Date().toLocaleDateString("en-CA", { timeZone: "America/Sao_Paulo" });
-  const [contests, prefs] = await Promise.all([loadAllContests().catch(() => []), loadContestPrefs(user.id).catch(() => ({ favorites: [], alerts: [] }))]);
-  return <ConcursosView contests={contests} today={today} favorites={prefs.favorites} alerts={prefs.alerts} toggleFavorite={toggleFavoriteAction} toggleAlert={toggleAlertAction} />;
+  // Falha ao carregar o catálogo é diferente de "não há concursos": a tela mostra o erro com "Tentar novamente".
+  const [contests, prefs] = await Promise.all([
+    loadAllContests().catch(() => null),
+    loadContestPrefs(user.id).catch(() => ({ favorites: [], alerts: [] })),
+  ]);
+  return <ConcursosView contests={contests ?? []} erro={contests === null} today={today} favorites={prefs.favorites} alerts={prefs.alerts} toggleFavorite={toggleFavoriteAction} toggleAlert={toggleAlertAction} />;
 }
