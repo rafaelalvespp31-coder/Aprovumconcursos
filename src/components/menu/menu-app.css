@@ -126,3 +126,7 @@
 .ma-marca text { fill: none; stroke: rgb(255 255 255 / 0.5); stroke-width: 1.1; stroke-linecap: round; stroke-dasharray: 0.1 4.2; font-family: Inter, "Arial Black", system-ui, sans-serif; font-weight: 900; animation: ma-marca-cor 6s ease-in-out infinite; }
 @keyframes ma-marca-cor { 0%, 100% { stroke: rgb(255 255 255 / 0.5); } 50% { stroke: rgb(229 9 24 / 0.8); } }
 @media (prefers-reduced-motion: reduce) { .ma-marca text { animation: none; } }
+
+/* Itens do menu sem "mini botão" translúcido: sem lente deslizante, sem fundo nem borda, sem onda de toque. */
+.ma-lente, .ma-clip { display: none !important; }
+.ma-i, .ma-i:active, .ma-i:focus-visible, .ma-i[aria-current="page"] { background: transparent; box-shadow: none; border: 0; outline: none; -webkit-tap-highlight-color: transparent; }
