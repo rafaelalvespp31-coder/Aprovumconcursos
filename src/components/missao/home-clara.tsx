@@ -294,7 +294,7 @@ export function Frequencia({ nivel }: { nivel: React.RefObject<(() => Bands) | n
     const ctx = cv.getContext("2d");
     if (!ctx) return;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const N = 192; // pontos desenhados por quadro (a forma de onda real tem 1024 amostras)
+    const N = 384; // pontos desenhados por quadro (a forma de onda real tem 1024 amostras)
     const alvo = new Float32Array(N); // forma de onda do quadro (-1..1)
     const exibe = new Float32Array(N); // o que aparece: segue o alvo com um leve amortecimento (suave, sem tremor)
     let pico = 0.12; // controle automático de ganho: voz baixa ou alta ocupa a mesma altura
@@ -328,17 +328,17 @@ export function Frequencia({ nivel }: { nivel: React.RefObject<(() => Bands) | n
       } else alvo.fill(0);
       ativo += ((osc && vol > 0 ? 1 : 0) - ativo) * 0.12;
       const ganho = Math.min(7, 0.82 / pico) * (reduzido ? 0.3 : 1);
-      for (let k = 0; k < N; k++) exibe[k]! += (alvo[k]! * ganho - exibe[k]!) * 0.55;
+      for (let k = 0; k < N; k++) exibe[k]! += (alvo[k]! * ganho - exibe[k]!) * 0.7;
       ctx.clearRect(0, 0, w, h);
       const meio = h / 2, esc = meio * 0.78;
       const g = ctx.createLinearGradient(0, 0, w, 0);
       g.addColorStop(0, "rgba(255,42,56,0)"); g.addColorStop(0.1, "rgba(255,42,56,1)"); g.addColorStop(0.9, "rgba(255,42,56,1)"); g.addColorStop(1, "rgba(255,42,56,0)");
       ctx.lineJoin = "round"; ctx.lineCap = "round";
       // linha de base fina (sempre presente, como a de um osciloscópio)
-      ctx.globalAlpha = 0.28 * (1 - ativo * 0.6); ctx.strokeStyle = g; ctx.lineWidth = 1 * dpr;
+      ctx.globalAlpha = 0.28 * (1 - ativo * 0.6); ctx.strokeStyle = g; ctx.lineWidth = 1;
       ctx.beginPath(); ctx.moveTo(0, Math.round(meio) + 0.5); ctx.lineTo(w, Math.round(meio) + 0.5); ctx.stroke();
       // a onda: traço nítido, sem brilho nem desfoque
-      ctx.globalAlpha = Math.min(1, 0.35 + ativo); ctx.lineWidth = 1.5 * dpr;
+      ctx.globalAlpha = Math.min(1, 0.35 + ativo); ctx.lineWidth = Math.max(1, 0.8 * dpr); // fio de cabelo: cerca de 0,8 px de tela
       ctx.beginPath();
       const X = (k: number) => (k / (N - 1)) * w;
       const Y = (k: number) => meio - Math.max(-1.15, Math.min(1.15, exibe[k]!)) * esc;
