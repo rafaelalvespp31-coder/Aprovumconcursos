@@ -293,8 +293,10 @@ export function MeuEstudo({ folders, trails, studySeconds, continueHref, continu
         <FundoAprovum />
       <EstudoHero continueHref={continueHref} continueLabel={continueLabel} />
 
+      <header className="me-sec" aria-hidden><span>01</span><b>Seu progresso</b><i /></header>
       <EstudoIndicadores total={total} concluidas={concluidas} studySeconds={studySeconds} aulasSerie={tendencia?.aulasSerie} aulasPct30={tendencia?.aulasPct30} tempoSemanas={tendencia?.tempoSemanas} tempoVariacao={tendencia?.tempoVariacao} />
 
+      <header className="me-sec" aria-hidden><span>02</span><b>Suas pastas</b><i /></header>
       <div className="me-ferramentas">
         <button type="button" className="me-nova bv" onClick={novaPasta}>
           <span className="me-nova-mais"><Plus size={18} strokeWidth={3} aria-hidden /></span>

@@ -3,14 +3,14 @@
 import Link from "next/link";
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type PointerEvent as PE } from "react";
 import { usePathname } from "next/navigation";
-import { ChevronRight, Crown, Gamepad2, LayoutDashboard, PenLine, Settings, SquareCheckBig, X } from "lucide-react";
+import { ChartNoAxesCombined, ChevronRight, Crown, Gamepad2, LayoutDashboard, Settings, SquareCheckBig, X } from "lucide-react";
 import "@/components/ui/borda-viva.css";
 import { useBordaViva } from "@/components/ui/borda-viva";
 import "./menu-app.css";
 
 /** Atalhos do "Mais": tudo o que a home antiga oferecia além dos três acessos, mais o que o menu antigo tinha. */
 const MAIS = [
-  { href: "/redacao", rotulo: "Laboratório de Redação", Icone: PenLine },
+  { href: "/desempenho", rotulo: "Desempenho", Icone: ChartNoAxesCombined },
   { href: "/quiz", rotulo: "Modo Jogo", Icone: Gamepad2 },
   { href: "/questoes", rotulo: "Questões e Simulados", Icone: SquareCheckBig },
   { href: "/area-do-aluno", rotulo: "Área do Aluno", Icone: LayoutDashboard },
@@ -31,14 +31,13 @@ const IcoInicio = () => (
     <path className="pt" d="M10.2 19.9v-4.1a1.8 1.8 0 0 1 3.6 0v4.1" />
   </Ico>
 );
-const IcoDesempenho = () => (
+const IcoRedacao = () => (
   <Ico>
-    <path className="d" d="M4 16.6a8 8 0 1 1 16 0z" fill="currentColor" stroke="none" />
-    <path d="M4 16.6a8 8 0 1 1 16 0" />
-    <path d="M6.3 11.4l1 .6M12 8.4v1.1M17.7 11.4l-1 .6" />
-    <path className="pt" d="M12 16.6 15.6 11" />
-    <circle cx="12" cy="16.6" r="1.5" fill="currentColor" />
-    <path d="M7 20h10" />
+    <path className="d" d="M5 4.4h9.2l3.8 3.8v10.2a1.6 1.6 0 0 1-1.6 1.6H6.6A1.6 1.6 0 0 1 5 18.4z" fill="currentColor" stroke="none" />
+    <path d="M14.2 4.4v3.2a.9.9 0 0 0 .9.9H18" />
+    <path d="M5 8V6a1.6 1.6 0 0 1 1.6-1.6h7.6l3.8 3.8v10.2a1.6 1.6 0 0 1-1.6 1.6H6.6A1.6 1.6 0 0 1 5 18.4V13" />
+    <path d="M8.2 11.2h4M8.2 14.2h2.4" />
+    <path className="pt" d="m13.2 18.6.5-2 4.6-4.6a1.1 1.1 0 0 1 1.5 0l.2.2a1.1 1.1 0 0 1 0 1.5l-4.6 4.6z" fill="currentColor" />
   </Ico>
 );
 const IcoAulas = () => (
@@ -72,7 +71,7 @@ export function MenuApp({ basePath = "" }: { basePath?: string }) {
   const barra = useRef<HTMLDivElement>(null);
   useBordaViva();
   const [rip, setRip] = useState<{ k: string; x: number; y: number; n: number } | null>(null);
-  const ativo = rel === "/painel" || rel.startsWith("/painel/") ? "inicio" : rel.startsWith("/desempenho") ? "desempenho" : rel.startsWith("/trilhas") || rel.startsWith("/aula") || rel.startsWith("/estudar") ? "aulas" : null;
+  const ativo = rel === "/painel" || rel.startsWith("/painel/") ? "inicio" : rel.startsWith("/redacao") ? "redacao" : rel.startsWith("/trilhas") || rel.startsWith("/aula") || rel.startsWith("/estudar") ? "aulas" : null;
 
   // Ícones em 3D: cada um gira para "olhar" o dedo/mouse sobre a barra (variáveis CSS; sem re-render)
   const olhar = (e: PE<HTMLElement>) => {
@@ -161,7 +160,7 @@ export function MenuApp({ basePath = "" }: { basePath?: string }) {
           <span className="ma-marca-clip" aria-hidden><svg className="ma-marca" viewBox="0 0 300 40" preserveAspectRatio="none" role="presentation"><text x="0" y="33" fontSize="38" textLength="300" lengthAdjust="spacingAndGlyphs">APROVUM</text></svg></span>
           <span className="ma-lente" aria-hidden />
           <Link href={`${basePath}/painel`} className="ma-i" data-i="inicio" aria-label="Início" aria-current={ativo === "inicio" ? "page" : undefined} onPointerDown={(e) => ondas(e, "inicio")}><IcoInicio /><span>Início</span>{rip?.k === "inicio" && <Onda r={rip} fim={() => setRip(null)} />}</Link>
-          <Link href={`${basePath}/desempenho`} className="ma-i" data-i="desempenho" aria-label="Desempenho" aria-current={ativo === "desempenho" ? "page" : undefined} onPointerDown={(e) => ondas(e, "desempenho")}><IcoDesempenho /><span>Desempenho</span>{rip?.k === "desempenho" && <Onda r={rip} fim={() => setRip(null)} />}</Link>
+          <Link href={`${basePath}/redacao`} className="ma-i" data-i="redacao" aria-label="Redação IA" aria-current={ativo === "redacao" ? "page" : undefined} onPointerDown={(e) => ondas(e, "redacao")}><IcoRedacao /><span>Redação IA</span>{rip?.k === "redacao" && <Onda r={rip} fim={() => setRip(null)} />}</Link>
           <span className="ma-vao" aria-hidden />
           <Link href={`${basePath}/trilhas`} className="ma-i" data-i="aulas" aria-label="Aulas" aria-current={ativo === "aulas" ? "page" : undefined} onPointerDown={(e) => ondas(e, "aulas")}><IcoAulas /><span>Aulas</span>{rip?.k === "aulas" && <Onda r={rip} fim={() => setRip(null)} />}</Link>
           <button type="button" className="ma-i" data-i="mais" aria-label="Mais opções" aria-haspopup="dialog" aria-expanded={mais} onPointerDown={(e) => ondas(e, "mais")} onClick={() => setMais(true)}><IcoMais /><span>Mais</span>{rip?.k === "mais" && <Onda r={rip} fim={() => setRip(null)} />}</button>
