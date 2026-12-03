@@ -1,6 +1,7 @@
 "use client";
 
 import { useDeferredValue, useMemo, useRef, useState, useTransition } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowRight, Bell, BellRing, ChevronDown, Landmark, RotateCcw, Search, SearchX, SlidersHorizontal, Star, TriangleAlert, X } from "lucide-react";
 import { CONTEST_STATUS } from "@/domain/gamification/home";
@@ -124,6 +125,8 @@ export function ConcursosView({
             <input type="search" value={f.q} onChange={(e) => set("q", e.target.value)} placeholder="Buscar concurso, órgão ou cargo…" aria-label="Buscar concurso, órgão, cargo, estado ou banca" autoComplete="off" enterKeyHint="search" data-testid="busca-concursos" />
             {f.q && <button type="button" className="cx-busca-x" onClick={() => set("q", "")} aria-label="Limpar busca"><X aria-hidden /></button>}
           </form>
+
+          <Link href="/concursos/3d" className="cx-3d" data-hero>Ver editais em 3D <ArrowRight aria-hidden /></Link>
 
           <dl className="cx-numeros" data-hero>
             <div><dt>Editais abertos</dt><dd data-testid="total-abertos">{abertosTotal}</dd></div>
