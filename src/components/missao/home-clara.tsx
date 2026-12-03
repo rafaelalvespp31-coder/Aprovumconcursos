@@ -6,6 +6,7 @@ import { BookOpenText, Bell, ChartNoAxesCombined, ChevronDown, ChevronRight, Loa
 import { MentorVoz, type EstadoVoz, type ResultadoComando } from "@/components/mentor/mentor-voz";
 import type { Comando } from "@/domain/mentor/navegacao";
 import type { Bands } from "@/components/mentor/voz-orbe";
+import { FundoAprovum } from "@/components/ui/fundo-aprovum";
 import "@/components/ui/borda-viva.css";
 import "./home-clara.css";
 
@@ -30,7 +31,6 @@ export interface ConcursoVitrine { id: string; nome: string; uf: string | null; 
 interface Props {
   concursos?: ConcursoVitrine[];
   metas?: Record<string, { chips: string[]; progresso?: number }>;
-  indicadores?: { horas: number; questoes: number; aproveitamento: number | null; concluido: number } | null;
   saudacaoNome: string;
   inicial: string;
   nomeLabel: string | null;
@@ -97,17 +97,59 @@ function RotorConcursos({ lista }: { lista: ConcursoVitrine[] }) {
 }
 
 /** Home clara (branco / branco-gelo): cabeçalho, faixa do Mentor IA com robô, três cards e menu inferior. */
+/** Foco de luz que segue o dedo/mouse e posição normalizada (−1 a 1) para o robô e as camadas acompanharem. */
+function luz(e: PE<HTMLElement>) {
+  const el = e.currentTarget;
+  const r = el.getBoundingClientRect();
+  el.style.setProperty("--lx", `${e.clientX - r.left}px`);
+  el.style.setProperty("--ly", `${e.clientY - r.top}px`);
+  el.style.setProperty("--mx", (((e.clientX - r.left) / r.width) * 2 - 1).toFixed(3));
+  el.style.setProperty("--my", (((e.clientY - r.top) / r.height) * 2 - 1).toFixed(3));
+  el.dataset.luz = "";
+}
+type PedeGiro = { requestPermission?: () => Promise<string> };
+/** iOS só libera o giroscópio depois de um toque do aluno; no Android ele já vem liberado. */
+function pedirGiro() {
+  const D = typeof DeviceOrientationEvent !== "undefined" ? (DeviceOrientationEvent as unknown as PedeGiro) : null;
+  if (D?.requestPermission && !(window as unknown as { __giro?: boolean }).__giro) {
+    (window as unknown as { __giro?: boolean }).__giro = true;
+    D.requestPermission().catch(() => {});
+  }
+}
+/** Profundidade pelo giroscópio: inclinar o celular move as camadas (cards, fundo pontilhado, robô). */
+function useGiro(raiz: React.RefObject<HTMLElement | null>) {
+  useEffect(() => {
+    const el = raiz.current;
+    if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let raf = 0;
+    const aoGirar = (e: DeviceOrientationEvent) => {
+      if (e.gamma == null || e.beta == null) return;
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => {
+        el.style.setProperty("--dx", Math.max(-1, Math.min(1, e.gamma! / 25)).toFixed(3));
+        el.style.setProperty("--dy", Math.max(-1, Math.min(1, (e.beta! - 50) / 25)).toFixed(3));
+      });
+    };
+    window.addEventListener("deviceorientation", aoGirar);
+    return () => { window.removeEventListener("deviceorientation", aoGirar); cancelAnimationFrame(raf); };
+  }, [raiz]);
+}
+
 function useSaudacao() {
   const [t, setT] = useState<string | null>(null);
   useEffect(() => { const h = new Date().getHours(); queueMicrotask(() => setT(h < 5 ? "Boa madrugada" : h < 12 ? "Bom dia" : h < 18 ? "Boa tarde" : "Boa noite")); }, []);
   return t;
 }
 
-export function HomeClara({ concursos = [], metas = {}, indicadores = null, saudacaoNome, inicial, nomeLabel, sinoLigado, aoSino, aoAbrirFolha, toque, navegacao, falando, aoFalando }: Props) {
+export function HomeClara({ concursos = [], metas = {}, saudacaoNome, inicial, nomeLabel, sinoLigado, aoSino, aoAbrirFolha, toque, navegacao, falando, aoFalando }: Props) {
   const saudacao = useSaudacao();
+  const raiz = useRef<HTMLDivElement>(null);
+  useGiro(raiz);
   return (
-    <div className="hc" data-testid="home-clara">
+    <div className="hc" data-testid="home-clara" ref={raiz} onPointerMove={luz} onPointerDown={pedirGiro}>
       <div className="hc-fundo" aria-hidden />
+      <FundoAprovum />
+      <span className="hc-luz" aria-hidden />
       <div className="hc-col">
         <header className="hc-topo">
           <Link href="/painel" className="hc-logo" aria-label="APROVUM — início">
@@ -174,7 +216,6 @@ export function HomeClara({ concursos = [], metas = {}, indicadores = null, saud
           })}
         </nav>
 
-        {indicadores && <Resumo ind={indicadores} />}
         <Rodape />
       </div>
     </div>
@@ -292,57 +333,6 @@ export function Frequencia({ nivel }: { nivel: React.RefObject<(() => Bands) | n
     return () => { cancelAnimationFrame(raf); ro.disconnect(); };
   }, [nivel]);
   return <canvas ref={ref} className="hc-freq" aria-hidden />;
-}
-
-/** Número que sobe até o valor quando entra na tela. */
-function useContar(alvo: number, dec = 0) {
-  const ref = useRef<HTMLElement>(null);
-  const [v, setV] = useState(0);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const reduzido = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduzido) { queueMicrotask(() => setV(alvo)); return; }
-    let raf = 0;
-    const io = new IntersectionObserver(([en]) => {
-      if (!en?.isIntersecting) return;
-      io.disconnect();
-      const t0 = performance.now();
-      const passo = (t: number) => { const k = Math.min(1, (t - t0) / 1100); setV(alvo * (1 - Math.pow(1 - k, 3))); if (k < 1) raf = requestAnimationFrame(passo); };
-      raf = requestAnimationFrame(passo);
-    }, { threshold: 0.4 });
-    io.observe(el);
-    return () => { io.disconnect(); cancelAnimationFrame(raf); };
-  }, [alvo]);
-  return { ref, texto: v.toLocaleString("pt-BR", { minimumFractionDigits: dec, maximumFractionDigits: dec }) };
-}
-
-function Tile({ rotulo, valor, dec = 0, sufixo = "", anel }: { rotulo: string; valor: number; dec?: number; sufixo?: string; anel?: number }) {
-  const { ref, texto } = useContar(valor, dec);
-  return (
-    <div className="hc-tile bv" ref={ref as React.RefObject<HTMLDivElement>}>
-      <span className="hc-tile-rot">{rotulo}</span>
-      <b className="hc-tile-num">{texto}<small>{sufixo}</small></b>
-      {anel != null ? (
-        <svg className="hc-tile-anel" viewBox="0 0 36 36" aria-hidden><circle cx="18" cy="18" r="15" /><circle className="v" cx="18" cy="18" r="15" pathLength="100" strokeDasharray={`${Math.min(100, Math.max(0, anel))} 100`} /></svg>
-      ) : <i className="hc-tile-barra" aria-hidden />}
-    </div>
-  );
-}
-
-/** Resumo real do aluno (números do próprio cadastro de estudo) no fim da página. */
-function Resumo({ ind }: { ind: NonNullable<Props["indicadores"]> }) {
-  return (
-    <section className="hc-resumo" aria-label="Seu resumo de estudos">
-      <header><div><small className="hc-kicker">Desempenho</small><h2>Seu resumo</h2></div><Link href="/desempenho" aria-label="Ver desempenho completo">Ver tudo<ChevronRight aria-hidden /></Link></header>
-      <div className="hc-tiles">
-        <Tile rotulo="Horas de estudo" valor={ind.horas} dec={ind.horas % 1 ? 1 : 0} sufixo="h" />
-        <Tile rotulo="Questões feitas" valor={ind.questoes} />
-        <Tile rotulo="Acertos" valor={ind.aproveitamento ?? 0} sufixo="%" anel={ind.aproveitamento ?? 0} />
-        <Tile rotulo="Concluído" valor={ind.concluido} sufixo="%" anel={ind.concluido} />
-      </div>
-    </section>
-  );
 }
 
 /** Fecho da página: marca, lema e links legais. */

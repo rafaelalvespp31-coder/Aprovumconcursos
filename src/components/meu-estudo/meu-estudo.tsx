@@ -11,6 +11,8 @@ import { isStudied } from "@/app/(app)/trilhas/folder-board";
 import { createFolderAction, deleteFolderAction, renameFolderAction, restyleFolderAction, type FolderResult } from "@/app/(app)/trilhas/folder-actions";
 import { COR, glifoDa, PastaIcone, plural, type EstudoFolder, type EstudoTrail } from "./base";
 import { comTransicao, useRevelar } from "./movimento";
+import { FundoAprovum } from "@/components/ui/fundo-aprovum";
+import "@/components/ui/borda-viva.css";
 import { EstudoHero } from "./hero";
 import { EstudoIndicadores } from "./indicadores";
 import { Cores, Icones, Janela } from "./janela";
@@ -271,6 +273,7 @@ export function MeuEstudo({ folders, trails, studySeconds, continueHref, continu
   if (mostrandoPasta && aberta)
     return (
       <div ref={raiz} className="me" data-testid="meu-estudo">
+        <FundoAprovum />
         {avisos}
         <PastaAberta
           key={aberta.id}
@@ -287,20 +290,21 @@ export function MeuEstudo({ folders, trails, studySeconds, continueHref, continu
 
   return (
     <div ref={raiz} className="me" data-testid="meu-estudo">
+        <FundoAprovum />
       <EstudoHero continueHref={continueHref} continueLabel={continueLabel} />
 
       <EstudoIndicadores total={total} concluidas={concluidas} studySeconds={studySeconds} aulasSerie={tendencia?.aulasSerie} aulasPct30={tendencia?.aulasPct30} tempoSemanas={tendencia?.tempoSemanas} tempoVariacao={tendencia?.tempoVariacao} />
 
       <div className="me-ferramentas">
-        <button type="button" className="me-nova" onClick={novaPasta}>
+        <button type="button" className="me-nova bv" onClick={novaPasta}>
           <span className="me-nova-mais"><Plus size={18} strokeWidth={3} aria-hidden /></span>
           Nova Pasta <ChevronRight size={18} aria-hidden />
         </button>
-        <label className="me-busca">
+        <label className="me-busca bv">
           {buscando ? <LoaderCircle size={18} className="me-gira" aria-hidden /> : <Search size={18} aria-hidden />}
           <input type="search" value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Buscar pastas, matérias ou aulas…" aria-label="Buscar pastas, matérias ou aulas" />
         </label>
-        <button type="button" className="me-ajustes" aria-label={`Filtros${nFiltros ? ` (${nFiltros} aplicados)` : ""}`} aria-expanded={painel} aria-controls="me-filtros" onClick={() => setPainel(!painel)}>
+        <button type="button" className="me-ajustes bv" aria-label={`Filtros${nFiltros ? ` (${nFiltros} aplicados)` : ""}`} aria-expanded={painel} aria-controls="me-filtros" onClick={() => setPainel(!painel)}>
           <SlidersHorizontal size={20} aria-hidden />
           {nFiltros > 0 && <b>{nFiltros}</b>}
         </button>
@@ -326,7 +330,7 @@ export function MeuEstudo({ folders, trails, studySeconds, continueHref, continu
           <h2>Você ainda não tem pastas nem estudos</h2>
           <p>Crie uma pasta para cada matéria e comece seu primeiro estudo.</p>
           <div className="me-vazio-acoes">
-            <button type="button" className="me-nova me-nova-sm" onClick={novaPasta}>Criar a primeira pasta</button>
+            <button type="button" className="me-nova me-nova-sm bv" onClick={novaPasta}>Criar a primeira pasta</button>
             <Link href="/nova-trilha" className="me-ghost">Começar um estudo</Link>
           </div>
         </div>
@@ -349,7 +353,7 @@ export function MeuEstudo({ folders, trails, studySeconds, continueHref, continu
 
           {mostrarSoltas && (
             <section
-              className={`me-sem${soltas.length === 0 ? " me-sem-vazia" : ""}${ganhou.has(SOLTAS) ? " me-card-ganhou" : ""}`}
+              className={`bv me-sem${soltas.length === 0 ? " me-sem-vazia" : ""}${ganhou.has(SOLTAS) ? " me-card-ganhou" : ""}`}
               aria-label="Aulas sem pasta"
               data-testid="sem-pasta"
               data-rev
@@ -381,7 +385,7 @@ export function MeuEstudo({ folders, trails, studySeconds, continueHref, continu
           <h2>Estudo inteligente, resultados reais.</h2>
           <p>Organize suas pastas e foque no que realmente importa: a sua aprovação.</p>
         </div>
-        <Link href="/desempenho" className="me-rodape-btn"><ChartColumn size={18} aria-hidden /> Ver meu desempenho <ChevronRight size={16} aria-hidden /></Link>
+        <Link href="/desempenho" className="me-rodape-btn bv"><ChartColumn size={18} aria-hidden /> Ver meu desempenho <ChevronRight size={16} aria-hidden /></Link>
         <Image className="me-rodape-caveira" src="/icons/caveira-bicolor.png" alt="" width={120} height={120} loading="lazy" aria-hidden />
       </section>
 

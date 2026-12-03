@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { ChevronRight, Quote, Target } from "lucide-react";
 import { aparelhoLeve, useParallax } from "./movimento";
+import "@/components/ui/borda-viva.css";
 
 const FRASES = ["Disciplina é o que te leva até o final.", "Constância vence o talento que não treina.", "Cada aula concluída é um passo a menos até a posse."];
 
@@ -29,7 +30,7 @@ export function EstudoHero({ continueHref, continueLabel }: { continueHref: stri
     };
   }, []);
   return (
-    <section ref={ref} className={`me-hero${leve ? " me-leve" : ""}`} aria-labelledby="me-titulo">
+    <section ref={ref} className={`me-hero bv${leve ? " me-leve" : ""}`} aria-labelledby="me-titulo">
       <div className="me-hero-arte" aria-hidden>
         <picture>
           <source media="(max-width: 639px)" srcSet="/estudo/hero-tatico-sm.webp" />
@@ -61,7 +62,7 @@ export function EstudoHero({ continueHref, continueLabel }: { continueHref: stri
               <button key={i} type="button" role="tab" aria-selected={i === frase} aria-label={`Frase ${i + 1}`} onClick={() => setFrase(i)} />
             ))}
           </div>
-          {continueHref && <Link href={continueHref} className="me-continuar">{continueLabel} <ChevronRight size={15} aria-hidden /></Link>}
+          {continueHref && <Link href={continueHref} className="me-continuar bv">{continueLabel} <ChevronRight size={15} aria-hidden /></Link>}
         </div>
       </div>
       <p className="me-lema" aria-hidden>ESTUDE.<br />EVOLUA.<br /><b>CONQUISTE.</b></p>

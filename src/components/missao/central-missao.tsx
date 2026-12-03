@@ -121,7 +121,6 @@ export function CentralMissao({ primeiroNome, email, materias, concursos, indica
       <HomeClara
         concursos={vitrine}
         metas={metas}
-        indicadores={indicadores}
         saudacaoNome={saudacaoNome}
         inicial={(nome ?? "A").slice(0, 1).toUpperCase()}
         nomeLabel={nome}

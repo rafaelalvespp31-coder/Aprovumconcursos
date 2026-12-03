@@ -2,6 +2,8 @@
 
 import { memo } from "react";
 import { ChevronRight, EllipsisVertical, Play } from "lucide-react";
+import { inclinar, soltar, onda } from "@/components/ui/inclinar";
+import "@/components/ui/borda-viva.css";
 import { COR, Marca, glifoDa, PastaIcone, plural, type EstudoFolder } from "./base";
 
 export type AcaoPasta = "abrir" | "renomear" | "aparencia" | "organizar" | "excluir";
@@ -25,10 +27,14 @@ export const PastaCard = memo(function PastaCard({ pasta: f, aulas, pct, indice,
   const G = glifoDa(f.name, f.icon);
   return (
     <article
-      className={`me-card${ganhou ? " me-card-ganhou" : ""}`}
+      className={`me-card bv bv-tilt${ganhou ? " me-card-ganhou" : ""}`}
       id={`pasta-${f.id}`}
       data-rev
       style={{ "--c": c.main, "--cd": c.dark, "--tint": c.tint, "--i": Math.min(indice, 7), viewTransitionName: emTransicao ? "me-pasta-vt" : undefined } as React.CSSProperties}
+      onPointerMove={inclinar}
+      onPointerDown={onda}
+      onPointerLeave={soltar}
+      onPointerCancel={soltar}
       aria-label={`Pasta ${f.name}`}
       data-testid="card-pasta"
     >

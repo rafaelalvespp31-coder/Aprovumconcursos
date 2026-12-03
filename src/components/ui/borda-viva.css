@@ -9,3 +9,11 @@
 .bv.bv:active::before { background: conic-gradient(from var(--ang), rgb(255 58 72 / 0.9), rgb(255 255 255 / 0.9), rgb(255 58 72 / 0.9)); }
 @keyframes bv-gira { to { --ang: 360deg; } }
 @media (prefers-reduced-motion: reduce) { .bv::before { animation: none; } }
+
+/* onda de toque e inclinação (ver inclinar.ts) */
+.bv-onda { position: absolute; z-index: 6; width: 22px; height: 22px; margin: -11px 0 0 -11px; border-radius: 50%; pointer-events: none; background: radial-gradient(circle, rgb(255 70 82 / 0.5), rgb(229 9 24 / 0.16) 55%, transparent 72%); animation: bv-onda 0.75s ease-out forwards; }
+@keyframes bv-onda { to { transform: scale(20); opacity: 0; } }
+.bv-tilt { transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform 0.45s cubic-bezier(.2,.8,.2,1), box-shadow 0.3s; will-change: transform; }
+.bv-tilt[data-inclina] { transition: transform 0.08s linear, box-shadow 0.3s; box-shadow: 0 22px 34px -18px rgb(17 17 24 / 0.5); }
+.bv-tilt::after { pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { .bv-onda { display: none; } .bv-tilt { transform: none !important; } }

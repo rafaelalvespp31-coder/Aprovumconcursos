@@ -2,6 +2,8 @@
 
 import { ArrowDown, ArrowUp, BookOpen, Check, Clock } from "lucide-react";
 import { tempo } from "./base";
+import { inclinar, soltar } from "@/components/ui/inclinar";
+import "@/components/ui/borda-viva.css";
 import { useContagem } from "./movimento";
 
 interface Props {
@@ -51,13 +53,13 @@ export function EstudoIndicadores({ total, concluidas, studySeconds, aulasSerie 
   const C = 2 * Math.PI * R;
   return (
     <div className="me-indicadores">
-      <div className="me-kpi" data-testid="kpi-total" style={{ "--i": 0 } as React.CSSProperties}>
+      <div className="me-kpi bv bv-tilt" onPointerMove={inclinar} onPointerLeave={soltar} onPointerCancel={soltar} data-testid="kpi-total" style={{ "--i": 0 } as React.CSSProperties}>
         <span className="me-kpi-ico me-kpi-rosa"><BookOpen size={24} aria-hidden /></span>
         <div className="me-kpi-txt"><b>{nTotal.toLocaleString("pt-BR")}</b><small>{total === 1 ? "Aula no total" : "Aulas no total"}</small></div>
         <Variacao pct={aulasPct30} titulo="de aulas novas nos últimos 30 dias" />
         <Linha serie={aulasSerie} />
       </div>
-      <div className="me-kpi" data-testid="kpi-concluidas" style={{ "--i": 1 } as React.CSSProperties}>
+      <div className="me-kpi bv bv-tilt" onPointerMove={inclinar} onPointerLeave={soltar} onPointerCancel={soltar} data-testid="kpi-concluidas" style={{ "--i": 1 } as React.CSSProperties}>
         <span className="me-kpi-ico me-kpi-verde"><Check size={24} strokeWidth={3} aria-hidden /></span>
         <div className="me-kpi-txt me-kpi-meio">
           <b>{nFeitas.toLocaleString("pt-BR")}</b><small>{concluidas === 1 ? "Concluída" : "Concluídas"}</small>
@@ -71,7 +73,7 @@ export function EstudoIndicadores({ total, concluidas, studySeconds, aulasSerie 
           <b>{nPct}%</b>
         </span>
       </div>
-      <div className="me-kpi" data-testid="kpi-tempo" style={{ "--i": 2 } as React.CSSProperties}>
+      <div className="me-kpi bv bv-tilt" onPointerMove={inclinar} onPointerLeave={soltar} onPointerCancel={soltar} data-testid="kpi-tempo" style={{ "--i": 2 } as React.CSSProperties}>
         <span className="me-kpi-ico me-kpi-cinza"><Clock size={24} aria-hidden /></span>
         <div className="me-kpi-txt"><b>{tempo(studySeconds)}</b><small>Tempo de estudo</small></div>
         <Variacao pct={tempoVariacao} titulo="em relação à semana passada" />
