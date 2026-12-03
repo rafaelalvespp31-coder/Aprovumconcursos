@@ -43,12 +43,13 @@ export const PastaCard = memo(function PastaCard({ pasta: f, aulas, pct, indice,
         <PastaIcone cor={f.color} Glifo={G} className="me-card-pasta" />
         <div className="me-card-info">
           <h3>{f.name}</h3>
-          <p><Play size={11} fill="currentColor" aria-hidden /> {plural(aulas, "aula", "aulas")}</p>
+          <span className="me-card-n" aria-hidden>{String(indice + 1).padStart(2, "0")}</span>
+          <p><Play size={11} fill="currentColor" aria-hidden /> {plural(aulas, "aula", "aulas")}<i aria-hidden>·</i><em className={`me-card-st${pct >= 100 ? " ok" : ""}`}>{pct >= 100 ? "Concluída" : pct > 0 ? "Em andamento" : "Não iniciada"}</em></p>
         </div>
         <b className="me-card-pct" aria-hidden>{pct}<small>%</small></b>
       </div>
       <span className="me-barra" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label={`${pct}% concluído`}><i style={{ width: `${pct}%` }} /></span>
-      <button type="button" className="me-ver" onClick={() => onAcao("abrir", f)}>Ver aulas <ChevronRight size={16} aria-hidden /></button>
+      <button type="button" className="me-ver" onClick={() => onAcao("abrir", f)}><span>Ver aulas</span><span className="me-ver-seta" aria-hidden><ChevronRight size={16} /></span></button>
       <div className="me-menu" data-me-menu>
         <button type="button" className="me-mais" aria-label={`Ações da pasta ${f.name}`} aria-haspopup="menu" aria-expanded={menuAberto} onClick={() => onMenu(menuAberto ? null : f.id)}>
           <EllipsisVertical size={20} aria-hidden />
