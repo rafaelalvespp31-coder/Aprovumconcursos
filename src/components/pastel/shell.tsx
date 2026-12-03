@@ -38,6 +38,7 @@ import { useStored } from "@/components/use-stored";
 import { StudyClock } from "./study-clock";
 import { TopoRolagem } from "./topo-rolagem";
 import "./topo.css";
+import "./cab-clara.css";
 import { MenuTatico } from "./menu-tatico";
 import { MenuApp } from "@/components/menu/menu-app";
 
@@ -534,16 +535,19 @@ function RunHeader({ summary, basePath, menuRef }: { summary: ShellSummary; base
 // ---------------------------------------------------------------------------
 /** Cabeçalho do celular, igual em todas as páginas: arte de referência (852×236) com os botões, o logo e o número do sino vivos. */
 function CabMobile({ summary, basePath, menuRef }: { summary: ShellSummary; basePath: string; menuRef: React.RefObject<HTMLDialogElement | null> }) {
+  const n = summary.counts.dueReviews;
+  const inicial = (summary.name?.trim()[0] ?? "").toUpperCase();
   return (
-      <div className="cab"><div className="cab-in">
-        {/* eslint-disable-next-line @next/next/no-img-element -- arte de referência do cabeçalho */}
-        <img className="cab-fundo" src="/home/cab-mobile.webp?v=2" alt="" width={852} height={236} fetchPriority="high" decoding="async" aria-hidden />
-        <button type="button" onClick={() => menuRef.current?.showModal()} aria-label="Abrir menu" aria-haspopup="dialog" className="cab-z cab-menu" />
-        <Link href={`${basePath}/painel`} aria-label="APROVUM — ir para o painel" className="cab-z cab-logo" />
-        <Link href={`${basePath}/revisoes`} aria-label={`Revisões pendentes: ${summary.counts.dueReviews}`} className="cab-z cab-sino" />
-        {summary.counts.dueReviews > 0 && <span className="cab-selo" aria-hidden>{summary.counts.dueReviews > 99 ? "99+" : summary.counts.dueReviews}</span>}
-        <Link href={`${basePath}/perfil`} aria-label="Perfil" className="cab-z cab-perfil" />
-      </div></div>
+    <div className="cl">
+      <button type="button" onClick={() => menuRef.current?.showModal()} aria-label="Abrir menu" aria-haspopup="dialog" className="cl-btn"><Menu aria-hidden /></button>
+      <Link href={`${basePath}/painel`} aria-label="APROVUM — ir para o painel" className="cl-logo">
+        {/* eslint-disable-next-line @next/next/no-img-element -- logo oficial para fundo claro */}
+        <img src="/images/aprovum-logo-novo.png" alt="APROVUM Concursos" width={1000} height={542} decoding="async" />
+      </Link>
+      <span className="cl-esp" />
+      <Link href={`${basePath}/revisoes`} aria-label={`Revisões pendentes: ${n}`} className="cl-btn"><Bell aria-hidden />{n > 0 && <span className="cl-selo" aria-hidden>{n > 99 ? "99+" : n}</span>}</Link>
+      <Link href={`${basePath}/perfil`} aria-label="Perfil" className="cl-perfil">{inicial ? <span aria-hidden>{inicial}</span> : <UserRound aria-hidden />}</Link>
+    </div>
   );
 }
 
