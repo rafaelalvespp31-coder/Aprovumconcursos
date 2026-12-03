@@ -45,8 +45,10 @@
 .hc-mic:active:not(:disabled) { transform: scale(0.94); }
 .hc-mic:disabled { cursor: default; }
 .hc-mic-halo { position: absolute; inset: -14%; border-radius: 50%; background: radial-gradient(circle, rgb(229 9 24 / 0.5), rgb(229 9 24 / 0.16) 55%, transparent 72%); animation: hc-halo 2.6s ease-in-out infinite; }
-.hc-mic-bola { position: relative; display: grid; place-items: center; width: 100%; height: 100%; border-radius: 50%; color: #fff; background: radial-gradient(circle at 35% 25%, #ff4752, #e50918 45%, #a8000c); box-shadow: inset 0 2px 3px rgb(255 255 255 / 0.55), inset 0 -6px 12px rgb(90 0 6 / 0.45), 0 0 0 calc(5 * var(--u)) rgb(255 255 255 / 0.9), 0 0 0 calc(8 * var(--u)) rgb(229 9 24 / 0.55); }
-.hc-mic-bola svg { width: 46%; height: 46%; stroke-width: 1.9; filter: drop-shadow(0 1px 2px rgb(90 0 6 / 0.5)); }
+.hc-mic-bola { position: relative; display: grid; place-items: center; width: 100%; height: 100%; border-radius: 50%; overflow: hidden; color: #fff; background: radial-gradient(circle at 50% 45%, #1a0407, #050203 75%); border: 2px solid #ff2a38; box-shadow: 0 0 0 2px #fff, 0 0 12px 2px rgb(255 30 45 / 0.75), 0 0 26px 4px rgb(229 9 24 / 0.5), inset 0 0 14px rgb(229 9 24 / 0.45); }
+.hc-mic-orbe { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; mix-blend-mode: screen; filter: brightness(1.8) saturate(1.25); transform: scale(1.12); }
+.hc-mic-bola svg { position: relative; width: 40%; height: 40%; stroke-width: 2; filter: drop-shadow(0 1px 3px rgb(0 0 0 / 0.7)); }
+.hc-mic:disabled .hc-mic-orbe { opacity: 0.55; }
 .hc-mentor[data-estado="ao-vivo"] .hc-mic-halo { animation-duration: 1s; }
 .hc-mentor[data-estado="ao-vivo"] .hc-mic-bola { animation: hc-bate 1.1s ease-in-out infinite; }
 @keyframes hc-halo { 50% { transform: scale(1.12); opacity: 0.7; } }

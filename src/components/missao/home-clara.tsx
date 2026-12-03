@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState, type PointerEvent as PE } from "react";
-import { AudioLines, BookOpenText, Bell, ChartNoAxesCombined, ChevronDown, ChevronRight, Loader2, Mic, PhoneOff, Trophy } from "lucide-react";
+import { AudioLines, BookOpenText, Bell, ChartNoAxesCombined, ChevronDown, ChevronRight, Loader2, Trophy } from "lucide-react";
 import { MentorVoz, type EstadoVoz, type ResultadoComando } from "@/components/mentor/mentor-voz";
 import type { Comando } from "@/domain/mentor/navegacao";
 import "./home-clara.css";
@@ -184,7 +184,11 @@ function MentorFaixa({ navegacao, falando, aoFalando }: { navegacao: Props["nave
         </div>
         <button type="button" className="hc-mic" aria-pressed={aoVivo} disabled={conectando} aria-label={aoVivo ? "Encerrar conversa por voz" : "Falar com o Mentor IA por voz"} onClick={alternar}>
           <span className="hc-mic-halo" aria-hidden />
-          <span className="hc-mic-bola" aria-hidden>{conectando ? <Loader2 className="hc-gira" /> : aoVivo ? <PhoneOff /> : <Mic />}</span>
+          <span className="hc-mic-bola" aria-hidden>
+            {/* eslint-disable-next-line @next/next/no-img-element -- orbe animado (WebP) em vermelho, no lugar do ícone de microfone */}
+            <img className="hc-mic-orbe" src="/home/mentor-orbe.webp" alt="" width={200} height={200} decoding="async" />
+            {conectando && <Loader2 className="hc-gira" />}
+          </span>
         </button>
         <Link href="/mentor" className="hc-mentor-seta" aria-label="Conversar com o Mentor IA por texto"><ChevronRight aria-hidden /></Link>
       </div>

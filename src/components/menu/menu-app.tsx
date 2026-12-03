@@ -69,7 +69,7 @@ export function MenuApp({ basePath = "" }: { basePath?: string }) {
         {/* A central: o Mentor flutuante fica por cima (transparente) e recebe o toque; sem ele, o A leva à conversa do Mentor */}
         <Link href={`${basePath}/mentor`} className="ma-a" aria-label="Mentor IA">
           {/* eslint-disable-next-line @next/next/no-img-element -- logo A branca no botão central */}
-          <img src="/images/aprovum-a-claro.png" alt="" width={800} height={348} decoding="async" />
+          <img src="/images/aprovum-a-botao.png" alt="" width={440} height={440} decoding="async" />
         </Link>
       </nav>
 
