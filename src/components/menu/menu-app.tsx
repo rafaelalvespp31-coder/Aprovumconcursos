@@ -3,13 +3,14 @@
 import Link from "next/link";
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type PointerEvent as PE } from "react";
 import { usePathname } from "next/navigation";
-import { ChartNoAxesCombined, ChevronRight, Crown, Gamepad2, LayoutDashboard, Settings, SquareCheckBig, X } from "lucide-react";
+import { ChartNoAxesCombined, ChevronRight, Landmark, Crown, Gamepad2, LayoutDashboard, Settings, SquareCheckBig, X } from "lucide-react";
 import "@/components/ui/borda-viva.css";
 import { useBordaViva } from "@/components/ui/borda-viva";
 import "./menu-app.css";
 
 /** Atalhos do "Mais": tudo o que a home antiga oferecia além dos três acessos, mais o que o menu antigo tinha. */
 const MAIS = [
+  { href: "/concursos", rotulo: "Concursos e editais", Icone: Landmark },
   { href: "/desempenho", rotulo: "Desempenho", Icone: ChartNoAxesCombined },
   { href: "/quiz", rotulo: "Modo Jogo", Icone: Gamepad2 },
   { href: "/questoes", rotulo: "Questões e Simulados", Icone: SquareCheckBig },
