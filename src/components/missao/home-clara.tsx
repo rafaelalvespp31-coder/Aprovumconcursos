@@ -80,7 +80,7 @@ function RotorConcursos({ lista }: { lista: ConcursoVitrine[] }) {
   const pausa = useRef(false);
   useEffect(() => {
     if (lista.length < 2 || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const t = window.setInterval(() => { if (!pausa.current && !document.hidden) setI((v) => (v + 1) % lista.length); }, 4600);
+    const t = window.setInterval(() => { if (!pausa.current && !document.hidden && !document.documentElement.hasAttribute("data-mentor-voz")) setI((v) => (v + 1) % lista.length); }, 4600);
     return () => window.clearInterval(t);
   }, [lista.length]);
   const atual = lista[i] ?? lista[0]!;
@@ -123,6 +123,7 @@ function useGiro(raiz: React.RefObject<HTMLElement | null>) {
     if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     let raf = 0;
     const aoGirar = (e: DeviceOrientationEvent) => {
+      if (document.documentElement.hasAttribute("data-mentor-voz")) return;
       if (e.gamma == null || e.beta == null) return;
       cancelAnimationFrame(raf);
       raf = requestAnimationFrame(() => {
@@ -145,6 +146,12 @@ export function HomeClara({ concursos = [], metas = {}, saudacaoNome, inicial, n
   const saudacao = useSaudacao();
   const raiz = useRef<HTMLDivElement>(null);
   useGiro(raiz);
+  // modo voz: enquanto o Mentor conversa, as animações decorativas da página ficam paradas (CSS em [data-mentor-voz]) para a voz e a onda correrem lisas
+  useEffect(() => {
+    const h = document.documentElement;
+    if (falando) h.setAttribute("data-mentor-voz", ""); else h.removeAttribute("data-mentor-voz");
+    return () => h.removeAttribute("data-mentor-voz");
+  }, [falando]);
   return (
     <div className="hc" data-testid="home-clara" ref={raiz} onPointerMove={luz} onPointerDown={pedirGiro}>
       <div className="hc-fundo" aria-hidden />
@@ -286,7 +293,7 @@ export function Frequencia({ nivel }: { nivel: React.RefObject<(() => Bands) | n
     if (!cv) return;
     const ctx = cv.getContext("2d");
     if (!ctx) return;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
     const PX = 2.4 * dpr; // largura de cada ponto do traçado
     let pontos: number[] = [];
     let raf = 0;
@@ -327,8 +334,10 @@ export function Frequencia({ nivel }: { nivel: React.RefObject<(() => Bands) | n
         for (let i = 1; i < pontos.length - 1; i++) ctx.quadraticCurveTo(X(i), Yk(i), (X(i) + X(i + 1)) / 2, (Yk(i) + Yk(i + 1)) / 2);
         ctx.lineTo(X(pontos.length - 1), Yk(pontos.length - 1));
         ctx.globalAlpha = alfa; ctx.strokeStyle = g; ctx.lineWidth = larg * dpr;
-        ctx.shadowColor = "rgba(255,40,55,0.7)"; ctx.shadowBlur = brilho * dpr;
         ctx.stroke();
+        if (brilho) { // brilho barato: um traço largo e bem fraco por baixo (shadowBlur a cada quadro pesava)
+          ctx.globalAlpha = alfa * 0.16; ctx.lineWidth = (larg + brilho) * dpr; ctx.stroke();
+        }
       };
       tracar(-0.55, 0.9, 0.28, 0); // eco fino, espelhado, bem sutil
       tracar(1, 1.25, 1, 5); // traço principal fino com brilho suave

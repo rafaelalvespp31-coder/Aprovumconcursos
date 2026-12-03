@@ -308,3 +308,11 @@
 .hc .hc-mentor[data-estado="ao-vivo"] .hc-freq { top: -35%; bottom: -35%; height: 170%; border-radius: 0; animation: hc-freq-entra 0.7s 0.15s ease-out backwards; }
 @keyframes hc-freq-entra { from { opacity: 0; transform: scaleY(0.2); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .hc-mentor-casca { animation-duration: 0.01s; } .hc .hc-mentor[data-estado="ao-vivo"] .hc-freq { animation: none; } }
+
+/* ===== Modo voz: enquanto o Mentor conversa, tudo que é decorativo e contínuo para (menos a onda e o botão do Mentor) ===== */
+html[data-mentor-voz] .bv::before { animation-play-state: paused; }
+html[data-mentor-voz] .hc-perfil-foto::before, html[data-mentor-voz] .hc-sino::after { animation-play-state: paused; }
+html[data-mentor-voz] .hc-luz { display: none; }
+html[data-mentor-voz] .hc-rot img { transition: opacity 0.4s; transform: none; }
+html[data-mentor-voz] .ma-a::after, html[data-mentor-voz] .ma-marca text, html[data-mentor-voz] .ma-i svg .pt { animation-play-state: paused; }
+html[data-mentor-voz] .hc-mentor .bv::before { animation-play-state: running; }
