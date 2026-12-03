@@ -47,7 +47,7 @@ const FOLHAS: Record<Folha, { titulo: string; kicker: string; sub: string }> = {
 };
 
 /** Home pós-login (celular): saudação com os números reais, Mentor por voz, seis caminhos e menu técnico inferior. */
-export function CentralMissao({ primeiroNome, email, materias, concursos, plano = "gratuito", cursos = [], abrirCurso = null }: CentralMissaoProps) {
+export function CentralMissao({ primeiroNome, email, materias, concursos, indicadores = null, plano = "gratuito", cursos = [], abrirCurso = null }: CentralMissaoProps) {
   const [falando, setFalando] = useState(false);
   const [folha, setFolha] = useState<Folha | null>(null);
   const [toque, setToque] = useState<string | null>(null);
@@ -67,6 +67,13 @@ export function CentralMissao({ primeiroNome, email, materias, concursos, plano 
   const travado = (id: string) => gratuito && !cursos.includes(id) && !liberados.includes(id);
   // vitrine do card Concursos: catalogados com capa, os em destaque primeiro (até 8)
   const vitrine = concursos.filter((c): c is typeof c & { imagem: string } => !!c.imagem).sort((a, b) => Number(b.destaque) - Number(a.destaque)).slice(0, 8).map((c) => ({ id: c.id, nome: c.nome, uf: c.uf, vagas: c.vagas, imagem: c.imagem }));
+  // resumo real em cada card (sem inventar números)
+  const abertos = concursos.filter((c) => c.situacao === "inscricoes_abertas").length;
+  const metas = {
+    concursos: { chips: [`${concursos.length} catalogado${concursos.length === 1 ? "" : "s"}`, ...(abertos > 0 ? [`${abertos} com inscrição aberta`] : [])] },
+    materias: { chips: [`${materias.length} matéria${materias.length === 1 ? "" : "s"}`] },
+    estudo: { chips: [...(indicadores ? [`${indicadores.concluido}% concluído`] : []), ...(indicadores?.aproveitamento != null ? [`${indicadores.aproveitamento}% de acerto`] : [])], progresso: indicadores?.concluido },
+  };
   const travados = new Set(concursos.filter((c) => travado(c.id)).map((c) => c.id));
   const gatilho = useRef<HTMLElement | null>(null);
   const fechar = useRef<HTMLButtonElement>(null);
@@ -113,6 +120,7 @@ export function CentralMissao({ primeiroNome, email, materias, concursos, plano 
     <main className="hm" data-folha={folha ?? undefined}>
       <HomeClara
         concursos={vitrine}
+        metas={metas}
         saudacaoNome={saudacaoNome}
         inicial={(nome ?? "A").slice(0, 1).toUpperCase()}
         nomeLabel={nome}

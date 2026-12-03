@@ -2,9 +2,10 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState, type PointerEvent as PE } from "react";
-import { AudioLines, BookOpenText, Bell, ChartNoAxesCombined, ChevronDown, ChevronRight, Loader2, Trophy } from "lucide-react";
+import { BookOpenText, Bell, ChartNoAxesCombined, ChevronDown, ChevronRight, Loader2, Trophy } from "lucide-react";
 import { MentorVoz, type EstadoVoz, type ResultadoComando } from "@/components/mentor/mentor-voz";
 import type { Comando } from "@/domain/mentor/navegacao";
+import type { Bands } from "@/components/mentor/voz-orbe";
 import "./home-clara.css";
 
 type Folha = "concursos" | "materias";
@@ -27,6 +28,7 @@ export interface ConcursoVitrine { id: string; nome: string; uf: string | null; 
 
 interface Props {
   concursos?: ConcursoVitrine[];
+  metas?: Record<string, { chips: string[]; progresso?: number }>;
   saudacaoNome: string;
   inicial: string;
   nomeLabel: string | null;
@@ -80,7 +82,7 @@ function RotorConcursos({ lista }: { lista: ConcursoVitrine[] }) {
 }
 
 /** Home clara (branco / branco-gelo): cabeçalho, faixa do Mentor IA com robô, três cards e menu inferior. */
-export function HomeClara({ concursos = [], saudacaoNome, inicial, nomeLabel, sinoLigado, aoSino, aoAbrirFolha, toque, navegacao, falando, aoFalando }: Props) {
+export function HomeClara({ concursos = [], metas = {}, saudacaoNome, inicial, nomeLabel, sinoLigado, aoSino, aoAbrirFolha, toque, navegacao, falando, aoFalando }: Props) {
   return (
     <div className="hc" data-testid="home-clara">
       <div className="hc-fundo" aria-hidden />
@@ -130,6 +132,12 @@ export function HomeClara({ concursos = [], saudacaoNome, inicial, nomeLabel, si
                   <span className="hc-card-ico" aria-hidden><c.Icone /></span>
                   <span className="hc-card-titulo">{c.titulo}</span>
                   <span className="hc-card-desc">{c.texto}</span>
+                  {(metas[c.id]?.chips.length ?? 0) > 0 && (
+                    <span className="hc-card-meta">
+                      {metas[c.id]!.chips.map((t) => <span key={t} className="hc-chip">{t}</span>)}
+                    </span>
+                  )}
+                  {metas[c.id]?.progresso != null && <span className="hc-prog" aria-hidden><i style={{ width: `${Math.min(100, Math.max(0, metas[c.id]!.progresso!))}%` }} /></span>}
                 </span>
                 <span className="hc-card-seta" aria-hidden><ChevronRight /></span>
               </>
@@ -150,9 +158,11 @@ export function HomeClara({ concursos = [], saudacaoNome, inicial, nomeLabel, si
 function MentorFaixa({ navegacao, falando, aoFalando }: { navegacao: Props["navegacao"]; falando: boolean; aoFalando: (v: boolean) => void }) {
   const [e, setE] = useState<EstadoVoz | null>(null);
   const [aviso, setAviso] = useState<string | null>(null);
+  const nivelRef = useRef<(() => Bands) | null>(null);
   const fase = falando ? e?.fase ?? "carregando" : "pronto";
   const aoVivo = fase === "ao-vivo";
   const conectando = falando && (fase === "carregando" || fase === "conectando");
+  const mentorFalando = aoVivo && !!e?.speaking;
 
   const estado = (x: EstadoVoz) => {
     setE(x);
@@ -171,16 +181,17 @@ function MentorFaixa({ navegacao, falando, aoFalando }: { navegacao: Props["nave
   const sub = aoVivo ? (e?.speaking ? "Mentor falando…" : "Mentor ouvindo…") : conectando ? "Conectando…" : aviso ?? "Pergunte, estude e evolua...";
 
   return (
-    <section className="hc-mentor" aria-label="Mentor IA" data-estado={aoVivo ? "ao-vivo" : conectando ? "conectando" : "parado"}>
-      {falando && <MentorVoz semTela autoStart boasVindas navegacao={navegacao} onEstado={estado} onLevel={() => {}} />}
+    <section className="hc-mentor" aria-label="Mentor IA" data-estado={aoVivo ? "ao-vivo" : conectando ? "conectando" : "parado"} data-fala={mentorFalando ? "" : undefined}>
+      {falando && <MentorVoz semTela autoStart boasVindas navegacao={navegacao} onEstado={estado} onLevel={(fn) => { nivelRef.current = fn; }} />}
       <span className="hc-robo" aria-hidden>
         {/* eslint-disable-next-line @next/next/no-img-element -- robô do Mentor (recorte da arte aprovada) */}
         <img src="/home/ref/robo.webp" alt="" width={564} height={340} decoding="async" fetchPriority="high" />
       </span>
       <div className="hc-mentor-pill">
         <div className="hc-mentor-txt">
-          <span className="hc-mentor-nome"><span className="hc-mentor-onda" aria-hidden><AudioLines /></span><b>Mentor IA</b><i className="hc-on" aria-hidden /></span>
-          <span className="hc-mentor-sub" role="status" aria-live="polite">{sub}</span>
+          <span className="hc-mentor-nome"><b>Mentor IA</b><i className="hc-on" aria-hidden /></span>
+          {mentorFalando && <Frequencia nivel={nivelRef} />}
+          <span className={mentorFalando ? "hc-mentor-sub sr" : "hc-mentor-sub"} role="status" aria-live="polite">{sub}</span>
         </div>
         <button type="button" className="hc-mic" aria-pressed={aoVivo} disabled={conectando} aria-label={aoVivo ? "Encerrar conversa por voz" : "Falar com o Mentor IA por voz"} onClick={alternar}>
           <span className="hc-mic-halo" aria-hidden />
@@ -194,4 +205,47 @@ function MentorFaixa({ navegacao, falando, aoFalando }: { navegacao: Props["nave
       </div>
     </section>
   );
+}
+
+/** Frequência de rádio REAL: barras desenhadas a partir do espectro do áudio do Mentor (AnalyserNode), a cada quadro. */
+function Frequencia({ nivel }: { nivel: React.RefObject<(() => Bands) | null> }) {
+  const ref = useRef<HTMLCanvasElement>(null);
+  useEffect(() => {
+    const cv = ref.current;
+    if (!cv) return;
+    const ctx = cv.getContext("2d");
+    if (!ctx) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const N = 24;
+    const alt = new Array<number>(N).fill(0);
+    let raf = 0;
+    const ajustar = () => { const r = cv.getBoundingClientRect(); cv.width = Math.max(1, Math.round(r.width * dpr)); cv.height = Math.max(1, Math.round(r.height * dpr)); };
+    ajustar();
+    const ro = new ResizeObserver(ajustar);
+    ro.observe(cv);
+    const reduzido = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const quadro = () => {
+      const b = nivel.current?.();
+      const w = cv.width, h = cv.height;
+      ctx.clearRect(0, 0, w, h);
+      const passo = w / N, larg = Math.max(2 * dpr, passo * 0.52);
+      const g = ctx.createLinearGradient(0, 0, w, 0);
+      g.addColorStop(0, "#ff5a64"); g.addColorStop(0.5, "#e50918"); g.addColorStop(1, "#a8000c");
+      ctx.fillStyle = g;
+      for (let i = 0; i < N; i++) {
+        const alvo = b?.esp?.[i] ?? 0;
+        alt[i] = alt[i]! + (alvo - alt[i]!) * (alvo > alt[i]! ? 0.6 : 0.18); // sobe rápido, desce suave
+        const v = reduzido ? Math.min(1, (b?.vol ?? 0) * 1.2) : alt[i]!;
+        const hh = Math.max(2 * dpr, v * h);
+        const x = i * passo + (passo - larg) / 2, y = (h - hh) / 2;
+        ctx.beginPath();
+        ctx.roundRect(x, y, larg, hh, larg / 2);
+        ctx.fill();
+      }
+      raf = requestAnimationFrame(quadro);
+    };
+    raf = requestAnimationFrame(quadro);
+    return () => { cancelAnimationFrame(raf); ro.disconnect(); };
+  }, [nivel]);
+  return <canvas ref={ref} className="hc-freq" aria-hidden />;
 }

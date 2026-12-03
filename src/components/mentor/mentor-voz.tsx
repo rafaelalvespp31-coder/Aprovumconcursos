@@ -373,7 +373,21 @@ export function MentorVoz({ navegacao, base = "", getStudy, autoStart = false, o
       f0 = p.f0;
       voiced = p.voiced;
     }
-    return { f0, voiced, vol: gate(Math.max(o.vol, m.vol)), low: gate(Math.max(o.low, m.low)), mid: gate(Math.max(o.mid, m.mid)), high: gate(Math.max(o.high, m.high)), me: gate(o.vol), mic: gate(m.vol) };
+    // Espectro real da voz do Mentor em 24 barras (escala logarítmica: grave à esquerda, agudo à direita).
+    let esp: number[] | undefined;
+    if (r.aOut && o.vol > 0.035) {
+      if (!r.buf || r.buf.length !== r.aOut.frequencyBinCount) r.buf = new Uint8Array(r.aOut.frequencyBinCount);
+      r.aOut.getByteFrequencyData(r.buf);
+      const n = r.buf.length, barras = 24, top = Math.min(n, 96);
+      esp = [];
+      for (let b = 0; b < barras; b++) {
+        const de = Math.max(1, Math.floor(Math.pow(top, b / barras))), ate = Math.max(de + 1, Math.floor(Math.pow(top, (b + 1) / barras)));
+        let mx = 0;
+        for (let i = de; i < ate; i++) mx = Math.max(mx, r.buf[i]!);
+        esp.push(Math.min(1, (mx / 255) * (1 + b / 30)));
+      }
+    }
+    return { f0, esp, voiced, vol: gate(Math.max(o.vol, m.vol)), low: gate(Math.max(o.low, m.low)), mid: gate(Math.max(o.mid, m.mid)), high: gate(Math.max(o.high, m.high)), me: gate(o.vol), mic: gate(m.vol) };
   }, []);
   useEffect(() => { onLevelRef.current?.(nivel); }, [nivel]);
 

@@ -55,7 +55,7 @@ export function MenuApp({ basePath = "" }: { basePath?: string }) {
 
   return (
     <>
-      <nav ref={raiz} className="ma" aria-label="Menu principal" data-testid="menu-inferior">
+      <nav ref={raiz} className="ma" aria-label="Menu principal" data-testid="menu-inferior" onPointerDown={() => { try { navigator.vibrate?.(6); } catch { /* sem vibração neste aparelho */ } }}>
         <div className="ma-barra">
           <Link href={`${basePath}/painel`} className="ma-i" aria-label="Início" aria-current={ativo === "inicio" ? "page" : undefined}><House aria-hidden /><span>Início</span></Link>
           <Link href={`${basePath}/desempenho`} className="ma-i" aria-label="Desempenho" aria-current={ativo === "desempenho" ? "page" : undefined}><ChartNoAxesColumn aria-hidden /><span>Desempenho</span></Link>
