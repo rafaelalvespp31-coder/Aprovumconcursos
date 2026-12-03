@@ -393,3 +393,20 @@
 .me-hero, .me-continuar { --ang: 0deg; }
 .me-hero.bv::before { z-index: 9; }
 @media (prefers-reduced-motion: reduce) { .me-card[data-inclina] .me-card-pasta, .me-card[data-inclina] .me-card-marca { transform: none; } }
+
+/* ===== Cards das pastas: painéis brancos, bem separados, uma cor de destaque por pasta ===== */
+.me .me-grade { gap: 22px; }
+.me .me-card { display: flex; flex-direction: column; align-items: stretch; gap: 14px; padding: 20px 18px 18px; border-radius: 24px; border: 1px solid #e9ebef; background: #fff; box-shadow: 0 1px 0 #fff inset, 0 18px 30px -22px rgb(17 17 24 / 0.38), 0 2px 6px rgb(17 17 24 / 0.04); }
+.me .me-card::after { content: ""; position: absolute; left: 22px; right: 22px; top: 0; width: auto; height: 3px; bottom: auto; border-radius: 0 0 4px 4px; background: linear-gradient(90deg, var(--cd), var(--c)); }
+.me .me-card:hover { transform: translateY(-3px); border-color: color-mix(in srgb, var(--c) 40%, #e9ebef); }
+.me .me-card-topo { position: relative; z-index: 2; display: flex; align-items: center; gap: 14px; pointer-events: none; padding-right: 34px; }
+.me .me-card-pasta { width: 64px; flex: none; }
+.me .me-card-info { flex: 1; padding: 0; }
+.me .me-card-info h3 { font-size: clamp(18px, 4.6vw, 22px); }
+.me .me-card-info p { margin-top: 4px; font-size: 13.5px; color: #6b7280; }
+.me .me-card-pct { flex: none; font-size: clamp(26px, 7vw, 34px); font-weight: 800; letter-spacing: -0.03em; line-height: 1; color: var(--c); font-variant-numeric: tabular-nums; }
+.me .me-card-pct small { font-size: 0.5em; margin-left: 1px; opacity: 0.7; }
+.me .me-card .me-barra { position: relative; z-index: 2; margin: 0; height: 7px; }
+.me .me-card .me-ver { align-self: stretch; justify-content: space-between; margin: 0; min-height: 46px; padding: 0 16px; border-radius: 14px; background: #0b0b0c; border-color: #0b0b0c; color: #fff; }
+.me .me-card .me-menu { top: 14px; right: 8px; }
+.me .me-card[data-inclina] .me-card-pasta { transform: translate(calc((var(--ry, 0deg) / 6deg) * 4px), calc((var(--rx, 0deg) / 4.5deg) * -3px)); }

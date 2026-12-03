@@ -158,6 +158,7 @@ export function MenuApp({ basePath = "" }: { basePath?: string }) {
       <nav ref={raiz} className="ma" aria-label="Menu principal" data-testid="menu-inferior" onPointerDown={() => { try { navigator.vibrate?.(6); } catch { /* sem vibração neste aparelho */ } }}>
         <div className="ma-barra" ref={barra} onPointerMove={olhar} onPointerDown={olhar} onPointerUp={desolhar} onPointerLeave={desolhar} onPointerCancel={desolhar}>
           <span className="ma-borda bv" aria-hidden />
+          <svg className="ma-marca" viewBox="0 0 300 40" preserveAspectRatio="none" aria-hidden role="presentation"><text x="0" y="33" fontSize="38" textLength="300" lengthAdjust="spacingAndGlyphs">APROVUM</text></svg>
           <span className="ma-lente" aria-hidden />
           <Link href={`${basePath}/painel`} className="ma-i" data-i="inicio" aria-label="Início" aria-current={ativo === "inicio" ? "page" : undefined} onPointerDown={(e) => ondas(e, "inicio")}><IcoInicio /><span>Início</span>{rip?.k === "inicio" && <Onda r={rip} fim={() => setRip(null)} />}</Link>
           <Link href={`${basePath}/desempenho`} className="ma-i" data-i="desempenho" aria-label="Desempenho" aria-current={ativo === "desempenho" ? "page" : undefined} onPointerDown={(e) => ondas(e, "desempenho")}><IcoDesempenho /><span>Desempenho</span>{rip?.k === "desempenho" && <Onda r={rip} fim={() => setRip(null)} />}</Link>

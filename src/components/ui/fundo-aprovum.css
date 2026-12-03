@@ -1,7 +1,5 @@
-/* Fundo "APROVUM" em contornos pontilhados: letras gigantes só de pontos, bem leves, que andam devagar e sobem com a rolagem. */
-.fa { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 12%, #000 80%, transparent 100%); mask-image: linear-gradient(180deg, transparent 0, #000 12%, #000 80%, transparent 100%); }
-.fa svg { position: absolute; left: 0; top: 0; width: 100%; height: 118%; transform: translate(calc(var(--dx, 0) * 14px), calc(var(--sy, 0) * -0.12px + var(--dy, 0) * 10px)); will-change: transform; }
-.fa text { fill: none; stroke: rgb(17 17 24 / 0.2); stroke-width: 2.6; stroke-linecap: round; stroke-dasharray: 0.1 8.5; font-family: Inter, "Arial Black", system-ui, sans-serif; font-weight: 900; animation: fa-anda 40s linear infinite; }
-.fa text.v { stroke: rgb(229 9 24 / 0.34); animation-duration: 55s; animation-direction: reverse; }
-@keyframes fa-anda { to { stroke-dashoffset: -340; } }
-@media (prefers-reduced-motion: reduce) { .fa text { animation: none; } .fa svg { transform: none; } }
+/* Fundo "APROVUM" em contornos pontilhados: estático e em camada própria (desenhado uma vez, não pesa a rolagem). */
+.fa { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; contain: strict; transform: translateZ(0); opacity: 0.85; }
+.fa svg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+.fa text { fill: none; stroke: rgb(17 17 24 / 0.16); stroke-width: 2.4; stroke-linecap: round; stroke-dasharray: 0.1 9; font-family: Inter, "Arial Black", system-ui, sans-serif; font-weight: 900; }
+.fa text.v { stroke: rgb(229 9 24 / 0.26); }

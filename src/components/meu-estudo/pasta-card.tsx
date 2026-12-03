@@ -4,7 +4,7 @@ import { memo } from "react";
 import { ChevronRight, EllipsisVertical, Play } from "lucide-react";
 import { inclinar, soltar, onda } from "@/components/ui/inclinar";
 import "@/components/ui/borda-viva.css";
-import { COR, Marca, glifoDa, PastaIcone, plural, type EstudoFolder } from "./base";
+import { COR, glifoDa, PastaIcone, plural, type EstudoFolder } from "./base";
 
 export type AcaoPasta = "abrir" | "renomear" | "aparencia" | "organizar" | "excluir";
 
@@ -38,15 +38,17 @@ export const PastaCard = memo(function PastaCard({ pasta: f, aulas, pct, indice,
       aria-label={`Pasta ${f.name}`}
       data-testid="card-pasta"
     >
-      <Marca Glifo={G} />
       <button type="button" className="me-card-area" onClick={() => onAcao("abrir", f)} aria-label={`Abrir a pasta ${f.name}`} />
-      <PastaIcone cor={f.color} Glifo={G} className="me-card-pasta" />
-      <div className="me-card-info">
-        <h3>{f.name}</h3>
-        <p><Play size={12} fill="currentColor" aria-hidden /> {plural(aulas, "aula", "aulas")} <i aria-hidden>•</i> {pct}% concluído</p>
-        <span className="me-barra" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label={`${pct}% concluído`}><i style={{ width: `${pct}%` }} /></span>
-        <button type="button" className="me-ver" onClick={() => onAcao("abrir", f)}>Ver aulas <ChevronRight size={16} aria-hidden /></button>
+      <div className="me-card-topo">
+        <PastaIcone cor={f.color} Glifo={G} className="me-card-pasta" />
+        <div className="me-card-info">
+          <h3>{f.name}</h3>
+          <p><Play size={11} fill="currentColor" aria-hidden /> {plural(aulas, "aula", "aulas")}</p>
+        </div>
+        <b className="me-card-pct" aria-hidden>{pct}<small>%</small></b>
       </div>
+      <span className="me-barra" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label={`${pct}% concluído`}><i style={{ width: `${pct}%` }} /></span>
+      <button type="button" className="me-ver" onClick={() => onAcao("abrir", f)}>Ver aulas <ChevronRight size={16} aria-hidden /></button>
       <div className="me-menu" data-me-menu>
         <button type="button" className="me-mais" aria-label={`Ações da pasta ${f.name}`} aria-haspopup="menu" aria-expanded={menuAberto} onClick={() => onMenu(menuAberto ? null : f.id)}>
           <EllipsisVertical size={20} aria-hidden />
