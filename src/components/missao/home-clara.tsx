@@ -188,10 +188,10 @@ function MentorFaixa({ navegacao, falando, aoFalando }: { navegacao: Props["nave
         <img src="/home/ref/robo.webp" alt="" width={564} height={340} decoding="async" fetchPriority="high" />
       </span>
       <div className="hc-mentor-pill">
+        {aoVivo && <Frequencia nivel={nivelRef} />}
         <div className="hc-mentor-txt">
           <span className="hc-mentor-nome"><b>Mentor IA</b><i className="hc-on" aria-hidden /></span>
-          {mentorFalando && <Frequencia nivel={nivelRef} />}
-          <span className={mentorFalando ? "hc-mentor-sub sr" : "hc-mentor-sub"} role="status" aria-live="polite">{sub}</span>
+          <span className={aoVivo ? "hc-mentor-sub sr" : "hc-mentor-sub"} role="status" aria-live="polite">{sub}</span>
         </div>
         <Link href="/mentor" className="hc-mentor-seta" aria-label="Conversar com o Mentor IA por texto"><ChevronRight aria-hidden /></Link>
         <button type="button" className="hc-mic" aria-pressed={aoVivo} disabled={conectando} aria-label={aoVivo ? "Encerrar conversa por voz" : "Falar com o Mentor IA por voz"} onClick={alternar}>
@@ -207,8 +207,11 @@ function MentorFaixa({ navegacao, falando, aoFalando }: { navegacao: Props["nave
   );
 }
 
-/** Frequência de rádio REAL: barras desenhadas a partir do espectro do áudio do Mentor (AnalyserNode), a cada quadro. */
-function Frequencia({ nivel }: { nivel: React.RefObject<(() => Bands) | null> }) {
+/**
+ * Traçado de "frequência cardíaca" com a onda REAL da voz do Mentor (AnalyserNode, domínio do tempo): a linha nasce na esfera e rola de
+ * ponta a ponta do card. Sem fala, fica a linha de base reta; quando ele fala, a onda sobe e desce junto com o áudio.
+ */
+export function Frequencia({ nivel }: { nivel: React.RefObject<(() => Bands) | null> }) {
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const cv = ref.current;
@@ -216,32 +219,41 @@ function Frequencia({ nivel }: { nivel: React.RefObject<(() => Bands) | null> })
     const ctx = cv.getContext("2d");
     if (!ctx) return;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const N = 24;
-    const alt = new Array<number>(N).fill(0);
+    const PX = 2.2 * dpr; // largura de cada ponto do traçado
+    let pontos: number[] = [];
     let raf = 0;
-    const ajustar = () => { const r = cv.getBoundingClientRect(); cv.width = Math.max(1, Math.round(r.width * dpr)); cv.height = Math.max(1, Math.round(r.height * dpr)); };
+    let largura = 0;
+    const ajustar = () => {
+      const r = cv.getBoundingClientRect();
+      cv.width = Math.max(1, Math.round(r.width * dpr)); cv.height = Math.max(1, Math.round(r.height * dpr));
+      largura = Math.ceil(cv.width / PX) + 2;
+      pontos = new Array<number>(largura).fill(0);
+    };
     ajustar();
     const ro = new ResizeObserver(ajustar);
     ro.observe(cv);
     const reduzido = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const quadro = () => {
       const b = nivel.current?.();
-      const w = cv.width, h = cv.height;
+      const onda = b?.onda;
+      // entram 3 pontos reais por quadro; o traçado anda para a esquerda (o mais novo fica junto da esfera, à direita)
+      const novos = onda ? [onda[0]!, onda[3]!, onda[6]!] : [0, 0, 0];
+      const amp = reduzido ? 0.25 : 1;
+      for (const n of novos) { pontos.push(n * amp); pontos.shift(); }
+      const w = cv.width, h = cv.height, meio = h / 2;
       ctx.clearRect(0, 0, w, h);
-      const passo = w / N, larg = Math.max(2 * dpr, passo * 0.52);
-      const g = ctx.createLinearGradient(0, 0, w, 0);
-      g.addColorStop(0, "#ff5a64"); g.addColorStop(0.5, "#e50918"); g.addColorStop(1, "#a8000c");
-      ctx.fillStyle = g;
-      for (let i = 0; i < N; i++) {
-        const alvo = b?.esp?.[i] ?? 0;
-        alt[i] = alt[i]! + (alvo - alt[i]!) * (alvo > alt[i]! ? 0.6 : 0.18); // sobe rápido, desce suave
-        const v = reduzido ? Math.min(1, (b?.vol ?? 0) * 1.2) : alt[i]!;
-        const hh = Math.max(2 * dpr, v * h);
-        const x = i * passo + (passo - larg) / 2, y = (h - hh) / 2;
-        ctx.beginPath();
-        ctx.roundRect(x, y, larg, hh, larg / 2);
-        ctx.fill();
+      ctx.lineJoin = "round"; ctx.lineCap = "round";
+      ctx.beginPath();
+      for (let i = 0; i < pontos.length; i++) {
+        const x = w - (pontos.length - 1 - i) * PX;
+        const y = meio - pontos[i]! * meio * 0.82;
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
       }
+      const g = ctx.createLinearGradient(0, 0, w, 0);
+      g.addColorStop(0, "rgb(229 9 24 / 0.15)"); g.addColorStop(0.35, "rgb(255 58 72 / 0.85)"); g.addColorStop(1, "#ff2a38");
+      ctx.strokeStyle = g; ctx.lineWidth = 2 * dpr;
+      ctx.shadowColor = "rgb(255 30 45 / 0.9)"; ctx.shadowBlur = 8 * dpr;
+      ctx.stroke();
       raf = requestAnimationFrame(quadro);
     };
     raf = requestAnimationFrame(quadro);

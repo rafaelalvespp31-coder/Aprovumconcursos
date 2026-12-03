@@ -14,6 +14,8 @@ export type Bands = {
   mic?: number;
   /** Espectro real da voz do Mentor (0 a 1), do grave ao agudo, para o equalizador do card. */
   esp?: number[];
+  /** Forma de onda real da voz do Mentor neste instante (-1 a 1, 8 pontos em ordem de tempo): o traçado de "frequência cardíaca" do card. */
+  onda?: number[];
   /** Tom da voz do Mentor em Hz e se há voz de fato (0 a 1); 0 quando é silêncio ou som sem tom. */
   f0?: number;
   voiced?: number;
