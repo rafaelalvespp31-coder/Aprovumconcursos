@@ -175,3 +175,41 @@
 .hc-mentor[data-estado="ao-vivo"] .hc-mentor-pill { overflow: hidden; background: linear-gradient(180deg, #fff, #f6eef0); }
 .hc-mentor-sub.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 @media (min-width: 1000px) { .hc-card-meta { padding-right: 70px; gap: 7px; } .hc-chip { font-size: 12.5px; padding: 4px 11px 4px 9px; } .hc-prog { height: 6px; margin-right: 70px; }  }
+
+/* =====================================================================
+   v2 — cards refinados (claros, vidro com borda de luz) e Mentor em painel escuro com neon
+   ===================================================================== */
+.hc-cards { gap: calc(30 * var(--u)); }
+.hc-card { border: 1px solid transparent; border-radius: calc(56 * var(--u));
+  background: linear-gradient(160deg, #ffffff 0%, #f3f3f6 55%, #ebebef 100%) padding-box, linear-gradient(135deg, #ffffff 0%, rgb(17 17 24 / 0.1) 38%, #ffffff 62%, rgb(229 9 24 / 0.38) 100%) border-box;
+  box-shadow: 0 1px 0 #fff inset, 0 2px 4px rgb(17 17 24 / 0.05), 0 18px 30px -16px rgb(17 17 24 / 0.42), 0 40px 50px -34px rgb(17 17 24 / 0.35); }
+.hc-card::before { background: radial-gradient(60% 80% at 100% 0%, rgb(229 9 24 / 0.07), transparent 70%); }
+.hc-card-num { position: absolute; right: calc(34 * var(--u)); top: calc(22 * var(--u)); z-index: 0; font-size: max(34px, calc(110 * var(--u))); line-height: 1; font-weight: 800; letter-spacing: -0.05em; color: transparent; -webkit-text-stroke: 1px rgb(17 17 24 / 0.14); pointer-events: none; font-variant-numeric: tabular-nums; }
+.hc-card-corpo { left: 42%; right: 9%; gap: calc(7 * var(--u)); }
+.hc-card-corpo::before { background: linear-gradient(180deg, transparent, rgb(229 9 24 / 0.5) 30%, rgb(229 9 24 / 0.5) 70%, transparent); width: 2px; border-radius: 2px; }
+.hc-card-ico { display: grid; place-items: center; width: max(34px, calc(80 * var(--u))); min-width: 0; aspect-ratio: 1; border-radius: 28%; color: #fff; background: linear-gradient(145deg, #ff4752, #c4000d); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.4), 0 8px 14px -6px rgb(229 9 24 / 0.7); }
+.hc-card-ico svg { width: 56%; height: 56%; stroke-width: 1.9; }
+.hc-card-titulo { font-size: max(21px, calc(60 * var(--u))); letter-spacing: -0.04em; padding-right: 0; margin-top: calc(4 * var(--u)); }
+.hc-card-desc { color: #55555f; padding-right: 0; }
+.hc-card-seta { right: calc(30 * var(--u)); top: auto; bottom: calc(30 * var(--u)); margin: 0; width: max(38px, calc(86 * var(--u))); color: #fff; background: radial-gradient(circle at 35% 25%, #3a3a40, #0b0b0d 70%); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.25), 0 8px 14px -6px rgb(17 17 24 / 0.7), 0 0 0 3px #fff, 0 0 0 4px rgb(17 17 24 / 0.08); }
+.hc-card-seta svg { stroke-width: 2.4; }
+.hc-card[data-inclina] .hc-card-seta, .hc-card:focus-visible .hc-card-seta { transform: translateX(3px); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.25), 0 8px 14px -6px rgb(17 17 24 / 0.7), 0 0 0 3px #fff, 0 0 0 4.5px rgb(229 9 24 / 0.9), 0 0 16px rgb(229 9 24 / 0.7); }
+.hc-card::after { opacity: 0.9; }
+.hc-card-meta { padding-right: calc(80 * var(--u)); }
+.hc-chip { background: #fff; box-shadow: inset 0 0 0 1px rgb(17 17 24 / 0.07), 0 2px 5px -1px rgb(17 17 24 / 0.1); }
+.hc-prog { margin-right: calc(80 * var(--u)); height: 4px; }
+
+/* Mentor: painel escuro de vidro, linha de frequência em neon e esfera como tampa da ponta */
+.hc-mentor-pill { border: 1px solid rgb(255 255 255 / 0.1); background: linear-gradient(180deg, #1d1d22 0%, #0d0d10 55%, #070708 100%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.16), inset 0 -1px 0 rgb(0 0 0 / 0.6), 0 16px 28px -12px rgb(10 10 14 / 0.65), 0 0 0 1px rgb(17 17 24 / 0.5), 0 22px 36px -18px rgb(229 9 24 / 0.5); }
+.hc-mentor-pill::before { content: ""; position: absolute; left: 12%; right: 30%; top: 0; height: 1px; background: linear-gradient(90deg, transparent, rgb(255 90 100 / 0.8), transparent); pointer-events: none; }
+.hc-mentor-nome { background: rgb(255 255 255 / 0.08); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.1); backdrop-filter: blur(6px); }
+.hc-mentor-nome b { color: #fff; }
+.hc-mentor-sub { color: rgb(255 255 255 / 0.68); }
+.hc-on { box-shadow: 0 0 0 2px rgb(255 255 255 / 0.12), 0 0 10px #17c964; }
+.hc-mentor-seta { color: rgb(255 255 255 / 0.85); background: rgb(255 255 255 / 0.07); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.1); }
+.hc-mic-bola { box-shadow: 0 0 0 2px #0b0b0d, 0 0 0 3.5px rgb(255 58 72 / 0.9), 0 0 12px 2px rgb(255 30 45 / 0.6), inset 0 0 12px rgb(229 9 24 / 0.45); border-color: transparent; }
+.hc-mic-halo { background: radial-gradient(circle, rgb(229 9 24 / 0.4), rgb(229 9 24 / 0.12) 60%, transparent 74%); }
+.hc-mentor[data-estado="ao-vivo"] .hc-mentor-pill { background: linear-gradient(180deg, #1d1d22 0%, #0d0d10 55%, #070708 100%); }
+.hc-mentor[data-fala] .hc-mentor-pill { border-color: rgb(255 58 72 / 0.45); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.16), 0 16px 28px -12px rgb(10 10 14 / 0.65), 0 0 0 3px rgb(229 9 24 / 0.14), 0 22px 40px -12px rgb(229 9 24 / 0.7); }
+@media (min-width: 1000px) { .hc-card-corpo { left: 46%; } .hc-card-num { font-size: 120px; right: 36px; top: 26px; } .hc-card-seta { bottom: 34px; right: 34px; } .hc-card-meta { padding-right: 90px; } .hc-prog { margin-right: 90px; } }

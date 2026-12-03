@@ -123,6 +123,7 @@ export function HomeClara({ concursos = [], metas = {}, saudacaoNome, inicial, n
             const corpo = (
               <>
                 {vitrine && <RotorConcursos lista={concursos} />}
+                <span className="hc-card-num" aria-hidden>{`0${CARDS.indexOf(c) + 1}`}</span>
                 <span className="hc-card-glare" aria-hidden />
                 <span className="hc-card-arte" aria-hidden data-oculta={vitrine ? "" : undefined}>
                   {/* eslint-disable-next-line @next/next/no-img-element -- arte do card (WebP em public/home/ref) */}
@@ -219,15 +220,15 @@ export function Frequencia({ nivel }: { nivel: React.RefObject<(() => Bands) | n
     const ctx = cv.getContext("2d");
     if (!ctx) return;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const PX = 2.2 * dpr; // largura de cada ponto do traçado
+    const PX = 3.2 * dpr; // largura de cada ponto do traçado
     let pontos: number[] = [];
     let raf = 0;
-    let largura = 0;
+    let suave = 0; // filtro passa-baixa: tira o chiado e deixa a onda fluida, sem perder a forma real da voz
+    let env = 0; // envelope do volume (sobe rápido, desce devagar) para a amplitude respirar
     const ajustar = () => {
       const r = cv.getBoundingClientRect();
       cv.width = Math.max(1, Math.round(r.width * dpr)); cv.height = Math.max(1, Math.round(r.height * dpr));
-      largura = Math.ceil(cv.width / PX) + 2;
-      pontos = new Array<number>(largura).fill(0);
+      pontos = new Array<number>(Math.ceil(cv.width / PX) + 3).fill(0);
     };
     ajustar();
     const ro = new ResizeObserver(ajustar);
@@ -236,23 +237,28 @@ export function Frequencia({ nivel }: { nivel: React.RefObject<(() => Bands) | n
     const quadro = () => {
       const b = nivel.current?.();
       const onda = b?.onda;
-      // entram 3 pontos reais por quadro; o traçado anda para a esquerda (o mais novo fica junto da esfera, à direita)
-      const novos = onda ? [onda[0]!, onda[3]!, onda[6]!] : [0, 0, 0];
-      const amp = reduzido ? 0.25 : 1;
-      for (const n of novos) { pontos.push(n * amp); pontos.shift(); }
-      const w = cv.width, h = cv.height, meio = h / 2;
+      const vol = b?.vol ?? 0;
+      env += (vol - env) * (vol > env ? 0.35 : 0.06);
+      // 2 pontos reais por quadro, filtrados
+      for (const k of [1, 5]) {
+        const v = onda ? onda[k]! : 0;
+        suave += (v - suave) * 0.32;
+        pontos.push(suave * (reduzido ? 0.25 : 1) * (0.55 + 0.45 * Math.min(1, env * 2.2)));
+        pontos.shift();
+      }
+      const w = cv.width, h = cv.height, meio = h / 2, esc = meio * 0.8;
       ctx.clearRect(0, 0, w, h);
       ctx.lineJoin = "round"; ctx.lineCap = "round";
+      const X = (i: number) => w - (pontos.length - 1 - i) * PX;
+      const Y = (i: number) => meio - pontos[i]! * esc;
       ctx.beginPath();
-      for (let i = 0; i < pontos.length; i++) {
-        const x = w - (pontos.length - 1 - i) * PX;
-        const y = meio - pontos[i]! * meio * 0.82;
-        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-      }
+      ctx.moveTo(X(0), Y(0));
+      for (let i = 1; i < pontos.length - 1; i++) ctx.quadraticCurveTo(X(i), Y(i), (X(i) + X(i + 1)) / 2, (Y(i) + Y(i + 1)) / 2);
+      ctx.lineTo(X(pontos.length - 1), Y(pontos.length - 1));
       const g = ctx.createLinearGradient(0, 0, w, 0);
-      g.addColorStop(0, "rgb(229 9 24 / 0.15)"); g.addColorStop(0.35, "rgb(255 58 72 / 0.85)"); g.addColorStop(1, "#ff2a38");
-      ctx.strokeStyle = g; ctx.lineWidth = 2 * dpr;
-      ctx.shadowColor = "rgb(255 30 45 / 0.9)"; ctx.shadowBlur = 8 * dpr;
+      g.addColorStop(0, "rgba(255,58,72,0)"); g.addColorStop(0.25, "rgba(255,58,72,0.55)"); g.addColorStop(0.7, "rgba(255,70,84,0.95)"); g.addColorStop(1, "#ff2a38");
+      ctx.strokeStyle = g; ctx.lineWidth = 2.2 * dpr;
+      ctx.shadowColor = "rgba(255,30,45,0.95)"; ctx.shadowBlur = 10 * dpr;
       ctx.stroke();
       raf = requestAnimationFrame(quadro);
     };
