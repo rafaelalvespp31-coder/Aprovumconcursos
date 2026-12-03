@@ -40,6 +40,28 @@ export function MenuApp({ basePath = "" }: { basePath?: string }) {
     ro.observe(el);
     return () => { ro.disconnect(); delete html.dataset.menuInferior; delete html.dataset.menuApp; };
   }, []);
+  // Efeito de "dedo pressionando" no A: o toque cai na bolha do Mentor (por cima do A), então escutamos na janela e marcamos o html
+  useEffect(() => {
+    const html = document.documentElement;
+    const alvo = (e: Event) => (e.target instanceof Element ? e.target.closest(".ma-a, .mentor-flut") : null);
+    const baixo = (e: PointerEvent) => {
+      if (!alvo(e)) return;
+      html.dataset.maPress = "";
+      try { navigator.vibrate?.(10); } catch { /* sem vibração neste aparelho */ }
+    };
+    const solta = () => { delete html.dataset.maPress; };
+    window.addEventListener("pointerdown", baixo, true);
+    window.addEventListener("pointerup", solta, true);
+    window.addEventListener("pointercancel", solta, true);
+    window.addEventListener("blur", solta);
+    return () => {
+      window.removeEventListener("pointerdown", baixo, true);
+      window.removeEventListener("pointerup", solta, true);
+      window.removeEventListener("pointercancel", solta, true);
+      window.removeEventListener("blur", solta);
+      delete html.dataset.maPress;
+    };
+  }, []);
   useEffect(() => {
     const abrir = () => setMais(true);
     window.addEventListener("hc:mais", abrir);
