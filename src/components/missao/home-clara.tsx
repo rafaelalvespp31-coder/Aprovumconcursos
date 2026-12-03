@@ -256,6 +256,7 @@ function MentorFaixa({ navegacao, falando, aoFalando }: { navegacao: Props["nave
         <img src="/home/ref/robo.webp" alt="" width={564} height={340} decoding="async" fetchPriority="high" />
       </span>
       <div className="hc-mentor-pill bv">
+        {aoVivo && <span className="hc-mentor-casca" aria-hidden />}
         {aoVivo && <Frequencia nivel={nivelRef} />}
         <div className="hc-mentor-txt">
           <span className="hc-mentor-nome"><b>Mentor IA</b><i className="hc-on" aria-hidden /></span>
