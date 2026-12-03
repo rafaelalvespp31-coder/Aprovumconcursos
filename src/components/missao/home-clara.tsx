@@ -193,6 +193,7 @@ function MentorFaixa({ navegacao, falando, aoFalando }: { navegacao: Props["nave
           {mentorFalando && <Frequencia nivel={nivelRef} />}
           <span className={mentorFalando ? "hc-mentor-sub sr" : "hc-mentor-sub"} role="status" aria-live="polite">{sub}</span>
         </div>
+        <Link href="/mentor" className="hc-mentor-seta" aria-label="Conversar com o Mentor IA por texto"><ChevronRight aria-hidden /></Link>
         <button type="button" className="hc-mic" aria-pressed={aoVivo} disabled={conectando} aria-label={aoVivo ? "Encerrar conversa por voz" : "Falar com o Mentor IA por voz"} onClick={alternar}>
           <span className="hc-mic-halo" aria-hidden />
           <span className="hc-mic-bola" aria-hidden>
@@ -201,7 +202,6 @@ function MentorFaixa({ navegacao, falando, aoFalando }: { navegacao: Props["nave
             {conectando && <Loader2 className="hc-gira" />}
           </span>
         </button>
-        <Link href="/mentor" className="hc-mentor-seta" aria-label="Conversar com o Mentor IA por texto"><ChevronRight aria-hidden /></Link>
       </div>
     </section>
   );

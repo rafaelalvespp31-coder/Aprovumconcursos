@@ -32,7 +32,7 @@
 .hc-robo { position: absolute; left: 0; bottom: 0; width: calc(282 * var(--u)); height: calc(170 * var(--u)); min-width: 118px; pointer-events: none; z-index: 2;
   -webkit-mask-image: linear-gradient(90deg, #000 78%, transparent), linear-gradient(180deg, transparent, #000 26%); -webkit-mask-composite: source-in; mask-image: linear-gradient(90deg, #000 78%, transparent), linear-gradient(180deg, transparent, #000 26%); mask-composite: intersect; }
 .hc-robo img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: left bottom; filter: drop-shadow(0 10px 8px rgb(18 18 24 / 0.2)); }
-.hc-mentor-pill { position: absolute; left: calc(272 * var(--u)); right: calc(24 * var(--u)); bottom: calc(24 * var(--u)); height: calc(124 * var(--u)); min-height: 60px; display: flex; align-items: center; gap: calc(10 * var(--u)); padding: 0 calc(10 * var(--u)) 0 calc(22 * var(--u)); border-radius: 999px; z-index: 1;
+.hc-mentor-pill { position: absolute; left: calc(272 * var(--u)); right: calc(24 * var(--u)); bottom: calc(24 * var(--u)); height: calc(124 * var(--u)); min-height: 60px; display: flex; align-items: center; gap: calc(10 * var(--u)); --gap: max(5px, calc(9 * var(--u))); padding: 0 var(--gap) 0 calc(22 * var(--u)); border-radius: 999px; z-index: 1;
   background: linear-gradient(180deg, #fff, #efeff3); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.95), 0 10px 22px -10px rgb(18 18 24 / 0.35); }
 .hc-mentor-txt { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: calc(6 * var(--u)); }
 .hc-mentor-nome { display: inline-flex; align-items: center; gap: calc(12 * var(--u)); align-self: flex-start; padding: 3px calc(16 * var(--u)) 3px calc(18 * var(--u)); border-radius: 999px; background: rgb(255 255 255 / 0.75); }
@@ -41,11 +41,11 @@
 .hc-mentor-onda svg { width: 100%; height: 100%; stroke-width: 2; }
 .hc-on { width: max(8px, calc(14 * var(--u))); aspect-ratio: 1; border-radius: 50%; background: #17c964; box-shadow: 0 0 0 2px #fff, 0 0 8px #17c964aa; }
 .hc-mentor-sub { font-size: max(10.5px, calc(21 * var(--u))); line-height: 1.2; font-weight: 500; color: var(--ink2); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-.hc-mic { position: relative; flex: none; display: grid; place-items: center; width: max(54px, calc(128 * var(--u))); aspect-ratio: 1; margin: calc(-8 * var(--u)) 0; padding: 0; border: 0; border-radius: 50%; background: transparent; cursor: pointer; transition: transform 0.18s ease-out; }
+.hc-mic { position: relative; flex: none; display: grid; place-items: center; height: calc(100% - 2 * var(--gap)); aspect-ratio: 1; margin: 0; padding: 0; border: 0; border-radius: 50%; background: transparent; cursor: pointer; transition: transform 0.18s ease-out; }
 .hc-mic:active:not(:disabled) { transform: scale(0.94); }
 .hc-mic:disabled { cursor: default; }
-.hc-mic-halo { position: absolute; inset: -14%; border-radius: 50%; background: radial-gradient(circle, rgb(229 9 24 / 0.5), rgb(229 9 24 / 0.16) 55%, transparent 72%); animation: hc-halo 2.6s ease-in-out infinite; }
-.hc-mic-bola { position: relative; display: grid; place-items: center; width: 100%; height: 100%; border-radius: 50%; overflow: hidden; color: #fff; background: radial-gradient(circle at 50% 45%, #1a0407, #050203 75%); border: 2px solid #ff2a38; box-shadow: 0 0 0 2px #fff, 0 0 12px 2px rgb(255 30 45 / 0.75), 0 0 26px 4px rgb(229 9 24 / 0.5), inset 0 0 14px rgb(229 9 24 / 0.45); }
+.hc-mic-halo { position: absolute; inset: -4%; border-radius: 50%; background: radial-gradient(circle, rgb(229 9 24 / 0.32), rgb(229 9 24 / 0.1) 60%, transparent 74%); animation: hc-halo 2.6s ease-in-out infinite; }
+.hc-mic-bola { position: relative; display: grid; place-items: center; width: 100%; height: 100%; border-radius: 50%; overflow: hidden; color: #fff; background: radial-gradient(circle at 50% 45%, #1a0407, #050203 75%); border: 1.5px solid #ff2a38; box-shadow: 0 0 0 2px #fff, 0 0 8px 1px rgb(255 30 45 / 0.55), inset 0 0 12px rgb(229 9 24 / 0.45); }
 .hc-mic-orbe { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; mix-blend-mode: screen; filter: brightness(1.8) saturate(1.25); transform: scale(1.12); }
 .hc-mic-bola svg { position: relative; width: 40%; height: 40%; stroke-width: 2; filter: drop-shadow(0 1px 3px rgb(0 0 0 / 0.7)); }
 .hc-mic:disabled .hc-mic-orbe { opacity: 0.55; }
@@ -108,13 +108,13 @@
   .hc-perfil svg { width: 14px; }
   .hc-mentor { height: 210px; margin-top: 18px; }
   .hc-robo { width: 400px; height: 210px; -webkit-mask-image: linear-gradient(90deg, transparent, #000 16%, #000 76%, transparent), linear-gradient(180deg, transparent, #000 26%); mask-image: linear-gradient(90deg, transparent, #000 16%, #000 76%, transparent), linear-gradient(180deg, transparent, #000 26%); }
-  .hc-mentor-pill { left: 360px; right: 0; bottom: 30px; height: 150px; padding: 0 22px 0 44px; gap: 18px; }
+  .hc-mentor-pill { left: 360px; right: 0; bottom: 30px; height: 150px; --gap: 16px; padding: 0 var(--gap) 0 44px; gap: 18px; }
   .hc-mentor-nome { gap: 14px; padding-right: 22px; }
   .hc-mentor-nome b { font-size: 26px; }
   .hc-mentor-onda { width: 44px; }
   .hc-mentor-sub { font-size: 17px; }
   .hc-mentor-txt { gap: 10px; }
-  .hc-mic { width: 108px; margin: -6px 6px; }
+  .hc-mic { margin: 0; }
   .hc-mentor-seta { width: 46px; }
   .hc-cards { flex-direction: row; gap: 28px; padding: 28px 0 0; }
   .hc-card, .hc-card[data-card] { --h: 470px; flex: 1 1 0; width: auto; height: clamp(420px, calc(100vh - 410px), 560px); border-radius: 44px; }
