@@ -98,7 +98,7 @@ function RotorConcursos({ lista }: { lista: ConcursoVitrine[] }) {
 /** Home clara (branco / branco-gelo): cabeçalho, faixa do Mentor IA com robô, três cards e menu inferior. */
 function useSaudacao() {
   const [t, setT] = useState<string | null>(null);
-  useEffect(() => { const h = new Date().getHours(); setT(h < 5 ? "Boa madrugada" : h < 12 ? "Bom dia" : h < 18 ? "Boa tarde" : "Boa noite"); }, []);
+  useEffect(() => { const h = new Date().getHours(); queueMicrotask(() => setT(h < 5 ? "Boa madrugada" : h < 12 ? "Bom dia" : h < 18 ? "Boa tarde" : "Boa noite")); }, []);
   return t;
 }
 
