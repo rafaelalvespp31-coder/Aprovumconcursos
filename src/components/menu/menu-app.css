@@ -130,3 +130,7 @@
 /* Itens do menu sem "mini botão" translúcido: sem lente deslizante, sem fundo nem borda, sem onda de toque. */
 .ma-lente, .ma-clip { display: none !important; }
 .ma-i, .ma-i:active, .ma-i:focus-visible, .ma-i[aria-current="page"] { background: transparent; box-shadow: none; border: 0; outline: none; -webkit-tap-highlight-color: transparent; }
+
+/* Botão central: aro branco fino por dentro, em volta do círculo */
+.ma-a::before { inset: 5px; border: 1.5px solid rgb(255 255 255 / 0.95); background: radial-gradient(60% 38% at 50% 8%, rgb(255 255 255 / 0.16), transparent 70%); box-shadow: 0 0 0 1px rgb(0 0 0 / 0.35), inset 0 0 0 1px rgb(0 0 0 / 0.3); }
+.ma-a img { width: 70%; height: 70%; }
