@@ -1,9 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type PointerEvent as PE } from "react";
 import { usePathname } from "next/navigation";
-import { ChartNoAxesColumn, ChevronRight, Crown, Gamepad2, House, LayoutDashboard, PenLine, Play, Settings, SquareCheckBig, X } from "lucide-react";
+import { ChevronRight, Crown, Gamepad2, LayoutDashboard, PenLine, Settings, SquareCheckBig, X } from "lucide-react";
 import "./menu-app.css";
 
 /** Atalhos do "Mais": tudo o que a home antiga oferecia além dos três acessos, mais o que o menu antigo tinha. */
@@ -17,6 +17,46 @@ const MAIS = [
 ] as const;
 
 
+/** Ícones próprios do menu (traço + preenchimento suave); cada um tem uma partícula que anima quando a aba está ativa. */
+const Ico = ({ children }: { children: ReactNode }) => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>{children}</svg>
+);
+const IcoInicio = () => (
+  <Ico>
+    <path className="d" d="M5.6 10.2 12 4.6l6.4 5.6v8.3a1.4 1.4 0 0 1-1.4 1.4H7a1.4 1.4 0 0 1-1.4-1.4z" fill="currentColor" stroke="none" />
+    <path d="M3.4 11 12 3.6 20.6 11" />
+    <path d="M5.6 9.4v9.1A1.4 1.4 0 0 0 7 19.9h10a1.4 1.4 0 0 0 1.4-1.4V9.4" />
+    <path className="pt" d="M10.2 19.9v-4.1a1.8 1.8 0 0 1 3.6 0v4.1" />
+  </Ico>
+);
+const IcoDesempenho = () => (
+  <Ico>
+    <path className="d" d="M4 16.6a8 8 0 1 1 16 0z" fill="currentColor" stroke="none" />
+    <path d="M4 16.6a8 8 0 1 1 16 0" />
+    <path d="M6.3 11.4l1 .6M12 8.4v1.1M17.7 11.4l-1 .6" />
+    <path className="pt" d="M12 16.6 15.6 11" />
+    <circle cx="12" cy="16.6" r="1.5" fill="currentColor" />
+    <path d="M7 20h10" />
+  </Ico>
+);
+const IcoAulas = () => (
+  <Ico>
+    <rect className="d" x="3" y="4.5" width="18" height="12.5" rx="3.2" fill="currentColor" stroke="none" />
+    <rect x="3" y="4.5" width="18" height="12.5" rx="3.2" />
+    <path className="pt" d="M10.3 8.6v4.5l3.9-2.25z" fill="currentColor" />
+    <path d="M8.2 20.5h7.6M12 17v3.5" />
+  </Ico>
+);
+const IcoMais = () => (
+  <Ico>
+    <rect className="d" x="4" y="4" width="6.6" height="6.6" rx="2" fill="currentColor" stroke="none" />
+    <rect x="4" y="4" width="6.6" height="6.6" rx="2" />
+    <rect x="13.4" y="4" width="6.6" height="6.6" rx="2" />
+    <rect x="4" y="13.4" width="6.6" height="6.6" rx="2" />
+    <path className="pt" d="M16.7 13.4V20M13.4 16.7H20" />
+  </Ico>
+);
+
 /**
  * Menu inferior ÚNICO do app (celular): Início, Desempenho, A (Mentor), Aulas e Mais. O Mentor flutuante se encaixa em cima do A
  * (selo de novidades, avisos e painel do Mentor); no computador o menu é o da barra lateral / cabeçalho.
@@ -27,8 +67,43 @@ export function MenuApp({ basePath = "" }: { basePath?: string }) {
   const [mais, setMais] = useState(false);
   const fechar = useRef<HTMLButtonElement>(null);
   const raiz = useRef<HTMLElement>(null);
+  const barra = useRef<HTMLDivElement>(null);
+  const [rip, setRip] = useState<{ k: string; x: number; y: number; n: number } | null>(null);
   const ativo = rel === "/painel" || rel.startsWith("/painel/") ? "inicio" : rel.startsWith("/desempenho") ? "desempenho" : rel.startsWith("/trilhas") || rel.startsWith("/aula") || rel.startsWith("/estudar") ? "aulas" : null;
 
+  // Ícones em 3D: cada um gira para "olhar" o dedo/mouse sobre a barra (variáveis CSS; sem re-render)
+  const olhar = (e: PE<HTMLElement>) => {
+    e.currentTarget.querySelectorAll<HTMLElement>(".ma-i").forEach((el) => {
+      const r = el.getBoundingClientRect();
+      const dx = Math.max(-1, Math.min(1, (e.clientX - (r.left + r.width / 2)) / (r.width * 1.5)));
+      const dy = Math.max(-1, Math.min(1, (e.clientY - (r.top + r.height / 2)) / (r.height * 1.5)));
+      el.style.setProperty("--ry", `${(dx * 34).toFixed(1)}deg`);
+      el.style.setProperty("--rx", `${(-dy * 28).toFixed(1)}deg`);
+    });
+  };
+  const desolhar = (e: PE<HTMLElement>) => {
+    e.currentTarget.querySelectorAll<HTMLElement>(".ma-i").forEach((el) => { el.style.removeProperty("--ry"); el.style.removeProperty("--rx"); });
+  };
+  const ondas = (e: PE<HTMLElement>, k: string) => {
+    const r = e.currentTarget.getBoundingClientRect();
+    setRip({ k, x: e.clientX - r.left, y: e.clientY - r.top, n: Date.now() });
+  };
+  // Lente deslizante: acompanha a aba ativa (mola) e é medida em px, então vale para qualquer largura de tela
+  useLayoutEffect(() => {
+    const b = barra.current;
+    if (!b) return;
+    const medir = () => {
+      const el = b.querySelector<HTMLElement>('.ma-i[aria-current="page"]');
+      if (!el) { b.style.setProperty("--lo", "0"); return; }
+      const rb = b.getBoundingClientRect(), re = el.getBoundingClientRect();
+      b.style.setProperty("--lx", `${re.left - rb.left + re.width / 2}px`);
+      b.style.setProperty("--lo", "1");
+    };
+    medir();
+    const ro = new ResizeObserver(medir);
+    ro.observe(b);
+    return () => ro.disconnect();
+  }, [ativo]);
   // O Mentor só se encaixa no A enquanto o menu está mesmo visível; fora disso ele volta a ser a bolha solta.
   useEffect(() => {
     const el = raiz.current;
@@ -78,15 +153,13 @@ export function MenuApp({ basePath = "" }: { basePath?: string }) {
   return (
     <>
       <nav ref={raiz} className="ma" aria-label="Menu principal" data-testid="menu-inferior" onPointerDown={() => { try { navigator.vibrate?.(6); } catch { /* sem vibração neste aparelho */ } }}>
-        <div className="ma-barra">
-          <Link href={`${basePath}/painel`} className="ma-i" aria-label="Início" aria-current={ativo === "inicio" ? "page" : undefined}><House aria-hidden /><span>Início</span></Link>
-          <Link href={`${basePath}/desempenho`} className="ma-i" aria-label="Desempenho" aria-current={ativo === "desempenho" ? "page" : undefined}><ChartNoAxesColumn aria-hidden /><span>Desempenho</span></Link>
+        <div className="ma-barra" ref={barra} onPointerMove={olhar} onPointerDown={olhar} onPointerUp={desolhar} onPointerLeave={desolhar} onPointerCancel={desolhar}>
+          <span className="ma-lente" aria-hidden />
+          <Link href={`${basePath}/painel`} className="ma-i" data-i="inicio" aria-label="Início" aria-current={ativo === "inicio" ? "page" : undefined} onPointerDown={(e) => ondas(e, "inicio")}><IcoInicio /><span>Início</span>{rip?.k === "inicio" && <Onda r={rip} fim={() => setRip(null)} />}</Link>
+          <Link href={`${basePath}/desempenho`} className="ma-i" data-i="desempenho" aria-label="Desempenho" aria-current={ativo === "desempenho" ? "page" : undefined} onPointerDown={(e) => ondas(e, "desempenho")}><IcoDesempenho /><span>Desempenho</span>{rip?.k === "desempenho" && <Onda r={rip} fim={() => setRip(null)} />}</Link>
           <span className="ma-vao" aria-hidden />
-          <Link href={`${basePath}/trilhas`} className="ma-i" aria-label="Aulas" aria-current={ativo === "aulas" ? "page" : undefined}><Play aria-hidden /><span>Aulas</span></Link>
-          <button type="button" className="ma-i" aria-label="Mais opções" aria-haspopup="dialog" aria-expanded={mais} onClick={() => setMais(true)}>
-            <svg viewBox="0 0 24 24" aria-hidden><circle cx="6.5" cy="6.5" r="3" /><circle cx="17.5" cy="6.5" r="3" /><circle cx="6.5" cy="17.5" r="3" /><circle cx="17.5" cy="17.5" r="3" /></svg>
-            <span>Mais</span>
-          </button>
+          <Link href={`${basePath}/trilhas`} className="ma-i" data-i="aulas" aria-label="Aulas" aria-current={ativo === "aulas" ? "page" : undefined} onPointerDown={(e) => ondas(e, "aulas")}><IcoAulas /><span>Aulas</span>{rip?.k === "aulas" && <Onda r={rip} fim={() => setRip(null)} />}</Link>
+          <button type="button" className="ma-i" data-i="mais" aria-label="Mais opções" aria-haspopup="dialog" aria-expanded={mais} onPointerDown={(e) => ondas(e, "mais")} onClick={() => setMais(true)}><IcoMais /><span>Mais</span>{rip?.k === "mais" && <Onda r={rip} fim={() => setRip(null)} />}</button>
         </div>
         {/* A central: o Mentor flutuante fica por cima (transparente) e recebe o toque; sem ele, o A leva à conversa do Mentor */}
         <Link href={`${basePath}/mentor`} className="ma-a" aria-label="Mentor IA">
@@ -110,4 +183,9 @@ export function MenuApp({ basePath = "" }: { basePath?: string }) {
       )}
     </>
   );
+}
+
+/** Onda vermelha que se abre a partir do ponto tocado na aba. */
+function Onda({ r, fim }: { r: { x: number; y: number; n: number }; fim: () => void }) {
+  return <span key={r.n} className="ma-clip" aria-hidden><span className="ma-onda" style={{ left: r.x, top: r.y }} onAnimationEnd={fim} /></span>;
 }

@@ -14,14 +14,13 @@
   -webkit-mask: radial-gradient(circle var(--enc) at 50% -4px, transparent 98%, #000 100%); mask: radial-gradient(circle var(--enc) at 50% -4px, transparent 98%, #000 100%); }
 .ma-barra::after { content: ""; position: absolute; left: 14%; right: 14%; bottom: 0; height: 1px; z-index: -1; background: linear-gradient(90deg, transparent, rgb(229 9 24 / 0.55), transparent); }
 .ma-vao { display: block; }
-.ma-i { pointer-events: auto; position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 0; border: 0; background: transparent; font: inherit; font-size: clamp(9.5px, 2.7vw, 11px); font-weight: 600; letter-spacing: 0.03em; color: #8e8e9a; text-decoration: none; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: color 0.2s ease-out, transform 0.14s ease-out; }
-.ma-i svg { width: clamp(20px, 5.6vw, 23px); height: auto; aspect-ratio: 1; stroke-width: 1.7; transition: transform 0.25s cubic-bezier(.2,.8,.2,1), color 0.2s, filter 0.2s; }
-.ma-i:last-child svg { fill: none; stroke: currentColor; }
+.ma-i { pointer-events: auto; position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 0; border: 0; background: transparent; font: inherit; font-size: clamp(9px, 2.55vw, 10.5px); font-weight: 600; letter-spacing: 0; white-space: nowrap; color: #8e8e9a; text-decoration: none; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: color 0.2s ease-out, transform 0.14s ease-out; }
+.ma-i svg { width: clamp(22px, 6vw, 25px); height: auto; aspect-ratio: 1; stroke-width: 1.7; transition: transform 0.25s cubic-bezier(.2,.8,.2,1), color 0.2s, filter 0.2s; }
+.ma-i svg .d { opacity: 0.14; transition: opacity 0.25s; }
 .ma-i:active { transform: scale(0.92); }
 /* aba ativa: ícone com neon vermelho, texto branco e uma luz fina embaixo */
 .ma-i[aria-current="page"] { color: #fff; font-weight: 700; }
 .ma-i[aria-current="page"] svg { color: #ff3a48; transform: translateY(-1px); filter: drop-shadow(0 0 6px rgb(255 30 45 / 0.75)); }
-.ma-i[aria-current="page"]::before { content: ""; position: absolute; top: 6px; width: 48px; height: 32px; border-radius: 16px; z-index: -1; background: radial-gradient(circle at 50% 35%, rgb(229 9 24 / 0.26), rgb(229 9 24 / 0.06) 70%); animation: ma-pop 0.35s cubic-bezier(.2,.9,.3,1.3) both; }
 .ma-i[aria-current="page"]::after { content: ""; position: absolute; bottom: 5px; width: 16px; height: 3px; border-radius: 3px; background: linear-gradient(90deg, #ff5a64, #e50918); box-shadow: 0 0 8px rgb(255 30 45 / 0.8); animation: ma-pop 0.35s cubic-bezier(.2,.9,.3,1.3) both; }
 @keyframes ma-pop { from { opacity: 0; transform: scale(0.6); } }
 .ma-i:focus-visible, .ma-a:focus-visible { outline: 2px solid #ff3a48; outline-offset: 2px; border-radius: 16px; }
@@ -75,3 +74,42 @@
   html[data-menu-app] .mentor-flut .mentor-minicard, html[data-menu-app] .mentor-flut.is-esquerda .mentor-minicard { display: none; }
   html[data-menu-app] .mentor-flut .mentor-aviso, html[data-menu-app] .mentor-flut.is-esquerda .mentor-aviso { right: auto; left: 50%; top: auto; bottom: calc(100% + 12px); translate: -50% 0; width: max-content; max-width: min(260px, calc(100vw - 32px)); font-size: 13px; animation: none !important; box-shadow: 0 10px 24px -8px rgb(0 0 0 / 0.4) !important; }
 }
+
+/* ===== Interatividade do menu: lente deslizante, ondas ao toque e ícones que ganham vida ===== */
+.ma-lente { position: absolute; z-index: 0; top: 7px; left: 0; width: 56px; height: calc(100% - 14px); border-radius: 18px; pointer-events: none; transform: translateX(calc(var(--lx, 0px) - 50%)); opacity: var(--lo, 0);
+  background: radial-gradient(80% 90% at 50% 0%, rgb(229 9 24 / 0.3), rgb(229 9 24 / 0.07) 70%); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.12), 0 0 18px -2px rgb(229 9 24 / 0.5);
+  transition: transform 0.5s cubic-bezier(.34,1.45,.5,1), opacity 0.25s; }
+.ma-i { border-radius: 18px; z-index: 1; }
+.ma-clip { position: absolute; inset: 0; z-index: 0; overflow: hidden; border-radius: 18px; pointer-events: none; }
+.ma-i span:not(.ma-onda) { position: relative; z-index: 1; }
+.ma-onda { position: absolute; z-index: 0; width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 50%; background: radial-gradient(circle, rgb(255 90 100 / 0.8), rgb(229 9 24 / 0.0) 70%); animation: ma-onda 0.6s ease-out forwards; pointer-events: none; }
+@keyframes ma-onda { to { transform: scale(14); opacity: 0; } }
+.ma-i:active svg { transform: scale(0.82) translateY(1px); }
+.ma-i[aria-current="page"] svg .d { opacity: 0.32; }
+.ma-i[aria-current="page"] svg { animation: ma-ico 0.55s cubic-bezier(.3,1.6,.5,1); }
+@keyframes ma-ico { 0% { transform: scale(0.7) translateY(3px); } 60% { transform: scale(1.14) translateY(-3px); } 100% { transform: scale(1) translateY(-1px); } }
+.ma-i[aria-current="page"] svg .pt { transform-box: fill-box; transform-origin: 50% 100%; }
+.ma-i[data-i="desempenho"][aria-current="page"] svg .pt { animation: ma-agulha 1.1s cubic-bezier(.3,1.4,.5,1) both; }
+@keyframes ma-agulha { from { transform: rotate(-70deg); } 55% { transform: rotate(14deg); } to { transform: rotate(0); } }
+.ma-i[data-i="aulas"][aria-current="page"] svg .pt { transform-origin: 50% 50%; animation: ma-play 1.8s ease-in-out infinite; }
+@keyframes ma-play { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.18); } }
+.ma-i[data-i="inicio"][aria-current="page"] svg .pt { animation: ma-porta 0.9s ease-out both; transform-origin: 50% 100%; }
+@keyframes ma-porta { from { transform: scaleY(0.2); } to { transform: scaleY(1); } }
+.ma-i[data-i="mais"] svg .pt { transform-box: fill-box; transform-origin: 50% 50%; transition: transform 0.35s cubic-bezier(.3,1.6,.5,1); }
+.ma-i[data-i="mais"][aria-expanded="true"] svg .pt { transform: rotate(135deg); }
+@media (prefers-reduced-motion: reduce) { .ma-lente, .ma-onda, .ma-i svg, .ma-i svg .pt { animation: none !important; transition: none !important; } }
+
+/* ===== 3D: ícones extrudados que giram para o dedo, afundam ao pressionar e ganham espessura vermelha quando ativos ===== */
+.ma-i { perspective: 420px; }
+.ma-i svg { transform-style: preserve-3d; transform: translateY(var(--lift, 0px)) perspective(260px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) scale(var(--sc, 1)); transition: transform 0.5s cubic-bezier(.34,1.55,.5,1), filter 0.25s;
+  filter: drop-shadow(0 1px 0 #3a3a44) drop-shadow(0 2px 0 #26262d) drop-shadow(0 4px 3px rgb(0 0 0 / 0.55)); }
+.ma-i:active { transform: none; --sc: 0.84; --lift: 2px; }
+.ma-i:active svg { transform: translateY(var(--lift)) perspective(260px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) scale(var(--sc)); transition: transform 0.1s ease-out;
+  filter: drop-shadow(0 1px 0 #26262d) drop-shadow(0 2px 2px rgb(0 0 0 / 0.6)); }
+.ma-i[aria-current="page"] { --lift: -2px; }
+.ma-i[aria-current="page"] svg { color: #ff3a48;
+  filter: drop-shadow(0 1px 0 #b5000f) drop-shadow(0 2px 0 #7a0009) drop-shadow(0 6px 6px rgb(229 9 24 / 0.5)); }
+.ma-i[aria-current="page"]:active svg { filter: drop-shadow(0 1px 0 #7a0009) drop-shadow(0 3px 3px rgb(229 9 24 / 0.5)); }
+.ma-i span:not(.ma-onda):not(.ma-clip) { transition: transform 0.4s cubic-bezier(.34,1.55,.5,1), color 0.2s; }
+.ma-i[aria-current="page"] span:not(.ma-onda):not(.ma-clip) { transform: translateY(-1px); text-shadow: 0 0 10px rgb(255 58 72 / 0.55); }
+@media (prefers-reduced-motion: reduce) { .ma-i svg { transform: none !important; } }

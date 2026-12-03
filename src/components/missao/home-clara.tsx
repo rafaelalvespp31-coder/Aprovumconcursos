@@ -29,6 +29,7 @@ export interface ConcursoVitrine { id: string; nome: string; uf: string | null; 
 interface Props {
   concursos?: ConcursoVitrine[];
   metas?: Record<string, { chips: string[]; progresso?: number }>;
+  indicadores?: { horas: number; questoes: number; aproveitamento: number | null; concluido: number } | null;
   saudacaoNome: string;
   inicial: string;
   nomeLabel: string | null;
@@ -51,11 +52,24 @@ function inclinar(e: PE<HTMLElement>) {
   el.style.setProperty("--rx", `${((0.5 - y) * 5).toFixed(2)}deg`);
   el.style.setProperty("--gx", `${(x * 100).toFixed(1)}%`);
   el.style.setProperty("--gy", `${(y * 100).toFixed(1)}%`);
+  el.style.setProperty("--px", ((x - 0.5) * 2).toFixed(3));
+  el.style.setProperty("--py", ((y - 0.5) * 2).toFixed(3));
   el.dataset.inclina = "";
+}
+/** Onda vermelha que nasce no ponto tocado do card. */
+function onda(e: PE<HTMLElement>) {
+  const el = e.currentTarget;
+  const r = el.getBoundingClientRect();
+  const o = document.createElement("span");
+  o.className = "hc-rip";
+  o.style.left = `${e.clientX - r.left}px`;
+  o.style.top = `${e.clientY - r.top}px`;
+  o.addEventListener("animationend", () => o.remove());
+  el.appendChild(o);
 }
 function soltar(e: PE<HTMLElement>) {
   const el = e.currentTarget;
-  el.style.removeProperty("--ry"); el.style.removeProperty("--rx");
+  el.style.removeProperty("--ry"); el.style.removeProperty("--rx"); el.style.removeProperty("--px"); el.style.removeProperty("--py");
   delete el.dataset.inclina;
 }
 
@@ -82,7 +96,14 @@ function RotorConcursos({ lista }: { lista: ConcursoVitrine[] }) {
 }
 
 /** Home clara (branco / branco-gelo): cabeçalho, faixa do Mentor IA com robô, três cards e menu inferior. */
-export function HomeClara({ concursos = [], metas = {}, saudacaoNome, inicial, nomeLabel, sinoLigado, aoSino, aoAbrirFolha, toque, navegacao, falando, aoFalando }: Props) {
+function useSaudacao() {
+  const [t, setT] = useState<string | null>(null);
+  useEffect(() => { const h = new Date().getHours(); setT(h < 5 ? "Boa madrugada" : h < 12 ? "Bom dia" : h < 18 ? "Boa tarde" : "Boa noite"); }, []);
+  return t;
+}
+
+export function HomeClara({ concursos = [], metas = {}, indicadores = null, saudacaoNome, inicial, nomeLabel, sinoLigado, aoSino, aoAbrirFolha, toque, navegacao, falando, aoFalando }: Props) {
+  const saudacao = useSaudacao();
   return (
     <div className="hc" data-testid="home-clara">
       <div className="hc-fundo" aria-hidden />
@@ -94,6 +115,7 @@ export function HomeClara({ concursos = [], metas = {}, saudacaoNome, inicial, n
           </Link>
           <span className="hc-div" aria-hidden />
           <div className="hc-ola">
+            {saudacao && <small className="hc-kicker">{saudacao}</small>}
             <h1>Olá, <em>{saudacaoNome}!</em></h1>
             <p>Sua jornada continua...</p>
           </div>
@@ -144,12 +166,15 @@ export function HomeClara({ concursos = [], metas = {}, saudacaoNome, inicial, n
               </>
             );
             return "folha" in c ? (
-              <button key={c.id} type="button" className="hc-card" style={{ "--i": CARDS.indexOf(c) } as React.CSSProperties} onPointerMove={inclinar} onPointerLeave={soltar} onPointerCancel={soltar} data-card={c.id} data-toca={toque === c.id ? "" : undefined} aria-label={`${c.titulo}. ${c.texto}`} onClick={(e) => aoAbrirFolha(c.folha, e.currentTarget)}>{corpo}</button>
+              <button key={c.id} type="button" className="hc-card" style={{ "--i": CARDS.indexOf(c) } as React.CSSProperties} onPointerMove={inclinar} onPointerDown={onda} onPointerLeave={soltar} onPointerCancel={soltar} data-card={c.id} data-toca={toque === c.id ? "" : undefined} aria-label={`${c.titulo}. ${c.texto}`} onClick={(e) => aoAbrirFolha(c.folha, e.currentTarget)}>{corpo}</button>
             ) : (
-              <Link key={c.id} href={c.href} className="hc-card" style={{ "--i": CARDS.indexOf(c) } as React.CSSProperties} onPointerMove={inclinar} onPointerLeave={soltar} onPointerCancel={soltar} data-card={c.id} aria-label={`${c.titulo}. ${c.texto}`}>{corpo}</Link>
+              <Link key={c.id} href={c.href} className="hc-card" style={{ "--i": CARDS.indexOf(c) } as React.CSSProperties} onPointerMove={inclinar} onPointerDown={onda} onPointerLeave={soltar} onPointerCancel={soltar} data-card={c.id} aria-label={`${c.titulo}. ${c.texto}`}>{corpo}</Link>
             );
           })}
         </nav>
+
+        {indicadores && <Resumo ind={indicadores} />}
+        <Rodape />
       </div>
     </div>
   );
@@ -266,4 +291,68 @@ export function Frequencia({ nivel }: { nivel: React.RefObject<(() => Bands) | n
     return () => { cancelAnimationFrame(raf); ro.disconnect(); };
   }, [nivel]);
   return <canvas ref={ref} className="hc-freq" aria-hidden />;
+}
+
+/** Número que sobe até o valor quando entra na tela. */
+function useContar(alvo: number, dec = 0) {
+  const ref = useRef<HTMLElement>(null);
+  const [v, setV] = useState(0);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const reduzido = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduzido) { queueMicrotask(() => setV(alvo)); return; }
+    let raf = 0;
+    const io = new IntersectionObserver(([en]) => {
+      if (!en?.isIntersecting) return;
+      io.disconnect();
+      const t0 = performance.now();
+      const passo = (t: number) => { const k = Math.min(1, (t - t0) / 1100); setV(alvo * (1 - Math.pow(1 - k, 3))); if (k < 1) raf = requestAnimationFrame(passo); };
+      raf = requestAnimationFrame(passo);
+    }, { threshold: 0.4 });
+    io.observe(el);
+    return () => { io.disconnect(); cancelAnimationFrame(raf); };
+  }, [alvo]);
+  return { ref, texto: v.toLocaleString("pt-BR", { minimumFractionDigits: dec, maximumFractionDigits: dec }) };
+}
+
+function Tile({ rotulo, valor, dec = 0, sufixo = "", anel }: { rotulo: string; valor: number; dec?: number; sufixo?: string; anel?: number }) {
+  const { ref, texto } = useContar(valor, dec);
+  return (
+    <div className="hc-tile" ref={ref as React.RefObject<HTMLDivElement>}>
+      <span className="hc-tile-rot">{rotulo}</span>
+      <b className="hc-tile-num">{texto}<small>{sufixo}</small></b>
+      {anel != null ? (
+        <svg className="hc-tile-anel" viewBox="0 0 36 36" aria-hidden><circle cx="18" cy="18" r="15" /><circle className="v" cx="18" cy="18" r="15" pathLength="100" strokeDasharray={`${Math.min(100, Math.max(0, anel))} 100`} /></svg>
+      ) : <i className="hc-tile-barra" aria-hidden />}
+    </div>
+  );
+}
+
+/** Resumo real do aluno (números do próprio cadastro de estudo) no fim da página. */
+function Resumo({ ind }: { ind: NonNullable<Props["indicadores"]> }) {
+  return (
+    <section className="hc-resumo" aria-label="Seu resumo de estudos">
+      <header><div><small className="hc-kicker">Desempenho</small><h2>Seu resumo</h2></div><Link href="/desempenho" aria-label="Ver desempenho completo">Ver tudo<ChevronRight aria-hidden /></Link></header>
+      <div className="hc-tiles">
+        <Tile rotulo="Horas de estudo" valor={ind.horas} dec={ind.horas % 1 ? 1 : 0} sufixo="h" />
+        <Tile rotulo="Questões feitas" valor={ind.questoes} />
+        <Tile rotulo="Acertos" valor={ind.aproveitamento ?? 0} sufixo="%" anel={ind.aproveitamento ?? 0} />
+        <Tile rotulo="Concluído" valor={ind.concluido} sufixo="%" anel={ind.concluido} />
+      </div>
+    </section>
+  );
+}
+
+/** Fecho da página: marca, lema e links legais. */
+function Rodape() {
+  return (
+    <footer className="hc-rodape">
+      <span className="hc-rodape-fio" aria-hidden />
+      {/* eslint-disable-next-line @next/next/no-img-element -- logo oficial para fundo claro */}
+      <img src="/images/aprovum-logo-novo.png" alt="APROVUM Concursos" width={1000} height={542} loading="lazy" decoding="async" />
+      <p><em>Disciplina</em> hoje, <em>resultado</em> amanhã.</p>
+      <nav aria-label="Links legais"><Link href="/termos">Termos</Link><Link href="/privacidade">Privacidade</Link><Link href="/cookies">Cookies</Link><Link href="/reembolso">Reembolso</Link></nav>
+    </footer>
+  );
 }
