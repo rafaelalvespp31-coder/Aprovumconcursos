@@ -293,7 +293,7 @@ export function Frequencia({ nivel }: { nivel: React.RefObject<(() => Bands) | n
     if (!cv) return;
     const ctx = cv.getContext("2d");
     if (!ctx) return;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const dpr = Math.min(window.devicePixelRatio || 1, 3);
     const N = 384; // pontos desenhados por quadro (a forma de onda real tem 1024 amostras)
     const alvo = new Float32Array(N); // forma de onda do quadro (-1..1)
     const exibe = new Float32Array(N); // o que aparece: segue o alvo com um leve amortecimento (suave, sem tremor)
@@ -338,7 +338,7 @@ export function Frequencia({ nivel }: { nivel: React.RefObject<(() => Bands) | n
       ctx.globalAlpha = 0.28 * (1 - ativo * 0.6); ctx.strokeStyle = g; ctx.lineWidth = 1;
       ctx.beginPath(); ctx.moveTo(0, Math.round(meio) + 0.5); ctx.lineTo(w, Math.round(meio) + 0.5); ctx.stroke();
       // a onda: traço nítido, sem brilho nem desfoque
-      ctx.globalAlpha = Math.min(1, 0.35 + ativo); ctx.lineWidth = Math.max(1, 0.8 * dpr); // fio de cabelo: cerca de 0,8 px de tela
+      ctx.globalAlpha = Math.min(1, 0.35 + ativo); ctx.lineWidth = 1; // o mais fino possível: 1 pixel físico da tela
       ctx.beginPath();
       const X = (k: number) => (k / (N - 1)) * w;
       const Y = (k: number) => meio - Math.max(-1.15, Math.min(1.15, exibe[k]!)) * esc;
