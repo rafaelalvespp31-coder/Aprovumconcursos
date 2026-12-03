@@ -39,7 +39,7 @@ import { StudyClock } from "./study-clock";
 import { TopoRolagem } from "./topo-rolagem";
 import "./topo.css";
 import { MenuTatico } from "./menu-tatico";
-import { MenuInferior } from "@/components/menu/menu-inferior";
+import { MenuApp } from "@/components/menu/menu-app";
 
 // ---------------------------------------------------------------------------
 // Toast (mensagens curtas de confirmação, como no design original)
@@ -323,7 +323,7 @@ export function PastelShell({
 
             {/* Menu inferior: só no celular. No computador, o menu é o da barra lateral. */}
             <div className={isNotebookRun ? "hidden" : "lg:hidden"}>
-              <MenuInferior basePath={basePath} plano={summary.plan} />
+              <MenuApp basePath={basePath} />
             </div>
           </div>
         </div>

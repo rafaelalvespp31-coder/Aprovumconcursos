@@ -6,7 +6,6 @@ import type { ConcursoCard, MateriaCatalogo } from "@/domain/missao/materias";
 import { useNavegarPorVoz } from "./navegar-por-voz";
 import { PainelEscolha } from "./painel-escolha";
 import { OfertaCurso } from "./oferta-curso";
-import { IntroMentor } from "./intro-mentor";
 import { FolhaAvisos } from "./folha-avisos";
 import { usePush } from "@/components/push/use-push";
 import { HomeClara } from "./home-clara";
@@ -31,8 +30,6 @@ export interface CentralMissaoProps {
   materias: MateriaCatalogo[];
   /** Concursos com edital publicado pela equipe. */
   concursos: ConcursoCard[];
-  /** Mostra a abertura (retrato + "Começar a estudar") antes da Central. O servidor liga na primeira visita da sessão. */
-  intro?: boolean;
   /** Plano do aluno (mantido por compatibilidade; o menu da home é próprio). */
   plano?: "gratuito" | "pago" | "vitalicio";
   /** Concursos cujo curso o aluno já comprou. */
@@ -50,9 +47,7 @@ const FOLHAS: Record<Folha, { titulo: string; kicker: string; sub: string }> = {
 };
 
 /** Home pós-login (celular): saudação com os números reais, Mentor por voz, seis caminhos e menu técnico inferior. */
-export function CentralMissao({ primeiroNome, email, materias, concursos, intro: introInicial = false, plano = "gratuito", cursos = [], abrirCurso = null }: CentralMissaoProps) {
-  // abertura: "ativa" (cobre a Central), "revelando" (a Central entra por baixo do clarão), "fim"
-  const [intro, setIntro] = useState<"ativa" | "revelando" | "fim">(introInicial ? "ativa" : "fim");
+export function CentralMissao({ primeiroNome, email, materias, concursos, plano = "gratuito", cursos = [], abrirCurso = null }: CentralMissaoProps) {
   const [falando, setFalando] = useState(false);
   const [folha, setFolha] = useState<Folha | null>(null);
   const [toque, setToque] = useState<string | null>(null);
@@ -113,7 +108,7 @@ export function CentralMissao({ primeiroNome, email, materias, concursos, intro:
   const aoComprado = useCallback((id: string) => { pagoAgora.current = true; setLiberados((l) => (l.includes(id) ? l : [...l, id])); }, []);
 
   return (
-    <main className="hm" data-folha={folha ?? undefined} data-intro={intro} data-menu={intro === "fim" ? "1" : undefined}>
+    <main className="hm" data-folha={folha ?? undefined}>
       <HomeClara
         saudacaoNome={saudacaoNome}
         inicial={(nome ?? "A").slice(0, 1).toUpperCase()}
@@ -155,7 +150,6 @@ export function CentralMissao({ primeiroNome, email, materias, concursos, intro:
       {abrindo && (
         <div className="hm-abrindo" role="status" aria-live="polite"><Loader2 size={18} className="hm-gira" aria-hidden />{abrindo}</div>
       )}
-      {intro !== "fim" && <IntroMentor aoRevelar={() => setIntro("revelando")} aoFim={() => setIntro("fim")} />}
     </main>
   );
 }

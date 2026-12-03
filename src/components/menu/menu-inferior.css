@@ -37,7 +37,6 @@
   /* rótulo "Mentor": igual aos outros do menu (mesmo tipo, peso e linha de base), sem plaquinha */
   html[data-menu-inferior] .mentor-flut .mentor-minicard, html[data-menu-inferior] .mentor-flut.is-esquerda .mentor-minicard { right: auto; left: 50%; top: calc(115 * var(--u)); bottom: auto; translate: -50% -50%; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; color: #14151a; text-transform: none; font: 800 max(8.5px, calc(17 * var(--u)))/1 Roboto, system-ui, sans-serif; letter-spacing: -0.012em; text-shadow: none; }
 }
-.hm:not([data-intro="fim"]) ~ .mentor-flut { display: none; }
 
 /* botões ao vivo (Área do Aluno e Meu Plano): ícone e rótulo em HTML, pois mudam de cor por página/plano */
 .hm-mb-rot, .hm-mb-plano { text-decoration: none; font: 700 max(8.5px, calc(17 * var(--u)))/1 "Roboto", system-ui, sans-serif; letter-spacing: -0.012em; white-space: nowrap; color: #f2f2f4; }

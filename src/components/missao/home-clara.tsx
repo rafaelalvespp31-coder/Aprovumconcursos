@@ -1,9 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
-import { usePathname } from "next/navigation";
-import { AudioLines, BookOpenText, Bell, ChartNoAxesColumn, ChartNoAxesCombined, ChevronDown, ChevronRight, Gamepad2, House, Loader2, Mic, PenLine, PhoneOff, Play, Settings, SquareCheckBig, Trophy, X, Crown, LayoutDashboard } from "lucide-react";
+import { useState } from "react";
+import { AudioLines, BookOpenText, Bell, ChartNoAxesCombined, ChevronDown, ChevronRight, Loader2, Mic, PhoneOff, Trophy } from "lucide-react";
 import { MentorVoz, type EstadoVoz, type ResultadoComando } from "@/components/mentor/mentor-voz";
 import type { Comando } from "@/domain/mentor/navegacao";
 import "./home-clara.css";
@@ -21,16 +20,6 @@ const CARDS = [
   { id: "concursos", titulo: "Concursos", texto: "Explore os concursos e acesse os editais.", Icone: Trophy, arte: "concursos", folha: "concursos" as Folha },
   { id: "materias", titulo: "Matérias", texto: "Estude por disciplina e tópico.", Icone: BookOpenText, arte: "materias", folha: "materias" as Folha },
   { id: "estudo", titulo: "Meu Estudo", texto: "Acompanhe seu desempenho e metas.", Icone: ChartNoAxesCombined, arte: "estudo", href: "/trilhas" },
-] as const;
-
-/** Atalhos do "Mais": tudo o que a home antiga oferecia além dos três acessos, mais o que o menu antigo tinha. */
-const MAIS = [
-  { href: "/redacao", rotulo: "Laboratório de Redação", Icone: PenLine },
-  { href: "/quiz", rotulo: "Modo Jogo", Icone: Gamepad2 },
-  { href: "/questoes", rotulo: "Questões e Simulados", Icone: SquareCheckBig },
-  { href: "/area-do-aluno", rotulo: "Área do Aluno", Icone: LayoutDashboard },
-  { href: "/plano", rotulo: "Meu Plano", Icone: Crown },
-  { href: "/perfil", rotulo: "Perfil e configurações", Icone: Settings },
 ] as const;
 
 interface Props {
@@ -106,7 +95,6 @@ export function HomeClara({ saudacaoNome, inicial, nomeLabel, sinoLigado, aoSino
           })}
         </nav>
       </div>
-      <MenuHome />
     </div>
   );
 }
@@ -154,62 +142,5 @@ function MentorFaixa({ navegacao, falando, aoFalando }: { navegacao: Props["nave
         <Link href="/mentor" className="hc-mentor-seta" aria-label="Conversar com o Mentor IA por texto"><ChevronRight aria-hidden /></Link>
       </div>
     </section>
-  );
-}
-
-/** Menu inferior: Início, Desempenho, A (Mentor), Aulas e Mais. */
-function MenuHome() {
-  const path = usePathname() ?? "";
-  const [mais, setMais] = useState(false);
-  const fechar = useRef<HTMLButtonElement>(null);
-  const ativo = path === "/painel" || path.startsWith("/painel/") ? "inicio" : path.startsWith("/desempenho") ? "desempenho" : path.startsWith("/trilhas") || path.startsWith("/aula") ? "aulas" : null;
-
-  useEffect(() => {
-    const abrir = () => setMais(true);
-    window.addEventListener("hc:mais", abrir);
-    return () => window.removeEventListener("hc:mais", abrir);
-  }, []);
-  useEffect(() => {
-    if (!mais) return;
-    fechar.current?.focus();
-    const tecla = (ev: KeyboardEvent) => { if (ev.key === "Escape") setMais(false); };
-    window.addEventListener("keydown", tecla);
-    return () => window.removeEventListener("keydown", tecla);
-  }, [mais]);
-
-  return (
-    <>
-      <nav className="hc-menu" aria-label="Menu principal" data-testid="menu-inferior">
-        <div className="hc-menu-barra">
-          <Link href="/painel" className="hc-mi" aria-label="Início" aria-current={ativo === "inicio" ? "page" : undefined}><House aria-hidden /><span>Início</span></Link>
-          <Link href="/desempenho" className="hc-mi" aria-label="Desempenho" aria-current={ativo === "desempenho" ? "page" : undefined}><ChartNoAxesColumn aria-hidden /><span>Desempenho</span></Link>
-          <span className="hc-mi-vao" aria-hidden />
-          <Link href="/trilhas" className="hc-mi" aria-label="Aulas" aria-current={ativo === "aulas" ? "page" : undefined}><Play aria-hidden /><span>Aulas</span></Link>
-          <button type="button" className="hc-mi" aria-label="Mais opções" aria-haspopup="dialog" aria-expanded={mais} onClick={() => setMais(true)}>
-            <svg viewBox="0 0 24 24" aria-hidden><circle cx="6.5" cy="6.5" r="3" /><circle cx="17.5" cy="6.5" r="3" /><circle cx="6.5" cy="17.5" r="3" /><circle cx="17.5" cy="17.5" r="3" /></svg>
-            <span>Mais</span>
-          </button>
-        </div>
-        <Link href="/mentor" className="hc-a" aria-label="Mentor IA">
-          <span className="hc-a-aro" aria-hidden />
-          {/* eslint-disable-next-line @next/next/no-img-element -- logo A branca no botão central */}
-          <img src="/images/aprovum-a-claro.png" alt="" width={800} height={348} decoding="async" />
-        </Link>
-      </nav>
-
-      {mais && (
-        <div className="hc-mais" role="dialog" aria-modal="true" aria-label="Mais opções">
-          <button type="button" className="hc-mais-fundo" aria-label="Fechar" tabIndex={-1} onClick={() => setMais(false)} />
-          <div className="hc-mais-folha">
-            <div className="hc-mais-cab"><b>Mais</b><button ref={fechar} type="button" aria-label="Fechar" onClick={() => setMais(false)}><X aria-hidden /></button></div>
-            <ul>
-              {MAIS.map((m) => (
-                <li key={m.href}><Link href={m.href} onClick={() => setMais(false)}><span className="hc-mais-ico" aria-hidden><m.Icone /></span><span>{m.rotulo}</span><ChevronRight aria-hidden /></Link></li>
-              ))}
-            </ul>
-          </div>
-        </div>
-      )}
-    </>
   );
 }

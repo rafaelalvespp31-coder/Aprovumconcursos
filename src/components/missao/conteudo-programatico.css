@@ -109,7 +109,7 @@ li[data-disp="nao"] .cp-pill { color: var(--cp-nao-t); background: rgb(239 68 68
 .cp-nao li { display: flex; gap: 7px; align-items: flex-start; }
 .cp-nao li svg { flex: none; margin-top: 3px; }
 
-.cp-barra { position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); background: linear-gradient(to top, #030303 70%, rgb(3 3 3 / 0)); }
+.cp-barra { position: fixed; left: 0; right: 0; bottom: var(--menu-h, 0px); z-index: 5; padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); background: linear-gradient(to top, #030303 70%, rgb(3 3 3 / 0)); }
 .cp-barra-in { display: flex; gap: 10px; max-width: 728px; margin: 0 auto; }
 .cp-gira { animation: cp-gira 0.9s linear infinite; }
 @keyframes cp-gira { to { transform: rotate(360deg); } }

@@ -151,7 +151,7 @@
   background: radial-gradient(70% 30% at 50% 0%, rgb(215 25 32 / 0.22), transparent 70%), #050303; animation: hm-folha-entra 0.28s var(--hm-ease) both; }
 @keyframes hm-folha-entra { from { opacity: 0; transform: translateY(14px) scale(0.985); } }
 /* abertura: a Central fica carregando por baixo e só entra quando o clarão cobre a tela */
-.hm-folha { z-index: 40; }
+.hm-folha { z-index: 80; }
 
 /* "Abrindo…" na hora em que o Mentor atende um pedido por voz */
 .hm-abrindo { position: fixed; left: 50%; bottom: max(28px, env(safe-area-inset-bottom)); z-index: 60; display: flex; align-items: center; gap: 10px; max-width: calc(100vw - 32px); padding: 12px 20px; transform: translateX(-50%); font-size: 15px; font-weight: 700; color: #fff; background: rgb(12 6 6 / 0.92); border: 1px solid rgb(255 48 56 / 0.7); border-radius: 999px; box-shadow: 0 0 24px rgb(255 37 45 / 0.35); animation: hm-abrindo-entra 0.2s ease-out both; }

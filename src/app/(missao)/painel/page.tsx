@@ -1,10 +1,8 @@
-import { cookies } from "next/headers";
 import { requireUser } from "@/server/auth";
 import { carregarMissao } from "@/server/services/missao";
 import { getShellSummary, getStudySeconds, getStudyStats, listTrailProgress } from "@/server/queries";
 import { CentralMissao } from "@/components/missao/central-missao";
 import { cursosDoAluno } from "@/server/services/curso-acesso";
-import { COOKIE_INTRO } from "@/components/missao/intro-constantes";
 
 export const metadata = { title: "Central de Missão" };
 export const dynamic = "force-dynamic";
@@ -31,7 +29,5 @@ export default async function MissaoPage({ searchParams }: { searchParams: Promi
       .catch(() => null),
     cursosDoAluno(user.id).catch(() => [] as string[]),
   ]);
-  // a abertura com o retrato aparece uma vez por sessão do navegador (cookie de sessão gravado ao tocar em "Começar a estudar")
-  const intro = (await cookies()).get(COOKIE_INTRO)?.value !== "1";
-  return <CentralMissao {...dados} email={user.email} intro={intro} plano={plano} indicadores={indicadores} cursos={cursos} abrirCurso={curso && /^[0-9a-f-]{36}$/i.test(curso) ? curso : null} />;
+  return <CentralMissao {...dados} email={user.email} plano={plano} indicadores={indicadores} cursos={cursos} abrirCurso={curso && /^[0-9a-f-]{36}$/i.test(curso) ? curso : null} />;
 }

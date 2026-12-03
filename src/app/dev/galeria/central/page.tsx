@@ -8,7 +8,6 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ i
       primeiroNome="Rafael"
       email="rafael@exemplo.com"
       objetivo={null}
-      intro={sp.intro === "1"}
       indicadores={sp.vazio === "1" ? null : { horas: 328, questoes: 7842, aproveitamento: 92, concluido: 78 }}
       materias={[{ slug: "portugues", nome: "Português", aulas: 24, assuntos: [], minutos: 600, progresso: 40 }]}
       concursos={[]}
