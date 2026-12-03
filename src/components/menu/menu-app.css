@@ -138,3 +138,14 @@
 /* neon branco suave no aro branco interno */
 .ma-a::before { box-shadow: 0 0 0 1px rgb(0 0 0 / 0.3), 0 0 4px rgb(255 255 255 / 0.85), 0 0 10px 1px rgb(255 255 255 / 0.4), inset 0 0 5px rgb(255 255 255 / 0.4), inset 0 0 0 1px rgb(0 0 0 / 0.3); }
 .ma-a:active::after, html[data-ma-press] .ma-a::after { box-shadow: 0 0 3px rgb(255 42 56 / 0.8), 0 0 10px 1px rgb(255 30 45 / 0.5), inset 0 0 5px rgb(255 42 56 / 0.5); }
+
+/* Ícones: brancos, traço fino e nítido, sem extrusão pesada (qualidade e leitura melhores) */
+.ma-i { color: rgb(255 255 255 / 0.74); }
+.ma-i svg { width: clamp(24px, 6.6vw, 27px); stroke-width: 1.5; color: #fff; shape-rendering: geometricPrecision; filter: drop-shadow(0 2px 3px rgb(0 0 0 / 0.55)); }
+.ma-i svg .d { opacity: 0.2; }
+.ma-i:active svg { filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.6)); }
+.ma-i[aria-current="page"] { color: #fff; }
+.ma-i[aria-current="page"] svg { color: #fff; filter: drop-shadow(0 0 5px rgb(255 255 255 / 0.55)) drop-shadow(0 2px 3px rgb(0 0 0 / 0.5)); }
+.ma-i[aria-current="page"] svg .d { opacity: 0.3; }
+.ma-i[aria-current="page"]:active svg { filter: drop-shadow(0 0 3px rgb(255 255 255 / 0.5)); }
+.ma-i[aria-current="page"] span:not(.ma-onda):not(.ma-clip) { text-shadow: 0 0 8px rgb(255 255 255 / 0.4); }
