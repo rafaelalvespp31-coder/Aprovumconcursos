@@ -1,42 +1,37 @@
 /* Menu inferior único do app: barra flutuante de vidro + A central elevado. Medidas fixas em px (estáveis em qualquer celular). */
-:root { --ma-w: min(100vw, 520px); --ma-nav: clamp(60px, 16.5vw, 70px); --ma-d: clamp(70px, 19.5vw, 82px); --ma-gap: 14px;
+:root { --ma-w: min(100vw, 520px); --ma-nav: clamp(58px, 15vw, 64px); --ma-d: clamp(54px, 14.5vw, 62px); --ma-gap: 14px;
   --ma-bot: calc(env(safe-area-inset-bottom, 0px) + var(--ma-gap));
-  --menu-h: calc(var(--ma-bot) + var(--ma-nav) + 26px); }
+  --menu-h: calc(var(--ma-bot) + var(--ma-nav) + 20px); }
 .ma, .ma *, .ma *::before, .ma *::after, .ma-mais, .ma-mais *, .ma-mais *::before, .ma-mais *::after { box-sizing: border-box; }
-.ma { position: fixed; left: 50%; bottom: var(--ma-bot); z-index: 60; width: min(calc(100vw - 24px), 496px); transform: translateX(-50%); pointer-events: none; }
+.ma { position: fixed; left: 50%; bottom: var(--ma-bot); z-index: 60; width: min(calc(100vw - 32px), 460px); transform: translateX(-50%); pointer-events: none; }
 
-/* Barra 3D: face clara + espessura (extrusão) em camadas de sombra + sombra projetada no chão */
-.ma-barra { pointer-events: auto; position: relative; display: grid; grid-template-columns: 1fr 1fr calc(var(--ma-d) + 16px) 1fr 1fr; align-items: stretch; height: var(--ma-nav); padding: 0 6px; border-radius: 28px;
-  background: linear-gradient(180deg, #ffffff 0%, #f3f3f6 55%, #e9e9ee 100%); border: 1px solid rgb(255 255 255 / 0.9);
-  box-shadow:
-    inset 0 1.5px 0 #fff, inset 0 -2px 3px rgb(17 17 24 / 0.06),
-    0 1px 0 #dcdce2, 0 2px 0 #d4d4db, 0 3px 0 #cbcbd3, 0 4px 0 #c2c2cb, 0 5px 0 #b9b9c3, 0 6px 0 #b0b0bb,
-    0 8px 10px rgb(17 17 24 / 0.16), 0 18px 28px -6px rgb(17 17 24 / 0.38), 0 30px 40px -18px rgb(17 17 24 / 0.3); }
+/* Barra premium: vidro claro, filete de luz no topo e uma espessura discreta (3 camadas) */
+.ma-barra { pointer-events: auto; position: relative; display: grid; grid-template-columns: 1fr 1fr calc(var(--ma-d) + 14px) 1fr 1fr; align-items: stretch; height: var(--ma-nav); padding: 0 8px; border-radius: 24px;
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.96), rgb(244 244 247 / 0.92)); -webkit-backdrop-filter: saturate(1.8) blur(24px); backdrop-filter: saturate(1.8) blur(24px);
+  border: 1px solid rgb(255 255 255 / 0.9);
+  box-shadow: inset 0 1px 0 #fff, inset 0 -1px 0 rgb(17 17 24 / 0.05), 0 1px 0 #e1e1e7, 0 2px 0 #d5d5dd, 0 3px 0 #c9c9d2, 0 10px 18px -4px rgb(17 17 24 / 0.22), 0 22px 36px -14px rgb(17 17 24 / 0.38); }
 .ma-vao { display: block; }
-.ma-i { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; margin: 6px 1px; padding: 0; border: 0; border-radius: 20px; background: transparent; font: inherit; font-size: clamp(10px, 2.9vw, 12px); font-weight: 650; letter-spacing: 0.01em; color: #5f5f6a; text-decoration: none; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: color 0.18s ease-out, transform 0.14s ease-out, box-shadow 0.14s ease-out, background 0.18s; }
-.ma-i svg { width: clamp(21px, 6vw, 25px); height: auto; aspect-ratio: 1; stroke-width: 1.9; filter: drop-shadow(0 1.5px 0 rgb(255 255 255 / 0.9)) drop-shadow(0 2px 1.5px rgb(17 17 24 / 0.22)); }
+.ma-i { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; padding: 0; border: 0; background: transparent; font: inherit; font-size: clamp(9.5px, 2.7vw, 11px); font-weight: 600; letter-spacing: 0.02em; color: #7a7a85; text-decoration: none; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: color 0.2s ease-out, transform 0.14s ease-out; }
+.ma-i svg { width: clamp(20px, 5.6vw, 23px); height: auto; aspect-ratio: 1; stroke-width: 1.7; transition: transform 0.25s cubic-bezier(.2,.8,.2,1), color 0.2s; }
 .ma-i:last-child svg { fill: none; stroke: currentColor; }
-/* tecla ativa: sobe em relevo, com espessura própria */
-.ma-i[aria-current="page"] { color: #111; background: linear-gradient(180deg, #fff, #f1f1f5); transform: translateY(-3px);
-  box-shadow: inset 0 1px 0 #fff, 0 1px 0 #e0e0e6, 0 2px 0 #d3d3db, 0 3px 0 #c6c6cf, 0 4px 0 #b9b9c4, 0 7px 10px -2px rgb(17 17 24 / 0.3); }
-.ma-i[aria-current="page"] svg { color: #e50918; filter: drop-shadow(0 1.5px 0 rgb(255 255 255 / 0.9)) drop-shadow(0 3px 3px rgb(229 9 24 / 0.35)); }
-.ma-i:active { transform: translateY(2px); }
-.ma-i[aria-current="page"]:active { transform: translateY(0); box-shadow: inset 0 1px 0 #fff, 0 1px 0 #d3d3db, 0 2px 0 #b9b9c4, 0 3px 5px -2px rgb(17 17 24 / 0.3); }
-.ma-i:focus-visible, .ma-a:focus-visible { outline: 2px solid #e50918; outline-offset: 2px; }
+.ma-i:active { transform: scale(0.92); }
+/* aba ativa: ícone vermelho que sobe um pouco, texto escuro e uma luz fina embaixo */
+.ma-i[aria-current="page"] { color: #111; }
+.ma-i[aria-current="page"] svg { color: #e50918; transform: translateY(-2px); filter: drop-shadow(0 4px 5px rgb(229 9 24 / 0.3)); }
+.ma-i[aria-current="page"]::after { content: ""; position: absolute; bottom: 5px; width: 18px; height: 3px; border-radius: 3px; background: #e50918; box-shadow: 0 0 8px rgb(229 9 24 / 0.6); }
+.ma-i:focus-visible, .ma-a:focus-visible { outline: 2px solid #e50918; outline-offset: 2px; border-radius: 16px; }
 
-/* Botão central: disco 3D preto com a logo A preenchendo a face; aro vermelho e lateral extrudada */
-.ma-a { pointer-events: auto; position: absolute; left: 50%; bottom: calc(var(--ma-nav) - var(--ma-d) / 2 + 2px); z-index: 2; display: grid; place-items: center; width: var(--ma-d); height: var(--ma-d); transform: translateX(-50%); border-radius: 50%; text-decoration: none; overflow: visible;
-  background: radial-gradient(110% 110% at 30% 15%, #4a4a52 0%, #1b1b1f 42%, #050506 100%);
-  box-shadow:
-    inset 0 2px 1px rgb(255 255 255 / 0.28), inset 0 -6px 10px rgb(0 0 0 / 0.65),
-    0 0 0 4px #f6f6f9, 0 0 0 5.5px rgb(229 9 24 / 0.95),
-    0 1px 0 5.5px #a30612, 0 2px 0 5.5px #92050f, 0 3px 0 5.5px #82040d, 0 4px 0 5.5px #72040b, 0 5px 0 5.5px #620309, 0 6px 0 5.5px #520308, 0 7px 0 5.5px #420206,
-    0 12px 14px 4px rgb(17 17 24 / 0.32), 0 20px 30px -4px rgb(229 9 24 / 0.5);
-  transition: transform 0.16s cubic-bezier(.2,.8,.2,1), box-shadow 0.16s; }
-.ma-a::before { content: ""; position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(60% 40% at 50% 12%, rgb(255 255 255 / 0.32), transparent 70%); pointer-events: none; }
-.ma-a img { position: relative; display: block; width: 86%; height: auto; filter: drop-shadow(0 2px 1px rgb(0 0 0 / 0.7)) drop-shadow(0 4px 5px rgb(0 0 0 / 0.45)); }
-.ma-a:active { transform: translateX(-50%) translateY(4px);
-  box-shadow: inset 0 2px 1px rgb(255 255 255 / 0.2), inset 0 -4px 8px rgb(0 0 0 / 0.6), 0 0 0 4px #f6f6f9, 0 0 0 5.5px rgb(229 9 24 / 0.95), 0 1px 0 5.5px #92050f, 0 2px 0 5.5px #72040b, 0 3px 0 5.5px #520308, 0 6px 8px 3px rgb(17 17 24 / 0.3); }
+/* Botão central: disco compacto preto com a logo A preenchendo, aro de luz vermelho e lateral extrudada fina */
+.ma-a { pointer-events: auto; position: absolute; left: 50%; bottom: calc(var(--ma-nav) - var(--ma-d) / 2 + 4px); z-index: 2; display: grid; place-items: center; width: var(--ma-d); height: var(--ma-d); transform: translateX(-50%); border-radius: 50%; text-decoration: none;
+  background: radial-gradient(110% 110% at 30% 12%, #44444b 0%, #17171a 45%, #050506 100%);
+  box-shadow: inset 0 1.5px 1px rgb(255 255 255 / 0.3), inset 0 -4px 7px rgb(0 0 0 / 0.6),
+    0 0 0 3px #f7f7fa, 0 0 0 4px rgb(229 9 24 / 0.9),
+    0 1px 0 4px #8f0510, 0 2px 0 4px #6e040c, 0 3px 0 4px #4d0309,
+    0 9px 12px 2px rgb(17 17 24 / 0.3), 0 14px 22px -2px rgb(229 9 24 / 0.42);
+  transition: transform 0.18s cubic-bezier(.2,.8,.2,1), box-shadow 0.18s; }
+.ma-a::before { content: ""; position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(60% 38% at 50% 10%, rgb(255 255 255 / 0.3), transparent 70%); pointer-events: none; }
+.ma-a img { position: relative; display: block; width: 84%; height: auto; filter: drop-shadow(0 1.5px 1px rgb(0 0 0 / 0.7)) drop-shadow(0 3px 4px rgb(0 0 0 / 0.4)); }
+.ma-a:active { transform: translateX(-50%) translateY(3px) scale(0.97); }
 
 /* Mais */
 .ma-mais { position: fixed; inset: 0; z-index: 90; display: flex; align-items: flex-end; justify-content: center; }
@@ -60,7 +55,7 @@
 
 /* O Mentor flutuante se encaixa no A: bolha totalmente transparente por cima (toque, selo e avisos), sem anel nem brilho próprio */
 @media (max-width: 999px) {
-  html[data-menu-app] .mentor-flut { left: calc(50% - var(--ma-d) / 2) !important; right: auto !important; top: auto !important; translate: none; width: var(--ma-d) !important; height: var(--ma-d) !important; bottom: calc(var(--ma-bot) + var(--ma-nav) - var(--ma-d) / 2 + 2px) !important; z-index: 70; transform: none !important; opacity: 1 !important; }
+  html[data-menu-app] .mentor-flut { left: calc(50% - var(--ma-d) / 2) !important; right: auto !important; top: auto !important; translate: none; width: var(--ma-d) !important; height: var(--ma-d) !important; bottom: calc(var(--ma-bot) + var(--ma-nav) - var(--ma-d) / 2 + 4px) !important; z-index: 70; transform: none !important; opacity: 1 !important; }
   html[data-menu-app] .mentor-flut .mentor-bolha, html[data-menu-app] .mentor-flut .mentor-bolha.mentor-piscando, html[data-menu-app] .mentor-flut .mentor-bolha.mentor-pulso { position: absolute; inset: 0; margin: 0; width: 100%; height: 100%; translate: none; transform: none !important; background: transparent !important; box-shadow: none !important; animation: none !important; border: 0 !important; }
   html[data-menu-app] .mentor-flut .mentor-bolha > :not(.mentor-badge):not(.mentor-bolha-carregando) { opacity: 0; }
   html[data-menu-app] .mentor-flut .mentor-bolha-carregando { inset: 0; }

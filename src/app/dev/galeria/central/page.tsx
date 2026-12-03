@@ -10,7 +10,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ i
       objetivo={null}
       indicadores={sp.vazio === "1" ? null : { horas: 328, questoes: 7842, aproveitamento: 92, concluido: 78 }}
       materias={[{ slug: "portugues", nome: "Português", aulas: 24, assuntos: [], minutos: 600, progresso: 40 }]}
-      concursos={[]}
+      concursos={[{ id: "c1", nome: "PM MG — Soldado", orgao: "Exemplo", cargo: null, uf: "MG", imagem: "/home/ref/concursos.webp", vagas: 2.000, destaque: true, estado: "pronto" as const, situacao: "edital_publicado", provaEm: null, inscricaoAte: null, banca: null, categoria: "policia" as const }, { id: "c2", nome: "PC SP — Investigador", orgao: "Exemplo", cargo: null, uf: "SP", imagem: "/home/ref/materias.webp", vagas: 1.500, destaque: false, estado: "pronto" as const, situacao: "edital_publicado", provaEm: null, inscricaoAte: null, banca: null, categoria: "policia" as const }, { id: "c3", nome: "PF — Agente", orgao: "Exemplo", cargo: null, uf: "DF", imagem: "/home/ref/estudo.webp", vagas: 500, destaque: false, estado: "pronto" as const, situacao: "edital_publicado", provaEm: null, inscricaoAte: null, banca: null, categoria: "policia" as const }]}
     />
   );
 }

@@ -65,6 +65,8 @@ export function CentralMissao({ primeiroNome, email, materias, concursos, plano 
   const [liberados, setLiberados] = useState<string[]>([]);
   const pagoAgora = useRef(false);
   const travado = (id: string) => gratuito && !cursos.includes(id) && !liberados.includes(id);
+  // vitrine do card Concursos: catalogados com capa, os em destaque primeiro (até 8)
+  const vitrine = concursos.filter((c): c is typeof c & { imagem: string } => !!c.imagem).sort((a, b) => Number(b.destaque) - Number(a.destaque)).slice(0, 8).map((c) => ({ id: c.id, nome: c.nome, uf: c.uf, vagas: c.vagas, imagem: c.imagem }));
   const travados = new Set(concursos.filter((c) => travado(c.id)).map((c) => c.id));
   const gatilho = useRef<HTMLElement | null>(null);
   const fechar = useRef<HTMLButtonElement>(null);
@@ -110,6 +112,7 @@ export function CentralMissao({ primeiroNome, email, materias, concursos, plano 
   return (
     <main className="hm" data-folha={folha ?? undefined}>
       <HomeClara
+        concursos={vitrine}
         saudacaoNome={saudacaoNome}
         inicial={(nome ?? "A").slice(0, 1).toUpperCase()}
         nomeLabel={nome}

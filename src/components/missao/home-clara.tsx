@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useRef, useState, type PointerEvent as PE } from "react";
 import { AudioLines, BookOpenText, Bell, ChartNoAxesCombined, ChevronDown, ChevronRight, Loader2, Mic, PhoneOff, Trophy } from "lucide-react";
 import { MentorVoz, type EstadoVoz, type ResultadoComando } from "@/components/mentor/mentor-voz";
 import type { Comando } from "@/domain/mentor/navegacao";
@@ -22,7 +22,11 @@ const CARDS = [
   { id: "estudo", titulo: "Meu Estudo", texto: "Acompanhe seu desempenho e metas.", Icone: ChartNoAxesCombined, arte: "estudo", href: "/trilhas" },
 ] as const;
 
+/** Concurso catalogado (só o que a vitrine precisa). */
+export interface ConcursoVitrine { id: string; nome: string; uf: string | null; vagas: number | null; imagem: string }
+
 interface Props {
+  concursos?: ConcursoVitrine[];
   saudacaoNome: string;
   inicial: string;
   nomeLabel: string | null;
@@ -35,8 +39,48 @@ interface Props {
   aoFalando: (v: boolean) => void;
 }
 
+/** Inclinação 3D e brilho que seguem o dedo/mouse sobre o card (só muda variáveis CSS; sem re-render). */
+function inclinar(e: PE<HTMLElement>) {
+  const el = e.currentTarget;
+  const r = el.getBoundingClientRect();
+  const x = (e.clientX - r.left) / r.width;
+  const y = (e.clientY - r.top) / r.height;
+  el.style.setProperty("--ry", `${((x - 0.5) * 7).toFixed(2)}deg`);
+  el.style.setProperty("--rx", `${((0.5 - y) * 5).toFixed(2)}deg`);
+  el.style.setProperty("--gx", `${(x * 100).toFixed(1)}%`);
+  el.style.setProperty("--gy", `${(y * 100).toFixed(1)}%`);
+  el.dataset.inclina = "";
+}
+function soltar(e: PE<HTMLElement>) {
+  const el = e.currentTarget;
+  el.style.removeProperty("--ry"); el.style.removeProperty("--rx");
+  delete el.dataset.inclina;
+}
+
+/** Fundo do card Concursos: alterna (fade + zoom lento) entre os concursos catalogados, com legenda e indicadores. */
+function RotorConcursos({ lista }: { lista: ConcursoVitrine[] }) {
+  const [i, setI] = useState(0);
+  const pausa = useRef(false);
+  useEffect(() => {
+    if (lista.length < 2 || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const t = window.setInterval(() => { if (!pausa.current && !document.hidden) setI((v) => (v + 1) % lista.length); }, 4600);
+    return () => window.clearInterval(t);
+  }, [lista.length]);
+  const atual = lista[i] ?? lista[0]!;
+  return (
+    <span className="hc-rot" aria-hidden onPointerEnter={() => { pausa.current = true; }} onPointerLeave={() => { pausa.current = false; }}>
+      {lista.map((c, k) => (
+        // eslint-disable-next-line @next/next/no-img-element -- capas dos concursos catalogados (URLs do cadastro)
+        <img key={c.id} src={c.imagem} alt="" className={k === i ? "on" : undefined} loading={k === 0 ? "eager" : "lazy"} decoding="async" />
+      ))}
+      <span className="hc-rot-leg" key={atual.id}><b>{atual.nome}</b><i>{[atual.uf, atual.vagas ? `${atual.vagas.toLocaleString("pt-BR")} vagas` : null].filter(Boolean).join(" · ")}</i></span>
+      {lista.length > 1 && <span className="hc-rot-pts">{lista.slice(0, 8).map((c, k) => <u key={c.id} className={k === i % 8 ? "on" : undefined} />)}</span>}
+    </span>
+  );
+}
+
 /** Home clara (branco / branco-gelo): cabeçalho, faixa do Mentor IA com robô, três cards e menu inferior. */
-export function HomeClara({ saudacaoNome, inicial, nomeLabel, sinoLigado, aoSino, aoAbrirFolha, toque, navegacao, falando, aoFalando }: Props) {
+export function HomeClara({ concursos = [], saudacaoNome, inicial, nomeLabel, sinoLigado, aoSino, aoAbrirFolha, toque, navegacao, falando, aoFalando }: Props) {
   return (
     <div className="hc" data-testid="home-clara">
       <div className="hc-fundo" aria-hidden />
@@ -73,9 +117,12 @@ export function HomeClara({ saudacaoNome, inicial, nomeLabel, sinoLigado, aoSino
 
         <nav className="hc-cards" aria-label="Escolha por onde começar">
           {CARDS.map((c) => {
+            const vitrine = c.id === "concursos" && concursos.length > 0;
             const corpo = (
               <>
-                <span className="hc-card-arte" aria-hidden>
+                {vitrine && <RotorConcursos lista={concursos} />}
+                <span className="hc-card-glare" aria-hidden />
+                <span className="hc-card-arte" aria-hidden data-oculta={vitrine ? "" : undefined}>
                   {/* eslint-disable-next-line @next/next/no-img-element -- arte do card (WebP em public/home/ref) */}
                   <img src={`/home/ref/${c.arte}.webp`} alt="" width={652} height={680} loading="eager" decoding="async" />
                 </span>
@@ -88,9 +135,9 @@ export function HomeClara({ saudacaoNome, inicial, nomeLabel, sinoLigado, aoSino
               </>
             );
             return "folha" in c ? (
-              <button key={c.id} type="button" className="hc-card" data-card={c.id} data-toca={toque === c.id ? "" : undefined} aria-label={`${c.titulo}. ${c.texto}`} onClick={(e) => aoAbrirFolha(c.folha, e.currentTarget)}>{corpo}</button>
+              <button key={c.id} type="button" className="hc-card" style={{ "--i": CARDS.indexOf(c) } as React.CSSProperties} onPointerMove={inclinar} onPointerLeave={soltar} onPointerCancel={soltar} data-card={c.id} data-toca={toque === c.id ? "" : undefined} aria-label={`${c.titulo}. ${c.texto}`} onClick={(e) => aoAbrirFolha(c.folha, e.currentTarget)}>{corpo}</button>
             ) : (
-              <Link key={c.id} href={c.href} className="hc-card" data-card={c.id} aria-label={`${c.titulo}. ${c.texto}`}>{corpo}</Link>
+              <Link key={c.id} href={c.href} className="hc-card" style={{ "--i": CARDS.indexOf(c) } as React.CSSProperties} onPointerMove={inclinar} onPointerLeave={soltar} onPointerCancel={soltar} data-card={c.id} aria-label={`${c.titulo}. ${c.texto}`}>{corpo}</Link>
             );
           })}
         </nav>
