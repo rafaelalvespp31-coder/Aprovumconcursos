@@ -305,7 +305,7 @@
 .hc .hc-mentor-txt { transition: opacity 0.35s, transform 0.35s; }
 .hc .hc-mentor[data-estado="ao-vivo"] .hc-mentor-txt { opacity: 0; transform: scale(0.9); pointer-events: none; }
 /* a onda ocupa o card de ponta a ponta e ganha altura para respirar com a voz */
-.hc .hc-mentor[data-estado="ao-vivo"] .hc-freq { top: -25%; bottom: -25%; height: 150%; border-radius: 0; animation: hc-freq-entra 0.7s 0.15s ease-out backwards; }
+.hc .hc-mentor[data-estado="ao-vivo"] .hc-freq { top: -15%; bottom: -15%; height: 130%; border-radius: 0; animation: hc-freq-entra 0.7s 0.15s ease-out backwards; }
 @keyframes hc-freq-entra { from { opacity: 0; transform: scaleY(0.2); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .hc-mentor-casca { animation-duration: 0.01s; } .hc .hc-mentor[data-estado="ao-vivo"] .hc-freq { animation: none; } }
 

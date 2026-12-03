@@ -16,6 +16,8 @@ export type Bands = {
   esp?: number[];
   /** Forma de onda real da voz do Mentor neste instante (-1 a 1, 8 pontos em ordem de tempo): o traçado de "frequência cardíaca" do card. */
   onda?: number[];
+  /** Forma de onda crua (domínio do tempo, 0–255, centro 128) da voz do Mentor, para o osciloscópio. Buffer reutilizado: só ler. */
+  osc?: Uint8Array;
   /** Tom da voz do Mentor em Hz e se há voz de fato (0 a 1); 0 quando é silêncio ou som sem tom. */
   f0?: number;
   voiced?: number;

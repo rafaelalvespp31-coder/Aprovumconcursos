@@ -293,16 +293,17 @@ export function Frequencia({ nivel }: { nivel: React.RefObject<(() => Bands) | n
     if (!cv) return;
     const ctx = cv.getContext("2d");
     if (!ctx) return;
-    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-    const PX = 2.4 * dpr; // largura de cada ponto do traçado
-    let pontos: number[] = [];
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const N = 192; // pontos desenhados por quadro (a forma de onda real tem 1024 amostras)
+    const alvo = new Float32Array(N); // forma de onda do quadro (-1..1)
+    const exibe = new Float32Array(N); // o que aparece: segue o alvo com um leve amortecimento (suave, sem tremor)
+    let pico = 0.12; // controle automático de ganho: voz baixa ou alta ocupa a mesma altura
+    let ativo = 0; // 0 = linha de base, 1 = voz: a transição entre os dois é gradual
     let raf = 0;
-    let suave = 0, suave2 = 0; // filtro passa-baixa: tira o chiado e deixa a onda fluida, sem perder a forma real da voz
-    let env = 0; // envelope do volume (sobe rápido, desce devagar) para a amplitude respirar
+    let w = 1, h = 1;
     const ajustar = () => {
       const r = cv.getBoundingClientRect();
-      cv.width = Math.max(1, Math.round(r.width * dpr)); cv.height = Math.max(1, Math.round(r.height * dpr));
-      pontos = new Array<number>(Math.ceil(cv.width / PX) + 3).fill(0);
+      w = cv.width = Math.max(1, Math.round(r.width * dpr)); h = cv.height = Math.max(1, Math.round(r.height * dpr));
     };
     ajustar();
     const ro = new ResizeObserver(ajustar);
@@ -310,37 +311,41 @@ export function Frequencia({ nivel }: { nivel: React.RefObject<(() => Bands) | n
     const reduzido = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const quadro = () => {
       const b = nivel.current?.();
-      const onda = b?.onda;
+      const osc = b?.osc;
       const vol = b?.vol ?? 0;
-      env += (vol - env) * (vol > env ? 0.35 : 0.06);
-      // 2 pontos reais por quadro, filtrados
-      for (const k of [1, 5]) {
-        const v = onda ? onda[k]! : 0;
-        suave += (v - suave) * 0.24;
-        suave2 += (suave - suave2) * 0.5; // segundo filtro: curvas mais macias
-        pontos.push(suave2 * (reduzido ? 0.25 : 1) * (0.55 + 0.45 * Math.min(1, env * 2.2)));
-        pontos.shift();
-      }
-      const w = cv.width, h = cv.height, meio = h / 2, esc = meio * 0.72;
-      ctx.clearRect(0, 0, w, h);
-      ctx.lineJoin = "round"; ctx.lineCap = "round";
-      const X = (i: number) => w - (pontos.length - 1 - i) * PX;
-      const g = ctx.createLinearGradient(0, 0, w, 0);
-      g.addColorStop(0, "rgba(255,58,72,0)"); g.addColorStop(0.3, "rgba(255,58,72,0.5)"); g.addColorStop(0.75, "rgba(255,70,84,0.92)"); g.addColorStop(1, "#ff3340");
-      const tracar = (k: number, larg: number, alfa: number, brilho: number) => {
-        ctx.beginPath();
-        const Yk = (i: number) => meio - pontos[i]! * esc * k;
-        ctx.moveTo(X(0), Yk(0));
-        for (let i = 1; i < pontos.length - 1; i++) ctx.quadraticCurveTo(X(i), Yk(i), (X(i) + X(i + 1)) / 2, (Yk(i) + Yk(i + 1)) / 2);
-        ctx.lineTo(X(pontos.length - 1), Yk(pontos.length - 1));
-        ctx.globalAlpha = alfa; ctx.strokeStyle = g; ctx.lineWidth = larg * dpr;
-        ctx.stroke();
-        if (brilho) { // brilho barato: um traço largo e bem fraco por baixo (shadowBlur a cada quadro pesava)
-          ctx.globalAlpha = alfa * 0.16; ctx.lineWidth = (larg + brilho) * dpr; ctx.stroke();
+      if (osc && vol > 0) {
+        // gatilho de osciloscópio: começa no cruzamento por zero em subida, para a onda ficar parada e legível
+        const L = osc.length, janela = Math.min(L - 1, 760);
+        let ini = 0;
+        for (let i = 1; i < L - janela; i++) { if (osc[i - 1]! < 128 && osc[i]! >= 128) { ini = i; break; } }
+        let mx = 0;
+        for (let k = 0; k < N; k++) {
+          const f = ini + (k / (N - 1)) * janela, i0 = Math.floor(f), t = f - i0;
+          const v = ((osc[i0]! * (1 - t) + osc[Math.min(L - 1, i0 + 1)]! * t) - 128) / 128;
+          alvo[k] = v; if (Math.abs(v) > mx) mx = Math.abs(v);
         }
-      };
-      tracar(-0.55, 0.9, 0.28, 0); // eco fino, espelhado, bem sutil
-      tracar(1, 1.25, 1, 5); // traço principal fino com brilho suave
+        pico += (Math.max(mx, 0.05) - pico) * (mx > pico ? 0.4 : 0.03);
+      } else alvo.fill(0);
+      ativo += ((osc && vol > 0 ? 1 : 0) - ativo) * 0.12;
+      const ganho = Math.min(7, 0.82 / pico) * (reduzido ? 0.3 : 1);
+      for (let k = 0; k < N; k++) exibe[k]! += (alvo[k]! * ganho - exibe[k]!) * 0.55;
+      ctx.clearRect(0, 0, w, h);
+      const meio = h / 2, esc = meio * 0.78;
+      const g = ctx.createLinearGradient(0, 0, w, 0);
+      g.addColorStop(0, "rgba(255,42,56,0)"); g.addColorStop(0.1, "rgba(255,42,56,1)"); g.addColorStop(0.9, "rgba(255,42,56,1)"); g.addColorStop(1, "rgba(255,42,56,0)");
+      ctx.lineJoin = "round"; ctx.lineCap = "round";
+      // linha de base fina (sempre presente, como a de um osciloscópio)
+      ctx.globalAlpha = 0.28 * (1 - ativo * 0.6); ctx.strokeStyle = g; ctx.lineWidth = 1 * dpr;
+      ctx.beginPath(); ctx.moveTo(0, Math.round(meio) + 0.5); ctx.lineTo(w, Math.round(meio) + 0.5); ctx.stroke();
+      // a onda: traço nítido, sem brilho nem desfoque
+      ctx.globalAlpha = Math.min(1, 0.35 + ativo); ctx.lineWidth = 1.5 * dpr;
+      ctx.beginPath();
+      const X = (k: number) => (k / (N - 1)) * w;
+      const Y = (k: number) => meio - Math.max(-1.15, Math.min(1.15, exibe[k]!)) * esc;
+      ctx.moveTo(X(0), Y(0));
+      for (let k = 1; k < N - 1; k++) ctx.quadraticCurveTo(X(k), Y(k), (X(k) + X(k + 1)) / 2, (Y(k) + Y(k + 1)) / 2);
+      ctx.lineTo(X(N - 1), Y(N - 1));
+      ctx.stroke();
       ctx.globalAlpha = 1;
       raf = requestAnimationFrame(quadro);
     };

@@ -339,11 +339,13 @@ export function MentorVoz({ navegacao, base = "", getStudy, autoStart = false, o
     f0buf: Float32Array<ArrayBuffer> | null;
     buf: Uint8Array<ArrayBuffer> | null;
     tbuf: Uint8Array<ArrayBuffer> | null;
+    aScope: AnalyserNode | null;
+    obuf: Uint8Array<ArrayBuffer> | null;
     /** Fala do aluno neste turno e despedida detectada (encerra depois que o Mentor responder). */
     turn: string;
     bye: boolean;
     byeTimer: ReturnType<typeof setTimeout> | null;
-  }>({ session: null, ctx: null, stream: null, node: null, sources: new Set(), next: 0, startedAt: 0, leftAtStart: 0, said: [], replied: [], timer: null, active: false, aOut: null, aIn: null, aF0: null, f0buf: null, tbuf: null, buf: null, turn: "", bye: false, byeTimer: null });
+  }>({ session: null, ctx: null, stream: null, node: null, sources: new Set(), next: 0, startedAt: 0, leftAtStart: 0, said: [], replied: [], timer: null, active: false, aOut: null, aIn: null, aF0: null, f0buf: null, tbuf: null, aScope: null, obuf: null, buf: null, turn: "", bye: false, byeTimer: null });
 
   /** Energia do áudio de verdade (voz do Mentor e microfone): volume e faixas grave, média e aguda. */
   const nivel = useCallback((): Bands => {
@@ -397,7 +399,13 @@ export function MentorVoz({ navegacao, base = "", getStudy, autoStart = false, o
       onda = [];
       for (let i = 0; i < 8; i++) onda.push(Math.max(-1, Math.min(1, ((r.tbuf[i * passoT]! - 128) / 128) * 2.4)));
     }
-    return { f0, esp, onda, voiced, vol: gate(Math.max(o.vol, m.vol)), low: gate(Math.max(o.low, m.low)), mid: gate(Math.max(o.mid, m.mid)), high: gate(Math.max(o.high, m.high)), me: gate(o.vol), mic: gate(m.vol) };
+    let osc: Uint8Array | undefined;
+    if (r.aScope) {
+      if (!r.obuf || r.obuf.length !== r.aScope.fftSize) r.obuf = new Uint8Array(r.aScope.fftSize);
+      r.aScope.getByteTimeDomainData(r.obuf);
+      osc = r.obuf;
+    }
+    return { f0, esp, onda, osc, voiced, vol: gate(Math.max(o.vol, m.vol)), low: gate(Math.max(o.low, m.low)), mid: gate(Math.max(o.mid, m.mid)), high: gate(Math.max(o.high, m.high)), me: gate(o.vol), mic: gate(m.vol) };
   }, []);
   useEffect(() => { onLevelRef.current?.(nivel); }, [nivel]);
 
@@ -683,6 +691,12 @@ export function MentorVoz({ navegacao, base = "", getStudy, autoStart = false, o
       aOut.smoothingTimeConstant = 0.25; // acompanha a sílaba, sem atraso
       aOut.connect(ctx.destination);
       r.aOut = aOut;
+      // osciloscópio: janela maior (≈43 ms) para mostrar vários ciclos reais da voz
+      const aScope = ctx.createAnalyser();
+      aScope.fftSize = 1024;
+      aScope.smoothingTimeConstant = 0;
+      aOut.connect(aScope);
+      r.aScope = aScope;
       const aIn = ctx.createAnalyser();
       aIn.fftSize = 256;
       aIn.smoothingTimeConstant = 0.4;
