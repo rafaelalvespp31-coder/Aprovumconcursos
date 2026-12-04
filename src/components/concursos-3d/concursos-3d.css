@@ -419,3 +419,8 @@ html[data-c3d] .pastel>div.fixed.inset-0{background:linear-gradient(180deg,var(-
 /* remove a falha do banner e os botões inferiores do edital */
 .c3d .banner>.acc{display:none!important}
 .c3d .acts{display:none!important}
+
+/* concurso ainda não catalogado: botões em preto e branco, sem clique, com aviso */
+.c3d .banner .tags.off .tg2{filter:grayscale(1);opacity:.5;cursor:not-allowed;pointer-events:none}
+.c3d .banner .tags .tgn{flex:0 0 100%;margin:8px 0 0;font:600 12px/1.35 var(--font-body,inherit);color:rgba(255,255,255,.78);letter-spacing:.01em}
+.c3d .banner .tags.off{flex-wrap:wrap}

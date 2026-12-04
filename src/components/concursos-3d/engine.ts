@@ -2,7 +2,7 @@
 // @ts-nocheck
 /* Motor 3D da página Concursos (Three.js). Montado e desmontado pelo componente React. */
 export default function mount(host: any, opts: any): () => void {
-const {items:IT,assets:A,today,THREE,RoomEnvironment,favorites=[] as string[],onSave,onStudy,onRaio,links}=opts;
+const {items:IT,assets:A,today,THREE,RoomEnvironment,favorites=[] as string[],onSave,onStudy,onRaio,semCat,links}=opts;
 
 const TODAY=new Date(today+'T12:00:00');
 const offs=[],wadd=(t,f,o)=>{window.addEventListener(t,f,o);offs.push(()=>window.removeEventListener(t,f,o))};let raf=0,dead=false;
@@ -237,7 +237,7 @@ function renderDetail(){
  $('#dKick').textContent=`${it.orgNome} · ${it.uf}`;$('#dLogo').style.backgroundImage=`var(--logo-${it.org})`;{const ed=$('#edital');ed.style.setProperty('--oc',it.col);ed.style.setProperty('--od',mix(it.col,'#0b0d12',.62))}
  $('#dH').textContent=it.titulo;
  {const bn=$('#dBanner');bn.style.setProperty('--art',`url(/orgs/${it.org}-3d.webp)`);bn.classList.remove('go');void bn.offsetWidth;if(bnIn)bn.classList.add('go')}
- $('#dTags').innerHTML=`<button type="button" class="tg2 pre" data-a="study">Estudar agora</button><button type="button" class="tg2" data-a="raio">Raio-X</button>`;
+ {const off=!!(semCat&&semCat(it.id));$('#dTags').classList.toggle('off',off);$('#dTags').innerHTML=off?`<button type="button" class="tg2 pre" data-a="study" disabled aria-disabled="true">Estudar agora</button><button type="button" class="tg2" data-a="raio" disabled aria-disabled="true">Raio-X</button><p class="tgn">Este concurso ainda não está catalogado. Estudo e Raio-X chegam em breve.</p>`:`<button type="button" class="tg2 pre" data-a="study">Estudar agora</button><button type="button" class="tg2" data-a="raio">Raio-X</button>`}
  const est=it.cert==='Expectativa'?'Estimativa':it.cert;
  const stat=(k,v,n,hot,i,dk)=>`<div class="stat${hot?' hot':''}${dk?' dk':''}"><span class="si">${ic(I[i])}</span><small>${k}</small><b>${v}</b><em>${n}</em></div>`;
  $('#dStats').innerHTML=stat(open?'Remuneração':'Remuneração estimada',it.sal,est,false,'cash',true)+stat(open?'Vagas':'Vagas previstas',it.vagas,est,false,'users')+(open&&d!=null?stat('Prazo final',it.fimBR,d<=0?'Encerrado':`${d} dia${d>1?'s':''} restantes`,urgent,'cal'):stat('Prazo final','A definir','Sem edital publicado',false,'cal'));

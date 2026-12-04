@@ -18,7 +18,7 @@ type Abrir = (id: string) => Promise<{ ok: true; destino: string } | { ok: false
  * Concursos 3D: carrossel de cartões (Three.js) com a página do edital logo abaixo.
  * Dados do catálogo; o motor imperativo (engine.ts) monta e desmonta junto com o componente.
  */
-export function Concursos3D({ contests, today, favorites = EMPTY, toggleFavorite, abrirConcurso, travados = EMPTY }: { travados?: string[]; contests: Contest[]; today: string; favorites?: string[]; toggleFavorite?: Toggle; abrirConcurso?: Abrir }) {
+export function Concursos3D({ contests, today, favorites = EMPTY, toggleFavorite, abrirConcurso, travados = EMPTY, semCatalogo = EMPTY }: { semCatalogo?: string[]; travados?: string[]; contests: Contest[]; today: string; favorites?: string[]; toggleFavorite?: Toggle; abrirConcurso?: Abrir }) {
   const host = useRef<HTMLDivElement>(null);
   const items = toItems(contests);
   const key = items.map((i) => i.id).join("|");
@@ -27,7 +27,8 @@ export function Concursos3D({ contests, today, favorites = EMPTY, toggleFavorite
   const abrir = useRef(abrirConcurso);
   const nav = useRef(router);
   const trav = useRef(travados);
-  useEffect(() => { fav.current = toggleFavorite; abrir.current = abrirConcurso; nav.current = router; trav.current = travados; }, [toggleFavorite, abrirConcurso, router, travados]);
+  const semCat = useRef(semCatalogo);
+  useEffect(() => { fav.current = toggleFavorite; abrir.current = abrirConcurso; nav.current = router; trav.current = travados; semCat.current = semCatalogo; }, [toggleFavorite, abrirConcurso, router, travados, semCatalogo]);
 
   useEffect(() => {
     document.documentElement.setAttribute("data-c3d", "");
@@ -54,6 +55,7 @@ export function Concursos3D({ contests, today, favorites = EMPTY, toggleFavorite
         RoomEnvironment,
         favorites,
         onSave: (id: string, on: boolean) => { void fav.current?.(id, on); },
+        semCat: (id: string) => semCat.current.includes(id),
         onStudy: async (id: string) => {
           if (trav.current.includes(id)) { nav.current.push(`/painel?curso=${encodeURIComponent(id)}`); return null; }
           const r = await abrir.current?.(id).catch(() => ({ ok: false as const, error: "Indisponível agora" }));
