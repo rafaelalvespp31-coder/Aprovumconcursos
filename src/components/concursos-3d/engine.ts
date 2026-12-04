@@ -226,10 +226,12 @@ const STEPS=['Leia o <span class="hl">edital oficial</span> completo e confira o
 const PI={file:'<path d="M7 3h8l4 4v14H7z"/><path d="M15 3v4h4M10 12h6M10 16h6"/>',list:'<path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/>',book:'<path d="M4 5a2 2 0 012-2h13v16H6a2 2 0 00-2 2z"/><path d="M4 21V5"/>',flag:'<path d="M5 21V4"/><path d="M5 4h12l-2 4 2 4H5"/>'};
 $$('.pi').forEach(e=>e.innerHTML=ic(PI[e.dataset.i]));
 let detailOpen=false, saved=new Set(IT.map((it,i)=>favorites.includes(it.id)?i:-1).filter(i=>i>=0)), cart=saved.size;
+let bnIn=false;
 function renderDetail(){
  const it=IT[curRec], d=it.fim?dias(it.fim):null, open=it.st==='abertas', urgent=open&&d!=null&&d<=5;
  $('#dKick').textContent=`${it.orgNome} · ${it.uf}`;$('#dLogo').style.backgroundImage=`var(--logo-${it.org})`;{const ed=$('#edital');ed.style.setProperty('--oc',it.col);ed.style.setProperty('--od',mix(it.col,'#0b0d12',.62))}
  $('#dH').textContent=it.titulo;
+ {const bn=$('#dBanner');bn.style.setProperty('--art',`url(/orgs/${it.org}-3d.webp)`);bn.classList.remove('go');void bn.offsetWidth;if(bnIn)bn.classList.add('go')}
  $('#dTags').innerHTML=`<span class="tg2 ${open?'open':'pre'}">${stLbl(it)}</span><span class="tg2">${it.cert}</span>`+(urgent?`<span class="tg2 warn">Encerra em ${d} dia${d>1?'s':''}</span>`:'');
  const est=it.cert==='Expectativa'?'Estimativa':it.cert;
  const stat=(k,v,n,hot,i,dk)=>`<div class="stat${hot?' hot':''}${dk?' dk':''}"><span class="si">${ic(I[i])}</span><small>${k}</small><b>${v}</b><em>${n}</em></div>`;
@@ -245,6 +247,7 @@ function renderDetail(){
  $$('#sw button').forEach((b,i)=>b.classList.toggle('on',i===curRec));
  const sv=$('#dSave');sv.classList.toggle('saved',saved.has(curRec));sv.innerHTML=`<span class="bi">${ic(saved.has(curRec)?I.ck:I.bm)}</span>${saved.has(curRec)?'Edital salvo':'Salvar edital'}`;
 }
+{const bn=$('#dBanner');if(bn&&'IntersectionObserver' in window){new IntersectionObserver(es=>{es.forEach(e=>{bnIn=e.isIntersecting;bn.classList.toggle('go',bnIn)})},{threshold:0,rootMargin:'-12% 0px -30% 0px'}).observe(bn.parentElement)}else{bnIn=true;bn.classList.add('go')}}
 IT.forEach((it,i)=>{const b=document.createElement('button');b.innerHTML=`<i style="background-image:var(--logo-${it.org})"></i>${it.sigla}`;b.addEventListener('click',()=>{const j=Math.round(target),k=mod(i-mod(j,N)+2,N)-2;goTo(j+k,true)});$('#sw').appendChild(b)});
 function setCart(n){cart=n;const b=$('#badge');b.textContent=n;b.classList.toggle('has',n>0);b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop')}
 function fly(src,done){
