@@ -394,3 +394,9 @@ html[data-c3d] .c3d #bgd{display:none}
 @media (min-width:820px){.c3d #title{top:calc(50% + 232*var(--u))}.c3d #sub{top:calc(50% + 232*var(--u) + var(--ts)*1.25 + 22px)}}
 @media (max-width:819px){.c3d #title{bottom:calc(90px + env(safe-area-inset-bottom))}.c3d #sub{bottom:calc(46px + env(safe-area-inset-bottom))}.c3d #ctrl{top:calc(40% + 150*var(--u) + 44px)}}
 @media (prefers-reduced-motion:reduce){.c3d #title{filter:none}}
+
+/* Título sem cortes (inclinação do itálico passa da caixa da letra) e sem o texto de status embaixo */
+.c3d #sub{display:none!important}
+.c3d #title .w{padding:.18em .16em .1em;margin:-.18em -.16em -.1em}
+.c3d #title .l{padding:0 .12em;margin:0 -.12em}
+@media (max-width:819px){.c3d #title{bottom:calc(76px + env(safe-area-inset-bottom));padding:0 18px}}
