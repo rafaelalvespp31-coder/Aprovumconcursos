@@ -24,6 +24,11 @@ export function Concursos3D({ contests, today, favorites = EMPTY, toggleFavorite
   useEffect(() => { fav.current = toggleFavorite; }, [toggleFavorite]);
 
   useEffect(() => {
+    document.documentElement.setAttribute("data-c3d", "");
+    return () => document.documentElement.removeAttribute("data-c3d");
+  }, []);
+
+  useEffect(() => {
     const el = host.current;
     if (!el || items.length === 0) return;
     let off: (() => void) | undefined;

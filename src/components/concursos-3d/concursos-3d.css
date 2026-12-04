@@ -234,11 +234,61 @@ dl.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:
 }
 body.c3d-locked{overflow:hidden}
 .c3d{min-height:100svh}
-.c3d #bgd{position:absolute;inset:0;z-index:0}
-.c3d #flavors,.c3d #edital{z-index:1}
-.c3d #gl{position:fixed;left:0;top:0;width:100%;z-index:2;pointer-events:none}
+.c3d #bgd{position:fixed;left:0;top:0;width:100%;height:100lvh;z-index:0;background-color:var(--bg);opacity:1;contain:strict;transform:translateZ(0)}
+.c3d{background:transparent}
+@media (max-width:819px){.c3d{width:100vw;margin:-28px 0 -176px calc(50% - 50vw)}}
+.c3d #bgd::after{background:linear-gradient(rgba(243,246,250,.22),rgba(243,246,250,.22)),radial-gradient(70% 55% at 50% 45%,rgba(243,246,250,.55),transparent 75%)}
+.c3d #edital{z-index:1}
+@media (max-width:819px){.c3d #title{line-height:1.02}.c3d #title .w{white-space:normal}}
+.c3d #flavors{z-index:auto}
+.c3d #gl{position:fixed;left:0;top:0;width:100%;z-index:2;pointer-events:none;transform:translateZ(0)}
+.c3d .bits .bt{filter:none}
+.c3d #flavors{height:calc(100svh - 66px - 100px - env(safe-area-inset-bottom,0px));min-height:560px}
+@media (min-width:820px){.c3d #flavors{height:calc(100svh - 80px);min-height:620px}}
 .c3d #nav{position:absolute;top:10px;left:0;right:0;height:56px;transform:none;justify-content:flex-end;z-index:61}
 .c3d #nav.solid{background:none;box-shadow:none;backdrop-filter:none}
 .c3d .brand,.c3d .pill{display:none!important}
 .c3d .mats a{display:inline-flex;align-items:center;gap:8px;font-weight:650;color:var(--ink);text-decoration:none}
 .c3d .vazio{min-height:60svh;display:grid;place-items:center;text-align:center;padding:40px 20px;color:var(--mut)}
+
+/* ===== Refino premium (edital) ===== */
+.c3d .sw{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;justify-content:flex-start;max-width:100%;padding:5px;border-radius:99px;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity}
+.c3d .sw::-webkit-scrollbar{display:none}
+.c3d .sw button{flex:none;scroll-snap-align:center;height:40px;padding:0 16px 0 6px;font-weight:700;letter-spacing:.06em}
+.c3d .sw button i{background-color:#e4e8ef;background-position:center;width:28px;height:28px}
+.c3d .sw button.on{box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 8px 18px -8px rgba(14,17,23,.7)}
+.c3d #dCard{filter:drop-shadow(0 24px 30px rgba(18,21,28,.22))}
+.c3d .banner{border-radius:26px;padding:22px 20px 20px;display:grid;gap:12px}
+.c3d .banner .kick{font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;line-height:1.35;align-items:center}
+.c3d .banner .dh{font-size:clamp(26px,8vw,40px);line-height:1.02;text-wrap:balance}
+.c3d .banner .tags{display:flex;flex-wrap:wrap;gap:8px}
+.c3d .tg2{font-size:11px;letter-spacing:.1em;padding:.55em 1em;white-space:nowrap}
+.c3d .stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.c3d .stats .stat:first-child{grid-column:1/-1}
+.c3d .stat{padding:18px 18px 16px;min-width:0}
+.c3d .stat small{padding-right:40px;font-size:10.5px;letter-spacing:.12em}
+.c3d .stat b{font-size:clamp(24px,7vw,32px);white-space:nowrap}
+.c3d .stat em{font-size:12px}
+.c3d .panel{padding:20px 18px 18px;border-radius:24px}
+.c3d .panel h3{font-size:17px;margin-bottom:10px}
+.c3d .panel .lb{font-size:13px;line-height:1.45;margin-bottom:14px}
+.c3d .kv{grid-template-columns:minmax(0,1fr)}
+.c3d .kv div{padding:12px 0;align-items:baseline}
+.c3d .kv dt{font-size:12px;letter-spacing:.08em;text-transform:uppercase;font-weight:600}
+.c3d .kv dd{font-size:15px;max-width:68%}
+.c3d .steps2{gap:14px}
+.c3d .steps2 li{font-size:14.5px;line-height:1.5}
+.c3d .mats span{font-size:13px;padding:8px 14px}
+.c3d .acts{display:grid;grid-template-columns:1fr;gap:10px}
+.c3d .acts .btn{width:100%;height:54px}
+@media (min-width:640px){.c3d .stats{grid-template-columns:repeat(3,minmax(0,1fr))}.c3d .stats .stat:first-child{grid-column:auto}.c3d .acts{display:flex;flex-wrap:wrap}.c3d .acts .btn{width:auto}}
+
+/* Fundo novo: imagem de ponta a ponta */
+.c3d #bgd{background:#fafafa url(/concursos-fundo.webp) center top/cover no-repeat;opacity:1}
+.c3d #bgd::after{display:none}
+
+/* Fundo no próprio fundo do app: cobre 100% da tela, atrás de tudo (não é card) */
+html[data-c3d],html[data-c3d] body{background:#fafafa url(/concursos-fundo.webp) center top/cover no-repeat}
+html[data-c3d] .pastel{background:transparent}
+html[data-c3d] .pastel > div.fixed.inset-0{background:#fafafa url(/concursos-fundo.webp) center top/cover no-repeat !important;max-width:none;width:100%;height:100lvh;inset:0}
+html[data-c3d] .c3d #bgd{display:none}

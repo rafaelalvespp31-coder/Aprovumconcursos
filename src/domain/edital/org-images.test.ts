@@ -11,6 +11,10 @@ describe("imagens dos órgãos", () => {
     expect(orgImageFor("Concurso PMMG", "Polícia Militar do Estado de Minas Gerais")?.logo).toBe("/orgs/pmmg-logo.webp");
     expect(orgImageFor("Polícia Civil de Minas Gerais")?.slug).toBe("pcmg");
   });
+  it("reconhece PCTO e PMESP", () => {
+    expect(orgImageFor("Polícia Civil do Tocantins")?.slug).toBe("pcto");
+    expect(orgImageFor("PMESP")?.card).toBe("/orgs/pmesp-card.webp");
+  });
   it("outros órgãos ficam sem imagem", () => {
     expect(orgImageFor("Polícia Penal MG")).toBeNull();
   });

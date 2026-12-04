@@ -22,20 +22,21 @@ for(const k in A.logo) root.style.setProperty('--logo-'+k,`url("${A.logo[k]}")`)
 const ORGS=[...new Set(IT.map(i=>i.org))];
 root.style.setProperty('--card-generic','linear-gradient(135deg,#2b3140,#0d1016)');{const cn=$('#chipN');if(cn)cn.textContent=IT.length+(IT.length===1?' EDITAL':' EDITAIS')}
 const dias=d=>Math.round((new Date(d+'T12:00:00')-TODAY)/864e5);
-const subOf=i=>`${i.sigla} · ${i.uf}<span class="st ${i.st==='abertas'?'':'pre'}">${i.st==='abertas'?'Inscrições abertas':'Previsto · '+i.etapa}</span><span class="hint">Clique no cartão para abrir o edital</span>`;
+const stLbl=i=>i.st==='abertas'?'Inscrições abertas':(/^previst/i.test(i.etapa)?'Previsto':'Previsto · '+i.etapa);
+const subOf=i=>`${i.sigla} · ${i.uf}<span class="st ${i.st==='abertas'?'':'pre'}">${stLbl(i)}</span><span class="hint">${i.cargos.length>1?'+'+(i.cargos.length-1)+' cargo'+(i.cargos.length>2?'s':'')+' · ':''}Toque no cartão para ver o edital</span>`;
 
 /* ---------- three ---------- */
 const canvas=$('#gl');
-const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});
+const renderer=new THREE.WebGLRenderer({canvas,antialias:!(matchMedia('(max-width:819px)').matches&&devicePixelRatio>=2),alpha:true,powerPreference:'high-performance',stencil:false});
 renderer.outputColorSpace=THREE.SRGBColorSpace; renderer.toneMapping=THREE.NoToneMapping;
 const scene=new THREE.Scene();
 scene.environment=new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(),0.04).texture;
-scene.add(new THREE.AmbientLight(0xffffff,.55));
-const key=new THREE.DirectionalLight(0xffffff,1.1); key.position.set(-.6,.9,1.4); scene.add(key);
+scene.add(new THREE.AmbientLight(0xffffff,.12));
+const key=new THREE.DirectionalLight(0xffffff,.62); key.position.set(-.6,.9,1.4); scene.add(key);
 let camera, vw=innerWidth, vh=innerHeight, D=1500;
 function sizeGL(){
  vw=innerWidth; vh=innerHeight;
- renderer.setPixelRatio(Math.min(devicePixelRatio,phone()?1.75:2));
+ renderer.setPixelRatio(Math.min(devicePixelRatio,phone()?1.5:2));
  renderer.setSize(vw,vh,false); canvas.style.height=vh+'px';
  D=clamp(1500*Math.min(vw/1440,vh/900),1000,2200);
  camera=new THREE.PerspectiveCamera(2*Math.atan((vh/2)/D)*180/Math.PI,vw/vh,10,4*D); camera.position.set(0,0,D);
@@ -64,7 +65,7 @@ function pill(x,px,py,txt,o){
 function frontTex(it){
  const W=1000,H=630,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d'),R=W*.05;
  rrect(x,0,0,W,H,R);x.save();x.clip();if(imgs[it.org])x.drawImage(imgs[it.org],0,0,W,H);else{const g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,'#2b3140');g.addColorStop(1,'#0d1016');x.fillStyle=g;x.fillRect(0,0,W,H);x.fillStyle='rgba(255,255,255,.9)';x.font='800 150px "Sora Variable"';x.textAlign='center';x.fillText(it.sigla.slice(0,6),W/2,H/2+50);x.textAlign='left'}
- const g=x.createLinearGradient(0,0,W*.8,H);g.addColorStop(0,'rgba(255,255,255,.22)');g.addColorStop(.32,'rgba(255,255,255,0)');g.addColorStop(.62,'rgba(255,255,255,0)');g.addColorStop(1,'rgba(0,0,0,.22)');x.fillStyle=g;x.fillRect(0,0,W,H);
+  const g=x.createLinearGradient(0,0,W*.8,H);g.addColorStop(0,'rgba(255,255,255,.10)');g.addColorStop(.32,'rgba(255,255,255,0)');g.addColorStop(.55,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.14)');x.fillStyle=g;x.fillRect(0,0,W,H);
  const s=x.createLinearGradient(W*.55,0,W*.95,H);s.addColorStop(0,'rgba(255,255,255,0)');s.addColorStop(.5,'rgba(255,255,255,.09)');s.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=s;x.fillRect(0,0,W,H);
  const tp=x.createLinearGradient(0,0,0,H*.22);tp.addColorStop(0,'rgba(0,0,0,.28)');tp.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=tp;x.fillRect(0,0,W,H*.22);
  pill(x,40,40,`${it.sigla} · ${it.uf}`,{font:'700 25px "Geist Variable"',bg:'rgba(12,14,18,.55)',stroke:'rgba(255,255,255,.28)',fg:'#fff'});
@@ -84,7 +85,7 @@ const shGeo=new THREE.PlaneGeometry(1.25,1.04*BH);
 const TX=[],GLT=[], D2R=Math.PI/180, gwGeo=new THREE.PlaneGeometry(1,1);
 function glowTex(col){const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d'),g=x.createRadialGradient(128,128,4,128,128,126),n=parseInt(col.slice(1),16),rgb=`${(n>>16)*.9|0},${((n>>8)&255)*.9|0},${(n&255)*.9|0}`;g.addColorStop(0,`rgba(${rgb},.62)`);g.addColorStop(.5,`rgba(${rgb},.2)`);g.addColorStop(1,`rgba(${rgb},0)`);x.fillStyle=g;x.fillRect(0,0,256,256);return new THREE.CanvasTexture(c)}
 function mkPack(){
- const mat=()=>new THREE.MeshPhysicalMaterial({transparent:true,alphaTest:.5,roughness:.4,metalness:0,clearcoat:.6,clearcoatRoughness:.28,envMapIntensity:.4});
+ const mat=()=>new THREE.MeshStandardMaterial({transparent:true,alphaTest:.5,roughness:.55,metalness:0,envMapIntensity:.08});
  const group=new THREE.Group(), f=new THREE.Mesh(geoF,mat()), b=new THREE.Mesh(geoB,mat());
  group.add(f,b); group.rotation.order='ZYX';
  const sh=new THREE.Mesh(shGeo,new THREE.MeshBasicMaterial({map:shTex,transparent:true,depthWrite:false}));sh.renderOrder=-1;
@@ -128,7 +129,7 @@ function layout(){
 function measureW(t){const c=measureW.c||(measureW.c=document.createElement('canvas').getContext('2d'));c.font='800 100px "Sora Variable"';return c.measureText(t).width}
 function fitTitle(){
  const t=IT[curRec].titulo; let s;
- if(phone()){const wmax=Math.max(...t.split(' ').map(measureW));s=Math.min(clamp(hw*.098,30,48),(hw-36)*100/wmax)}
+ if(phone()){const wmax=Math.max(...t.split(' ').map(measureW));s=Math.min(clamp(hw*.098,30,44),(hw-36)*100/wmax,Math.max(22,(hw-48)*150/measureW(t)))}
  else s=Math.min(88*u,Math.min(820*u,hw-80)*100/measureW(t));
  titleEl.style.fontSize=s+'px';root.style.setProperty('--ts',s+'px');
 }
@@ -230,12 +231,12 @@ function renderDetail(){
  const it=IT[curRec], d=it.fim?dias(it.fim):null, open=it.st==='abertas', urgent=open&&d!=null&&d<=5;
  $('#dKick').textContent=`${it.orgNome} · ${it.uf}`;$('#dLogo').style.backgroundImage=`var(--logo-${it.org})`;{const ed=$('#edital');ed.style.setProperty('--oc',it.col);ed.style.setProperty('--od',mix(it.col,'#0b0d12',.62))}
  $('#dH').textContent=it.titulo;
- $('#dTags').innerHTML=`<span class="tg2 ${open?'open':'pre'}">${open?'Inscrições abertas':'Previsto · '+it.etapa}</span><span class="tg2">${it.cert}</span>`+(urgent?`<span class="tg2 warn">Encerra em ${d} dia${d>1?'s':''}</span>`:'');
+ $('#dTags').innerHTML=`<span class="tg2 ${open?'open':'pre'}">${stLbl(it)}</span><span class="tg2">${it.cert}</span>`+(urgent?`<span class="tg2 warn">Encerra em ${d} dia${d>1?'s':''}</span>`:'');
  const est=it.cert==='Expectativa'?'Estimativa':it.cert;
  const stat=(k,v,n,hot,i,dk)=>`<div class="stat${hot?' hot':''}${dk?' dk':''}"><span class="si">${ic(I[i])}</span><small>${k}</small><b>${v}</b><em>${n}</em></div>`;
  $('#dStats').innerHTML=stat(open?'Remuneração':'Remuneração estimada',it.sal,est,false,'cash',true)+stat(open?'Vagas':'Vagas previstas',it.vagas,est,false,'users')+(open&&d!=null?stat('Prazo final',it.fimBR,d<=0?'Encerrado':`${d} dia${d>1?'s':''} restantes`,urgent,'cal'):stat('Prazo final','A definir','Sem edital publicado',false,'cal'));
  const kv=(k,v)=>`<div><dt>${k}</dt><dd>${v}</dd></div>`;
- $('#dKv').innerHTML=kv('Órgão',it.sigla)+kv('UF',it.uf)+kv('Escolaridade',it.edu)+kv('Banca',it.banca)+kv('Inscrições',it.insc)+kv('Situação',open?'Abertas':it.etapa);
+ $('#dKv').innerHTML=kv('Órgão',it.sigla)+(it.cargos.length>1?kv('Cargos',it.cargos.join(' · ')):'')+kv('UF',it.uf)+kv('Escolaridade',it.edu)+kv('Banca',it.banca)+kv('Inscrições',it.insc)+kv('Situação',open?'Abertas':it.etapa);
  $('#dSteps').innerHTML=STEPS.map(s=>`<li><span>${s}</span></li>`).join('');
  $('#dMats').innerHTML=`<a href="${links.materias}">Abrir no Meu concurso <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>`;
  {const of=$('#dOfficial');of.disabled=!it.url;of.title=it.url?'Abrir o edital oficial':'Edital oficial indisponível';of.onclick=it.url?()=>window.open(it.url,'_blank','noopener,noreferrer'):null}
@@ -331,7 +332,7 @@ function updateNav(){
 /* ---------- frame ---------- */
 const mixS=(a,b,t)=>{const o={};for(const k of ['x','y','h','rz','ry','rx','z','op','shadow','glow'])o[k]=lerp(a[k]??0,b[k]??0,t);return o};
 const lightT={x:.5,y:.4};wadd('pointermove',e=>{lightT.x=e.clientX/vw;lightT.y=e.clientY/vh},{passive:true});
-let last=performance.now();
+let last=performance.now();const uiEls=$$('#title,#sub,#ctrl,#count,#auto');let uiHidden=false;
 function tick(now){
  if(dead)return;raf=requestAnimationFrame(tick);
  const dt=Math.min(.05,Math.max(.001,(now-(tPrev||now-16))/1000));tPrev=now;
@@ -354,7 +355,7 @@ function tick(now){
  // auto-close if the visitor scrolls back up to the hero by hand
  if(detailOpen&&!oTw&&visFrac()>.6)closeDetail(false);
  if(entered&&autoOn&&!dragging&&!posTw&&!oTw&&!detailOpen&&!document.hidden&&visFrac()>=.6&&now-lastInt>3200)goTo(Math.round(target)+1);
- $$('#title,#sub,#ctrl,#count,#auto').forEach(e=>e.classList.toggle('uihide',oT>.02));
+ {const hide=oT>.02;if(hide!==uiHidden){uiHidden=hide;uiEls.forEach(e=>e.classList.toggle('uihide',hide))}}
  key.position.x=dmp(key.position.x,-.6+(lightT.x-.5)*2.8,5,dt);key.position.y=dmp(key.position.y,.9+(.4-lightT.y)*1.6,5,dt);
  tiltS.x=dmp(tiltS.x,selTilt.x,8,dt);tiltS.y=dmp(tiltS.y,selTilt.y,8,dt);
  if(entered){

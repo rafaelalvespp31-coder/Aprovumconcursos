@@ -12,6 +12,7 @@ export interface Item3D {
   uf: string;
   col: string;
   cargo: string;
+  cargos: string[];
   cargoCurto: string;
   titulo: string;
   nome: string;
@@ -30,7 +31,7 @@ export interface Item3D {
   url: string | null;
 }
 
-const COR: Record<string, string> = { pmmg: "#e3c98f", prf: "#9fb8e6", pmerj: "#8fc1b5", pcdf: "#e6b07a", pcmg: "#d9a0a8", pmdf: "#b6b9e3" };
+const COR: Record<string, string> = { pmmg: "#e3c98f", prf: "#9fb8e6", pmerj: "#8fc1b5", pcdf: "#e6b07a", pcmg: "#d9a0a8", pmdf: "#b6b9e3", pcto: "#7f9be0", pmesp: "#c9cdd4" };
 const NAO = "Não informado";
 const dm = (iso: string) => dateBR(iso).slice(0, 5);
 
@@ -50,6 +51,8 @@ export function toItems(contests: Contest[], max = 12): Item3D[] {
     const o = orgOf(c);
     const aberto = bucketOf(c.status) === "abertos";
     const cargo = (c.roleName || c.name).trim();
+    const cargos = cargo.split(/\s*[,;/]\s*/).map((x) => x.trim()).filter(Boolean);
+    const principal = (cargos[0] ?? cargo).slice(0, 30);
     const sigla = (o?.slug ?? ORGAO_LABEL(c).replace(/[^\p{L}\p{N} ]/gu, "").trim().split(/\s+/).map((w) => w[0]).join("").slice(0, 6) ?? "").toUpperCase() || "—";
     const cz = certezaOf(c);
     const ini = c.registrationStart, fim = c.registrationEnd;
@@ -60,9 +63,10 @@ export function toItems(contests: Contest[], max = 12): Item3D[] {
       uf: c.uf || inferUf(c.name, c.institution, c.orgao) || "—",
       col: (o && COR[o.slug]) || "#c8ced8",
       cargo,
-      cargoCurto: cargo.length > 24 ? `${cargo.slice(0, 23)}…` : cargo,
-      titulo: cargo.toUpperCase(),
-      nome: cargo.toUpperCase(),
+      cargos: cargos.length ? cargos : [cargo],
+      cargoCurto: principal.length > 24 ? `${principal.slice(0, 23)}…` : principal,
+      titulo: principal.toUpperCase(),
+      nome: principal.toUpperCase(),
       st: aberto ? "abertas" : "previsto",
       etapa: etapasOf(c)[0] ?? CONTEST_STATUS[c.status] ?? "Previsto",
       vagas: c.vacancies != null ? c.vacancies.toLocaleString("pt-BR") : NAO,

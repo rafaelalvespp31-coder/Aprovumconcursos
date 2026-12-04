@@ -7,6 +7,8 @@ const ORGS: Array<{ slug: string; nome: string; re: RegExp }> = [
   { slug: "pmdf", nome: "Polícia Militar do Distrito Federal", re: /\bpmdf\b|policia militar do distrito federal/ },
   { slug: "pcdf", nome: "Polícia Civil do Distrito Federal", re: /\bpcdf\b|policia civil do distrito federal|policia civil df\b/ },
   { slug: "pcmg", nome: "Polícia Civil do Estado de Minas Gerais", re: /\bpcmg\b|policia civil (do estado )?de minas gerais|policia civil mg\b/ },
+  { slug: "pcto", nome: "Polícia Civil do Estado do Tocantins", re: /\bpcto\b|policia civil (do estado )?do tocantins|policia civil to\b/ },
+  { slug: "pmesp", nome: "Polícia Militar do Estado de São Paulo", re: /\bpmesp\b|policia militar (do estado )?de sao paulo|policia militar sp\b/ },
   { slug: "prf", nome: "Polícia Rodoviária Federal", re: /\bprf\b|policia rodoviaria federal/ },
 ];
 
