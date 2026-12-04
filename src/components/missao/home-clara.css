@@ -319,3 +319,63 @@ html[data-mentor-voz] .hc-mentor .bv::before { animation-play-state: running; }
 
 .hc .hc-mentor[data-estado="ao-vivo"] .hc-mentor-nome { backdrop-filter: none; }
 .hc-mentor-casca, .hc-freq { will-change: transform, opacity; }
+
+/* ===== Desktop responsivo: legenda do rotor fora do título, 1000–1199 compacto, telas grandes proporcionais ===== */
+@media (min-width: 1000px) {
+  .hc-rot-pts { left: 32px; top: 26px; }
+  .hc-rot-leg { left: 32px; top: 46px; bottom: auto; max-width: min(64%, 300px); }
+  .hc-nav-desk a, .hc-nav-desk button { white-space: nowrap; }
+  .hc-conta { flex: none; }
+  .hc-ola { flex: 0 1 auto; white-space: nowrap; }
+}
+@media (min-width: 1000px) and (max-width: 1199px) {
+  .hc { --w: calc(100vw - 64px); }
+  .hc-topo { gap: 14px; padding-inline: 0; }
+  .hc-logo { width: 140px; }
+  .hc-ola { min-width: 0; }
+  .hc-ola h1 { font-size: 19px; }
+  .hc-ola p { display: none; }
+  .hc-nav-desk { gap: 2px; }
+  .hc-nav-desk a, .hc-nav-desk button { padding: 9px 13px; font-size: 14px; }
+  .hc-sino { width: 42px; height: 42px; }
+  .hc-perfil { height: 46px; padding: 0 10px 0 5px; }
+  .hc-cards { gap: 18px; }
+  .hc-card-corpo { left: 24px !important; right: 88px !important; bottom: 26px; }
+  .hc-card-titulo { font-size: 28px; }
+  .hc-card-desc { font-size: 14.5px; }
+  .hc-card-seta { width: 50px; right: 20px; bottom: 28px; }
+  .hc-card-num { font-size: 96px !important; right: 24px !important; }
+  .hc-mentor-nome b { font-size: 23px; }
+  .hc-mentor-sub { font-size: 15px; }
+}
+@media (min-width: 1500px) {
+  .hc { --w: min(1480px, calc(100vw - 200px)); }
+  .hc-topo { height: 120px; padding-top: 22px; }
+  .hc-logo { width: 200px; }
+  .hc-ola h1 { font-size: 25px; }
+  .hc-ola p { font-size: 15px; }
+  .hc-nav-desk a, .hc-nav-desk button { padding: 11px 22px; font-size: 16px; }
+  .hc-mentor { height: 250px; margin-top: 22px; }
+  .hc-robo { width: 470px; height: 250px; }
+  .hc-mentor-pill { left: 430px; height: 176px; padding-left: 52px; }
+  .hc-mentor-nome b { font-size: 30px; }
+  .hc-mentor-sub { font-size: 19px; }
+  .hc-cards { gap: 36px; padding-top: 34px; }
+  .hc-card, .hc-card[data-card] { height: clamp(500px, calc(100vh - 470px), 700px); border-radius: 52px; }
+  .hc-card-corpo { left: 40px; right: 126px; bottom: 36px; }
+  .hc-card-titulo { font-size: 44px; }
+  .hc-card-desc { font-size: 18.5px; }
+  .hc-card-ico { width: 54px; }
+  .hc-card-seta { width: 66px; right: 34px; bottom: 40px; }
+  .hc-rot-pts { left: 40px; top: 32px; }
+  .hc-rot-leg { left: 40px; top: 56px; max-width: min(64%, 360px); }
+}
+@media (min-width: 1900px) {
+  .hc { --w: min(1720px, calc(100vw - 320px)); }
+  .hc-mentor { height: 280px; }
+  .hc-robo { width: 520px; height: 280px; }
+  .hc-mentor-pill { left: 480px; height: 196px; }
+  .hc-card, .hc-card[data-card] { height: clamp(540px, calc(100vh - 500px), 780px); }
+  .hc-card-titulo { font-size: 48px; }
+}
+@media (min-width: 1000px) { .hc-rot::after { background: linear-gradient(180deg, rgb(248 248 250 / 0) 34%, rgb(248 248 250 / 0.86) 66%, rgb(248 248 250 / 0.97) 100%); } }

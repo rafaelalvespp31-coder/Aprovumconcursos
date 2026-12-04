@@ -1816,6 +1816,8 @@ dialog[open][data-testid="level-up"] { animation: lvl-in-k 0.3s ease-out; }
 
 /* Mentor flutuante: bolha arrastável + painel (folha inferior no celular). */
 .mentor-flut { position: fixed; z-index: 60; width: 64px; height: 64px; }
+/* Computador: sem a bolha fixa do Mentor (o acesso fica no menu da home). */
+@media (min-width: 1000px) { .mentor-flut { display: none !important; } }
 .mentor-bolha { position: relative; display: grid; place-items: center; width: 64px; height: 64px; border-radius: 999px; color: #fff; touch-action: none; cursor: grab;
   background: #000; border: 0; padding: 0;
   box-shadow: 0 12px 28px rgba(0,0,0,0.38), 0 0 0 0 rgba(229,9,20,0.55); animation: mentor-pulso 3.2s ease-out infinite;
