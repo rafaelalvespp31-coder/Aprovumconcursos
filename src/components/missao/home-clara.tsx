@@ -264,7 +264,7 @@ function MentorFaixa({ navegacao, falando, aoFalando }: { navegacao: Props["nave
       </span>
       <div className="hc-mentor-pill bv">
         {aoVivo && <span className="hc-mentor-casca" aria-hidden />}
-        {aoVivo && <Frequencia nivel={nivelRef} />}
+        <Frequencia nivel={nivelRef} vivo={aoVivo} />
         <div className="hc-mentor-txt">
           <span className="hc-mentor-nome"><b>Mentor IA</b><i className="hc-on" aria-hidden /></span>
           <span className={aoVivo ? "hc-mentor-sub sr" : "hc-mentor-sub"} role="status" aria-live="polite">{sub}</span>
@@ -286,8 +286,10 @@ function MentorFaixa({ navegacao, falando, aoFalando }: { navegacao: Props["nave
  * Traçado de "frequência cardíaca" com a onda REAL da voz do Mentor (AnalyserNode, domínio do tempo): a linha nasce na esfera e rola de
  * ponta a ponta do card. Sem fala, fica a linha de base reta; quando ele fala, a onda sobe e desce junto com o áudio.
  */
-export function Frequencia({ nivel }: { nivel: React.RefObject<(() => Bands) | null> }) {
+export function Frequencia({ nivel, vivo = true }: { nivel: React.RefObject<(() => Bands) | null>; vivo?: boolean }) {
   const ref = useRef<HTMLCanvasElement>(null);
+  const vivoRef = useRef(vivo);
+  useEffect(() => { vivoRef.current = vivo; }, [vivo]);
   useEffect(() => {
     const cv = ref.current;
     if (!cv) return;
@@ -309,43 +311,73 @@ export function Frequencia({ nivel }: { nivel: React.RefObject<(() => Bands) | n
     const ro = new ResizeObserver(ajustar);
     ro.observe(cv);
     const reduzido = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const quadro = () => {
-      const b = nivel.current?.();
+    const suavizar = (v: Float32Array) => { // média móvel de 9 pontos: tira o chiado agudo e deixa o traço limpo
+      const t = Float32Array.from(v);
+      for (let k = 0; k < v.length; k++) { let a = 0, n = 0; for (let j = -4; j <= 4; j++) { const q = t[k + j]; if (q !== undefined) { a += q; n++; } } v[k] = a / n; }
+    };
+    let fase = 0;
+    const quadro = (ts: number) => {
+      const emVoz = vivoRef.current;
+      const b = emVoz ? nivel.current?.() : null;
       const osc = b?.osc;
       const vol = b?.vol ?? 0;
+      ctx.clearRect(0, 0, w, h);
+      const meio = h / 2;
+      const g = ctx.createLinearGradient(0, 0, w, 0);
+      if (!emVoz) {
+        // em espera: três fios finíssimos que respiram na faixa vazia do card, entre o texto e a esfera
+        fase = ts / 1000;
+        const x0 = w * 0.42, x1 = w * 0.87, A = h * 0.1;
+        g.addColorStop(0, "rgba(255,58,72,0)"); g.addColorStop(0.25, "rgba(255,58,72,1)"); g.addColorStop(0.75, "rgba(255,58,72,1)"); g.addColorStop(1, "rgba(255,58,72,0)");
+        ctx.lineJoin = "round"; ctx.lineCap = "round"; ctx.strokeStyle = g; ctx.lineWidth = Math.max(0.75, dpr * 0.75);
+        [[0.5, 1, 0, 3, 0.7], [0.28, 0.7, 1.7, 5, -1.1], [0.14, 0.5, 3.1, 8, 1.6]].forEach(([al, am, ph, fr, ve]) => {
+          ctx.globalAlpha = al!;
+          ctx.beginPath();
+          for (let x = x0; x <= x1; x += 2) {
+            const u = (x - x0) / (x1 - x0), env = Math.sin(Math.PI * u) ** 1.4;
+            const y = meio + A * am! * env * (Math.sin(u * Math.PI * 2 * fr! + fase * (reduzido ? 0 : 0.9) * ve! + ph!) * 0.7 + Math.sin(u * Math.PI * 2 * (fr! * 2.3) - fase * (reduzido ? 0 : 0.6) + ph!) * 0.3);
+            if (x === x0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+          }
+          ctx.stroke();
+        });
+        ctx.globalAlpha = 1;
+        raf = requestAnimationFrame(quadro);
+        return;
+      }
       if (osc && vol > 0) {
         // gatilho de osciloscópio: começa no cruzamento por zero em subida, para a onda ficar parada e legível
         const L = osc.length, janela = Math.min(L - 1, 760);
         let ini = 0;
         for (let i = 1; i < L - janela; i++) { if (osc[i - 1]! < 128 && osc[i]! >= 128) { ini = i; break; } }
-        let mx = 0;
         for (let k = 0; k < N; k++) {
           const f = ini + (k / (N - 1)) * janela, i0 = Math.floor(f), t = f - i0;
-          const v = ((osc[i0]! * (1 - t) + osc[Math.min(L - 1, i0 + 1)]! * t) - 128) / 128;
-          alvo[k] = v; if (Math.abs(v) > mx) mx = Math.abs(v);
+          alvo[k] = ((osc[i0]! * (1 - t) + osc[Math.min(L - 1, i0 + 1)]! * t) - 128) / 128;
         }
+        suavizar(alvo);
+        let mx = 0;
+        for (let k = 0; k < N; k++) if (Math.abs(alvo[k]!) > mx) mx = Math.abs(alvo[k]!);
         pico += (Math.max(mx, 0.05) - pico) * (mx > pico ? 0.4 : 0.03);
       } else alvo.fill(0);
       ativo += ((osc && vol > 0 ? 1 : 0) - ativo) * 0.12;
       const ganho = Math.min(7, 0.82 / pico) * (reduzido ? 0.3 : 1);
       for (let k = 0; k < N; k++) exibe[k]! += (alvo[k]! * ganho - exibe[k]!) * 0.7;
-      ctx.clearRect(0, 0, w, h);
-      const meio = h / 2, esc = meio * 0.78;
-      const g = ctx.createLinearGradient(0, 0, w, 0);
-      g.addColorStop(0, "rgba(255,42,56,0)"); g.addColorStop(0.1, "rgba(255,42,56,1)"); g.addColorStop(0.9, "rgba(255,42,56,1)"); g.addColorStop(1, "rgba(255,42,56,0)");
+      const esc = meio * 0.5;
+      g.addColorStop(0, "rgba(255,58,72,0)"); g.addColorStop(0.12, "rgba(255,58,72,1)"); g.addColorStop(0.5, "rgba(255,214,218,1)"); g.addColorStop(0.88, "rgba(255,58,72,1)"); g.addColorStop(1, "rgba(255,58,72,0)");
       ctx.lineJoin = "round"; ctx.lineCap = "round";
-      // linha de base fina (sempre presente, como a de um osciloscópio)
-      ctx.globalAlpha = 0.28 * (1 - ativo * 0.6); ctx.strokeStyle = g; ctx.lineWidth = 1;
+      // linha de base de um fio
+      ctx.globalAlpha = 0.22 * (1 - ativo * 0.6); ctx.strokeStyle = g; ctx.lineWidth = Math.max(0.75, dpr * 0.75);
       ctx.beginPath(); ctx.moveTo(0, Math.round(meio) + 0.5); ctx.lineTo(w, Math.round(meio) + 0.5); ctx.stroke();
-      // a onda: traço nítido, sem brilho nem desfoque
-      ctx.globalAlpha = Math.min(1, 0.35 + ativo); ctx.lineWidth = 1; // o mais fino possível: 1 pixel físico da tela
-      ctx.beginPath();
       const X = (k: number) => (k / (N - 1)) * w;
-      const Y = (k: number) => meio - Math.max(-1.15, Math.min(1.15, exibe[k]!)) * esc;
-      ctx.moveTo(X(0), Y(0));
-      for (let k = 1; k < N - 1; k++) ctx.quadraticCurveTo(X(k), Y(k), (X(k) + X(k + 1)) / 2, (Y(k) + Y(k + 1)) / 2);
-      ctx.lineTo(X(N - 1), Y(N - 1));
-      ctx.stroke();
+      // onda principal + dois ecos mais baixos e quase transparentes; a ponta de cada lado se afina
+      const camadas: [number, number, number][] = [[1, Math.min(1, 0.3 + ativo), 0.8], [0.58, 0.26 * ativo, 0.7], [0.34, 0.14 * ativo, 0.7]];
+      for (const [esc2, alfa, esp] of camadas) {
+        ctx.globalAlpha = alfa; ctx.lineWidth = Math.max(0.7, dpr * esp);
+        const Y = (k: number) => { const aba = Math.sin((Math.PI * k) / (N - 1)) ** 0.7; return meio - Math.max(-1.1, Math.min(1.1, exibe[k]!)) * esc * esc2 * aba; };
+        ctx.beginPath(); ctx.moveTo(X(0), Y(0));
+        for (let k = 1; k < N - 1; k++) ctx.quadraticCurveTo(X(k), Y(k), (X(k) + X(k + 1)) / 2, (Y(k) + Y(k + 1)) / 2);
+        ctx.lineTo(X(N - 1), Y(N - 1));
+        ctx.stroke();
+      }
       ctx.globalAlpha = 1;
       raf = requestAnimationFrame(quadro);
     };
