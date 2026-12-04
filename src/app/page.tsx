@@ -1,13 +1,13 @@
 import { getSessionUser } from "@/server/auth";
 import { publicEnv } from "@/lib/env";
-import { Cinematic } from "@/components/landing/cinematic";
+import { AprovumHome } from "@/components/aprovum-home/aprovum-home";
 
 /**
- * Landing pública do APROVUM: experiência cinematográfica com rolagem (cenas, cards de recursos,
- * Modo Jogo) que termina na tela de acesso. Quem já entrou vê o atalho para o painel.
+ * Página inicial do APROVUM: experiência cinematográfica de rolagem (Three.js) com quatro cenas e seis cards.
+ * Quem já entrou vê o atalho para o painel; os demais, Entrar / Criar conta. (A landing anterior continua no repositório em components/landing.)
  */
 export default async function Home() {
   const configured = publicEnv().configured;
   const user = configured ? await getSessionUser().catch(() => null) : null;
-  return <Cinematic loggedIn={!!user} />;
+  return <AprovumHome loggedIn={!!user} />;
 }

@@ -1,15 +1,16 @@
 import { expect, test } from "@playwright/test";
 
 test.describe("páginas públicas", () => {
-  test("landing cinematográfica: cenas, cards e tela de acesso", async ({ page }) => {
+  test("home cinematográfica: quatro cenas, seis cards e acesso", async ({ page }) => {
     await page.goto("/");
-    await expect(page.getByText("A guerra é")).toBeAttached();
-    // Cards de funcionalidades da cena do herói.
-    for (const t of ["Cole o edital.", "Cada tema vira", "Só avança", "Fixe sob pressão.", "Dúvida?"]) await expect(page.locator("#steps h3", { hasText: t })).toBeAttached();
-    // Tela de acesso ao final, ligada ao login real.
-    await expect(page.getByRole("heading", { name: /Acesso à\s*plataforma/i })).toBeAttached();
-    await expect(page.locator("#lgform .lg-create")).toHaveAttribute("href", "/cadastro");
-    await expect(page.locator("#lgform .login-link")).toHaveAttribute("href", "/recuperar-senha");
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("SEU PRÓXIMO PASSO");
+    for (const id of ["inicio", "concursos-cena", "preparacao", "mentor-cena"]) await expect(page.locator(`#${id}`)).toBeAttached();
+    // Seis cards ligados às rotas reais da plataforma.
+    const cards: Record<string, string> = { concursos: "/concursos", materias: "/nova-trilha?modo=lista", redacao: "/redacao", aulas: "/trilhas", jogo: "/quiz", questoes: "/questoes" };
+    for (const [id, href] of Object.entries(cards)) await expect(page.getByTestId(`home-card-${id}`)).toHaveAttribute("href", href);
+    // Acesso ligado ao login e ao cadastro reais.
+    await expect(page.locator(".ah-acoes").getByRole("link", { name: "Entrar" })).toHaveAttribute("href", "/entrar");
+    await expect(page.locator(".ah-acoes").getByRole("link", { name: "Criar conta" })).toHaveAttribute("href", "/cadastro");
   });
 
   test("sem rolagem horizontal", async ({ page }) => {
