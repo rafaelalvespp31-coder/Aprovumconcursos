@@ -368,7 +368,6 @@ export function Frequencia({ nivel, vivo = true }: { nivel: React.RefObject<(() 
       const vol = b?.vol ?? 0;
       ctx.clearRect(0, 0, w, h);
       const meio = h / 2;
-      const g = ctx.createLinearGradient(0, 0, w, 0);
       // nível da voz (0..1) a partir da onda real, com controle automático de ganho; em espera fica em 0
       let alvoN = 0;
       if (emVoz && osc && vol > 0) {
@@ -382,20 +381,39 @@ export function Frequencia({ nivel, vivo = true }: { nivel: React.RefObject<(() 
       const lv = reduzido ? ativo * 0.3 : ativo;
       const dt = Math.min(0.05, ultimoTs ? (ts - ultimoTs) / 1000 : 0.016); ultimoTs = ts;
       fase += (reduzido ? 0 : dt) * (0.9 + lv * 5);
-      // o mesmo desenho em espera e falando: três fios finíssimos de ponta a ponta; ao falar, ganham altura e velocidade
-      const x0 = 0, x1 = w, A = h * (emVoz ? 0.12 : 0.11) * (1 + lv * 1.8);
-      g.addColorStop(0, "rgba(255,58,72,0.9)"); g.addColorStop(0.5, "rgba(255,150,158,1)"); g.addColorStop(1, "rgba(255,58,72,0.9)");
-      ctx.lineJoin = "round"; ctx.lineCap = "round"; ctx.strokeStyle = g; ctx.lineWidth = Math.max(0.75, dpr * 0.75);
-      [[0.5, 1, 0, 3, 0.7], [0.28, 0.7, 1.7, 5, -1.1], [0.14, 0.5, 3.1, 8, 1.6]].forEach(([al, am, ph, fr, ve]) => {
-        ctx.globalAlpha = Math.min(1, al! * (1 + lv * 0.9));
-        ctx.beginPath();
-        for (let x = x0; x <= x1; x += 2) {
-          const u = (x - x0) / (x1 - x0), env = 0.45 + 0.55 * Math.sin(Math.PI * u) ** 1.2;
-          const y = meio + A * am! * env * (Math.sin(u * Math.PI * 2 * fr! + fase * ve! + ph!) * 0.7 + Math.sin(u * Math.PI * 2 * (fr! * 2.3) - fase * 0.6 + ph!) * 0.3);
-          if (x === x0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-        }
-        ctx.stroke();
+      // desenho nítido: traço de osciloscópio com passo de 1 pixel físico, brilho neon por camadas e bordas que se dissolvem; falando, a onda REAL do áudio entra no traço
+      const x0 = 0, x1 = w, A = h * 0.2 * (1 + lv * 1.6), passo = Math.max(1, Math.round(dpr));
+      const N = osc ? osc.length : 0;
+      const real = (u: number) => {
+        if (!N || lv < 0.03) return 0;
+        const f = u * (N - 1), i = Math.floor(f), t = f - i;
+        const a0 = ((osc![i]! - 128) / 128), a1 = ((osc![Math.min(N - 1, i + 1)]! - 128) / 128);
+        return (a0 + (a1 - a0) * t) / Math.max(pico * 2.2, 0.06);
+      };
+      const g = ctx.createLinearGradient(0, 0, w, 0);
+      g.addColorStop(0, "rgba(255,70,84,0)"); g.addColorStop(0.1, "rgba(255,70,84,1)"); g.addColorStop(0.5, "rgba(255,168,174,1)"); g.addColorStop(0.9, "rgba(255,70,84,1)"); g.addColorStop(1, "rgba(255,70,84,0)");
+      const ng = ctx.createLinearGradient(0, 0, w, 0);
+      ng.addColorStop(0, "rgba(255,255,255,0)"); ng.addColorStop(0.12, "rgba(255,236,238,0.95)"); ng.addColorStop(0.5, "rgba(255,255,255,1)"); ng.addColorStop(0.88, "rgba(255,236,238,0.95)"); ng.addColorStop(1, "rgba(255,255,255,0)");
+      ctx.lineJoin = "round"; ctx.lineCap = "round"; ctx.globalCompositeOperation = "lighter";
+      const camadas: [number, number, number, number, number, number][] = [[1, 1, 0, 3, 0.7, 1], [0.5, 0.7, 1.7, 5, -1.1, 0.7], [0.28, 0.5, 3.1, 8, 1.6, 0.55]];
+      camadas.forEach(([al, am, ph, fr, ve, lw], k) => {
+        const trilha = (pass: number) => {
+          ctx.beginPath();
+          for (let x = x0; x <= x1; x += passo) {
+            const u = (x - x0) / (x1 - x0), env = 0.4 + 0.6 * Math.sin(Math.PI * u) ** 1.1;
+            const sint = Math.sin(u * Math.PI * 2 * fr + fase * ve + ph) * 0.7 + Math.sin(u * Math.PI * 2 * fr * 2.3 - fase * 0.6 + ph) * 0.3;
+            const y = meio + A * am * env * (sint * (1 - Math.min(0.75, lv * 0.75 * (k === 0 ? 1 : 0.4))) + (k === 0 ? real(u) * lv * 1.4 : 0)) + (pass ? 0 : 0);
+            if (x === x0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+          }
+          ctx.stroke();
+        };
+        // 1) halo largo e suave  2) corpo vermelho  3) núcleo quente e fino (só na linha principal)
+        ctx.strokeStyle = g; ctx.shadowColor = "rgba(255,40,56,0.95)";
+        ctx.globalAlpha = Math.min(1, al * 0.35 * (1 + lv)); ctx.lineWidth = dpr * 5 * lw; ctx.shadowBlur = dpr * 14; trilha(0);
+        ctx.globalAlpha = Math.min(1, al * (0.8 + lv * 0.2)); ctx.lineWidth = dpr * 1.7 * lw; ctx.shadowBlur = dpr * 6; trilha(1);
+        if (k === 0) { ctx.strokeStyle = ng; ctx.shadowBlur = 0; ctx.globalAlpha = 0.9; ctx.lineWidth = dpr * 0.9; trilha(2); }
       });
+      ctx.shadowBlur = 0; ctx.globalCompositeOperation = "source-over";
       ctx.globalAlpha = 1;
       raf = requestAnimationFrame(quadro);
     };

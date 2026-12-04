@@ -575,3 +575,7 @@ html[data-mentor-voz] .hc-mentor .bv::before { animation-play-state: running; }
   .hc .hc-mentor { transform: none; }
 }
 .hc .hc-robo img { -webkit-mask-image: linear-gradient(90deg, #000 76%, transparent 93%), linear-gradient(180deg, #000 86%, transparent 98%); -webkit-mask-composite: source-in; mask-image: linear-gradient(90deg, #000 76%, transparent 93%), linear-gradient(180deg, #000 86%, transparent 98%); mask-composite: intersect; }
+/* nitidez: sem transformação 3D em repouso (evita rasterização borrada); a inclinação só existe com o mouse em cima */
+.hc .hc-mentor { transform: none; transform-style: flat; }
+@media (hover: hover) and (pointer: fine) { .hc .hc-mentor:hover { transform: perspective(1100px) rotateX(calc((0.5 - var(--mpy, 0.5)) * 2.2deg)) rotateY(calc((var(--mpx, 0.5) - 0.5) * 3.2deg)); } }
+.hc .hc-freq { will-change: auto; image-rendering: auto; }
