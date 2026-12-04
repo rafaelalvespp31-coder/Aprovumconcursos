@@ -615,3 +615,15 @@ html[data-mentor-voz] .hc-mentor .bv::before { animation-play-state: running; }
 @keyframes hc-esf-lustra { 0% { translate: -130% 0; opacity: 0; } 12% { opacity: 1; } 38% { opacity: 1; } 44%, 100% { translate: 230% 0; opacity: 0; } }
 .hc-esf-espelho::before { background: linear-gradient(90deg, transparent 0%, rgb(255 255 255 / 0.1) 20%, rgb(255 255 255 / 0.34) 41%, rgb(255 238 240 / 0.46) 50%, rgb(255 255 255 / 0.34) 59%, rgb(255 255 255 / 0.1) 80%, transparent 100%); }
 .hc-esf-espelho::before { background: linear-gradient(90deg, transparent 0%, rgb(255 255 255 / 0.12) 18%, rgb(255 255 255 / 0.4) 40%, rgb(255 240 242 / 0.52) 50%, rgb(255 255 255 / 0.4) 60%, rgb(255 255 255 / 0.12) 82%, transparent 100%); filter: blur(9px); }
+
+/* esfera girando com a logo PARADA no centro: vidro e anel giram; logo e reflexos ficam fixos */
+.hc-esf-img { animation: hc-esf-gira-vidro 26s linear infinite !important; will-change: transform; }
+.hc-mentor[data-estado="conectando"] .hc-esf-img { animation-duration: 5s !important; }
+.hc-mentor[data-estado="ao-vivo"] .hc-esf-img { animation-duration: 14s !important; }
+.hc-mentor[data-fala] .hc-esf-img { animation-duration: 8s !important; }
+.hc-mic:hover:not(:disabled) .hc-esf-img { animation-duration: 9s !important; }
+.hc-esf-logo { position: absolute; left: 19.46%; top: 25.7%; width: 70.36%; height: 40.9%; object-fit: contain; pointer-events: none; user-select: none;
+  filter: drop-shadow(0 2px 3px rgb(0 0 0 / 0.55)) drop-shadow(0 0 calc(2px + var(--nv, 0) * 10px) rgb(255 40 55 / calc(0.15 + var(--nv, 0) * 0.6))); animation: hc-esf-logo-resp 5.2s ease-in-out infinite; }
+@keyframes hc-esf-gira-vidro { to { transform: rotate(360deg); } }
+@keyframes hc-esf-logo-resp { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.018); } }
+@media (prefers-reduced-motion: reduce) { .hc-esf-img, .hc-esf-logo { animation: none !important; } }

@@ -323,7 +323,9 @@ function MentorFaixa({ navegacao, falando, aoFalando }: { navegacao: Props["nave
             <span className="hc-esf-onda hc-esf-onda2" />
             <span className="hc-esf">
               {/* eslint-disable-next-line @next/next/no-img-element -- esfera do Mentor (recorte da arte aprovada, fundo transparente) */}
-              <img className="hc-esf-img" src="/home/mentor-esfera.webp" alt="" width={280} height={280} decoding="async" />
+              <img className="hc-esf-img" src="/home/mentor-esfera-v2.webp" alt="" width={560} height={560} decoding="async" />
+              {/* eslint-disable-next-line @next/next/no-img-element -- logo fixa no centro da esfera giratória */}
+              <img className="hc-esf-logo" src="/home/mentor-logo.webp" alt="" width={394} height={229} decoding="async" />
               <span className="hc-esf-brilho" /><span className="hc-esf-vidro" /><span className="hc-esf-espelho" />
             </span>
             {conectando && <Loader2 className="hc-gira" />}
