@@ -441,3 +441,10 @@ html[data-c3d] .pastel>div.fixed.inset-0{background:linear-gradient(180deg,var(-
 .c3d #title .w{padding:.12em .05em .08em;margin:-.12em -.05em -.08em}
 .c3d #title::after{width:clamp(150px,46vw,300px);height:6px;margin:.42em auto 0;border-radius:0;box-shadow:none;background:linear-gradient(90deg,transparent,var(--cs)) left center/calc(50% - 22px) 1px no-repeat,linear-gradient(90deg,var(--cs),transparent) right center/calc(50% - 22px) 1px no-repeat,linear-gradient(#e21b2d,#e21b2d) center/28px 4px no-repeat}
 @media (max-width:819px){.c3d #title{line-height:1.08;padding:0 22px}}
+
+/* Celular: título logo abaixo das setas (não sobe mais por cima delas), mais compacto */
+@media (max-width:819px){
+ .c3d #title{top:calc(40% + 150*var(--u) + 44px + 23px + 26px);bottom:auto;padding:0 26px;letter-spacing:.03em;line-height:1.1}
+ .c3d #title .l{letter-spacing:.03em}
+ .c3d #title::after{margin-top:.55em;width:clamp(120px,38vw,220px)}
+}

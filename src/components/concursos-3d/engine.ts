@@ -134,7 +134,7 @@ function layout(){
 function measureW(t){const c=measureW.c||(measureW.c=document.createElement('canvas').getContext('2d'));c.font='800 100px Oxanium';return c.measureText(t).width+[...t].length*4.5}
 function fitTitle(){
  const t=IT[curRec].titulo; let s;
- if(phone()){const wmax=Math.max(...t.split(' ').map(measureW));s=Math.min(clamp(hw*.098,30,44),(hw-36)*100/wmax,Math.max(22,(hw-48)*150/measureW(t)))}
+ if(phone()){const wmax=Math.max(...t.split(' ').map(measureW));s=Math.min(clamp(hw*.084,26,36),(hw-36)*100/wmax,Math.max(22,(hw-48)*150/measureW(t)))}
  else s=Math.min(88*u,Math.min(820*u,hw-80)*100/measureW(t));
  titleEl.style.fontSize=s+'px';root.style.setProperty('--ts',s+'px');
 }
