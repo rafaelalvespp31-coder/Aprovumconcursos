@@ -100,7 +100,7 @@ function mkPack(){
    f.material.opacity=b.material.opacity=op;
    const cr=Math.max(.3,Math.abs(Math.cos((s.ry||0)*D2R)));
    sh.position.set(s.x-vw/2,vh/2-s.y-.30*s.h,(s.z||0)-.32*s.h); sh.rotation.z=-(s.rz||0)*D2R;
-   sh.scale.set(k*cr*sx,s.h*sy/BH,1);gw.position.set(s.x-vw/2,vh/2-s.y,(s.z||0)-.5*s.h);gw.scale.set(k*2.1,s.h*2.5,1);gw.material.opacity=Math.min(1,(s.glow||0)*op); sh.material.opacity=Math.min(.7,.5*op*(s.shadow??1));
+   sh.scale.set(k*cr*sx,s.h*sy/BH,1);gw.position.set(s.x-vw/2,vh/2-s.y,(s.z||0)-.5*s.h);gw.scale.set(k*2.1,s.h*2.5,1);gw.material.opacity=0; sh.material.opacity=Math.min(.7,.5*op*(s.shadow??1));
   }};
  return p;
 }
@@ -160,7 +160,6 @@ const glowEl=$('#glow');
 const hexA=(h,a)=>{const n=parseInt(h.slice(1),16);return `rgba(${n>>16},${(n>>8)&255},${n&255},${a})`};
 function startReveal(col){
  glowEl.style.setProperty('--gc',hexA(col,.3));
- if(!reduced)glowEl.animate([{transform:'translate(-50%,-50%) scale(.25)',opacity:.2},{transform:'translate(-50%,-50%) scale(1)',opacity:1}],{duration:650,easing:'cubic-bezier(.25,.75,.2,1)'});
 }
 function stepReveal(){}
 function applyRecipe(r,dir,now){
@@ -356,7 +355,6 @@ function tick(now){
  if(detailOpen&&!oTw&&visFrac()>.6)closeDetail(false);
  if(entered&&autoOn&&!dragging&&!posTw&&!oTw&&!detailOpen&&!document.hidden&&visFrac()>=.6&&now-lastInt>3200)goTo(Math.round(target)+1);
  {const hide=oT>.02;if(hide!==uiHidden){uiHidden=hide;uiEls.forEach(e=>e.classList.toggle('uihide',hide))}}
- key.position.x=dmp(key.position.x,-.6+(lightT.x-.5)*2.8,5,dt);key.position.y=dmp(key.position.y,.9+(.4-lightT.y)*1.6,5,dt);
  tiltS.x=dmp(tiltS.x,selTilt.x,8,dt);tiltS.y=dmp(tiltS.y,selTilt.y,8,dt);
  if(entered){
   const jT=Math.round(target),fl=n=>{const b=Math.sin(now/4600*Math.PI*2+1.37*n);return{dy:-(.5*b+.5)*9*u,drz:.4*b}};
