@@ -149,3 +149,12 @@
 .ma-i[aria-current="page"] svg .d { opacity: 0.3; }
 .ma-i[aria-current="page"]:active svg { filter: drop-shadow(0 0 3px rgb(255 255 255 / 0.5)); }
 .ma-i[aria-current="page"] span:not(.ma-onda):not(.ma-clip) { text-shadow: 0 0 8px rgb(255 255 255 / 0.4); }
+
+/* Avisos do Mentor no celular: pílula pequena que some sozinha em poucos segundos (o número vermelho no A segue indicando as novidades) */
+@media (max-width: 999px) {
+  html[data-menu-app] .mentor-flut .mentor-aviso, html[data-menu-app] .mentor-flut.is-esquerda .mentor-aviso { bottom: calc(100% + 6px); max-width: min(210px, calc(100vw - 32px)); padding: 6px 12px !important; border-radius: 99px !important; font-size: 11.5px !important; line-height: 1.25; font-weight: 700; pointer-events: none; box-shadow: 0 6px 16px -6px rgb(0 0 0 / 0.35) !important; animation: ma-aviso 5.5s cubic-bezier(.2,.8,.2,1) both !important; }
+  html[data-menu-app] .mentor-flut .mentor-aviso span:not(.mentor-conc-ponto) { display: none; }
+  html[data-menu-app] .mentor-flut .mentor-aviso b { font-size: 11.5px; }
+}
+@keyframes ma-aviso { 0% { opacity: 0; transform: translateY(6px) scale(.94); visibility: visible; } 8%, 78% { opacity: 1; transform: none; visibility: visible; } 100% { opacity: 0; transform: translateY(4px) scale(.96); visibility: hidden; } }
+@media (prefers-reduced-motion: reduce) { html[data-menu-app] .mentor-flut .mentor-aviso { animation: ma-aviso-rm 5.5s linear both !important; } @keyframes ma-aviso-rm { 0%, 85% { opacity: 1; visibility: visible; } 100% { opacity: 0; visibility: hidden; } } }
