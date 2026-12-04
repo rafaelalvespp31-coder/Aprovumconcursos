@@ -131,7 +131,7 @@ function layout(){
  root.style.setProperty('--u',u+'px');
  cx=hx+hw/2; cy=ph?heroH*.4:heroH/2-55*u; spread=1; if(layout.gy!==cy){layout.gy=cy;$('#glow').style.top=cy+'px'}
 }
-function measureW(t){const c=measureW.c||(measureW.c=document.createElement('canvas').getContext('2d'));c.font='800 100px "Sora Variable"';return c.measureText(t).width}
+function measureW(t){const c=measureW.c||(measureW.c=document.createElement('canvas').getContext('2d'));c.font='800 100px Oxanium';return c.measureText(t).width+[...t].length*4.5}
 function fitTitle(){
  const t=IT[curRec].titulo; let s;
  if(phone()){const wmax=Math.max(...t.split(' ').map(measureW));s=Math.min(clamp(hw*.098,30,44),(hw-36)*100/wmax,Math.max(22,(hw-48)*150/measureW(t)))}
@@ -396,7 +396,7 @@ async function boot(){
  await Promise.all(ORGS.filter(o=>A.card[o]).map(async o=>{try{imgs[o]=await loadImg(A.card[o])}catch(e){}}));
  if(dead)return;
  IT.forEach((it,i)=>{TX[i]={f:frontTex(it),b:backTex(it)};GLT[i]=glowTex(it.col)});
- makeDots();layout();layoutBits();fitTitle();renderDetail();
+ makeDots();layout();layoutBits();fitTitle();renderDetail();try{document.fonts&&document.fonts.load('800 100px Oxanium').then(()=>fitTitle())}catch(e){}
  titleEl.appendChild(buildLayer(IT[curRec].titulo));subEl.innerHTML=subOf(IT[curRec]);startReveal(IT[curRec].col);countEl.textContent='0'+(curRec+1);
  raf=requestAnimationFrame(tick);enter(false);
 }

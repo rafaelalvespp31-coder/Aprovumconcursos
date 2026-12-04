@@ -4,6 +4,8 @@ import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import "@fontsource-variable/sora";
+import "@fontsource/oxanium/latin-700.css";
+import "@fontsource/oxanium/latin-800.css";
 import "@fontsource-variable/geist";
 import "./concursos-3d.css";
 import { MARKUP } from "./markup";
