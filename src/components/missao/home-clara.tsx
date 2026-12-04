@@ -258,7 +258,7 @@ function MentorFaixa({ navegacao, falando, aoFalando }: { navegacao: Props["nave
     aoFalando(true);
   };
   // Esfera: o nível real do áudio (voz do Mentor falando, microfone ouvindo) vira a variável --nv (0..1) que escala, acende e pulsa a esfera
-  const micRef = useRef<HTMLButtonElement>(null);
+  const micRef = useRef<HTMLElement>(null);
   const flagsRef = useRef({ aoVivo: false, falando: false });
   useEffect(() => { flagsRef.current = { aoVivo, falando: mentorFalando }; }, [aoVivo, mentorFalando]);
   useEffect(() => {
@@ -278,23 +278,45 @@ function MentorFaixa({ navegacao, falando, aoFalando }: { navegacao: Props["nave
     raf = requestAnimationFrame(laco);
     return () => cancelAnimationFrame(raf);
   }, []);
+  // interação: o ponteiro move a luz do painel e a inclinação; tocar no robô ou no painel abre a conversa por voz
+  const mover = (ev: PE<HTMLElement>) => {
+    const el = ev.currentTarget, r = el.getBoundingClientRect();
+    el.style.setProperty("--mpx", ((ev.clientX - r.left) / r.width).toFixed(3));
+    el.style.setProperty("--mpy", ((ev.clientY - r.top) / r.height).toFixed(3));
+  };
+  const sair = (ev: PE<HTMLElement>) => { ev.currentTarget.style.removeProperty("--mpx"); ev.currentTarget.style.removeProperty("--mpy"); };
+  const aoClicar = (ev: React.MouseEvent<HTMLElement>) => {
+    const t = ev.target as HTMLElement;
+    if (t.closest(".hc-mic")) return;
+    const el = micRef.current;
+    if (el) { el.removeAttribute("data-toque"); void el.offsetWidth; el.setAttribute("data-toque", ""); window.setTimeout(() => el.removeAttribute("data-toque"), 800); }
+    if (!falando && t.closest(".hc-robo, .hc-mentor-pill")) alternar();
+  };
   const sub = aoVivo ? (e?.speaking ? "Mentor falando…" : "Mentor ouvindo…") : conectando ? "Conectando…" : aviso ?? "Pergunte, estude e evolua...";
 
   return (
-    <section className="hc-mentor" aria-label="Mentor IA" data-estado={aoVivo ? "ao-vivo" : conectando ? "conectando" : "parado"} data-fala={mentorFalando ? "" : undefined}>
+    <section className="hc-mentor" ref={micRef} onPointerMove={mover} onPointerLeave={sair} onClick={aoClicar} aria-label="Mentor IA" data-estado={aoVivo ? "ao-vivo" : conectando ? "conectando" : "parado"} data-fala={mentorFalando ? "" : undefined}>
       {falando && <MentorVoz semTela autoStart boasVindas navegacao={navegacao} onEstado={estado} onLevel={(fn) => { nivelRef.current = fn; }} />}
       <span className="hc-robo" aria-hidden>
-        {/* eslint-disable-next-line @next/next/no-img-element -- robô do Mentor (recorte da arte aprovada) */}
-        <img src="/home/ref/robo.webp" alt="" width={564} height={340} decoding="async" fetchPriority="high" />
+        <span className="hc-robo-fig">
+          {/* eslint-disable-next-line @next/next/no-img-element -- robô do Mentor (arte aprovada, fundo transparente) */}
+          <img src="/home/mentor-robo.webp" alt="" width={540} height={420} decoding="async" fetchPriority="high" draggable={false} />
+          <span className="hc-robo-olho" />
+        </span>
       </span>
       <div className="hc-mentor-pill bv">
+        <span className="hc-chrome" aria-hidden>
+          <i className="hc-ch-bisel" /><i className="hc-ch-painel" /><i className="hc-ch-placa" />
+          <i className="hc-ch-neon n1" /><i className="hc-ch-neon n2" /><i className="hc-ch-neon n3" />
+          <i className="hc-ch-varre" />
+        </span>
         {aoVivo && <span className="hc-mentor-casca" aria-hidden />}
         <Frequencia nivel={nivelRef} vivo={aoVivo} />
         <div className="hc-mentor-txt">
           <span className="hc-mentor-nome"><b>Mentor IA</b><i className="hc-on" aria-hidden /></span>
           <span className={aoVivo ? "hc-mentor-sub sr" : "hc-mentor-sub"} role="status" aria-live="polite">{sub}</span>
         </div>
-        <button type="button" ref={micRef} className="hc-mic bv" aria-pressed={aoVivo} disabled={conectando} aria-label={aoVivo ? "Encerrar conversa por voz" : "Falar com o Mentor IA por voz"} onClick={alternar}>
+        <button type="button" className="hc-mic bv" aria-pressed={aoVivo} disabled={conectando} aria-label={aoVivo ? "Encerrar conversa por voz" : "Falar com o Mentor IA por voz"} onClick={alternar}>
           <span className="hc-mic-halo" aria-hidden />
           <span className="hc-mic-bola" aria-hidden>
             <span className="hc-esf-onda" />
