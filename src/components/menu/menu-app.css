@@ -149,34 +149,3 @@
 .ma-i[aria-current="page"] svg .d { opacity: 0.3; }
 .ma-i[aria-current="page"]:active svg { filter: drop-shadow(0 0 3px rgb(255 255 255 / 0.5)); }
 .ma-i[aria-current="page"] span:not(.ma-onda):not(.ma-clip) { text-shadow: 0 0 8px rgb(255 255 255 / 0.4); }
-
-/* ===== Menu inferior: neon vermelho, orbe central imersivo (halo, anéis orbitais, pedestal, onda ao toque) ===== */
-.ma-barra{filter:drop-shadow(0 1px 1px rgb(0 0 0/.5)) drop-shadow(0 12px 18px rgb(229 9 24/.28))}
-.ma-barra::before{background:linear-gradient(180deg,#1b1b20 0%,#0b0b0e 45%,#030304 100%);box-shadow:inset 0 1px 0 rgb(255 255 255/.18),inset 0 0 0 1px rgb(229 9 24/.5),inset 0 -10px 18px -8px rgb(229 9 24/.35)}
-.ma-barra::after{left:6%;right:6%;height:2px;background:linear-gradient(90deg,transparent,#ff2a38 22%,#ff6a74 50%,#ff2a38 78%,transparent);box-shadow:0 0 10px 1px rgb(255 30 45/.8),0 6px 16px rgb(229 9 24/.6);animation:ma-linha 4s ease-in-out infinite}
-@keyframes ma-linha{0%,100%{opacity:.75}50%{opacity:1}}
-.ma-orb{--d:var(--ma-d);position:absolute;left:50%;bottom:calc(var(--ma-nav) - var(--d)/2 + 4px);width:var(--d);height:var(--d);transform:translateX(-50%);z-index:1;pointer-events:none}
-.ma-orb>*{position:absolute;pointer-events:none}
-.ma-halo{left:50%;top:50%;width:calc(var(--d)*2.1);height:calc(var(--d)*1.8);translate:-50% -46%;border-radius:50%;background:radial-gradient(closest-side,rgb(255 30 45/.55),rgb(229 9 24/.22) 45%,transparent 72%);filter:blur(5px);animation:ma-halo 3.4s ease-in-out infinite}
-@keyframes ma-halo{0%,100%{transform:scale(.92);opacity:.7}50%{transform:scale(1.08);opacity:1}}
-.ma-pedestal{left:50%;bottom:calc(var(--d)*-.12);width:calc(var(--d)*1.55);height:calc(var(--d)*.3);translate:-50% 0;border-radius:50%;background:radial-gradient(closest-side,rgb(255 120 130/.95),rgb(255 30 45/.6) 38%,rgb(229 9 24/.18) 70%,transparent);filter:blur(1.5px);box-shadow:0 0 18px 3px rgb(255 30 45/.55);animation:ma-ped 3.4s ease-in-out infinite}
-@keyframes ma-ped{0%,100%{opacity:.7;transform:scaleX(.9)}50%{opacity:1;transform:scaleX(1.06)}}
-.ma-giro{inset:0;transform:translate3d(calc(var(--ox,0)*4px),calc(var(--oy,0)*3px),0) perspective(300px) rotateX(calc(var(--oy,0)*-10deg)) rotateY(calc(var(--ox,0)*12deg));transition:transform .5s cubic-bezier(.2,.8,.2,1)}
-.ma-anel{position:absolute;left:50%;top:50%;width:calc(var(--d)*1.75);height:calc(var(--d)*.62);margin:calc(var(--d)*-.31) 0 0 calc(var(--d)*-.875);border-radius:50%;border:2px solid transparent;background:conic-gradient(from 0deg,transparent 0 12%,#ff2a38 28%,#fff 36%,#ff2a38 44%,transparent 62% 100%) border-box;-webkit-mask:linear-gradient(#000 0 0) padding-box exclude,linear-gradient(#000 0 0);mask:linear-gradient(#000 0 0) padding-box exclude,linear-gradient(#000 0 0);filter:drop-shadow(0 0 4px rgb(255 30 45/.9));animation:ma-gira 7s linear infinite}
-.ma-anel.a1{rotate:-24deg}
-.ma-anel.a2{rotate:24deg;animation-duration:10s;animation-direction:reverse;opacity:.75}
-@keyframes ma-gira{to{transform:rotate(360deg)}}
-.ma-faisca{position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:#fff;box-shadow:0 0 8px 2px #ff3a48,0 0 16px 4px rgb(229 9 24/.8);animation:ma-orbita 3.6s linear infinite}
-@keyframes ma-orbita{from{transform:rotate(0) translateX(calc(var(--d)*.86)) scaleY(.35)}to{transform:rotate(360deg) translateX(calc(var(--d)*.86)) scaleY(.35)}}
-.ma-arco{inset:calc(var(--d)*-.16);border-radius:50%;background:conic-gradient(from 0deg,transparent 0 60%,rgb(255 58 72/.0) 62%,#ff3a48 86%,#fff 92%,transparent 94% 100%);-webkit-mask:radial-gradient(closest-side,transparent calc(100% - 3px),#000 calc(100% - 2px));mask:radial-gradient(closest-side,transparent calc(100% - 3px),#000 calc(100% - 2px));filter:drop-shadow(0 0 5px rgb(255 30 45/.9));animation:ma-gira 2.6s linear infinite}
-.ma-burst{inset:calc(var(--d)*-.05);border-radius:50%;border:2px solid #ff4a58;box-shadow:0 0 14px 2px rgb(255 30 45/.9),inset 0 0 12px rgb(255 30 45/.6);animation:ma-burst .8s cubic-bezier(.15,.7,.2,1) forwards}
-@keyframes ma-burst{from{transform:scale(.9);opacity:1}to{transform:scale(3.3);opacity:0;border-width:.5px}}
-/* ao pressionar: tudo acelera e o neon abre */
-html[data-ma-press] .ma-arco{animation-duration:.7s}
-html[data-ma-press] .ma-anel{animation-duration:1.6s}
-html[data-ma-press] .ma-halo{transform:scale(1.25);opacity:1;transition:transform .2s}
-html[data-ma-press] .ma-faisca{animation-duration:1s}
-.ma-a img{transform:translate3d(calc(var(--ox,0)*2.5px),calc(var(--oy,0)*2px),0);animation:ma-logo 3.4s ease-in-out infinite}
-@keyframes ma-logo{0%,100%{filter:drop-shadow(0 1.5px 1px rgb(0 0 0/.7)) drop-shadow(0 0 3px rgb(255 30 45/.35))}50%{filter:drop-shadow(0 1.5px 1px rgb(0 0 0/.7)) drop-shadow(0 0 9px rgb(255 30 45/.9))}}
-@media (prefers-reduced-motion:reduce){.ma-halo,.ma-pedestal,.ma-anel,.ma-faisca,.ma-arco,.ma-burst,.ma-barra::after,.ma-a img{animation:none!important}.ma-giro{transition:none}}
-@media (min-width:1000px){.ma-orb{display:none}}

@@ -71,7 +71,6 @@ export function MenuApp({ basePath = "" }: { basePath?: string }) {
   const raiz = useRef<HTMLElement>(null);
   const barra = useRef<HTMLDivElement>(null);
   useBordaViva();
-  const [burst, setBurst] = useState(0);
   const [rip, setRip] = useState<{ k: string; x: number; y: number; n: number } | null>(null);
   const ativo = rel === "/painel" || rel.startsWith("/painel/") ? "inicio" : rel.startsWith("/redacao") ? "redacao" : rel.startsWith("/trilhas") || rel.startsWith("/aula") || rel.startsWith("/estudar") ? "aulas" : null;
 
@@ -85,17 +84,6 @@ export function MenuApp({ basePath = "" }: { basePath?: string }) {
       el.style.setProperty("--rx", `${(-dy * 28).toFixed(1)}deg`);
     });
   };
-  // Orbe central: anéis e logo seguem o dedo/mouse em paralaxe (variáveis CSS; sem re-render)
-  const orbe = (e: PE<HTMLElement>) => {
-    const o = e.currentTarget.querySelector<HTMLElement>(".ma-orb");
-    if (!o) return;
-    const r = o.getBoundingClientRect();
-    const dx = Math.max(-1, Math.min(1, (e.clientX - (r.left + r.width / 2)) / 120));
-    const dy = Math.max(-1, Math.min(1, (e.clientY - (r.top + r.height / 2)) / 90));
-    e.currentTarget.style.setProperty("--ox", dx.toFixed(2));
-    e.currentTarget.style.setProperty("--oy", dy.toFixed(2));
-  };
-  const desorbe = (e: PE<HTMLElement>) => { e.currentTarget.style.setProperty("--ox", "0"); e.currentTarget.style.setProperty("--oy", "0"); };
   const desolhar = (e: PE<HTMLElement>) => {
     e.currentTarget.querySelectorAll<HTMLElement>(".ma-i").forEach((el) => { el.style.removeProperty("--ry"); el.style.removeProperty("--rx"); });
   };
@@ -137,7 +125,6 @@ export function MenuApp({ basePath = "" }: { basePath?: string }) {
     const baixo = (e: PointerEvent) => {
       if (!alvo(e)) return;
       html.dataset.maPress = "";
-      setBurst((n) => n + 1);
       try { navigator.vibrate?.(10); } catch { /* sem vibração neste aparelho */ }
     };
     const solta = () => { delete html.dataset.maPress; };
@@ -168,7 +155,7 @@ export function MenuApp({ basePath = "" }: { basePath?: string }) {
 
   return (
     <>
-      <nav ref={raiz} className="ma" aria-label="Menu principal" data-testid="menu-inferior" onPointerDown={() => { try { navigator.vibrate?.(6); } catch { /* sem vibração neste aparelho */ } }} onPointerMove={orbe} onPointerLeave={desorbe}>
+      <nav ref={raiz} className="ma" aria-label="Menu principal" data-testid="menu-inferior" onPointerDown={() => { try { navigator.vibrate?.(6); } catch { /* sem vibração neste aparelho */ } }}>
         <div className="ma-barra" ref={barra} onPointerMove={olhar} onPointerDown={olhar} onPointerUp={desolhar} onPointerLeave={desolhar} onPointerCancel={desolhar}>
           <span className="ma-borda bv" aria-hidden />
           <span className="ma-marca-clip" aria-hidden><svg className="ma-marca" viewBox="0 0 300 40" preserveAspectRatio="none" role="presentation"><text x="0" y="33" fontSize="38" textLength="300" lengthAdjust="spacingAndGlyphs">APROVUM</text></svg></span>
@@ -178,14 +165,6 @@ export function MenuApp({ basePath = "" }: { basePath?: string }) {
           <span className="ma-vao" aria-hidden />
           <Link href={`${basePath}/trilhas`} className="ma-i" data-i="aulas" aria-label="Aulas" aria-current={ativo === "aulas" ? "page" : undefined} onPointerDown={(e) => ondas(e, "aulas")}><IcoAulas /><span>Aulas</span>{rip?.k === "aulas" && <Onda r={rip} fim={() => setRip(null)} />}</Link>
           <button type="button" className="ma-i" data-i="mais" aria-label="Mais opções" aria-haspopup="dialog" aria-expanded={mais} onPointerDown={(e) => ondas(e, "mais")} onClick={() => setMais(true)}><IcoMais /><span>Mais</span>{rip?.k === "mais" && <Onda r={rip} fim={() => setRip(null)} />}</button>
-        </div>
-        {/* Orbe neon: halo, anéis orbitais e pulso atrás do A (só visual; o toque vai para o A / Mentor) */}
-        <div className="ma-orb" aria-hidden>
-          <span className="ma-halo" />
-          <span className="ma-pedestal" />
-          <span className="ma-giro"><i className="ma-anel a1" /><i className="ma-anel a2" /><i className="ma-faisca" /></span>
-          <span className="ma-arco" />
-          {burst > 0 && <span key={burst} className="ma-burst" />}
         </div>
         {/* A central: o Mentor flutuante fica por cima (transparente) e recebe o toque; sem ele, o A leva à conversa do Mentor */}
         <Link href={`${basePath}/mentor`} className="ma-a" aria-label="Mentor IA">
