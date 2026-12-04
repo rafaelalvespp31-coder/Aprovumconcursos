@@ -415,3 +415,7 @@ html[data-c3d] .pastel>div.fixed.inset-0{background:linear-gradient(180deg,var(-
 .c3d-art{position:absolute;inset:0;background:center 30%/cover no-repeat;opacity:0;transition:opacity .9s cubic-bezier(.4,0,.2,1);pointer-events:none;filter:saturate(1.05) blur(3px);-webkit-mask-image:linear-gradient(180deg,#000 0,#000 55%,rgba(0,0,0,.45) 100%);mask-image:linear-gradient(180deg,#000 0,#000 55%,rgba(0,0,0,.45) 100%)}
 .c3d-art.on{opacity:.3}
 @media (min-width:820px){.c3d-art{background-position:center}}
+
+/* remove a falha do banner e os botões inferiores do edital */
+.c3d .banner>.acc{display:none!important}
+.c3d .acts{display:none!important}
