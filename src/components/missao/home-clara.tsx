@@ -382,7 +382,7 @@ export function Frequencia({ nivel, vivo = true }: { nivel: React.RefObject<(() 
       const dt = Math.min(0.05, ultimoTs ? (ts - ultimoTs) / 1000 : 0.016); ultimoTs = ts;
       fase += (reduzido ? 0 : dt) * (0.9 + lv * 5);
       // desenho nítido: traço de osciloscópio com passo de 1 pixel físico, brilho neon por camadas e bordas que se dissolvem; falando, a onda REAL do áudio entra no traço
-      const x0 = 0, x1 = w, A = h * 0.2 * (1 + lv * 1.6), passo = Math.max(1, Math.round(dpr));
+      const x0 = 0, x1 = w, A = h * 0.2 * (1 + lv * 1.6), passo = Math.max(1, Math.round(dpr)), lim = h * 0.38;
       const N = osc ? osc.length : 0;
       const real = (u: number) => {
         if (!N || lv < 0.03) return 0;
@@ -402,7 +402,8 @@ export function Frequencia({ nivel, vivo = true }: { nivel: React.RefObject<(() 
           for (let x = x0; x <= x1; x += passo) {
             const u = (x - x0) / (x1 - x0), env = 0.4 + 0.6 * Math.sin(Math.PI * u) ** 1.1;
             const sint = Math.sin(u * Math.PI * 2 * fr + fase * ve + ph) * 0.7 + Math.sin(u * Math.PI * 2 * fr * 2.3 - fase * 0.6 + ph) * 0.3;
-            const y = meio + A * am * env * (sint * (1 - Math.min(0.75, lv * 0.75 * (k === 0 ? 1 : 0.4))) + (k === 0 ? real(u) * lv * 1.4 : 0)) + (pass ? 0 : 0);
+            const bruto = A * am * env * (sint * (1 - Math.min(0.75, lv * 0.75 * (k === 0 ? 1 : 0.4))) + (k === 0 ? real(u) * lv * 1.4 : 0)) + pass * 0;
+            const y = meio + lim * Math.tanh(bruto / lim); // limite suave: a onda nunca encosta nas bordas do miolo
             if (x === x0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
           }
           ctx.stroke();

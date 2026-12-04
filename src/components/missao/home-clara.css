@@ -579,3 +579,6 @@ html[data-mentor-voz] .hc-mentor .bv::before { animation-play-state: running; }
 .hc .hc-mentor { transform: none; transform-style: flat; }
 @media (hover: hover) and (pointer: fine) { .hc .hc-mentor:hover { transform: perspective(1100px) rotateX(calc((0.5 - var(--mpy, 0.5)) * 2.2deg)) rotateY(calc((var(--mpx, 0.5) - 0.5) * 3.2deg)); } }
 .hc .hc-freq { will-change: auto; image-rendering: auto; }
+/* a frequência fica SEMPRE dentro do miolo do painel (também ao vivo): sem vazar, sem escala, nítida */
+.hc .hc-mentor .hc-freq, .hc .hc-mentor[data-estado="ao-vivo"] .hc-freq { top: 11% !important; bottom: 16% !important; left: 2.5% !important; right: 2.5% !important; width: 95% !important; height: 73% !important; border-radius: 999px !important; z-index: 1; animation: none !important; transform: none !important; clip-path: inset(0 round 999px); }
+.hc .hc-mentor[data-estado="ao-vivo"] .hc-mic { overflow: visible; }
