@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent as PE } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type PointerEvent as PE } from "react";
 import { usePathname } from "next/navigation";
 import { ChartNoAxesCombined, ChevronRight, Landmark, Crown, Gamepad2, LayoutDashboard, Settings, SquareCheckBig, X } from "lucide-react";
 import "@/components/ui/borda-viva.css";
@@ -20,10 +20,43 @@ const MAIS = [
 ] as const;
 
 
-/** Ícones da arte do menu (PNG do kit, em /public/menu). */
-const Ic = ({ n }: { n: "inicio" | "redacao" | "aulas" | "mais" }) => (
-  // eslint-disable-next-line @next/next/no-img-element -- arte do kit; tamanhos vêm do CSS
-  <img className="ma-ic" data-n={n} src={`/menu/icone-${n}.webp`} alt="" decoding="async" draggable={false} />
+/** Ícones próprios do menu (traço + preenchimento suave); cada um tem uma partícula que anima quando a aba está ativa. */
+const Ico = ({ children }: { children: ReactNode }) => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>{children}</svg>
+);
+const IcoInicio = () => (
+  <Ico>
+    <path className="d" d="M5.6 10.2 12 4.6l6.4 5.6v8.3a1.4 1.4 0 0 1-1.4 1.4H7a1.4 1.4 0 0 1-1.4-1.4z" fill="currentColor" stroke="none" />
+    <path d="M3.4 11 12 3.6 20.6 11" />
+    <path d="M5.6 9.4v9.1A1.4 1.4 0 0 0 7 19.9h10a1.4 1.4 0 0 0 1.4-1.4V9.4" />
+    <path className="pt" d="M10.2 19.9v-4.1a1.8 1.8 0 0 1 3.6 0v4.1" />
+  </Ico>
+);
+const IcoRedacao = () => (
+  <Ico>
+    <path className="d" d="M5 4.4h9.2l3.8 3.8v10.2a1.6 1.6 0 0 1-1.6 1.6H6.6A1.6 1.6 0 0 1 5 18.4z" fill="currentColor" stroke="none" />
+    <path d="M14.2 4.4v3.2a.9.9 0 0 0 .9.9H18" />
+    <path d="M5 8V6a1.6 1.6 0 0 1 1.6-1.6h7.6l3.8 3.8v10.2a1.6 1.6 0 0 1-1.6 1.6H6.6A1.6 1.6 0 0 1 5 18.4V13" />
+    <path d="M8.2 11.2h4M8.2 14.2h2.4" />
+    <path className="pt" d="m13.2 18.6.5-2 4.6-4.6a1.1 1.1 0 0 1 1.5 0l.2.2a1.1 1.1 0 0 1 0 1.5l-4.6 4.6z" fill="currentColor" />
+  </Ico>
+);
+const IcoAulas = () => (
+  <Ico>
+    <rect className="d" x="3" y="4.5" width="18" height="12.5" rx="3.2" fill="currentColor" stroke="none" />
+    <rect x="3" y="4.5" width="18" height="12.5" rx="3.2" />
+    <path className="pt" d="M10.3 8.6v4.5l3.9-2.25z" fill="currentColor" />
+    <path d="M8.2 20.5h7.6M12 17v3.5" />
+  </Ico>
+);
+const IcoMais = () => (
+  <Ico>
+    <rect className="d" x="4" y="4" width="6.6" height="6.6" rx="2" fill="currentColor" stroke="none" />
+    <rect x="4" y="4" width="6.6" height="6.6" rx="2" />
+    <rect x="13.4" y="4" width="6.6" height="6.6" rx="2" />
+    <rect x="4" y="13.4" width="6.6" height="6.6" rx="2" />
+    <path className="pt" d="M16.7 13.4V20M13.4 16.7H20" />
+  </Ico>
 );
 
 /**
@@ -140,27 +173,25 @@ export function MenuApp({ basePath = "" }: { basePath?: string }) {
           <span className="ma-borda bv" aria-hidden />
           <span className="ma-marca-clip" aria-hidden><svg className="ma-marca" viewBox="0 0 300 40" preserveAspectRatio="none" role="presentation"><text x="0" y="33" fontSize="38" textLength="300" lengthAdjust="spacingAndGlyphs">APROVUM</text></svg></span>
           <span className="ma-lente" aria-hidden />
-          <Link href={`${basePath}/painel`} className="ma-i" data-i="inicio" aria-label="Início" aria-current={ativo === "inicio" ? "page" : undefined} onPointerDown={(e) => ondas(e, "inicio")}><Ic n="inicio" /><span>Início</span>{rip?.k === "inicio" && <Onda r={rip} fim={() => setRip(null)} />}</Link>
-          <Link href={`${basePath}/redacao`} className="ma-i" data-i="redacao" aria-label="Redação IA" aria-current={ativo === "redacao" ? "page" : undefined} onPointerDown={(e) => ondas(e, "redacao")}><Ic n="redacao" /><span>Redação IA</span>{rip?.k === "redacao" && <Onda r={rip} fim={() => setRip(null)} />}</Link>
+          <Link href={`${basePath}/painel`} className="ma-i" data-i="inicio" aria-label="Início" aria-current={ativo === "inicio" ? "page" : undefined} onPointerDown={(e) => ondas(e, "inicio")}><IcoInicio /><span>Início</span>{rip?.k === "inicio" && <Onda r={rip} fim={() => setRip(null)} />}</Link>
+          <Link href={`${basePath}/redacao`} className="ma-i" data-i="redacao" aria-label="Redação IA" aria-current={ativo === "redacao" ? "page" : undefined} onPointerDown={(e) => ondas(e, "redacao")}><IcoRedacao /><span>Redação IA</span>{rip?.k === "redacao" && <Onda r={rip} fim={() => setRip(null)} />}</Link>
           <span className="ma-vao" aria-hidden />
-          <Link href={`${basePath}/trilhas`} className="ma-i" data-i="aulas" aria-label="Aulas" aria-current={ativo === "aulas" ? "page" : undefined} onPointerDown={(e) => ondas(e, "aulas")}><Ic n="aulas" /><span>Aulas</span>{rip?.k === "aulas" && <Onda r={rip} fim={() => setRip(null)} />}</Link>
-          <button type="button" className="ma-i" data-i="mais" aria-label="Mais opções" aria-haspopup="dialog" aria-expanded={mais} onPointerDown={(e) => ondas(e, "mais")} onClick={() => setMais(true)}><Ic n="mais" /><span>Mais</span>{rip?.k === "mais" && <Onda r={rip} fim={() => setRip(null)} />}</button>
+          <Link href={`${basePath}/trilhas`} className="ma-i" data-i="aulas" aria-label="Aulas" aria-current={ativo === "aulas" ? "page" : undefined} onPointerDown={(e) => ondas(e, "aulas")}><IcoAulas /><span>Aulas</span>{rip?.k === "aulas" && <Onda r={rip} fim={() => setRip(null)} />}</Link>
+          <button type="button" className="ma-i" data-i="mais" aria-label="Mais opções" aria-haspopup="dialog" aria-expanded={mais} onPointerDown={(e) => ondas(e, "mais")} onClick={() => setMais(true)}><IcoMais /><span>Mais</span>{rip?.k === "mais" && <Onda r={rip} fim={() => setRip(null)} />}</button>
         </div>
-        {/* Orbe da arte (núcleo + disco do kit) com luzes animadas por cima; só visual, o toque vai para o A / Mentor */}
+        {/* Orbe neon: halo, anéis orbitais e pulso atrás do A (só visual; o toque vai para o A / Mentor) */}
         <div className="ma-orb" aria-hidden>
           <span className="ma-halo" />
-          {/* eslint-disable-next-line @next/next/no-img-element -- arte do kit */}
-          <img className="ma-core" src="/menu/nucleo.webp" alt="" decoding="async" draggable={false} />
-          <span className="ma-ped" />
-          {/* eslint-disable-next-line @next/next/no-img-element -- arte do kit */}
-          <img className="ma-disc" src="/menu/disco.webp" alt="" decoding="async" draggable={false} />
-          <span className="ma-sweep" />
-          <span className="ma-orbita"><i /><i /></span>
+          <span className="ma-pedestal" />
+          <span className="ma-giro"><i className="ma-anel a1" /><i className="ma-anel a2" /><i className="ma-faisca" /></span>
+          <span className="ma-arco" />
           {burst > 0 && <span key={burst} className="ma-burst" />}
         </div>
         {/* A central: o Mentor flutuante fica por cima (transparente) e recebe o toque; sem ele, o A leva à conversa do Mentor */}
         <Link href={`${basePath}/mentor`} className="ma-a" aria-label="Mentor IA">
-          </Link>
+          {/* eslint-disable-next-line @next/next/no-img-element -- logo A branca no botão central */}
+          <img src="/images/aprovum-a-botao.png" alt="" width={440} height={440} decoding="async" />
+        </Link>
       </nav>
 
       {mais && (
