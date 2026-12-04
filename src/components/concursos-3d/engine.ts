@@ -2,7 +2,7 @@
 // @ts-nocheck
 /* Motor 3D da página Concursos (Three.js). Montado e desmontado pelo componente React. */
 export default function mount(host: any, opts: any): () => void {
-const {items:IT,assets:A,today,THREE,RoomEnvironment,favorites=[] as string[],onSave,links}=opts;
+const {items:IT,assets:A,today,THREE,RoomEnvironment,favorites=[] as string[],onSave,onStudy,onRaio,links}=opts;
 
 const TODAY=new Date(today+'T12:00:00');
 const offs=[],wadd=(t,f,o)=>{window.addEventListener(t,f,o);offs.push(()=>window.removeEventListener(t,f,o))};let raf=0,dead=false;
@@ -232,7 +232,7 @@ function renderDetail(){
  $('#dKick').textContent=`${it.orgNome} · ${it.uf}`;$('#dLogo').style.backgroundImage=`var(--logo-${it.org})`;{const ed=$('#edital');ed.style.setProperty('--oc',it.col);ed.style.setProperty('--od',mix(it.col,'#0b0d12',.62))}
  $('#dH').textContent=it.titulo;
  {const bn=$('#dBanner');bn.style.setProperty('--art',`url(/orgs/${it.org}-3d.webp)`);bn.classList.remove('go');void bn.offsetWidth;if(bnIn)bn.classList.add('go')}
- $('#dTags').innerHTML=`<span class="tg2 ${open?'open':'pre'}">${stLbl(it)}</span><span class="tg2">${it.cert}</span>`+(urgent?`<span class="tg2 warn">Encerra em ${d} dia${d>1?'s':''}</span>`:'');
+ $('#dTags').innerHTML=`<button type="button" class="tg2 pre" data-a="study">Estudar agora</button><button type="button" class="tg2" data-a="raio">Raio-X</button>`;
  const est=it.cert==='Expectativa'?'Estimativa':it.cert;
  const stat=(k,v,n,hot,i,dk)=>`<div class="stat${hot?' hot':''}${dk?' dk':''}"><span class="si">${ic(I[i])}</span><small>${k}</small><b>${v}</b><em>${n}</em></div>`;
  $('#dStats').innerHTML=stat(open?'Remuneração':'Remuneração estimada',it.sal,est,false,'cash',true)+stat(open?'Vagas':'Vagas previstas',it.vagas,est,false,'users')+(open&&d!=null?stat('Prazo final',it.fimBR,d<=0?'Encerrado':`${d} dia${d>1?'s':''} restantes`,urgent,'cal'):stat('Prazo final','A definir','Sem edital publicado',false,'cal'));
@@ -258,6 +258,7 @@ function fly(src,done){
  const dx=tx-(r.left+r.width/2),dy=ty-(r.top+r.height/2),k=Math.min(.2,30/r.height),lift=Math.min(160,.35*Math.abs(dy)+60);
  f.animate([{transform:'translate(0,0) scale(1) rotate(0)',opacity:1},{offset:.45,transform:`translate(${dx*.4}px,${dy*.4-lift}px) scale(${.45+k}) rotate(-10deg)`,opacity:1},{transform:`translate(${dx}px,${dy}px) scale(${k}) rotate(-18deg)`,opacity:.15}],{duration:900,easing:'cubic-bezier(.5,0,.2,1)',fill:'both'}).finished.then(()=>{f.remove();bk.classList.remove('bump');void bk.offsetWidth;bk.classList.add('bump');done&&done()});
 }
+$('#dTags').addEventListener('click',async e=>{const b=e.target.closest('button[data-a]');if(!b||b.disabled)return;const it=IT[curRec];if(b.dataset.a==='raio'){onRaio&&onRaio(it.id);return}const old=b.textContent;b.disabled=true;b.textContent='Abrindo…';const err=onStudy?await onStudy(it.id):null;if(err){b.textContent=err.length>34?'Indisponível agora':err;setTimeout(()=>{b.textContent=old;b.disabled=false},2600)}else{setTimeout(()=>{b.textContent=old;b.disabled=false},4000)}});
 $('#dSave').addEventListener('click',()=>{const r=curRec;if(saved.has(r)){saved.delete(r);cart=saved.size;setCart(cart);onSave&&onSave(IT[r].id,false);renderDetail();return}fly($('#fk'),()=>{saved.add(r);setCart(saved.size);onSave&&onSave(IT[r].id,true);renderDetail()})});
 
 /* open / close: time-based, not scroll-scrubbed */

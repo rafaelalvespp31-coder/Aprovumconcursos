@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import "@fontsource-variable/sora";
 import "@fontsource-variable/geist";
 import "./concursos-3d.css";
@@ -11,17 +12,21 @@ import type { Contest } from "@/server/services/gamification";
 
 const EMPTY: string[] = [];
 type Toggle = (key: string, on: boolean) => Promise<{ ok: boolean }>;
+type Abrir = (id: string) => Promise<{ ok: true; destino: string } | { ok: false; error: string }>;
 
 /**
  * Concursos 3D: carrossel de cartões (Three.js) com a página do edital logo abaixo.
  * Dados do catálogo; o motor imperativo (engine.ts) monta e desmonta junto com o componente.
  */
-export function Concursos3D({ contests, today, favorites = EMPTY, toggleFavorite }: { contests: Contest[]; today: string; favorites?: string[]; toggleFavorite?: Toggle }) {
+export function Concursos3D({ contests, today, favorites = EMPTY, toggleFavorite, abrirConcurso }: { contests: Contest[]; today: string; favorites?: string[]; toggleFavorite?: Toggle; abrirConcurso?: Abrir }) {
   const host = useRef<HTMLDivElement>(null);
   const items = toItems(contests);
   const key = items.map((i) => i.id).join("|");
   const fav = useRef(toggleFavorite);
-  useEffect(() => { fav.current = toggleFavorite; }, [toggleFavorite]);
+  const router = useRouter();
+  const abrir = useRef(abrirConcurso);
+  const nav = useRef(router);
+  useEffect(() => { fav.current = toggleFavorite; abrir.current = abrirConcurso; nav.current = router; }, [toggleFavorite, abrirConcurso, router]);
 
   useEffect(() => {
     document.documentElement.setAttribute("data-c3d", "");
@@ -48,6 +53,12 @@ export function Concursos3D({ contests, today, favorites = EMPTY, toggleFavorite
         RoomEnvironment,
         favorites,
         onSave: (id: string, on: boolean) => { void fav.current?.(id, on); },
+        onStudy: async (id: string) => {
+          const r = await abrir.current?.(id).catch(() => ({ ok: false as const, error: "Indisponível agora" }));
+          if (r?.ok) { nav.current.push(r.destino); return null; }
+          return r?.error ?? "Indisponível agora";
+        },
+        onRaio: (id: string) => nav.current.push(`/analise-concurso/${id}?voltar=%2Fconcursos`),
         links: { materias: "/meu-concurso" },
       });
     })();
