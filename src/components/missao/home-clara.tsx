@@ -296,11 +296,8 @@ export function Frequencia({ nivel, vivo = true }: { nivel: React.RefObject<(() 
     const ctx = cv.getContext("2d");
     if (!ctx) return;
     const dpr = Math.min(window.devicePixelRatio || 1, 3);
-    const N = 384; // pontos desenhados por quadro (a forma de onda real tem 1024 amostras)
-    const alvo = new Float32Array(N); // forma de onda do quadro (-1..1)
-    const exibe = new Float32Array(N); // o que aparece: segue o alvo com um leve amortecimento (suave, sem tremor)
-    let pico = 0.12; // controle automático de ganho: voz baixa ou alta ocupa a mesma altura
-    let ativo = 0; // 0 = linha de base, 1 = voz: a transição entre os dois é gradual
+    let pico = 0.12; // controle automático de ganho: voz baixa ou alta chega na mesma altura
+    let ativo = 0; // 0 = em espera, 1 = voz no máximo: a transição é gradual
     let raf = 0;
     let w = 1, h = 1;
     const ajustar = () => {
@@ -311,11 +308,7 @@ export function Frequencia({ nivel, vivo = true }: { nivel: React.RefObject<(() 
     const ro = new ResizeObserver(ajustar);
     ro.observe(cv);
     const reduzido = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const suavizar = (v: Float32Array) => { // média móvel de 9 pontos: tira o chiado agudo e deixa o traço limpo
-      const t = Float32Array.from(v);
-      for (let k = 0; k < v.length; k++) { let a = 0, n = 0; for (let j = -4; j <= 4; j++) { const q = t[k + j]; if (q !== undefined) { a += q; n++; } } v[k] = a / n; }
-    };
-    let fase = 0;
+    let fase = 0, ultimoTs = 0;
     const quadro = (ts: number) => {
       const emVoz = vivoRef.current;
       const b = emVoz ? nivel.current?.() : null;
@@ -324,60 +317,33 @@ export function Frequencia({ nivel, vivo = true }: { nivel: React.RefObject<(() 
       ctx.clearRect(0, 0, w, h);
       const meio = h / 2;
       const g = ctx.createLinearGradient(0, 0, w, 0);
-      if (!emVoz) {
-        // em espera: três fios finíssimos que respiram na faixa vazia do card, entre o texto e a esfera
-        fase = ts / 1000;
-        const x0 = 0, x1 = w, A = h * 0.11;
-        g.addColorStop(0, "rgba(255,58,72,0.9)"); g.addColorStop(0.5, "rgba(255,150,158,1)"); g.addColorStop(1, "rgba(255,58,72,0.9)");
-        ctx.lineJoin = "round"; ctx.lineCap = "round"; ctx.strokeStyle = g; ctx.lineWidth = Math.max(0.75, dpr * 0.75);
-        [[0.5, 1, 0, 3, 0.7], [0.28, 0.7, 1.7, 5, -1.1], [0.14, 0.5, 3.1, 8, 1.6]].forEach(([al, am, ph, fr, ve]) => {
-          ctx.globalAlpha = al!;
-          ctx.beginPath();
-          for (let x = x0; x <= x1; x += 2) {
-            const u = (x - x0) / (x1 - x0), env = 0.45 + 0.55 * Math.sin(Math.PI * u) ** 1.2;
-            const y = meio + A * am! * env * (Math.sin(u * Math.PI * 2 * fr! + fase * (reduzido ? 0 : 0.9) * ve! + ph!) * 0.7 + Math.sin(u * Math.PI * 2 * (fr! * 2.3) - fase * (reduzido ? 0 : 0.6) + ph!) * 0.3);
-            if (x === x0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-          }
-          ctx.stroke();
-        });
-        ctx.globalAlpha = 1;
-        raf = requestAnimationFrame(quadro);
-        return;
+      // nível da voz (0..1) a partir da onda real, com controle automático de ganho; em espera fica em 0
+      let alvoN = 0;
+      if (emVoz && osc && vol > 0) {
+        let q = 0;
+        for (let i = 0; i < osc.length; i++) { const v = (osc[i]! - 128) / 128; q += v * v; }
+        const rms = Math.sqrt(q / osc.length);
+        pico += (Math.max(rms, 0.02) - pico) * (rms > pico ? 0.35 : 0.02);
+        alvoN = Math.min(1, rms / Math.max(pico, 0.04));
       }
-      if (osc && vol > 0) {
-        // gatilho de osciloscópio: começa no cruzamento por zero em subida, para a onda ficar parada e legível
-        const L = osc.length, janela = Math.min(L - 1, 760);
-        let ini = 0;
-        for (let i = 1; i < L - janela; i++) { if (osc[i - 1]! < 128 && osc[i]! >= 128) { ini = i; break; } }
-        for (let k = 0; k < N; k++) {
-          const f = ini + (k / (N - 1)) * janela, i0 = Math.floor(f), t = f - i0;
-          alvo[k] = ((osc[i0]! * (1 - t) + osc[Math.min(L - 1, i0 + 1)]! * t) - 128) / 128;
+      ativo += (alvoN - ativo) * (alvoN > ativo ? 0.35 : 0.12);
+      const lv = reduzido ? ativo * 0.3 : ativo;
+      const dt = Math.min(0.05, ultimoTs ? (ts - ultimoTs) / 1000 : 0.016); ultimoTs = ts;
+      fase += (reduzido ? 0 : dt) * (0.9 + lv * 5);
+      // o mesmo desenho em espera e falando: três fios finíssimos de ponta a ponta; ao falar, ganham altura e velocidade
+      const x0 = 0, x1 = w, A = h * (emVoz ? 0.12 : 0.11) * (1 + lv * 1.8);
+      g.addColorStop(0, "rgba(255,58,72,0.9)"); g.addColorStop(0.5, "rgba(255,150,158,1)"); g.addColorStop(1, "rgba(255,58,72,0.9)");
+      ctx.lineJoin = "round"; ctx.lineCap = "round"; ctx.strokeStyle = g; ctx.lineWidth = Math.max(0.75, dpr * 0.75);
+      [[0.5, 1, 0, 3, 0.7], [0.28, 0.7, 1.7, 5, -1.1], [0.14, 0.5, 3.1, 8, 1.6]].forEach(([al, am, ph, fr, ve]) => {
+        ctx.globalAlpha = Math.min(1, al! * (1 + lv * 0.9));
+        ctx.beginPath();
+        for (let x = x0; x <= x1; x += 2) {
+          const u = (x - x0) / (x1 - x0), env = 0.45 + 0.55 * Math.sin(Math.PI * u) ** 1.2;
+          const y = meio + A * am! * env * (Math.sin(u * Math.PI * 2 * fr! + fase * ve! + ph!) * 0.7 + Math.sin(u * Math.PI * 2 * (fr! * 2.3) - fase * 0.6 + ph!) * 0.3);
+          if (x === x0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
         }
-        suavizar(alvo);
-        let mx = 0;
-        for (let k = 0; k < N; k++) if (Math.abs(alvo[k]!) > mx) mx = Math.abs(alvo[k]!);
-        pico += (Math.max(mx, 0.05) - pico) * (mx > pico ? 0.4 : 0.03);
-      } else alvo.fill(0);
-      ativo += ((osc && vol > 0 ? 1 : 0) - ativo) * 0.12;
-      const ganho = Math.min(7, 0.82 / pico) * (reduzido ? 0.3 : 1);
-      for (let k = 0; k < N; k++) exibe[k]! += (alvo[k]! * ganho - exibe[k]!) * 0.7;
-      const esc = meio * 0.5;
-      g.addColorStop(0, "rgba(255,58,72,0.9)"); g.addColorStop(0.5, "rgba(255,214,218,1)"); g.addColorStop(1, "rgba(255,58,72,0.9)");
-      ctx.lineJoin = "round"; ctx.lineCap = "round";
-      // linha de base de um fio
-      ctx.globalAlpha = 0.22 * (1 - ativo * 0.6); ctx.strokeStyle = g; ctx.lineWidth = Math.max(0.75, dpr * 0.75);
-      ctx.beginPath(); ctx.moveTo(0, Math.round(meio) + 0.5); ctx.lineTo(w, Math.round(meio) + 0.5); ctx.stroke();
-      const X = (k: number) => (k / (N - 1)) * w;
-      // onda principal + dois ecos mais baixos e quase transparentes; a ponta de cada lado se afina
-      const camadas: [number, number, number][] = [[1, Math.min(1, 0.3 + ativo), 0.8], [0.58, 0.26 * ativo, 0.7], [0.34, 0.14 * ativo, 0.7]];
-      for (const [esc2, alfa, esp] of camadas) {
-        ctx.globalAlpha = alfa; ctx.lineWidth = Math.max(0.7, dpr * esp);
-        const Y = (k: number) => { const aba = 1; return meio - Math.max(-1.1, Math.min(1.1, exibe[k]!)) * esc * esc2 * aba; };
-        ctx.beginPath(); ctx.moveTo(X(0), Y(0));
-        for (let k = 1; k < N - 1; k++) ctx.quadraticCurveTo(X(k), Y(k), (X(k) + X(k + 1)) / 2, (Y(k) + Y(k + 1)) / 2);
-        ctx.lineTo(X(N - 1), Y(N - 1));
         ctx.stroke();
-      }
+      });
       ctx.globalAlpha = 1;
       raf = requestAnimationFrame(quadro);
     };
