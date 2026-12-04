@@ -295,3 +295,31 @@ html[data-c3d] .c3d #bgd{display:none}
 
 /* Sem brilho nos cards */
 .c3d #glow{display:none!important}
+
+/* Novo design: cards de dados e painel "Dados do edital" (só aparência) */
+.c3d .stat,.c3d .stat.dk,.c3d .stat.hot{position:relative;overflow:hidden;background:linear-gradient(180deg,#fff,#f8f9fb);border:1px solid rgba(18,21,28,.06);border-radius:26px;padding:16px 16px 16px;color:#0b0d12;box-shadow:0 1px 0 #fff inset,0 20px 38px -24px rgba(18,21,28,.38)}
+.c3d .stat::before{content:"";position:absolute;left:0;top:0;width:62px;height:66px;background:linear-gradient(150deg,#ff2d2d 0%,#c8101a 55%,#8f0710 100%);border-radius:0 0 48px 0/0 0 60px 0;box-shadow:0 8px 18px -8px rgba(200,16,26,.7)}
+.c3d .stat::after{content:"";position:absolute;left:0;top:0;width:62px;height:66px;background:linear-gradient(120deg,transparent 48%,rgba(255,255,255,.28) 49%,rgba(255,255,255,.28) 53%,transparent 54%);border-radius:0 0 48px 0/0 0 60px 0;pointer-events:none}
+.c3d .stat .si,.c3d .stat.dk .si,.c3d .stat.hot .si{z-index:1;left:13px;right:auto;top:13px;width:34px;height:34px;background:none;color:#fff}
+.c3d .stat .si svg{width:26px;height:26px;stroke-width:1.7}
+.c3d .stat small,.c3d .stat.dk small,.c3d .stat.hot small{position:relative;z-index:1;min-height:40px;padding:2px 0 0 58px;font-size:11px;line-height:1.25;letter-spacing:.07em;font-weight:700;color:#4b5262}
+.c3d .stat b,.c3d .stat.hot b{margin:10px 0 12px;color:#07080b;font-weight:800;letter-spacing:-.04em}
+.c3d .stat.hot b{color:#d3121c}
+.c3d .stat em,.c3d .stat.dk em,.c3d .stat.hot em{display:inline-flex;align-items:center;gap:7px;max-width:100%;padding:6px 11px 6px 9px;white-space:nowrap;border-radius:99px;background:linear-gradient(180deg,#fff,#eceef2);border:1px solid rgba(18,21,28,.07);box-shadow:0 1px 0 #fff inset,0 6px 12px -8px rgba(18,21,28,.35);font-size:11.5px;font-weight:600;color:#14171d}
+.c3d .stat em::before{content:"";flex:none;width:12px;height:12px;border-radius:50%;border:2.5px solid #e21b2d}
+.c3d .panel.dados{position:relative;overflow:hidden;padding:0 18px 6px;border-radius:26px;background:linear-gradient(180deg,#fff,#f9fafc)}
+.c3d .panel.dados::before{content:"";position:absolute;left:0;top:0;width:66px;height:70px;background:linear-gradient(150deg,#ff2d2d 0%,#c8101a 55%,#8f0710 100%);border-radius:0 0 50px 0/0 0 64px 0}
+.c3d .panel.dados h3{position:relative;z-index:1;margin:0;padding:20px 0 16px 76px;min-height:70px;font-size:clamp(20px,5.4vw,26px);font-weight:800;letter-spacing:-.03em}
+.c3d .panel.dados h3 .pi{position:absolute;left:-2px;top:18px;width:34px;height:34px;background:none;border-radius:0;color:#fff}
+.c3d .panel.dados h3 .pi svg{width:26px;height:26px}
+.c3d .panel.dados h3::after{content:"";position:absolute;right:0;top:50%;width:46px;height:12px;transform:translateY(-50%) skewX(-28deg);background:repeating-linear-gradient(90deg,#e21b2d 0 7px,transparent 7px 12px)}
+.c3d .panel.dados .kv{margin:0 -4px;grid-template-columns:minmax(0,1fr)}
+.c3d .panel.dados .kv div{display:grid;grid-template-columns:42px minmax(0,auto) minmax(0,1fr) 16px;align-items:center;gap:12px;padding:11px 4px;border-top:1px solid rgba(18,21,28,.08)}
+.c3d .panel.dados .kv .ki{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(180deg,#fff,#e9ebef);border:1px solid rgba(18,21,28,.06);box-shadow:0 1px 0 #fff inset,0 6px 12px -8px rgba(18,21,28,.4);color:#0b0d12}
+.c3d .panel.dados .kv .ki svg{width:21px;height:21px}
+.c3d .panel.dados .kv dt{font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;font-weight:600;color:#4b5262}
+.c3d .panel.dados .kv dd{max-width:none;font-size:15px;font-weight:700;line-height:1.25;color:#07080b;text-align:right}
+.c3d .panel.dados .kv .kc{width:16px;height:16px;color:#e21b2d;text-decoration:none}
+.c3d .panel.dados .kv .kc svg{width:16px;height:16px;display:block}
+.c3d .panel.dados .kv .sp{display:inline-block;padding:7px 18px;border-radius:99px;background:linear-gradient(180deg,#ff3a3a,#c8101a);color:#fff;font-weight:700;box-shadow:0 1px 0 rgba(255,255,255,.35) inset,0 8px 14px -8px rgba(200,16,26,.8)}
+@media (max-width:380px){.c3d .panel.dados .kv div{grid-template-columns:38px minmax(0,auto) minmax(0,1fr) 14px;gap:10px}.c3d .panel.dados .kv .ki{width:38px;height:38px}}
