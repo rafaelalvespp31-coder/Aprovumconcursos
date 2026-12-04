@@ -2,12 +2,15 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState, type PointerEvent as PE } from "react";
-import { BookOpenText, Bell, ChartNoAxesCombined, ChevronDown, ChevronRight, Loader2, Trophy } from "lucide-react";
+import { BookOpenText, Bell, ChartNoAxesCombined, ChevronDown, ChevronRight, House, LayoutGrid, Loader2, Sparkles, Trophy } from "lucide-react";
 import { MentorVoz, type EstadoVoz, type ResultadoComando } from "@/components/mentor/mentor-voz";
 import type { Comando } from "@/domain/mentor/navegacao";
 import type { Bands } from "@/components/mentor/voz-orbe";
 import { FundoAprovum } from "@/components/ui/fundo-aprovum";
 import "@/components/ui/borda-viva.css";
+import "@fontsource/oxanium/latin-500.css";
+import "@fontsource/oxanium/latin-700.css";
+import "@fontsource/oxanium/latin-800.css";
 import "./home-clara.css";
 
 type Folha = "concursos" | "materias";
@@ -170,11 +173,11 @@ export function HomeClara({ concursos = [], metas = {}, saudacaoNome, inicial, n
             <p>Sua jornada continua...</p>
           </div>
           <nav className="hc-nav-desk" aria-label="Menu principal">
-            <Link href="/painel" aria-current="page">Início</Link>
-            <Link href="/desempenho">Desempenho</Link>
-            <Link href="/trilhas">Aulas</Link>
-            <Link href="/mentor">Mentor IA</Link>
-            <button type="button" onClick={() => window.dispatchEvent(new Event("hc:mais"))}>Mais</button>
+            <Link href="/painel" aria-current="page"><House aria-hidden />Início</Link>
+            <Link href="/desempenho"><ChartNoAxesCombined aria-hidden />Desempenho</Link>
+            <Link href="/trilhas"><BookOpenText aria-hidden />Aulas</Link>
+            <Link href="/mentor"><Sparkles aria-hidden />Mentor IA</Link>
+            <button type="button" onClick={() => window.dispatchEvent(new Event("hc:mais"))}><LayoutGrid aria-hidden />Mais</button>
           </nav>
           <div className="hc-conta">
             <button type="button" className="hc-sino bv" data-ligado={sinoLigado ? "" : undefined} aria-label={sinoLigado ? "Notificações ativadas" : "Notificações"} aria-haspopup="dialog" onClick={aoSino}>
@@ -182,6 +185,7 @@ export function HomeClara({ concursos = [], metas = {}, saudacaoNome, inicial, n
             </button>
             <Link href="/perfil" className="hc-perfil bv" aria-label={`Perfil${nomeLabel ? ` de ${nomeLabel}` : ""}`}>
               <span className="hc-perfil-foto" aria-hidden>{inicial}</span>
+              <span className="hc-perfil-txt"><b>{saudacaoNome}</b><small>Ver perfil</small></span>
               <ChevronDown aria-hidden />
             </Link>
           </div>
