@@ -582,3 +582,21 @@ html[data-mentor-voz] .hc-mentor .bv::before { animation-play-state: running; }
 /* a frequência fica SEMPRE dentro do miolo do painel (também ao vivo): sem vazar, sem escala, nítida */
 .hc .hc-mentor .hc-freq, .hc .hc-mentor[data-estado="ao-vivo"] .hc-freq { top: 11% !important; bottom: 16% !important; left: 2.5% !important; right: 2.5% !important; width: 95% !important; height: 73% !important; border-radius: 999px !important; z-index: 1; animation: none !important; transform: none !important; clip-path: inset(0 round 999px); }
 .hc .hc-mentor[data-estado="ao-vivo"] .hc-mic { overflow: visible; }
+
+/* esfera: reflexo de espelho — faixas de luz que cruzam o vidro e um brilho de janela que acompanha o mouse */
+.hc-esf-vidro, .hc-esf-espelho { position: absolute; inset: 5%; border-radius: 50%; pointer-events: none; mix-blend-mode: screen; }
+.hc-esf-vidro { opacity: 0.75; transition: opacity 0.3s;
+  background: radial-gradient(ellipse 56% 34% at calc(36% + (var(--mpx, 0.5) - 0.5) * 16%) calc(19% + (var(--mpy, 0.5) - 0.5) * 12%), rgb(255 255 255 / 0.4), rgb(255 255 255 / 0.08) 62%, transparent 72%);
+  -webkit-mask: radial-gradient(circle, #000 70%, transparent 74%); mask: radial-gradient(circle, #000 70%, transparent 74%); }
+.hc-esf-espelho { overflow: hidden; -webkit-mask: radial-gradient(circle, #000 66%, transparent 73%); mask: radial-gradient(circle, #000 66%, transparent 73%); }
+.hc-esf-espelho::before, .hc-esf-espelho::after { content: ""; position: absolute; top: -35%; height: 170%; rotate: 26deg; translate: -170% 0; filter: blur(0.4px); will-change: translate; }
+.hc-esf-espelho::before { left: 0; width: 34%; background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.12) 24%, rgb(255 255 255 / 0.62) 46%, #fff 50%, rgb(255 255 255 / 0.62) 54%, rgb(255 255 255 / 0.12) 76%, transparent);
+  animation: hc-esf-varre 5.4s 2.2s cubic-bezier(.45, .05, .25, 1) infinite; }
+.hc-esf-espelho::after { left: 0; width: 9%; background: linear-gradient(90deg, transparent, rgb(255 205 210 / 0.75) 50%, transparent);
+  animation: hc-esf-varre 5.4s 2.38s cubic-bezier(.45, .05, .25, 1) infinite; }
+.hc-mic:hover:not(:disabled) .hc-esf-espelho::before, .hc-mic:hover:not(:disabled) .hc-esf-espelho::after { animation-duration: 1.8s; }
+.hc-mentor[data-estado="ao-vivo"] .hc-esf-espelho::before, .hc-mentor[data-estado="ao-vivo"] .hc-esf-espelho::after { animation-duration: 3.2s; }
+.hc-mentor[data-fala] .hc-esf-espelho::before, .hc-mentor[data-fala] .hc-esf-espelho::after { animation-duration: 1.9s; }
+.hc-mentor[data-fala] .hc-esf-vidro { opacity: 1; }
+@keyframes hc-esf-varre { 0% { translate: -170% 0; } 34%, 100% { translate: 400% 0; } }
+@media (prefers-reduced-motion: reduce) { .hc-esf-espelho::before, .hc-esf-espelho::after { animation: none !important; display: none; } }
