@@ -253,6 +253,27 @@ function MentorFaixa({ navegacao, falando, aoFalando }: { navegacao: Props["nave
     setAviso(null);
     aoFalando(true);
   };
+  // Esfera: o nível real do áudio (voz do Mentor falando, microfone ouvindo) vira a variável --nv (0..1) que escala, acende e pulsa a esfera
+  const micRef = useRef<HTMLButtonElement>(null);
+  const flagsRef = useRef({ aoVivo: false, falando: false });
+  useEffect(() => { flagsRef.current = { aoVivo, falando: mentorFalando }; }, [aoVivo, mentorFalando]);
+  useEffect(() => {
+    const el = micRef.current;
+    if (!el) return;
+    const reduz = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let raf = 0, env = 0;
+    const laco = () => {
+      const { aoVivo: vivo, falando: fala } = flagsRef.current;
+      let alvo = 0;
+      const b = vivo ? nivelRef.current?.() : null;
+      if (b) alvo = fala ? Math.min(1, (b.me ?? b.vol ?? 0) * 1.7) : Math.min(1, (b.mic ?? 0) * 0.9);
+      env += (alvo - env) * (alvo > env ? 0.5 : 0.09);
+      el.style.setProperty("--nv", (reduz ? env * 0.3 : env).toFixed(3));
+      raf = requestAnimationFrame(laco);
+    };
+    raf = requestAnimationFrame(laco);
+    return () => cancelAnimationFrame(raf);
+  }, []);
   const sub = aoVivo ? (e?.speaking ? "Mentor falando…" : "Mentor ouvindo…") : conectando ? "Conectando…" : aviso ?? "Pergunte, estude e evolua...";
 
   return (
@@ -269,11 +290,16 @@ function MentorFaixa({ navegacao, falando, aoFalando }: { navegacao: Props["nave
           <span className="hc-mentor-nome"><b>Mentor IA</b><i className="hc-on" aria-hidden /></span>
           <span className={aoVivo ? "hc-mentor-sub sr" : "hc-mentor-sub"} role="status" aria-live="polite">{sub}</span>
         </div>
-        <button type="button" className="hc-mic bv" aria-pressed={aoVivo} disabled={conectando} aria-label={aoVivo ? "Encerrar conversa por voz" : "Falar com o Mentor IA por voz"} onClick={alternar}>
+        <button type="button" ref={micRef} className="hc-mic bv" aria-pressed={aoVivo} disabled={conectando} aria-label={aoVivo ? "Encerrar conversa por voz" : "Falar com o Mentor IA por voz"} onClick={alternar}>
           <span className="hc-mic-halo" aria-hidden />
           <span className="hc-mic-bola" aria-hidden>
-            {/* eslint-disable-next-line @next/next/no-img-element -- orbe animado (WebP) em vermelho, no lugar do ícone de microfone */}
-            <img className="hc-mic-orbe" src="/home/mentor-orbe.webp" alt="" width={200} height={200} decoding="async" />
+            <span className="hc-esf-onda" />
+            <span className="hc-esf-onda hc-esf-onda2" />
+            <span className="hc-esf">
+              {/* eslint-disable-next-line @next/next/no-img-element -- esfera do Mentor (recorte da arte aprovada, fundo transparente) */}
+              <img className="hc-esf-img" src="/home/mentor-esfera.webp" alt="" width={280} height={280} decoding="async" />
+              <span className="hc-esf-brilho" />
+            </span>
             {conectando && <Loader2 className="hc-gira" />}
           </span>
         </button>

@@ -415,3 +415,23 @@ html[data-mentor-voz] .hc-mentor .bv::before { animation-play-state: running; }
   .hc .hc-card-arte { height: calc(100% - var(--tx) + 6px); -webkit-mask-image: none; mask-image: none; }
   .hc .hc-card-corpo { height: calc(var(--tx) + var(--fade)); padding-top: var(--fade); background: linear-gradient(180deg, rgb(246 246 249 / 0) 0, rgb(246 246 249 / 0.1) 22%, rgb(246 246 249 / 0.38) 46%, rgb(246 246 249 / 0.72) 70%, rgb(246 246 249 / 0.94) 90%, #f6f6f9 100%) top / 100% var(--fade) no-repeat, linear-gradient(#f6f6f9, #f6f6f9) bottom / 100% calc(100% - var(--fade) + 1px) no-repeat; }
 }
+
+/* ===== Esfera do Mentor (arte aprovada) animada no código =====
+   --nv (0..1) vem do áudio real: escala, brilho e halo acompanham a voz. Parada: respira e uma luz percorre a borda do vidro. */
+.hc-mic-bola { overflow: visible; background: none; border: 0; box-shadow: none; animation: none !important; }
+.hc-mic-halo { inset: -14%; background: radial-gradient(circle, rgb(229 9 24 / calc(0.36 + var(--nv, 0) * 0.34)), rgb(229 9 24 / 0.1) 56%, transparent 72%); transform: scale(calc(1 + var(--nv, 0) * 0.22)); }
+.hc-esf { position: absolute; inset: -3%; border-radius: 50%; transform: scale(calc(1 + var(--nv, 0) * 0.14)); will-change: transform; }
+.hc-esf-img { display: block; width: 100%; height: 100%; object-fit: contain; pointer-events: none; animation: hc-esf-resp 5.2s ease-in-out infinite; filter: brightness(calc(1 + var(--nv, 0) * 0.4)) saturate(calc(1 + var(--nv, 0) * 0.3)) drop-shadow(0 0 calc(5px + var(--nv, 0) * 14px) rgb(255 30 45 / 0.7)); }
+.hc-esf-brilho { position: absolute; inset: 3%; border-radius: 50%; pointer-events: none; mix-blend-mode: screen; background: conic-gradient(from 0deg, transparent 0 58%, rgb(255 255 255 / 0.5) 70%, rgb(255 200 205 / 0.18) 78%, transparent 88%); -webkit-mask: radial-gradient(circle, transparent 66%, #000 72%, #000 95%, transparent 100%); mask: radial-gradient(circle, transparent 66%, #000 72%, #000 95%, transparent 100%); animation: hc-esf-gira 8s linear infinite; }
+.hc-esf-onda { position: absolute; inset: 2%; border-radius: 50%; border: 1px solid rgb(255 70 85 / 0.7); opacity: 0; pointer-events: none; }
+.hc-mentor[data-estado="ao-vivo"] .hc-esf-onda { animation: hc-esf-onda 2.2s ease-out infinite; }
+.hc-mentor[data-estado="ao-vivo"] .hc-esf-onda2 { animation-delay: 1.1s; }
+.hc-mentor[data-fala] .hc-esf-onda { animation-duration: 1.3s; }
+.hc-mentor[data-fala] .hc-esf-onda2 { animation-delay: 0.65s; }
+.hc-mentor[data-estado="conectando"] .hc-esf-brilho { animation-duration: 1.6s; }
+.hc-mic:disabled .hc-esf { opacity: 0.6; }
+.hc-mic:hover:not(:disabled) .hc-esf { transform: scale(calc(1.05 + var(--nv, 0) * 0.14)); transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1); }
+@keyframes hc-esf-resp { 0%, 100% { transform: scale(1) rotate(0deg); } 50% { transform: scale(1.025) rotate(1.2deg); } }
+@keyframes hc-esf-gira { to { transform: rotate(360deg); } }
+@keyframes hc-esf-onda { 0% { transform: scale(0.98); opacity: 0.75; } 100% { transform: scale(1.75); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .hc-esf-img, .hc-esf-brilho, .hc-esf-onda { animation: none !important; } }
