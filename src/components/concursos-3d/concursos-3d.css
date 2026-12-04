@@ -384,3 +384,13 @@ html[data-c3d] .c3d #bgd{display:none}
 .c3d .banner .tg2[data-a="study"]::before{--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 4.5v15l13-7.5z' fill='black'/%3E%3C/svg%3E")}
 .c3d .banner .tg2[data-a="raio"]::before{--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 8V5a2 2 0 012-2h3M16 3h3a2 2 0 012 2v3M21 16v3a2 2 0 01-2 2h-3M8 21H5a2 2 0 01-2-2v-3'/%3E%3Ccircle cx='11' cy='11' r='3.5'/%3E%3Cpath d='M16 16l-2.5-2.5'/%3E%3C/svg%3E")}
 .c3d .banner>.acc{background:linear-gradient(115deg,#e9ebef 0 .8%,transparent .8% 2.2%,#e21b2d 2.2% 3.4%,transparent 3.4%) 0 0/100% 70px no-repeat,linear-gradient(-65deg,transparent 0 94%,#e21b2d 94% 96%,transparent 96% 97.4%,#f1f2f4 97.4%) 100% 100%/34% 44px no-repeat}
+
+/* Sem o botão "Ver edital" (o cartão continua abrindo o edital ao toque); título mais baixo e com tipografia de destaque */
+.c3d #open{display:none!important}
+.c3d #ctrl{gap:22px}
+.c3d #title{font-family:"Sora Variable","Geist Variable",sans-serif;font-weight:800;font-style:italic;letter-spacing:-.05em;line-height:.98;text-transform:uppercase;filter:drop-shadow(0 10px 18px rgba(18,21,28,.18))}
+.c3d #title .l{background:linear-gradient(180deg,#0b0d12 0%,#14171f 55%,#7a0a14 125%);-webkit-background-clip:text;background-clip:text;color:transparent;padding-right:.04em}
+.c3d #title::after{content:"";display:block;width:clamp(56px,16vw,120px);height:4px;margin:.28em auto 0;border-radius:4px;background:linear-gradient(90deg,transparent,#e21b2d,transparent);box-shadow:0 0 12px rgba(226,27,45,.55);grid-area:2/1}
+@media (min-width:820px){.c3d #title{top:calc(50% + 232*var(--u))}.c3d #sub{top:calc(50% + 232*var(--u) + var(--ts)*1.25 + 22px)}}
+@media (max-width:819px){.c3d #title{bottom:calc(90px + env(safe-area-inset-bottom))}.c3d #sub{bottom:calc(46px + env(safe-area-inset-bottom))}.c3d #ctrl{top:calc(40% + 150*var(--u) + 44px)}}
+@media (prefers-reduced-motion:reduce){.c3d #title{filter:none}}
