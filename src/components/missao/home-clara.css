@@ -600,3 +600,18 @@ html[data-mentor-voz] .hc-mentor .bv::before { animation-play-state: running; }
 .hc-mentor[data-fala] .hc-esf-vidro { opacity: 1; }
 @keyframes hc-esf-varre { 0% { translate: -170% 0; } 34%, 100% { translate: 400% 0; } }
 @media (prefers-reduced-motion: reduce) { .hc-esf-espelho::before, .hc-esf-espelho::after { animation: none !important; display: none; } }
+
+/* esfera lustrada: sem listra; reflexo largo, difuso e curvo, como verniz polido */
+.hc-esf-espelho::after { display: none !important; }
+.hc-esf-espelho::before { width: 70%; top: -30%; height: 160%; rotate: 20deg; filter: blur(7px);
+  background: linear-gradient(90deg, transparent 0%, rgb(255 255 255 / 0.05) 22%, rgb(255 255 255 / 0.2) 42%, rgb(255 235 238 / 0.26) 50%, rgb(255 255 255 / 0.2) 58%, rgb(255 255 255 / 0.05) 78%, transparent 100%);
+  animation-name: hc-esf-lustra !important; animation-duration: 6.2s !important; }
+.hc-mic:hover:not(:disabled) .hc-esf-espelho::before { animation-duration: 3s !important; }
+.hc-mentor[data-fala] .hc-esf-espelho::before { animation-duration: 3.4s !important; }
+.hc-esf-espelho { -webkit-mask: radial-gradient(circle at 50% 46%, #000 40%, rgb(0 0 0 / 0.6) 62%, transparent 74%); mask: radial-gradient(circle at 50% 46%, #000 40%, rgb(0 0 0 / 0.6) 62%, transparent 74%); }
+.hc-esf-vidro { opacity: 0.9; background:
+  radial-gradient(ellipse 50% 30% at calc(34% + (var(--mpx, 0.5) - 0.5) * 14%) calc(17% + (var(--mpy, 0.5) - 0.5) * 10%), rgb(255 255 255 / 0.5), rgb(255 255 255 / 0.1) 60%, transparent 72%),
+  radial-gradient(ellipse 70% 22% at 62% 91%, rgb(255 120 130 / 0.22), transparent 70%); }
+@keyframes hc-esf-lustra { 0% { translate: -130% 0; opacity: 0; } 12% { opacity: 1; } 38% { opacity: 1; } 44%, 100% { translate: 230% 0; opacity: 0; } }
+.hc-esf-espelho::before { background: linear-gradient(90deg, transparent 0%, rgb(255 255 255 / 0.1) 20%, rgb(255 255 255 / 0.34) 41%, rgb(255 238 240 / 0.46) 50%, rgb(255 255 255 / 0.34) 59%, rgb(255 255 255 / 0.1) 80%, transparent 100%); }
+.hc-esf-espelho::before { background: linear-gradient(90deg, transparent 0%, rgb(255 255 255 / 0.12) 18%, rgb(255 255 255 / 0.4) 40%, rgb(255 240 242 / 0.52) 50%, rgb(255 255 255 / 0.4) 60%, rgb(255 255 255 / 0.12) 82%, transparent 100%); filter: blur(9px); }
