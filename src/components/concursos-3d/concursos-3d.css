@@ -400,3 +400,13 @@ html[data-c3d] .c3d #bgd{display:none}
 .c3d #title .w{padding:.18em .16em .1em;margin:-.18em -.16em -.1em}
 .c3d #title .l{padding:0 .12em;margin:0 -.12em}
 @media (max-width:819px){.c3d #title{bottom:calc(76px + env(safe-area-inset-bottom));padding:0 18px}}
+
+/* Fundo da página muda de cor com o concurso selecionado (sem os brasões flutuantes) */
+@property --bg1{syntax:'<color>';inherits:true;initial-value:#fafafa}
+@property --bg2{syntax:'<color>';inherits:true;initial-value:#f1f2f5}
+html[data-c3d]{--tt1:#0b0d12;--tt2:#7a0a14;--cs:rgba(18,21,28,.22);transition:--bg1 .9s cubic-bezier(.4,0,.2,1),--bg2 .9s cubic-bezier(.4,0,.2,1)}
+html[data-c3d],html[data-c3d] body{background:linear-gradient(180deg,var(--bg1),var(--bg2)) fixed}
+html[data-c3d] .pastel>div.fixed.inset-0{background:linear-gradient(180deg,var(--bg1),var(--bg2)),url(/concursos-fundo.webp) center top/cover no-repeat!important;background-blend-mode:multiply,normal}
+.c3d .bits{display:none!important}
+.c3d #title .l{background:linear-gradient(180deg,var(--tt1) 0%,var(--tt1) 55%,var(--tt2) 125%);-webkit-background-clip:text;background-clip:text}
+.c3d #count{-webkit-text-stroke-color:var(--cs)}

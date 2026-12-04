@@ -107,6 +107,8 @@ function mkPack(){
 
 /* ---------- state ---------- */
 let entered=false, pos=-2.6, target=1, posTw=null, lastInt=performance.now(), autoOn=false, dragging=false;
+const THEMES={pmmg:['#c4c8cf','#eceef1',0],prf:['#0b2147','#050c1c',1],pmerj:['#0f4d49','#06201f',1],pcdf:['#e6dcc0','#f5f0e2',0],pcmg:['#26211a','#060605',1],pmdf:['#0d2b6b','#050f2a',1],pcto:['#143fa6','#07123f',1],pmesp:['#40424a','#121316',1]};
+function setTheme(org){const th=THEMES[org]||['#fafafa','#f1f2f5',0],s=document.documentElement.style;s.setProperty('--bg1',th[0]);s.setProperty('--bg2',th[1]);s.setProperty('--tt1',th[2]?'#ffffff':'#0b0d12');s.setProperty('--tt2',th[2]?'#ffd3d7':'#7a0a14');s.setProperty('--cs',th[2]?'rgba(255,255,255,.55)':'rgba(18,21,28,.22)')}
 let curRec=1, revealS=null, pending=null, vel=0, press=0, pressT=0, tPrev=0, edY=0, edFrame=0;
 const dmp=(a,b,l,dt)=>a+(b-a)*(1-Math.exp(-l*dt));
 const smoother=t=>t*t*t*(t*(t*6-15)+10);
@@ -163,7 +165,7 @@ function startReveal(col){
 }
 function stepReveal(){}
 function applyRecipe(r,dir,now){
- if(r===curRec)return; curRec=r; const it=IT[r];
+ if(r===curRec)return; curRec=r; const it=IT[r]; setTheme(it.org);
  startReveal(it.col); fitTitle(); setTitle(it.titulo,dir,true);
  softSwap(subEl,subOf(it),0,{o:200,i:380}); counterSwap('0'+(r+1)); renderDetail();
 }
@@ -406,6 +408,7 @@ function enter(instant){
 }
 boot();
 host.__dbg={get pos(){return pos},get target(){return target},get entered(){return entered},get cart(){return cart},get open(){return detailOpen},get oT(){return oT},goTo,openDetail,closeDetail};
-return ()=>{dead=true;cancelAnimationFrame(raf);offs.forEach(f=>f());document.body.classList.remove('c3d-locked');try{renderer.dispose();renderer.forceContextLoss()}catch(e){}}
+setTheme(IT[curRec].org);
+return ()=>{dead=true;cancelAnimationFrame(raf);['--bg1','--bg2','--tt1','--tt2','--cs'].forEach(k=>document.documentElement.style.removeProperty(k));offs.forEach(f=>f());document.body.classList.remove('c3d-locked');try{renderer.dispose();renderer.forceContextLoss()}catch(e){}}
 
 }
