@@ -408,3 +408,10 @@ html[data-mentor-voz] .hc-mentor .bv::before { animation-play-state: running; }
 .hc .hc-mentor-nome b { font-weight: 700; letter-spacing: 0; }
 .hc .hc-mentor-sub { color: rgb(255 255 255 / 0.6); font-weight: 450; letter-spacing: 0.01em; }
 @media (min-width: 1000px) { .hc .hc-mentor-pill { padding-left: clamp(30px, 2.6vw, 48px); } .hc .hc-mentor-nome b { font-size: clamp(21px, 1.5vw, 27px); } .hc .hc-mentor-sub { font-size: clamp(14.5px, 1vw, 17px); } }
+
+/* Desktop: a arte aparece quase inteira; só um degradê curto no pé do card, onde fica o texto */
+@media (min-width: 1000px) {
+  .hc .hc-cards { --tx: clamp(128px, 8.6vw, 164px); --fade: clamp(46px, 3.6vw, 70px); }
+  .hc .hc-card-arte { height: calc(100% - var(--tx) + 6px); -webkit-mask-image: none; mask-image: none; }
+  .hc .hc-card-corpo { height: calc(var(--tx) + var(--fade)); padding-top: var(--fade); background: linear-gradient(180deg, rgb(246 246 249 / 0) 0, rgb(246 246 249 / 0.1) 22%, rgb(246 246 249 / 0.38) 46%, rgb(246 246 249 / 0.72) 70%, rgb(246 246 249 / 0.94) 90%, #f6f6f9 100%) top / 100% var(--fade) no-repeat, linear-gradient(#f6f6f9, #f6f6f9) bottom / 100% calc(100% - var(--fade) + 1px) no-repeat; }
+}

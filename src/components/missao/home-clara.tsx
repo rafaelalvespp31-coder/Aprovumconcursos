@@ -327,14 +327,14 @@ export function Frequencia({ nivel, vivo = true }: { nivel: React.RefObject<(() 
       if (!emVoz) {
         // em espera: três fios finíssimos que respiram na faixa vazia do card, entre o texto e a esfera
         fase = ts / 1000;
-        const x0 = w * 0.42, x1 = w * 0.87, A = h * 0.1;
-        g.addColorStop(0, "rgba(255,58,72,0)"); g.addColorStop(0.25, "rgba(255,58,72,1)"); g.addColorStop(0.75, "rgba(255,58,72,1)"); g.addColorStop(1, "rgba(255,58,72,0)");
+        const x0 = 0, x1 = w, A = h * 0.11;
+        g.addColorStop(0, "rgba(255,58,72,0.9)"); g.addColorStop(0.5, "rgba(255,150,158,1)"); g.addColorStop(1, "rgba(255,58,72,0.9)");
         ctx.lineJoin = "round"; ctx.lineCap = "round"; ctx.strokeStyle = g; ctx.lineWidth = Math.max(0.75, dpr * 0.75);
         [[0.5, 1, 0, 3, 0.7], [0.28, 0.7, 1.7, 5, -1.1], [0.14, 0.5, 3.1, 8, 1.6]].forEach(([al, am, ph, fr, ve]) => {
           ctx.globalAlpha = al!;
           ctx.beginPath();
           for (let x = x0; x <= x1; x += 2) {
-            const u = (x - x0) / (x1 - x0), env = Math.sin(Math.PI * u) ** 1.4;
+            const u = (x - x0) / (x1 - x0), env = 0.45 + 0.55 * Math.sin(Math.PI * u) ** 1.2;
             const y = meio + A * am! * env * (Math.sin(u * Math.PI * 2 * fr! + fase * (reduzido ? 0 : 0.9) * ve! + ph!) * 0.7 + Math.sin(u * Math.PI * 2 * (fr! * 2.3) - fase * (reduzido ? 0 : 0.6) + ph!) * 0.3);
             if (x === x0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
           }
@@ -362,7 +362,7 @@ export function Frequencia({ nivel, vivo = true }: { nivel: React.RefObject<(() 
       const ganho = Math.min(7, 0.82 / pico) * (reduzido ? 0.3 : 1);
       for (let k = 0; k < N; k++) exibe[k]! += (alvo[k]! * ganho - exibe[k]!) * 0.7;
       const esc = meio * 0.5;
-      g.addColorStop(0, "rgba(255,58,72,0)"); g.addColorStop(0.12, "rgba(255,58,72,1)"); g.addColorStop(0.5, "rgba(255,214,218,1)"); g.addColorStop(0.88, "rgba(255,58,72,1)"); g.addColorStop(1, "rgba(255,58,72,0)");
+      g.addColorStop(0, "rgba(255,58,72,0.9)"); g.addColorStop(0.5, "rgba(255,214,218,1)"); g.addColorStop(1, "rgba(255,58,72,0.9)");
       ctx.lineJoin = "round"; ctx.lineCap = "round";
       // linha de base de um fio
       ctx.globalAlpha = 0.22 * (1 - ativo * 0.6); ctx.strokeStyle = g; ctx.lineWidth = Math.max(0.75, dpr * 0.75);
@@ -372,7 +372,7 @@ export function Frequencia({ nivel, vivo = true }: { nivel: React.RefObject<(() 
       const camadas: [number, number, number][] = [[1, Math.min(1, 0.3 + ativo), 0.8], [0.58, 0.26 * ativo, 0.7], [0.34, 0.14 * ativo, 0.7]];
       for (const [esc2, alfa, esp] of camadas) {
         ctx.globalAlpha = alfa; ctx.lineWidth = Math.max(0.7, dpr * esp);
-        const Y = (k: number) => { const aba = Math.sin((Math.PI * k) / (N - 1)) ** 0.7; return meio - Math.max(-1.1, Math.min(1.1, exibe[k]!)) * esc * esc2 * aba; };
+        const Y = (k: number) => { const aba = 1; return meio - Math.max(-1.1, Math.min(1.1, exibe[k]!)) * esc * esc2 * aba; };
         ctx.beginPath(); ctx.moveTo(X(0), Y(0));
         for (let k = 1; k < N - 1; k++) ctx.quadraticCurveTo(X(k), Y(k), (X(k) + X(k + 1)) / 2, (Y(k) + Y(k + 1)) / 2);
         ctx.lineTo(X(N - 1), Y(N - 1));
