@@ -12,6 +12,7 @@ export default function initOrb(root: HTMLElement, onOpen: () => void, reduced: 
   const t0 = performance.now();
   let nextBurst = t0 + 2200;
   const rings: number[] = [];
+  let lastRing = 0;
 
   const fit = () => {
     const r = cv.getBoundingClientRect();
@@ -36,11 +37,14 @@ export default function initOrb(root: HTMLElement, onOpen: () => void, reduced: 
     const t = (now - t0) / 1000;
 
     // energia: respiração + "falas" ocasionais + reação ao mouse/toque
-    if (now > nextBurst) { burst = 1; nextBurst = now + 3600 + Math.random() * 3200; rings.push(now); }
+    const estado = root.dataset.estado; // "conectando" | "ao-vivo" quando a conversa por voz está aberta
+    const nv = parseFloat(root.style.getPropertyValue("--nv")) || 0;
+    if (!estado && now > nextBurst) { burst = 1; nextBurst = now + 3600 + Math.random() * 3200; rings.push(now); }
+    if (estado === "ao-vivo" && nv > 0.45 && now - lastRing > 700) { rings.push(now); lastRing = now; }
     burst *= Math.exp(-dt * 0.9);
     hover += (hoverT - hover) * (1 - Math.exp(-dt * 6));
     press += (pressT - press) * (1 - Math.exp(-dt * 14));
-    const alvo = 0.3 + 0.1 * Math.sin(t * 1.1) + 0.06 * Math.sin(t * 2.7 + 1) + burst * (0.42 + 0.14 * Math.sin(t * 9)) + hover * 0.22 + press * 0.3;
+    const alvo = 0.3 + 0.1 * Math.sin(t * 1.1) + 0.06 * Math.sin(t * 2.7 + 1) + burst * (0.42 + 0.14 * Math.sin(t * 9)) + hover * 0.22 + press * 0.3 + (estado === "conectando" ? 0.18 + 0.12 * Math.sin(t * 6) : 0) + nv * 0.75;
     e += (alvo - e) * (1 - Math.exp(-dt * 7));
 
     // corpo: aperta e estica como um líquido (volume constante), com leve giro

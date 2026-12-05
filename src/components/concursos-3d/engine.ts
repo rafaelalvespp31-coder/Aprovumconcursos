@@ -378,7 +378,7 @@ function tick(now){
  press=dmp(press,pressT,pressT?22:12,dt);
  stepReveal(now);
  updateRev();
- {const w=$('#morbw');if(w){const oo=1-smoother(clamp(oT/.35));w.style.setProperty('--oo',oo.toFixed(3));const off=oo<.02;if(off!==w._off){w._off=off;w.classList.toggle('off',off)}}}
+ {const w=$('#morbw');if(w){const oo=1-smoother(clamp(oT/.35));$('#edital').style.setProperty('--oo',oo.toFixed(3));const off=oo<.02;if(off!==w._off){w._off=off;w.classList.toggle('off',off)}}}
  // open / close tween
  if(oTw){
   const t=clamp((now-oTw.t0)/oTw.dur);oT=lerp(oTw.from,oTw.to,t);
