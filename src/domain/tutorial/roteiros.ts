@@ -33,11 +33,10 @@ export const TOUR_ID = "tour-completo";
 
 const MENU_LATERAL = ".mt-desk";
 const MENU_INFERIOR = '[data-testid="menu-inferior"]';
-/** Item do menu: barra lateral no computador, menu inferior no celular (e a Área do Aluno quando o item mora lá). */
-const menu = (rota: string, naArea = false): Alvo[] => [
+/** Item do menu: barra lateral no computador, menu inferior no celular. */
+const menu = (rota: string): Alvo[] => [
   `${MENU_LATERAL} a[href="${rota}"]`,
   `${MENU_INFERIOR} a[href="${rota}"]`,
-  ...(naArea ? [{ sel: `${MENU_INFERIOR} a[href="/area-do-aluno"]`, nota: "No celular, esta opção fica dentro de “Área”, no menu de baixo." } as Alvo] : []),
 ];
 
 
@@ -54,10 +53,10 @@ export const TUTORIAIS: Tutorial[] = [
       { id: "lousa", titulo: "LOUSA INTELIGENTE", alvos: ['[data-testid="mentor-bolha"]', '[data-testid="mentor-flutuante"]'], lado: "left", texto: "Na conversa por voz, peça “desenha no quadro” e o Mentor abre a lousa: ele escreve e desenha com uma caneta enquanto explica. Para fechar, é só pedir “fecha a lousa”." },
       { id: "questoes", titulo: "QUESTÕES", alvos: menu("/questoes"), lado: "right", texto: "Em Questões você monta cadernos com os filtros que quiser, resolve, confere a resposta com explicação e acompanha seu desempenho." },
       { id: "jogo", titulo: "MODO JOGO", alvos: menu("/quiz"), lado: "right", texto: `No Modo Jogo você estuda jogando: completa a lei contra o relógio. No plano gratuito são ${FREE_LIMITS.gameQuestionsPerDay} questões por dia; nos pagos, sem limite.` },
-      { id: "revisoes", titulo: "REVISÕES", alvos: menu("/revisoes", true), lado: "right", texto: "As revisões trazem de volta, na hora certa, o que você já estudou. As pendentes aparecem aqui; revisar é o que fixa o conteúdo." },
-      { id: "concursos", titulo: "CONCURSOS", alvos: menu("/concursos", true), lado: "right", texto: "Aqui estão os concursos cadastrados, com vagas, datas de prova e informações dos editais." },
-      { id: "desempenho", titulo: "DESEMPENHO", alvos: menu("/desempenho", true), lado: "right", texto: "Acompanhe suas respostas, seus acertos e sua evolução, e descubra em que assuntos você mais erra." },
-      { id: "redacao", titulo: "REDAÇÃO ELITE", alvos: menu("/redacao", true), lado: "right", texto: "Escreva sua redação e receba correção. Aqui você também treina com propostas de tema e exercícios." },
+      { id: "revisoes", titulo: "REVISÕES", alvos: menu("/revisoes"), lado: "right", texto: "As revisões trazem de volta, na hora certa, o que você já estudou. As pendentes aparecem aqui; revisar é o que fixa o conteúdo." },
+      { id: "concursos", titulo: "CONCURSOS", alvos: menu("/concursos"), lado: "right", texto: "Aqui estão os concursos cadastrados, com vagas, datas de prova e informações dos editais." },
+      { id: "desempenho", titulo: "DESEMPENHO", alvos: menu("/desempenho"), lado: "right", texto: "Acompanhe suas respostas, seus acertos e sua evolução, e descubra em que assuntos você mais erra." },
+      { id: "redacao", titulo: "REDAÇÃO ELITE", alvos: menu("/redacao"), lado: "right", texto: "Escreva sua redação e receba correção. Aqui você também treina com propostas de tema e exercícios." },
       { id: "perfil", titulo: "PERFIL, NÍVEL E CONQUISTAS", rota: "/perfil", alvos: ['[data-testid="perfil-carteirinha"]', '[data-testid="nivel"]', '[data-testid="perfil-topo"]'], lado: "bottom", texto: "No Perfil ficam seus dados, suas metas, seu nível e suas conquistas. Cada medalha mostra o quanto falta para você ganhá-la." },
       { id: "app-avisos", titulo: "ÍCONE NO CELULAR E AVISOS", rota: "/trilhas", alvos: ['[data-testid="mentor-avisos"]', '[data-testid="mentor-bolha"]', '[data-testid="mentor-flutuante"]'], lado: "left", texto: "Instale o APROVUM como ícone na tela do celular: no Android, Chrome → ⋮ → Instalar app; no iPhone, Safari → Compartilhar → Adicionar à Tela de Início. Depois toque no sininho do Mentor para ativar os avisos: revisões e concursos chegam mesmo com o app fechado." },
       { id: "plano", titulo: "MEU PLANO", alvos: menu("/plano"), lado: "right", texto: "Em Meu Plano você vê o seu plano atual e pode escolher outro para estudar sem os limites diários." },

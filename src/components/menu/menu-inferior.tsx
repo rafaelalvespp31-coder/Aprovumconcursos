@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState, type PointerEvent as PE } from "react";
 import { usePathname } from "next/navigation";
-import { ChevronDown, ChevronUp, CircleUserRound, Crown, House, Settings } from "lucide-react";
+import { ChartNoAxesColumnIncreasing, ChevronDown, ChevronUp, Crown, House, Settings } from "lucide-react";
 import "./menu-inferior.css";
 
 /** Contorno do menu (viewBox 941×258): chanfros nas pontas e ponte central elevada sobre o núcleo. */
@@ -19,7 +19,7 @@ const NOME_PLANO: Record<PlanoMenu, string> = { gratuito: "plano gratuito", pago
 export function MenuInferior({ basePath = "", plano = "gratuito" }: { basePath?: string; plano?: PlanoMenu }) {
   const path = usePathname() ?? "";
   const rel = path.startsWith(basePath) ? path.slice(basePath.length) : path;
-  const ativo: Ativo = rel === "/painel" || rel.startsWith("/painel/") ? "inicio" : rel.startsWith("/area-do-aluno") || rel.startsWith("/desempenho") ? "area" : rel.startsWith("/plano") ? "plano" : rel.startsWith("/perfil") ? "config" : "nenhum";
+  const ativo: Ativo = rel === "/painel" || rel.startsWith("/painel/") ? "inicio" : rel.startsWith("/desempenho") ? "area" : rel.startsWith("/plano") ? "plano" : rel.startsWith("/perfil") ? "config" : "nenhum";
   const arte = `/home/n-menu-${ativo === "inicio" || ativo === "config" ? ativo : "nenhum"}.webp`;
   const ref = useRef<HTMLElement>(null);
   const [recolhido, setRecolhido] = useState(false);
@@ -106,8 +106,8 @@ export function MenuInferior({ basePath = "", plano = "gratuito" }: { basePath?:
         <path d={LINHA} className="fio" />
       </svg>
       <Link href={`${basePath}/painel`} className="hm-mb hm-mb-1 hm-mb-rot hm-mb-txt" aria-label="Início" aria-current={cur("inicio")}><House className="hm-mb-ico-d" aria-hidden /><span>Início</span></Link>
-      <Link href={`${basePath}/area-do-aluno`} className="hm-mb hm-mb-2 hm-mb-rot" aria-label="Área do Aluno" aria-current={cur("area")}>
-        <CircleUserRound aria-hidden /><span>Área do Aluno</span>
+      <Link href={`${basePath}/desempenho`} className="hm-mb hm-mb-2 hm-mb-rot" aria-label="Evolução" aria-current={cur("area")}>
+        <ChartNoAxesColumnIncreasing aria-hidden /><span>Evolução</span>
       </Link>
       <Link href={`${basePath}/mentor`} className="hm-mb hm-mb-3" aria-label="Mentor" />
       <Link href={`${basePath}/plano`} className="hm-mb hm-mb-4 hm-mb-plano" data-plano={plano} aria-label={`Meu Plano, ${NOME_PLANO[plano]}`} aria-current={cur("plano")}>

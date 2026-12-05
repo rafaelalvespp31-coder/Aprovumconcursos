@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type PointerEvent as PE } from "react";
 import { usePathname } from "next/navigation";
-import { ChartNoAxesCombined, ChevronRight, Landmark, Crown, Gamepad2, LayoutDashboard, Settings, SquareCheckBig, X } from "lucide-react";
+import { ChartNoAxesCombined, ChevronRight, Landmark, Crown, Gamepad2, Settings, SquareCheckBig, X } from "lucide-react";
 import "@/components/ui/borda-viva.css";
 import { useBordaViva } from "@/components/ui/borda-viva";
 import "./menu-app.css";
@@ -14,7 +14,6 @@ const MAIS = [
   { href: "/desempenho", rotulo: "Desempenho", Icone: ChartNoAxesCombined },
   { href: "/quiz", rotulo: "Modo Jogo", Icone: Gamepad2 },
   { href: "/questoes", rotulo: "Questões e Simulados", Icone: SquareCheckBig },
-  { href: "/area-do-aluno", rotulo: "Área do Aluno", Icone: LayoutDashboard },
   { href: "/plano", rotulo: "Meu Plano", Icone: Crown },
   { href: "/perfil", rotulo: "Perfil e configurações", Icone: Settings },
 ] as const;

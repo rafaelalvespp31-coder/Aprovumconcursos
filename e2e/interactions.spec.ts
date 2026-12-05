@@ -1442,7 +1442,7 @@ test.describe("menu lateral: Depoimentos, Evolução e plano", () => {
   });
 });
 
-test.describe("Concursos, Área do Aluno e Meu Plano (neon)", () => {
+test.describe("Concursos e Meu Plano (neon)", () => {
   test("Concursos: editais abertos e previstos, cargo em destaque e botão do edital", async ({ page }) => {
     await page.goto(`${G}/concursos`);
     await expect(page.getByRole("heading", { level: 1, name: "CONCURSOS" })).toBeVisible();
@@ -1495,15 +1495,6 @@ test.describe("Concursos, Área do Aluno e Meu Plano (neon)", () => {
     await page.goto(`${G}/concursos?erro=1`);
     await expect(page.getByTestId("concursos-erro")).toBeVisible();
     await expect(page.getByRole("button", { name: "Tentar novamente" })).toBeVisible();
-  });
-
-  test("Área do Aluno (celular) reúne os menus que não estão no menu inferior", async ({ page }) => {
-    await page.setViewportSize({ width: 390, height: 800 });
-    await page.goto(`${G}/painel`);
-    await page.getByTestId("menu-inferior").getByRole("link", { name: "Área do Aluno" }).click();
-    await expect(page).toHaveURL(new RegExp(`${G}/area-do-aluno`));
-    for (const id of ["revisoes", "desempenho", "concursos", "depoimentos", "perfil"]) await expect(page.getByTestId(`area-${id}`)).toBeVisible();
-    await expect(page.getByTestId("menu-inferior").getByRole("link", { name: "Área do Aluno" })).toHaveAttribute("aria-current", "page");
   });
 
   test("Meu Plano: cada cartão tem a linha neon na cor do plano", async ({ page }) => {

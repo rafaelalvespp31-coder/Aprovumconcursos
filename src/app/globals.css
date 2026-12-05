@@ -4042,14 +4042,6 @@ dialog[open][data-testid="level-up"] { animation: lvl-in-k 0.3s ease-out; }
 .conc-dias { padding: 8px 12px; border-radius: 12px; background: #fff1f0; color: #b30400; font-size: 14px; } .conc-dias b { font-size: 20px; }
 .conc-fonte { font-size: 11.5px; color: #6b7280; } .conc-fonte a { color: #b30400; text-decoration: underline; }
 
-/* ---- Área do Aluno (celular) ---- */
-.area { max-width: 640px; margin: 0 auto; }
-.area-intro { color: #6b7280; margin-bottom: 14px; }
-.area-grade { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
-.area-card { display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-radius: 18px; background: linear-gradient(135deg, #131313, #0a0a0a); color: #fff; border: 1px solid #2a2a2a; box-shadow: 0 8px 22px rgba(0,0,0,0.25); min-height: 68px; }
-.area-card:active { transform: scale(0.99); }
-.area-ico { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 14px; background: linear-gradient(180deg, #ff2a1f, #b30400); box-shadow: 0 0 14px rgba(255,30,30,0.5); flex: none; }
-.area-txt { display: flex; flex-direction: column; min-width: 0; } .area-txt b { font-size: 16px; } .area-txt small { color: #a3a3a3; font-size: 12.5px; }
 .pm .neon-coroa { top: -44px; }
 
 /* Mini card acoplado à bolha do Mentor */

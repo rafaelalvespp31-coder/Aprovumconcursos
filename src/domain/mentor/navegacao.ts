@@ -23,7 +23,6 @@ export const PAGINAS: ReadonlyArray<{ id: PaginaId; rota: string; rotulo: string
   { id: "meus_estudos", rota: "/trilhas", rotulo: "os seus estudos", termos: ["meus estudos", "minhas trilhas", "minhas aulas", "trilhas", "minhas trilhas de estudo"] },
   { id: "novo_estudo", rota: "/nova-trilha", rotulo: "o novo estudo", termos: ["novo estudo", "nova trilha", "mapa do conhecimento"] },
   { id: "perfil", rota: "/perfil", rotulo: "o seu perfil", termos: ["perfil", "configuracoes", "minha conta"] },
-  { id: "area_aluno", rota: "/area-do-aluno", rotulo: "a área do aluno", termos: ["area do aluno"] },
   { id: "depoimentos", rota: "/depoimentos", rotulo: "os depoimentos", termos: ["depoimentos"] },
   { id: "mentor", rota: "/mentor", rotulo: "a página do Mentor", termos: ["pagina do mentor", "chat do mentor", "conversa com o mentor por texto"] },
 ];

@@ -64,7 +64,7 @@ interface NavItem {
   title: string;
   /** Linha de apoio do cabeçalho (quando difere do `desc` da barra lateral). */
   subtitle?: string;
-  /** Rota sem item na barra lateral (ex.: Área do Aluno, do celular). */
+  /** Rota sem item na barra lateral (ex.: Mentor, no celular). */
   hidden?: boolean;
   /** Selo ao lado do nome no menu (ex.: "Em breve"). */
   badge?: string;
@@ -86,7 +86,6 @@ function navItems(s: ShellSummary, base: string): NavItem[] {
     { id: "depoimentos", href: `${base}/depoimentos`, label: "Depoimentos", icon: Video, num: "9", desc: "Histórias de aprovados", title: "Depoimentos", subtitle: "Quem chegou lá conta como foi a trajetória até a aprovação." },
     { id: "perfil", href: `${base}/perfil`, label: "Perfil", icon: Settings, num: "0", desc: `Nível ${s.level}`, title: "Perfil" },
     { id: "plano", href: `${base}/plano`, label: "Meu Plano", icon: Crown, num: "", desc: "Escolha seu plano", title: "Meu Plano", subtitle: "Conquiste mais. Estude sem limites." },
-    { id: "area", href: `${base}/area-do-aluno`, label: "Área do Aluno", icon: LayoutGrid, num: "", desc: "Todos os menus", title: "Área do Aluno", subtitle: "Todos os menus do seu painel num só lugar.", hidden: true },
   ];
 }
 

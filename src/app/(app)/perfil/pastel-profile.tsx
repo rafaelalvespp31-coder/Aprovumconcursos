@@ -354,7 +354,7 @@ function Topo({ p, ready }: { p: ProfileData; ready: boolean }) {
       <div className="pointer-events-none absolute inset-0 opacity-[0.13]" style={{ backgroundImage: "radial-gradient(circle at 2px 2px, white 1px, transparent 0)", backgroundSize: "18px 18px" }} aria-hidden />
       <div className="pf-varredura pointer-events-none absolute inset-y-0 w-1/3 bg-gradient-to-r from-transparent via-white/[0.14] to-transparent" aria-hidden />
       <div className="relative">
-        <p className="text-[10px] font-bold uppercase tracking-[0.24em] text-white/65">APROVUM · Área do aluno</p>
+        <p className="text-[10px] font-bold uppercase tracking-[0.24em] text-white/65">APROVUM · Aluno</p>
         <h1 className="mt-1.5 font-[Space_Grotesk] text-[30px] font-[800] leading-none tracking-[-0.02em] lg:sr-only">Perfil</h1>
         <p className="mt-2 hidden font-[Space_Grotesk] text-[22px] font-[800] leading-none lg:block" aria-hidden>Sua evolução em um só lugar</p>
         <p className="mt-2 text-[12.5px] text-white/80">Seus dados, metas e conquistas.</p>

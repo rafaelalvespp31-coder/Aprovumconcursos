@@ -2,10 +2,10 @@
 
 import Link from "next/link";
 import { useRef, type CSSProperties, type KeyboardEvent } from "react";
-import { BookOpen, ChartNoAxesColumnIncreasing, ChevronDown, ChevronUp, CircleUserRound, Clock3, Crown, Gamepad2, House, Target, type LucideIcon } from "lucide-react";
+import { BookOpen, ChartNoAxesColumnIncreasing, ChevronDown, ChevronUp, Clock3, Crown, Gamepad2, House, Target, type LucideIcon } from "lucide-react";
 import { useStored } from "@/components/use-stored";
 
-export type BottomNavId = "painel" | "trilhas" | "quiz" | "questoes" | "revisoes" | "desempenho" | "plano" | "area";
+export type BottomNavId = "painel" | "trilhas" | "quiz" | "questoes" | "revisoes" | "desempenho" | "plano";
 
 interface Item {
   id: BottomNavId;
@@ -28,7 +28,6 @@ export const BOTTOM_NAV_ITEMS: readonly Item[] = [
   { id: "questoes", label: "Questões", sub: "Resolva, confira e aprenda", icon: Target, path: "/questoes" },
   { id: "revisoes", label: "Revisões", sub: "Fixe o que já estudou", icon: Clock3, path: "/revisoes", only: "desktop" },
   { id: "desempenho", label: "Evolução", sub: "Acompanhe seu progresso", aria: "Evolução (desempenho)", icon: ChartNoAxesColumnIncreasing, path: "/desempenho", only: "desktop" },
-  { id: "area", label: "Minha área", sub: "Todos os menus", aria: "Minha área (Área do Aluno)", icon: CircleUserRound, path: "/area-do-aluno", only: "mobile" },
   { id: "plano", label: "Meu Plano", sub: "Escolha seu plano", icon: Crown, path: "/plano", only: "mobile" },
 ];
 
