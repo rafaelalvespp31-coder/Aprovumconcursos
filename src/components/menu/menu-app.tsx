@@ -39,6 +39,34 @@ export function MenuApp({ basePath = "" }: { basePath?: string }) {
   const fechar = useRef<HTMLButtonElement>(null);
   const raiz = useRef<HTMLElement>(null);
   useBordaViva();
+  const barra = useRef<HTMLDivElement>(null);
+  // Lanterna: passeia sozinha pelo fundo pontilhado, vai até o dedo / aba tocada e depois volta a passear (variável --bx, em %)
+  useEffect(() => {
+    const b = barra.current;
+    if (!b) return;
+    const parado = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let x = 30, alvo = 30, seguraAte = 0, raf = 0, ultimo = 0;
+    const pct = (cx: number) => { const r = b.getBoundingClientRect(); return Math.max(0, Math.min(100, ((cx - r.left) / r.width) * 100)); };
+    const pegar = (e: PointerEvent) => { alvo = pct(e.clientX); seguraAte = performance.now() + 2200; b.dataset.luz = "foco"; };
+    const solta = () => { seguraAte = performance.now() + 900; };
+    b.addEventListener("pointerdown", pegar);
+    b.addEventListener("pointermove", (e) => { if (e.buttons || e.pointerType === "mouse") pegar(e); });
+    b.addEventListener("pointerup", solta);
+    b.addEventListener("pointercancel", solta);
+    b.addEventListener("pointerleave", solta);
+    const quadro = (now: number) => {
+      raf = requestAnimationFrame(quadro);
+      if (document.hidden || now - ultimo < 28) return; // ~35 fps basta para uma luz suave
+      ultimo = now;
+      if (now > seguraAte) { b.dataset.luz = "passeio"; alvo = 50 + 44 * Math.sin(now * 0.00062 + Math.sin(now * 0.0002) * 1.6); }
+      x += (alvo - x) * (now > seguraAte ? 0.035 : 0.14);
+      b.style.setProperty("--bx", `${x.toFixed(2)}%`);
+      b.style.setProperty("--bi", (0.82 + 0.18 * Math.sin(now * 0.0021) * Math.sin(now * 0.0047)).toFixed(3));
+    };
+    if (parado) { b.style.setProperty("--bx", "24%"); return; }
+    raf = requestAnimationFrame(quadro);
+    return () => { cancelAnimationFrame(raf); b.removeEventListener("pointerdown", pegar); };
+  }, []);
   const ativo = rel === "/painel" || rel.startsWith("/painel/") ? "inicio" : rel.startsWith("/redacao") ? "redacao" : rel.startsWith("/trilhas") || rel.startsWith("/aula") || rel.startsWith("/estudar") ? "aulas" : null;
 
   // O Mentor só se encaixa no A enquanto o menu está mesmo visível; fora disso ele volta a ser a bolha solta.
@@ -90,7 +118,9 @@ export function MenuApp({ basePath = "" }: { basePath?: string }) {
   return (
     <>
       <nav ref={raiz} className="ma" aria-label="Menu principal" data-testid="menu-inferior" onPointerDown={() => { try { navigator.vibrate?.(6); } catch { /* sem vibração neste aparelho */ } }}>
-        <div className="ma-barra">
+        <div className="ma-barra" ref={barra}>
+          <span className="ma-luz" aria-hidden><i className="ma-luz-g" /><i className="ma-luz-w" /><i className="ma-luz-b" /></span>
+          <span className="ma-brilho" aria-hidden />
           {ABAS.map((a) => (
             <span key={a.k} className={"ma-ab" + (ativo === a.k || (a.k === "mais" && mais) ? " on" : "")} aria-hidden>
               {/* eslint-disable-next-line @next/next/no-img-element -- ícone e rótulo recortados da arte do menu */}

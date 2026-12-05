@@ -58,3 +58,29 @@
   html[data-menu-app] .mentor-flut .mentor-aviso, html[data-menu-app] .mentor-flut.is-esquerda .mentor-aviso { right: auto; left: 50%; top: auto; bottom: calc(100% + 12px); translate: -50% 0; width: max-content; max-width: min(260px, calc(100vw - 32px)); font-size: 13px; animation: none !important; box-shadow: 0 10px 24px -8px rgb(0 0 0 / 0.4) !important; }
 }
 
+
+/* ===== Lanterna: ilumina os pontinhos e revela "APROVUM" pontilhado ===== */
+.ma-luz { --pt: calc(var(--ma-wv) / 200); --bl: calc((var(--bx) - 3%) / 0.94); position: absolute; left: 3%; right: 3%; top: 15%; bottom: 17%; z-index: 0; pointer-events: none; overflow: hidden; border-radius: 22% / 40%;
+  --furo: radial-gradient(circle calc(var(--ma-wv) * 0.082) at 50% 52%, transparent 96%, #000 100%);
+  --foco: radial-gradient(ellipse 15% 120% at var(--bl) 50%, #000 0%, rgb(0 0 0 / 0.6) 38%, transparent 100%); }
+.ma-luz i { position: absolute; inset: 0; display: block; }
+/* todos os pontos acendem onde a luz passa */
+.ma-luz-g { opacity: calc(var(--bi, 1) * 0.9); background: radial-gradient(circle at 50% 50%, rgb(255 255 255 / 0.95) 0 20%, transparent 32%) 0 0 / var(--pt) var(--pt);
+  -webkit-mask: var(--foco), var(--furo); -webkit-mask-composite: source-in; mask: var(--foco), var(--furo); mask-composite: intersect; }
+/* o nome da marca só existe na luz: pontos maiores, brancos com miolo vermelho */
+.ma-luz-w { opacity: var(--bi, 1); background: radial-gradient(circle at 50% 50%, #fff 0 26%, rgb(255 70 80 / 0.9) 34%, transparent 46%) 0 0 / calc(var(--pt) * 1.5) calc(var(--pt) * 1.5); filter: drop-shadow(0 0 3px rgb(255 50 65 / 0.7));
+  --txt: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 130' preserveAspectRatio='none'><text x='500' y='112' text-anchor='middle' font-family='Arial Black,Arial,Helvetica,sans-serif' font-weight='900' font-size='150' textLength='980' lengthAdjust='spacingAndGlyphs' fill='black'>APROVUM</text></svg>");
+  -webkit-mask: var(--txt) center / 100% 100% no-repeat, radial-gradient(ellipse 21% 130% at var(--bl) 50%, #000 0%, rgb(0 0 0 / 0.75) 45%, transparent 100%), var(--furo); -webkit-mask-composite: source-in, source-in; mask: var(--txt) center / 100% 100% no-repeat, radial-gradient(ellipse 21% 130% at var(--bl) 50%, #000 0%, rgb(0 0 0 / 0.75) 45%, transparent 100%), var(--furo); mask-composite: intersect, intersect; }
+/* halo suave do facho (a "lanterna" em si) */
+.ma-luz-b { mix-blend-mode: screen; opacity: calc(var(--bi, 1) * 0.75); background: radial-gradient(ellipse 17% 125% at var(--bl) 50%, rgb(255 238 238 / 0.2), rgb(255 60 70 / 0.1) 45%, transparent 75%); -webkit-mask: var(--furo); mask: var(--furo); }
+[data-luz="foco"] .ma-luz-b { opacity: 1; }
+/* reflexo que atravessa a barra de tempos em tempos */
+.ma-brilho { position: absolute; left: 4%; right: 4%; top: 13%; bottom: 15%; z-index: 1; overflow: hidden; border-radius: 22% / 40%; pointer-events: none; }
+.ma-brilho::before { content: ""; position: absolute; top: -20%; bottom: -20%; width: 14%; left: 0; background: linear-gradient(100deg, transparent, rgb(255 255 255 / 0.28), transparent); transform: translateX(-160%) skewX(-18deg); animation: ma-reflexo 7.5s 2s cubic-bezier(.5, .1, .3, 1) infinite; mix-blend-mode: soft-light; }
+@keyframes ma-reflexo { 0% { transform: translateX(-160%) skewX(-18deg); } 22%, 100% { transform: translateX(780%) skewX(-18deg); } }
+/* botão central "respira" */
+.ma-a-anel { animation: ma-respira 3.2s ease-in-out infinite; }
+@keyframes ma-respira { 0%, 100% { box-shadow: 0 0 0 0 rgb(255 30 45 / 0); } 50% { box-shadow: 0 0 14px 1px rgb(255 42 56 / 0.35), 0 0 30px 4px rgb(229 9 24 / 0.2); } }
+.ma-ab.on .ma-sub { animation: ma-sub 2.6s ease-in-out infinite; }
+@keyframes ma-sub { 0%, 100% { filter: brightness(1); } 50% { filter: brightness(1.45); } }
+@media (prefers-reduced-motion: reduce) { .ma-brilho::before, .ma-a-anel, .ma-ab.on .ma-sub { animation: none !important; } }
