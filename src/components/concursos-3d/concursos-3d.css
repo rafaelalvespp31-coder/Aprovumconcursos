@@ -459,35 +459,45 @@ html[data-c3d] .pastel>div.fixed.inset-0{background:linear-gradient(180deg,var(-
 .c3d #puxa.on { visibility: visible; }
 @media (prefers-reduced-motion: reduce) { .c3d #puxa { display: none; } }
 
-/* ============ Seletor horizontal (trilho prateado + cápsula central elevada) ============ */
-.c3d .sel { --iw: clamp(108px, calc((min(100vw, 760px) - 112px) / 2.3), 190px); position: relative; display: block; width: min(100vw, 760px); height: 92px; margin: 14px 0 6px calc(50% - min(50vw, 380px)); border-radius: 0; isolation: isolate;
-  background: linear-gradient(180deg, #fafbfc 0%, #e4e7ec 38%, #cfd3db 100%);
-  box-shadow: inset 0 1px 0 #fff, inset 0 -2px 3px rgb(0 0 0 / 0.16), inset 0 0 0 1px rgb(18 21 28 / 0.1), 0 20px 30px -20px rgb(18 21 28 / 0.5); }
-.c3d .sel::before { content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none; background: radial-gradient(60% 120% at 50% -30%, rgb(255 255 255 / 0.85), transparent 70%), linear-gradient(100deg, transparent 20%, rgb(255 255 255 / 0.35) 34%, transparent 46%, transparent 62%, rgb(255 255 255 / 0.25) 74%, transparent 86%); }
-.c3d .sel::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; z-index: 0; pointer-events: none; background: linear-gradient(90deg, transparent, rgb(226 27 45 / 0.55) 22%, transparent 36%, transparent 64%, rgb(226 27 45 / 0.55) 78%, transparent); }
-@media (min-width: 820px) { .c3d .sel { border-radius: 999px; overflow: visible; } .c3d .sel::after { display: none; } }
-.c3d .sel-view { position: absolute; left: 56px; right: 56px; top: 0; bottom: 0; z-index: 1; overflow: hidden; touch-action: pan-y; -webkit-user-select: none; user-select: none; }
-.c3d .sel-cap { position: absolute; z-index: 0; left: 50%; top: 50%; width: calc(var(--iw) * 1.22); height: 112px; translate: -50% -50%; border-radius: 999px; pointer-events: none;
-  background: linear-gradient(180deg, #ffffff 0%, #eef0f3 40%, #d6d9df 100%); border: 3px solid #14151a;
-  box-shadow: 0 0 0 2px #e21b2d, 0 0 16px 2px rgb(226 27 45 / 0.55), inset 0 0 0 2px rgb(255 255 255 / 0.8), inset 0 10px 16px rgb(255 255 255 / 0.7), inset 0 -12px 18px rgb(0 0 0 / 0.1), 0 16px 22px -10px rgb(0 0 0 / 0.55); animation: sel-neon 3.2s ease-in-out infinite; }
-.c3d .sel-cap::after { content: ""; position: absolute; inset: 0; border-radius: inherit; overflow: hidden; background: linear-gradient(105deg, transparent 38%, rgb(255 255 255 / 0.9) 50%, transparent 62%); translate: -120% 0; animation: sel-brilho 5.4s 1.2s cubic-bezier(.45, .05, .25, 1) infinite; mix-blend-mode: soft-light; }
-@keyframes sel-neon { 0%, 100% { box-shadow: 0 0 0 2px #e21b2d, 0 0 12px 1px rgb(226 27 45 / 0.4), inset 0 0 0 2px rgb(255 255 255 / 0.8), inset 0 10px 16px rgb(255 255 255 / 0.7), inset 0 -12px 18px rgb(0 0 0 / 0.1), 0 16px 22px -10px rgb(0 0 0 / 0.55); } 50% { box-shadow: 0 0 0 2px #ff2a3c, 0 0 22px 4px rgb(226 27 45 / 0.7), inset 0 0 0 2px rgb(255 255 255 / 0.8), inset 0 10px 16px rgb(255 255 255 / 0.7), inset 0 -12px 18px rgb(0 0 0 / 0.1), 0 16px 22px -10px rgb(0 0 0 / 0.55); } }
+/* ============ Seletor horizontal (arte original fatiada: trilho + cápsula) ============ */
+.c3d .sel { --s: 0.19; --h: calc(340px * var(--s)); --iw: calc(760px * var(--s)); position: relative; display: block; width: min(100vw, 760px); height: var(--h); margin: 10px 0 2px calc(50% - min(50vw, 380px)); isolation: isolate; -webkit-user-select: none; user-select: none;
+  filter: drop-shadow(0 10px 10px rgb(18 21 28 / 0.35)); }
+.c3d .sel-rail { position: absolute; inset: 0; z-index: 0; pointer-events: none; background: url(/concursos/seletor/l.webp) left / auto 100% no-repeat, url(/concursos/seletor/r.webp) right / auto 100% no-repeat; }
+.c3d .sel-rail::before { content: ""; position: absolute; top: 0; bottom: 0; left: calc(176px * var(--s) - 1px); right: calc(175px * var(--s) - 1px); background: url(/concursos/seletor/m.webp) 0 0 / 100% 100% no-repeat; }
+.c3d .sel-view { position: absolute; left: calc(176px * var(--s)); right: calc(175px * var(--s)); top: 0; bottom: 0; z-index: 2; overflow: hidden; touch-action: pan-y; }
+.c3d .sel-cap { position: absolute; z-index: 1; left: 50%; top: 0; bottom: 0; width: calc(var(--iw) * 1.16); translate: -50% 0; pointer-events: none; background: url(/concursos/seletor/cl.webp) left / auto 100% no-repeat, url(/concursos/seletor/cr.webp) right / auto 100% no-repeat; animation: sel-neon 3.2s ease-in-out infinite; }
+.c3d .sel-cap::before { content: ""; position: absolute; top: 0; bottom: 0; left: calc(328px * var(--s) - 8px); right: calc(332px * var(--s) - 8px); background: url(/concursos/seletor/cm.webp) 0 0 / 100% 100% no-repeat; -webkit-mask: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent); mask: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent); }
+.c3d .sel-cap::after { content: ""; position: absolute; left: calc(60px * var(--s)); right: calc(60px * var(--s)); top: calc(40px * var(--s)); bottom: calc(40px * var(--s)); border-radius: 999px; overflow: hidden; background: linear-gradient(105deg, transparent 40%, rgb(255 255 255 / 0.8) 50%, transparent 60%); translate: -120% 0; animation: sel-brilho 5.6s 1.2s cubic-bezier(.45, .05, .25, 1) infinite; mix-blend-mode: soft-light; }
+@keyframes sel-neon { 0%, 100% { filter: brightness(1) saturate(1); } 50% { filter: brightness(1.12) saturate(1.25); } }
 @keyframes sel-brilho { 0% { translate: -120% 0; } 30%, 100% { translate: 120% 0; } }
-.c3d #sel #sw { position: absolute; inset: 0; z-index: 1; display: block; width: auto; max-width: none; margin: 0; padding: 0; gap: 0; overflow: visible; border: 0; border-radius: 0; background: none; box-shadow: none; scroll-snap-type: none; }
-.c3d #sel #sw button { --o: 0; --a: 0; position: absolute; left: 50%; top: 0; flex: none; width: var(--iw); height: 100%; margin: 0; padding: 0 8px; display: flex; align-items: center; justify-content: center; gap: 7px; border: 0; border-radius: 0; background: none; box-shadow: none; color: #3b3f49; font-family: "Sora Variable", system-ui, sans-serif; font-weight: 800; font-size: 19px; letter-spacing: 0.01em; white-space: nowrap; cursor: pointer; -webkit-tap-highlight-color: transparent;
-  translate: calc(-50% + var(--o) * var(--iw)) 0; scale: calc(1.1 - 0.12 * min(var(--a), 1)); opacity: calc(1 - 0.28 * min(var(--a), 1.4)); will-change: translate, scale, opacity; }
+.c3d #sel #sw { position: absolute; inset: 0; display: block; width: auto; max-width: none; margin: 0; padding: 0; gap: 0; overflow: visible; border: 0; border-radius: 0; background: none; box-shadow: none; scroll-snap-type: none; }
+.c3d #sel #sw button { --o: 0; --a: 0; position: absolute; left: 50%; top: 0; flex: none; width: var(--iw); height: 100%; margin: 0; padding: 0; display: flex; align-items: center; justify-content: center; gap: calc(var(--s) * 36px); border: 0; border-radius: 0; background: none; box-shadow: none; color: #3b3f49; font-family: "Sora Variable", system-ui, sans-serif; font-weight: 800; white-space: nowrap; cursor: pointer; -webkit-tap-highlight-color: transparent;
+  translate: calc(-50% + var(--o) * var(--iw)) 0; scale: calc(1 - 0.16 * min(var(--a), 1)); opacity: calc(1 - 0.35 * min(var(--a), 1.4)); will-change: translate, scale, opacity; }
 .c3d #sel #sw button::before, .c3d #sel #sw button.on::before, .c3d #sel #sw button.on + button::before { display: none; }
-.c3d #sel #sw button.on { background: none; box-shadow: none; color: #0b0d12; }
-.c3d #sel #sw button i { flex: none; width: calc(38px + 12px * (1 - min(var(--a), 1))); height: calc(38px + 12px * (1 - min(var(--a), 1))); border-radius: 50%; background-color: rgb(255 255 255 / 0.65); background-size: cover; background-repeat: no-repeat; background-position: center; box-shadow: inset 0 0 0 2px rgb(255 255 255 / 0.9), inset 0 0 0 3px rgb(18 21 28 / 0.18), 0 6px 10px -4px rgb(0 0 0 / 0.5); filter: none; }
-.c3d #sel #sw button u { flex: none; width: 1.5px; height: 32px; background: rgb(18 21 28 / 0.6); }
-.c3d #sel #sw button b { font-weight: 800; font-size: calc(15px + 4px * (1 - min(var(--a), 1))); color: inherit; }
-.c3d #sel #sw button.on b { color: #0b0d12; }
-.c3d #sel #sw button:focus-visible { outline: 2px solid #e21b2d; outline-offset: -6px; border-radius: 999px; }
-.c3d .sel-nav { position: absolute; z-index: 3; top: 50%; translate: 0 -50%; width: 46px; height: 46px; padding: 0; display: grid; place-items: center; border: 0; border-radius: 50%; color: #14151a; cursor: pointer; -webkit-tap-highlight-color: transparent;
-  background: radial-gradient(circle at 35% 28%, #ffffff, #dfe2e8 58%, #c3c8d1); box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / 0.95), 0 0 0 2px rgb(18 21 28 / 0.22), 0 0 0 3.5px rgb(226 27 45 / 0.5), 0 8px 12px -5px rgb(0 0 0 / 0.5); transition: scale 0.15s ease, box-shadow 0.25s ease; }
-.c3d .sel-nav svg { width: 22px; height: 22px; }
-.c3d .sel-l { left: 8px; } .c3d .sel-r { right: 8px; }
-.c3d .sel-nav:active { scale: 0.92; }
-@media (hover: hover) { .c3d .sel-nav:hover { box-shadow: inset 0 0 0 1.5px #fff, 0 0 0 2px rgb(18 21 28 / 0.22), 0 0 0 3.5px rgb(226 27 45 / 0.9), 0 0 16px rgb(226 27 45 / 0.5), 0 8px 12px -5px rgb(0 0 0 / 0.5); } }
+.c3d #sel #sw button.on { background: none; box-shadow: none; color: #101217; }
+.c3d #sel #sw button i { flex: none; width: calc(var(--s) * 200px); height: calc(var(--s) * 200px); border-radius: 50%; background-color: #e9ebef; background-size: cover; background-repeat: no-repeat; background-position: center; box-shadow: 0 0 0 calc(var(--s) * 7px) #f4f5f7, 0 0 0 calc(var(--s) * 13px) rgb(18 21 28 / 0.55), 0 4px 7px rgb(0 0 0 / 0.4); filter: none; }
+.c3d #sel #sw button u { flex: none; width: 1px; height: calc(var(--s) * 150px); background: rgb(18 21 28 / 0.65); opacity: calc(1 - 1.6 * min(var(--a), 1)); }
+.c3d #sel #sw button b { font-weight: 800; font-size: calc(var(--s) * 112px); letter-spacing: -0.01em; color: inherit; opacity: calc(1 - 1.6 * min(var(--a), 1)); }
+.c3d #sel #sw button:focus-visible { outline: 2px solid #e21b2d; outline-offset: -4px; border-radius: 999px; }
+.c3d .sel-nav { position: absolute; z-index: 3; top: 50%; translate: 0 -50%; width: calc(var(--s) * 190px); height: calc(var(--s) * 190px); min-width: 44px; min-height: 44px; padding: 0; border: 0; border-radius: 50%; background: none; color: transparent; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.c3d .sel-nav svg { display: none; }
+.c3d .sel-l { left: calc(var(--s) * 110px - max(22px, var(--s) * 95px)); } .c3d .sel-r { right: calc(var(--s) * 110px - max(22px, var(--s) * 95px)); }
+.c3d .sel-nav:active { scale: 0.9; transition: scale 0.1s; }
 @media (prefers-reduced-motion: reduce) { .c3d .sel-cap, .c3d .sel-cap::after { animation: none; } }
-@media (min-width: 820px) { .c3d .sel { --iw: 150px; width: 100%; max-width: 620px; margin-left: auto; margin-right: auto; } }
+@media (min-width: 820px) { .c3d .sel { --s: 0.24; width: 100%; max-width: 620px; margin-left: auto; margin-right: auto; } }
+
+/* Transição ao trocar de concurso: pulso elástico da cápsula, varredura de luz, emblema que salta e sigla que entra deslizando com blur */
+.c3d .sel { --d: 1; }
+.c3d .sel.go .sel-cap { animation: sel-pulso .6s cubic-bezier(.2, .9, .25, 1.2), sel-neon 3.2s ease-in-out infinite; }
+.c3d .sel.go .sel-cap::after { animation: sel-varre .7s cubic-bezier(.3, .6, .2, 1) 1; }
+.c3d .sel.go .sel-rail { animation: sel-trilho .6s ease-out; }
+.c3d .sel.go #sw button.on i { animation: sel-emb .65s cubic-bezier(.2, 1.3, .3, 1); }
+.c3d .sel.go #sw button.on b { animation: sel-sig .5s cubic-bezier(.2, .9, .3, 1); }
+.c3d .sel.go #sw button.on u { animation: sel-div .5s ease-out; transform-origin: center; }
+@keyframes sel-pulso { 0% { scale: .94 .9; filter: brightness(1.5) saturate(1.5) drop-shadow(0 0 10px rgb(226 27 45 / .9)); } 55% { scale: 1.04 1.05; } 100% { scale: 1; } }
+@keyframes sel-varre { 0% { translate: calc(var(--d) * -130%) 0; } 100% { translate: calc(var(--d) * 130%) 0; } }
+@keyframes sel-trilho { 0% { filter: brightness(1.25); } 100% { filter: none; } }
+@keyframes sel-emb { 0% { transform: scale(.55) rotate(calc(var(--d) * -50deg)); filter: blur(3px); } 60% { transform: scale(1.14) rotate(calc(var(--d) * 6deg)); filter: none; } 100% { transform: none; } }
+@keyframes sel-sig { 0% { transform: translateX(calc(var(--d) * 28px)); filter: blur(5px); letter-spacing: .12em; } 100% { transform: none; filter: none; } }
+@keyframes sel-div { 0% { transform: scaleY(0); } 100% { transform: scaleY(1); } }
+@media (prefers-reduced-motion: reduce) { .c3d .sel.go * { animation: none !important; } }

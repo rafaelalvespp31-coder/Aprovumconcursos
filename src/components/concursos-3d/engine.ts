@@ -280,10 +280,11 @@ function renderDetail(){
 IT.forEach((it,i)=>{const b=document.createElement('button');b.innerHTML=`<i style="background-image:var(--logo-${it.org})"></i><u></u><b>${it.sigla}</b>`;b.addEventListener('click',()=>{if(selDrag)return;const j=Math.round(target),k=mod(i-mod(j,N)+2,N)-2;goTo(j+k,true)});$('#sw').appendChild(b)});
 
 /* Seletor horizontal: trilho prateado, cápsula elevada no centro e itens que deslizam por baixo dela, ligados à posição real do carrossel */
-let selDrag=false,selPos=NaN;
+let selDrag=false,selPos=NaN,selIdx=NaN;
 function placeSel(force){
  if(!force&&selPos===pos)return;selPos=pos;
  const bs=$$('#sw button'),h=N/2;
+ {const r=mod(Math.round(pos),N),se=$('#sel');if(se&&r!==selIdx){const d=selIdx===selIdx?(((r-selIdx+N+h)%N)-h>=0?1:-1):0;selIdx=r;if(d){se.style.setProperty('--d',d);se.classList.remove('go');void se.offsetWidth;se.classList.add('go')}}}
  for(let i=0;i<bs.length;i++){let o=((i-pos)%N+N)%N;if(o>=h)o-=N;const a=Math.min(1.6,Math.abs(o)),b=bs[i];b.style.setProperty('--o',o.toFixed(3));b.style.setProperty('--a',a.toFixed(3));b.style.visibility=a>1.62?'hidden':''}
 }
 {const L=$('#selL'),R=$('#selR'),V=$('#selV');
