@@ -26,7 +26,7 @@ const ABAS = [
   { k: "aulas", href: "/trilhas", nome: "Aulas", cx: 1460, i: [1409, 95, 103, 92], t: [1410, 213, 88, 30] },
   { k: "mais", href: "", nome: "Mais", cx: 1824, i: [1771, 90, 107, 94], t: [1789, 214, 74, 29] },
 ] as const;
-const pos = ([x, y, w, h]: readonly number[]) => ({ left: `${(x / 2048) * 100}%`, top: `${(y / 330) * 100}%`, width: `${(w / 2048) * 100}%`, height: `${(h / 330) * 100}%` });
+const pos = ([x, y, w, h]: readonly [number, number, number, number]) => ({ left: `${(x / 2048) * 100}%`, top: `${(y / 330) * 100}%`, width: `${(w / 2048) * 100}%`, height: `${(h / 330) * 100}%` });
 
 /**
  * Menu inferior ÚNICO do app (celular): Início, Desempenho, A (Mentor), Aulas e Mais. O Mentor flutuante se encaixa em cima do A
