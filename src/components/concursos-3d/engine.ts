@@ -262,7 +262,7 @@ function renderDetail(){
  const it=IT[curRec], d=it.fim?dias(it.fim):null, open=it.st==='abertas', urgent=open&&d!=null&&d<=5;
  $('#dKick').textContent=`${it.orgNome} · ${it.uf}`;$('#dLogo').style.backgroundImage=`var(--logo-${it.org})`;{const ed=$('#edital');ed.style.setProperty('--oc',it.col);ed.style.setProperty('--od',mix(it.col,'#0b0d12',.62))}
  $('#dH').textContent=it.titulo;
- {const bn=$('#dBanner');bn.style.setProperty('--art',`url(/orgs/${it.org}-3d.webp)`);bn.classList.remove('go');void bn.offsetWidth;if(bnIn)bn.classList.add('go')}
+ {const bn=$('#dBanner');bn.classList.toggle('aberto',open);bn.style.setProperty('--art',`url(/orgs/${it.org}-3d.webp)`);bn.classList.remove('go');void bn.offsetWidth;if(bnIn)bn.classList.add('go')}
  {const off=!!(semCat&&semCat(it.id));$('#dTags').classList.toggle('off',off);$('#dTags').innerHTML=off?`<button type="button" class="tg2 pre" data-a="study" disabled aria-disabled="true">Estudar agora</button><button type="button" class="tg2" data-a="raio" disabled aria-disabled="true">Raio-X</button><p class="tgn">Este concurso ainda não está catalogado. Estudo e Raio-X chegam em breve.</p>`:`<button type="button" class="tg2 pre" data-a="study">Estudar agora</button><button type="button" class="tg2" data-a="raio">Raio-X</button>`}
  const est=it.cert==='Expectativa'?'Estimativa':it.cert;
  const stat=(k,v,n,hot,i,dk)=>`<div class="stat${hot?' hot':''}${dk?' dk':''}"><span class="si">${ic(I[i])}</span><small>${k}</small><b>${v}</b><em>${n}</em></div>`;
