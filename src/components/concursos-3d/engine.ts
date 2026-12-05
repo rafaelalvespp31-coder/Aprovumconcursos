@@ -119,7 +119,7 @@ function mkPack(sub){
   setRec(r){if(p.rec===r)return;p.rec=r;f.material.map=TX[r].f;b.material.map=TX[r].b;gw.material.map=GLT[r];f.material.needsUpdate=b.material.needsUpdate=gw.material.needsUpdate=true},
   place(s){
    const op=s.op??1, vis=op>.01&&s.h>1; group.visible=sh.visible=gw.visible=vis; if(!vis)return;
-   if(sub){const c=s.crumple||0;dfF(c,-.26);dfB(c,-.26)}
+   if(sub){const c=s.crumple||0;dfF(c,-.2);dfB(c,-.2)}
    const k=s.h/BH, sx=s.sx??1, sy=s.sy??1;
    group.position.set(s.x-vw/2,vh/2-s.y,s.z||0); group.scale.set(k*sx,k*sy,k);
    group.rotation.set((s.rx||0)*D2R,(s.ry||0)*D2R,-(s.rz||0)*D2R);
@@ -356,9 +356,10 @@ function puxaDisp(a,u){
   if(!pOn){ // primeiro quadro da abertura: escolhe escala e posição do homem pelo cartão levantado (como ficará na pegada)
    pOn=true;
    const vh=innerHeight,ch=a.h*1.08,cw=ch*1.587,cx=a.x,cy=a.y-26*u;
-   const gx=cx-cw/2+cw*.24,gy=cy-ch/2+ch*.86;
-   const sc=clamp((vh-gy)/(640-PK_Y[2]),.42,1.25);
-   pG={s:sc,L:gx-PK_X[2]*sc,T:gy-PK_Y[2]*sc,gx,gy};
+   const top=cy-ch/2,gx=cx-cw/2+cw*.3;
+   // o homem fica ATRÁS do cartão, com as mãos segurando a borda de cima por trás (só as pontas dos punhos aparecem acima da borda)
+   const sc=clamp((vh-top)/(640-PK_Y[2]+16),.42,1.25);
+   pG={s:sc,L:gx-PK_X[2]*sc,T:top-(PK_Y[2]+16)*sc,gx,gy:top};
    try{pV.currentTime=P0;pV.playbackRate=.95;const pr=pV.play();pr&&pr.catch&&pr.catch(()=>{})}catch(e){}
   }
   const v=pV.currentTime;
