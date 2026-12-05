@@ -15,15 +15,11 @@ def branco(path, lo=150, hi=235):
 for pasta, dst in (("02_ICONES", "icones"), ("03_TEXTOS", "textos")):
     for f in os.listdir(os.path.join(AQUI, pasta)): salvar(branco(os.path.join(AQUI, pasta, f)), f"{dst}/{f[:-4]}.webp")
 for f in os.listdir(os.path.join(AQUI, "07_SEPARADORES")): salvar(branco(os.path.join(AQUI, "07_SEPARADORES", f), 120, 200), f"separadores/{f[:-4]}.webp")
-# Máscara do vidro: faixa com bordas dissolvidas (mesma geometria e proporção das artes de vidro: 824 x 230 px)
+# Máscara do vidro: UMA faixa contínua (passa por trás do botão central), bordas dissolvidas só nas pontas e em cima/embaixo
 def ss(x): x = np.clip(x, 0, 1); return x * x * (3 - 2 * x)
-for lado in ("esquerdo", "direito"):
-    h, w = 230, 824; y = np.arange(h)[:, None]; x = np.arange(w)[None, :]
-    vert = ss((y - 12) / 46) * ss((h - 12 - y) / 46)
-    ext = ss(x / 170); inter = ss((w - x) / 70)
-    al = vert * ext * inter
-    if lado == "direito": al = al[:, ::-1]
-    out = np.zeros((h, w, 4), float); out[..., :3] = 255; out[..., 3] = al * 255; salvar(out, f"vidro/mascara_{lado}.webp")
+h, w = 230, 1926; y = np.arange(h)[:, None]; x = np.arange(w)[None, :]
+al = ss((y - 12) / 46) * ss((h - 12 - y) / 46) * ss(x / 170) * ss((w - x) / 170)
+out = np.zeros((h, w, 4), float); out[..., :3] = 255; out[..., 3] = al * 255; salvar(out, "vidro/mascara_unica.webp")
 # Botão central: a arte traz o brilho vermelho embutido nas laterais; fica só o disco com aro (corte circular), o brilho é feito em CSS
 for f in ("botao_central_completo", "aro_metalico_e_contorno"):
     a = np.array(Image.open(os.path.join(AQUI, f"04_BOTAO_CENTRAL/{f}.png")).convert("RGBA")).astype(float)

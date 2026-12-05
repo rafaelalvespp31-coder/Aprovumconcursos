@@ -37,7 +37,7 @@ const ABAS = [
 ] as const satisfies readonly { k: string; href: string; nome: string; x0: number; cx: number; ic: Cx; tx: Cx; luz: boolean }[];
 const G = "/menu/glass";
 /* Peças do vidro e do botão central (posição no canvas de referência) */
-const PECAS = { vidroE: [61, 365, 824, 230], vidroD: [1165, 365, 822, 230], botao: [870, 315, 310, 300], brilho: [874, 315, 306, 300], halo: [700, 270, 650, 390] } as const satisfies Record<string, Cx>;
+const PECAS = { vidro: [61, 365, 1926, 230], botao: [870, 315, 310, 300], brilho: [874, 315, 306, 300], halo: [700, 270, 650, 390] } as const satisfies Record<string, Cx>;
 const SEPARADORES: readonly (readonly [number, number])[] = [[426, 1], [803, 2], [1145, 3], [1612, 4]];
 
 /**
@@ -107,8 +107,7 @@ export function MenuApp({ basePath = "" }: { basePath?: string }) {
       <nav ref={raiz} className="ma" aria-label="Menu principal" data-testid="menu-inferior" onPointerDown={() => { try { navigator.vibrate?.(6); } catch { /* sem vibração neste aparelho */ } }}>
         <div className="ma-barra">
           {/* Vidro de verdade: só desfoca o que passa por trás; o formato (bordas que se dissolvem) vem da máscara das artes de vidro */}
-          <i className="ma-vidro" style={{ ...box(PECAS.vidroE), ["--m" as string]: `url(${G}/vidro/mascara_esquerdo.webp)` }} aria-hidden />
-          <i className="ma-vidro" style={{ ...box(PECAS.vidroD), ["--m" as string]: `url(${G}/vidro/mascara_direito.webp)` }} aria-hidden />
+          <i className="ma-vidro" style={{ ...box(PECAS.vidro), ["--m" as string]: `url(${G}/vidro/mascara_unica.webp)` }} aria-hidden />
           {SEPARADORES.map(([x, n]) => (
             // eslint-disable-next-line @next/next/no-img-element -- recorte da arte (divisória vertical)
             <img key={n} className="ma-sep" src={`${G}/separadores/separador_${n}.webp`} alt="" style={box([x, 385, 11, 185])} draggable={false} />
