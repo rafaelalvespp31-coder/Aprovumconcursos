@@ -458,6 +458,3 @@ html[data-c3d] .pastel>div.fixed.inset-0{background:linear-gradient(180deg,var(-
 .c3d #puxa { position: fixed; left: 0; top: 0; z-index: 2; pointer-events: none; opacity: 0; visibility: hidden; will-change: transform, opacity; }
 .c3d #puxa.on { visibility: visible; }
 @media (prefers-reduced-motion: reduce) { .c3d #puxa { display: none; } }
-.c3d #puxa2 { position: fixed; left: 0; top: 0; z-index: 3; pointer-events: none; opacity: 0; visibility: hidden; will-change: transform, opacity; -webkit-mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 62%, transparent 100%); mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 62%, transparent 100%); }
-.c3d #puxa2.on { visibility: visible; }
-@media (prefers-reduced-motion: reduce) { .c3d #puxa2 { display: none; } }

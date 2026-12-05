@@ -97,7 +97,7 @@ function mkCrumple(g){
    const lw=Math.pow(sst(0,1,clamp((.78-v)/.78)),1.15),dx=(x0-gx)/.5,wx=.45+.55*Math.exp(-dx*dx);
    const w=c*lw*wx;
    const a1=14*x0+9*y0/BH+.4,a2=23*x0-11*y0/BH+1.7,a3=37*x0+6*y0/BH+4.1;
-   const bx=(x0-gx)/.16,by=(y0+BH/2-.07*BH)/(.2*BH),bump=c*.075*Math.exp(-(bx*bx+by*by));
+   const bx=(x0-gx)/.19,by=(y0+BH/2-.14*BH)/(.24*BH),bump=c*.1*Math.exp(-(bx*bx+by*by));
    const dz=w*(.05*Math.sin(a1)+.034*Math.sin(a2)+.02*Math.sin(a3))+bump;
    pa.setXYZ(i,x0+(gx-x0)*w*.2,y0+c*.07*BH*lw*(.55+.45*wx),z0+dz+w*.03);
    const sh=1+w*(.5*Math.cos(a1)*.9+.34*Math.cos(a2)+.2*Math.cos(a3))*.85-w*.12;
@@ -324,7 +324,7 @@ function openDetail(){
 
 /* Homem que puxa o cartão: sequência de quadros já recortados (sem vídeo e sem recorte em tempo real), conduzida pelo progresso
    da abertura (oT). Cartão, amassado e mão saem do mesmo relógio, então ficam sempre sincronizados e sem engasgo. */
-const P0=.6,P1=2.6,FN=48,FW=450,FH=800,VK=FW/360,PK_T=[.6,.9,1.2,1.5,1.8,2.1,2.4,2.7],PK_X=[200,212,215,212,230,178,190,190],PK_Y=[115,108,128,222,408,545,573,578];
+const P0=.6,P1=2.6,FN=48,FW=450,FH=800,PK_T=[.6,.9,1.2,1.5,1.8,2.1,2.4,2.7],PK_X=[200,212,215,212,230,178,190,190],PK_Y=[115,108,128,222,408,545,573,578];
 let pF=[],pRdy=false,pOn=false,pA=0,pG=null,pD=0,pC=0,pE=0,pv=P0,pKey=-1;
 const pk=(arr,v)=>{if(v<=PK_T[0])return arr[0];for(let i=1;i<PK_T.length;i++)if(v<=PK_T[i])return lerp(arr[i-1],arr[i],(v-PK_T[i-1])/(PK_T[i]-PK_T[i-1]));return arr[arr.length-1]};
 // tempo do vídeo (s) em função do progresso da abertura: agarra ~.3, puxa até ~.52, solta e sai
@@ -346,7 +346,7 @@ function puxaDisp(a,u){
   if(!pOn){ // primeiro quadro da abertura: escolhe escala e posição do homem pelo cartão levantado (como ficará na pegada)
    pOn=true;pKey=-1;
    const vh=innerHeight,ch=a.h*1.08,cw=ch*1.587,cx=a.x,cy=a.y-26*u;
-   const gy=cy+ch/2+ch*.02,gx=cx-cw/2+cw*.28;
+   const gy=cy+ch/2-ch*.14,gx=cx-cw/2+cw*.28; // punhos bem dentro da área do cartão: ficam sempre escondidos atrás dele
    const sc=clamp((vh-gy)/(640-PK_Y[2]),.42,1.25);
    pG={s:sc,L:gx-PK_X[2]*sc,T:gy-PK_Y[2]*sc,ch};
   }
@@ -359,11 +359,10 @@ function puxaDisp(a,u){
  a.y+=pD+pE;
 }
 function stepPuxa(cv,dt){
- const c2=$('#puxa2');
  if(!pG||!pF.length){return}
  const p=smoother(clamp(oT/.1)),q=smoother(clamp((oT-.64)/.2));
  pA=dmp(pA,pOn?p*(1-q):0,16,dt);
- const on=pA>.01;if(on!==cv._on){cv._on=on;cv.classList.toggle('on',on);if(!on&&c2){c2._on=false;c2.classList.remove('on')}}
+ const on=pA>.01;if(on!==cv._on){cv._on=on;cv.classList.toggle('on',on)}
  if(!on)return;
  const s=pG.s,sl=-(1-pA)*360*s;
  // quadro atual com mistura entre vizinhos (24 q/s vira movimento contínuo a 60 q/s)
@@ -376,16 +375,6 @@ function stepPuxa(cv,dt){
  cv.style.width=(360*s).toFixed(1)+'px';cv.style.height=(640*s).toFixed(1)+'px';
  cv.style.opacity=clamp(pA*1.5).toFixed(3);
  cv.style.transform='translate3d('+(pG.L+sl).toFixed(1)+'px,'+pG.T.toFixed(1)+'px,0)';
- if(c2){ // dedão por cima da borda do cartão: pequeno recorte do mesmo quadro, só enquanto os punhos seguram
-  const fade=clamp(pA*1.5)*(1-sst(1.3,1.6,pv));
-  if(fade>.01){
-   const tx=pk(PK_X,pv)-1,ty=pk(PK_Y,pv)-9,x2=c2._x||(c2._x=c2.getContext('2d'));
-   x2.clearRect(0,0,80,60);x2.drawImage(cv,(tx-32)*VK,(ty-24)*VK,80,60,0,0,80,60);
-   if(!c2._on){c2._on=true;c2.classList.add('on')}
-   c2.style.width=(64*s).toFixed(1)+'px';c2.style.height=(48*s).toFixed(1)+'px';c2.style.opacity=fade.toFixed(3);
-   c2.style.transform='translate3d('+(pG.L+sl+(tx-32)*s).toFixed(1)+'px,'+(pG.T+(ty-24)*s).toFixed(1)+'px,0)';
-  }else if(c2._on){c2._on=false;c2.classList.remove('on')}
- }
 }
 function closeDetail(scroll=true){
  if(!detailOpen)return;detailOpen=false;lastInt=performance.now();
