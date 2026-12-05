@@ -98,7 +98,8 @@ function mkCrumple(g){
    const lw=Math.pow(sst(0,1,clamp((.78-v)/.78)),1.15),dx=(x0-gx)/.5,wx=.45+.55*Math.exp(-dx*dx);
    const w=c*lw*wx;
    const a1=14*x0+9*y0/BH+.4,a2=23*x0-11*y0/BH+1.7,a3=37*x0+6*y0/BH+4.1;
-   const dz=w*(.05*Math.sin(a1)+.034*Math.sin(a2)+.02*Math.sin(a3));
+   const bx=(x0-gx)/.16,by=(y0+BH/2-.07*BH)/(.2*BH),bump=c*.075*Math.exp(-(bx*bx+by*by));
+   const dz=w*(.05*Math.sin(a1)+.034*Math.sin(a2)+.02*Math.sin(a3))+bump;
    pa.setXYZ(i,x0+(gx-x0)*w*.2,y0+c*.25*BH*lw*(.55+.45*wx),z0+dz+w*.03);
    const sh=1+w*(.5*Math.cos(a1)*.9+.34*Math.cos(a2)+.2*Math.cos(a3))*.85-w*.12;
    col[i*3]=col[i*3+1]=col[i*3+2]=sh<.55?.55:sh>1.3?1.3:sh;
@@ -119,7 +120,7 @@ function mkPack(sub){
   setRec(r){if(p.rec===r)return;p.rec=r;f.material.map=TX[r].f;b.material.map=TX[r].b;gw.material.map=GLT[r];f.material.needsUpdate=b.material.needsUpdate=gw.material.needsUpdate=true},
   place(s){
    const op=s.op??1, vis=op>.01&&s.h>1; group.visible=sh.visible=gw.visible=vis; if(!vis)return;
-   if(sub){const c=s.crumple||0;dfF(c,-.2);dfB(c,-.2)}
+   if(sub){const c=s.crumple||0;dfF(c,-.22);dfB(c,-.22)}
    const k=s.h/BH, sx=s.sx??1, sy=s.sy??1;
    group.position.set(s.x-vw/2,vh/2-s.y,s.z||0); group.scale.set(k*sx,k*sy,k);
    group.rotation.set((s.rx||0)*D2R,(s.ry||0)*D2R,-(s.rz||0)*D2R);
@@ -356,10 +357,10 @@ function puxaDisp(a,u){
   if(!pOn){ // primeiro quadro da abertura: escolhe escala e posição do homem pelo cartão levantado (como ficará na pegada)
    pOn=true;
    const vh=innerHeight,ch=a.h*1.08,cw=ch*1.587,cx=a.x,cy=a.y-26*u;
-   const top=cy-ch/2,gx=cx-cw/2+cw*.3;
-   // o homem fica ATRÁS do cartão, com as mãos segurando a borda de cima por trás (só as pontas dos punhos aparecem acima da borda)
-   const sc=clamp((vh-top)/(640-PK_Y[2]+16),.42,1.25);
-   pG={s:sc,L:gx-PK_X[2]*sc,T:top-(PK_Y[2]+16)*sc,gx,gy:top};
+   const gy=cy+ch/2-ch*.07,gx=cx-cw/2+cw*.28;
+   // o homem fica ATRÁS do cartão e as mãos empurram a parte de baixo por dentro (escondidas atrás do cartão); o corpo sai pela parte de baixo da tela
+   const sc=clamp((vh-gy)/(640-PK_Y[2]),.42,1.25);
+   pG={s:sc,L:gx-PK_X[2]*sc,T:gy-PK_Y[2]*sc,gx,gy};
    try{pV.currentTime=P0;pV.playbackRate=.95;const pr=pV.play();pr&&pr.catch&&pr.catch(()=>{})}catch(e){}
   }
   const v=pV.currentTime;
