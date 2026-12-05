@@ -63,9 +63,12 @@ export function MenuApp({ basePath = "" }: { basePath?: string }) {
     const html = document.documentElement;
     const marcar = () => { if (el.getClientRects().length > 0) { html.dataset.menuInferior = ""; html.dataset.menuApp = ""; } else { delete html.dataset.menuInferior; delete html.dataset.menuApp; } };
     marcar();
+    // filtro SVG dentro do backdrop-filter só funciona no Chromium
+    const lente = /Chrome\/|Edg\//.test(navigator.userAgent) && CSS.supports("backdrop-filter", "url(#ma-lente)");
+    if (lente) html.dataset.maLente = "";
     const ro = new ResizeObserver(marcar);
     ro.observe(el);
-    return () => { ro.disconnect(); delete html.dataset.menuInferior; delete html.dataset.menuApp; };
+    return () => { ro.disconnect(); delete html.dataset.menuInferior; delete html.dataset.menuApp; delete html.dataset.maLente; };
   }, []);
   // Efeito de "dedo pressionando" no A: o toque cai na bolha do Mentor (por cima do A), então escutamos na janela e marcamos o html
   useEffect(() => {
@@ -105,6 +108,8 @@ export function MenuApp({ basePath = "" }: { basePath?: string }) {
   return (
     <>
       <nav ref={raiz} className="ma" aria-label="Menu principal" data-testid="menu-inferior" onPointerDown={() => { try { navigator.vibrate?.(6); } catch { /* sem vibração neste aparelho */ } }}>
+        {/* Lente do vidro (Chromium): o que passa por trás aumenta de leve e fica embaçado, como no menu do Instagram */}
+        <svg width="0" height="0" style={{ position: "absolute" }} aria-hidden focusable="false"><filter id="ma-lente" x="0" y="0" width="1" height="1" colorInterpolationFilters="sRGB"><feImage href="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='100' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='r' x1='0' x2='1' y1='0' y2='0'%3E%3Cstop offset='0' stop-color='rgb(140,0,0)'/%3E%3Cstop offset='1' stop-color='rgb(116,0,0)'/%3E%3C/linearGradient%3E%3ClinearGradient id='g' x1='0' x2='0' y1='0' y2='1'%3E%3Cstop offset='0' stop-color='rgb(0,140,0)'/%3E%3Cstop offset='1' stop-color='rgb(0,116,0)'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='200' height='100' fill='black'/%3E%3Crect width='200' height='100' fill='url(%23r)'/%3E%3Crect width='200' height='100' fill='url(%23g)' style='mix-blend-mode:screen'/%3E%3C/svg%3E" preserveAspectRatio="none" result="m" /><feDisplacementMap in="SourceGraphic" in2="m" scale="90" xChannelSelector="R" yChannelSelector="G" /><feGaussianBlur stdDeviation="4" /></filter></svg>
         <div className="ma-barra">
           {/* Vidro de verdade: só desfoca o que passa por trás; o formato (bordas que se dissolvem) vem da máscara das artes de vidro */}
           <i className="ma-vidro" style={box(PECAS.vidro)} aria-hidden />
