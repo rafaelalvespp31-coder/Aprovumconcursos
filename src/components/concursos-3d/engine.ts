@@ -277,7 +277,25 @@ function renderDetail(){
  collectRev();updateRev();
 }
 {const bn=$('#dBanner');if(bn&&'IntersectionObserver' in window){new IntersectionObserver(es=>{es.forEach(e=>{bnIn=e.isIntersecting;bn.classList.toggle('go',bnIn)})},{threshold:0,rootMargin:'-12% 0px -30% 0px'}).observe(bn.parentElement)}else{bnIn=true;bn.classList.add('go')}}
-IT.forEach((it,i)=>{const b=document.createElement('button');b.innerHTML=`<i style="background-image:var(--logo-${it.org})"></i>${it.sigla}`;b.addEventListener('click',()=>{const j=Math.round(target),k=mod(i-mod(j,N)+2,N)-2;goTo(j+k,true)});$('#sw').appendChild(b)});
+IT.forEach((it,i)=>{const b=document.createElement('button');b.innerHTML=`<i style="background-image:var(--logo-${it.org})"></i><u></u><b>${it.sigla}</b>`;b.addEventListener('click',()=>{if(selDrag)return;const j=Math.round(target),k=mod(i-mod(j,N)+2,N)-2;goTo(j+k,true)});$('#sw').appendChild(b)});
+
+/* Seletor horizontal: trilho prateado, cápsula elevada no centro e itens que deslizam por baixo dela, ligados à posição real do carrossel */
+let selDrag=false,selPos=NaN;
+function placeSel(force){
+ if(!force&&selPos===pos)return;selPos=pos;
+ const bs=$$('#sw button'),h=N/2;
+ for(let i=0;i<bs.length;i++){let o=((i-pos)%N+N)%N;if(o>=h)o-=N;const a=Math.min(1.6,Math.abs(o)),b=bs[i];b.style.setProperty('--o',o.toFixed(3));b.style.setProperty('--a',a.toFixed(3));b.style.visibility=a>1.62?'hidden':''}
+}
+{const L=$('#selL'),R=$('#selR'),V=$('#selV');
+ if(L&&R&&V){
+  L.addEventListener('click',()=>goTo(Math.round(target)-1,true));R.addEventListener('click',()=>goTo(Math.round(target)+1,true));
+  let x0=null,y0=0,moved=false;
+  V.addEventListener('pointerdown',e=>{x0=e.clientX;y0=e.clientY;moved=false;selDrag=false});
+  V.addEventListener('pointermove',e=>{if(x0===null)return;const dx=e.clientX-x0;if(Math.abs(dx)>10&&Math.abs(dx)>Math.abs(e.clientY-y0))moved=true});
+  const end=e=>{if(x0===null)return;const dx=e.clientX-x0;if(moved&&Math.abs(dx)>28){selDrag=true;setTimeout(()=>{selDrag=false},60);goTo(Math.round(target)+(dx<0?1:-1),true)}x0=null};
+  V.addEventListener('pointerup',end);V.addEventListener('pointercancel',()=>{x0=null});
+ }
+}
 function setCart(n){cart=n;const b=$('#badge');b.textContent=n;b.classList.toggle('has',n>0);b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop')}
 function fly(src,done){
  const bk=$('#basket'),br=bk.getBoundingClientRect(),tx=br.left+br.width/2,ty=br.top+br.height/2;
@@ -457,6 +475,7 @@ function tick(now){
  }
  press=dmp(press,pressT,pressT?22:12,dt);
  stepReveal(now);
+ placeSel();
  updateRev();
  // open / close tween
  if(oTw){
