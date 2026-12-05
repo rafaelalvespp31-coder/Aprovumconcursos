@@ -46,8 +46,19 @@ export function MenuApp({ basePath = "" }: { basePath?: string }) {
     if (!b) return;
     const parado = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     // pontos a investigar (x, y em % da barra) e tempo parado em cada um (ms)
-    const PONTOS: [number, number, number][] = [[14, 52, 3200], [24, 42, 2600], [33, 58, 3400], [44, 46, 2400], [62, 42, 3000], [72, 58, 3600], [86, 48, 3200], [78, 40, 2400], [58, 60, 3000], [40, 40, 2800], [26, 62, 3400], [10, 46, 2600]];
-    let i = 0, x = 14, y = 52, vx = 0, vy = 0, br = 0.12, alvoBr = 0.12, raf = 0, ultimo = 0, chegouEm = 0, seguraAte = 0, tx = 14, ty = 52;
+    // alvo aleatório: sempre longe o bastante do anterior, ora subindo/descendo, ora indo para o lado; cada parada tem seu jeito de examinar
+    let padrao = 0, dur = 2800, px = 14, py = 52;
+    const sorteia = () => {
+      const eixo = Math.random();
+      let nx = px, ny = py;
+      for (let n = 0; n < 8; n++) {
+        nx = eixo < 0.35 ? px + (Math.random() - 0.5) * 16 : 6 + Math.random() * 88;
+        ny = eixo < 0.65 && eixo >= 0.35 ? (py < 50 ? 58 + Math.random() * 16 : 26 + Math.random() * 16) : 26 + Math.random() * 48;
+        if (Math.hypot(nx - px, (ny - py) * 2.2) > 14) break;
+      }
+      px = nx; py = ny; padrao = Math.floor(Math.random() * 4); dur = 2200 + Math.random() * 2400;
+    };
+    let x = 14, y = 52, vx = 0, vy = 0, br = 0.12, alvoBr = 0.12, raf = 0, ultimo = 0, chegouEm = 0, seguraAte = 0, tx = 14, ty = 52;
     const pct = (e: PointerEvent) => { const r = b.getBoundingClientRect(); return [Math.max(0, Math.min(100, ((e.clientX - r.left) / r.width) * 100)), Math.max(20, Math.min(80, ((e.clientY - r.top) / r.height) * 100))] as const; };
     const pegar = (e: PointerEvent) => { const [px, py] = pct(e); tx = px; ty = py; seguraAte = performance.now() + 2200; b.dataset.luz = "foco"; };
     const solta = () => { seguraAte = performance.now() + 900; };
@@ -63,11 +74,14 @@ export function MenuApp({ basePath = "" }: { basePath?: string }) {
       const preso = now < seguraAte;
       if (!preso) {
         b.dataset.luz = "investiga";
-        const p = PONTOS[i % PONTOS.length]!;
-        const exame = chegouEm ? (now - chegouEm) : 0; // ao chegar, examina o lugar: pequenas voltas lentas em torno do ponto
-        tx = p[0] + Math.sin(exame * 0.0018) * 2.4; ty = p[1] + Math.cos(exame * 0.0013) * 4;
-        const d = Math.hypot(p[0] - x, (p[1] - y) * 2);
-        if (d < 4) { if (!chegouEm) chegouEm = now; if (now - chegouEm > p[2]) { i += 1 + (i % 3 === 0 ? 1 : 0); chegouEm = 0; } } else chegouEm = 0;
+        const exame = chegouEm ? now - chegouEm : 0;
+        const o = Math.sin(exame * 0.0021);
+        // 0: sobe e desce  1: vai e volta de lado  2: pequenas voltas  3: olha para cima e depois para baixo
+        const dx = padrao === 1 ? o * 6 : padrao === 2 ? Math.sin(exame * 0.0018) * 3.2 : 0;
+        const dy = padrao === 0 ? o * 11 : padrao === 2 ? Math.cos(exame * 0.0015) * 6 : padrao === 3 ? Math.sin(exame * 0.0012) * 12 : 0;
+        tx = px + dx; ty = Math.max(24, Math.min(76, py + dy));
+        const d = Math.hypot(px - x, (py - y) * 2);
+        if (d < 4) { if (!chegouEm) chegouEm = now; if (now - chegouEm > dur) { sorteia(); chegouEm = 0; } } else if (d > 26) chegouEm = 0;
       }
       // mola amortecida em direção ao alvo: arranca devagar, passa rápido e assenta com um pequeno balanço
       const k = preso ? 120 : 4.2, c = preso ? 2 * Math.sqrt(k) : 2 * Math.sqrt(k) * 0.95;
