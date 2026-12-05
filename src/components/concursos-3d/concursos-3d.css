@@ -460,11 +460,11 @@ html[data-c3d] .pastel>div.fixed.inset-0{background:linear-gradient(180deg,var(-
 @media (prefers-reduced-motion: reduce) { .c3d #puxa { display: none; } }
 
 /* ============ Seletor horizontal (arte original fatiada: trilho + cápsula) ============ */
-.c3d .sel { --s: 0.19; --h: calc(340px * var(--s)); --iw: calc(760px * var(--s)); position: relative; display: block; width: min(100vw, 760px); height: var(--h); margin: 10px 0 2px calc(50% - min(50vw, 380px)); isolation: isolate; -webkit-user-select: none; user-select: none;
+.c3d .sel { --s: 0.155; --h: calc(340px * var(--s)); --iw: calc(760px * var(--s)); position: relative; display: block; width: min(100vw, 760px); height: var(--h); margin: 10px 0 2px calc(50% - min(50vw, 380px)); isolation: isolate; -webkit-user-select: none; user-select: none;
   filter: drop-shadow(0 10px 10px rgb(18 21 28 / 0.35)); }
 .c3d .sel-rail { position: absolute; inset: 0; z-index: 0; pointer-events: none; background: url(/concursos/seletor/l.webp) left / auto 100% no-repeat, url(/concursos/seletor/r.webp) right / auto 100% no-repeat; }
-.c3d .sel-rail::before { content: ""; position: absolute; top: 0; bottom: 0; left: calc(114px * var(--s) - 1px); right: calc(113px * var(--s) - 1px); background: url(/concursos/seletor/m.webp) 0 0 / 100% 100% no-repeat; }
-.c3d .sel-view { position: absolute; left: calc(114px * var(--s)); right: calc(113px * var(--s)); top: 0; bottom: 0; z-index: 2; overflow: hidden; touch-action: pan-y; }
+.c3d .sel-rail::before { content: ""; position: absolute; top: 0; bottom: 0; left: calc(106px * var(--s) - 1px); right: calc(105px * var(--s) - 1px); background: url(/concursos/seletor/m.webp) 0 0 / 100% 100% no-repeat; }
+.c3d .sel-view { position: absolute; left: calc(106px * var(--s)); right: calc(105px * var(--s)); top: 0; bottom: 0; z-index: 2; overflow: hidden; touch-action: pan-y; }
 .c3d .sel-cap { position: absolute; z-index: 1; left: 50%; top: 0; bottom: 0; width: calc(var(--iw) * 1.16); translate: -50% 0; pointer-events: none; background: url(/concursos/seletor/cl.webp) left / auto 100% no-repeat, url(/concursos/seletor/cr.webp) right / auto 100% no-repeat; animation: sel-neon 3.2s ease-in-out infinite; }
 .c3d .sel-cap::before { content: ""; position: absolute; top: 0; bottom: 0; left: calc(328px * var(--s) - 8px); right: calc(332px * var(--s) - 8px); background: url(/concursos/seletor/cm.webp) 0 0 / 100% 100% no-repeat; -webkit-mask: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent); mask: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent); }
 .c3d .sel-cap::after { content: ""; position: absolute; left: calc(60px * var(--s)); right: calc(60px * var(--s)); top: calc(40px * var(--s)); bottom: calc(40px * var(--s)); border-radius: 999px; overflow: hidden; background: linear-gradient(105deg, transparent 40%, rgb(255 255 255 / 0.8) 50%, transparent 60%); translate: -120% 0; animation: sel-brilho 5.6s 1.2s cubic-bezier(.45, .05, .25, 1) infinite; mix-blend-mode: soft-light; }
@@ -481,10 +481,10 @@ html[data-c3d] .pastel>div.fixed.inset-0{background:linear-gradient(180deg,var(-
 .c3d #sel #sw button:focus-visible { outline: 2px solid #e21b2d; outline-offset: -4px; border-radius: 999px; }
 .c3d .sel-nav { position: absolute; z-index: 3; top: 50%; translate: 0 -50%; width: calc(var(--s) * 190px); height: calc(var(--s) * 190px); min-width: 44px; min-height: 44px; padding: 0; border: 0; border-radius: 50%; background: none; color: transparent; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .c3d .sel-nav svg { display: none; }
-.c3d .sel-l { left: calc(var(--s) * 48px - 22px); } .c3d .sel-r { right: calc(var(--s) * 48px - 22px); }
+.c3d .sel-l { left: calc(var(--s) * 40px - 22px); } .c3d .sel-r { right: calc(var(--s) * 40px - 22px); }
 .c3d .sel-nav:active { scale: 0.9; transition: scale 0.1s; }
 @media (prefers-reduced-motion: reduce) { .c3d .sel-cap, .c3d .sel-cap::after { animation: none; } }
-@media (min-width: 820px) { .c3d .sel { --s: 0.24; width: 100%; max-width: 620px; margin-left: auto; margin-right: auto; } }
+@media (min-width: 820px) { .c3d .sel { --s: 0.2; width: 100%; max-width: 620px; margin-left: auto; margin-right: auto; } }
 
 /* Transição ao trocar de concurso: pulso elástico da cápsula, varredura de luz, emblema que salta e sigla que entra deslizando com blur */
 .c3d .sel { --d: 1; }
