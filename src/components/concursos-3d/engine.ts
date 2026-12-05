@@ -100,7 +100,7 @@ function mkCrumple(g){
    const a1=14*x0+9*y0/BH+.4,a2=23*x0-11*y0/BH+1.7,a3=37*x0+6*y0/BH+4.1;
    const bx=(x0-gx)/.16,by=(y0+BH/2-.07*BH)/(.2*BH),bump=c*.075*Math.exp(-(bx*bx+by*by));
    const dz=w*(.05*Math.sin(a1)+.034*Math.sin(a2)+.02*Math.sin(a3))+bump;
-   pa.setXYZ(i,x0+(gx-x0)*w*.2,y0+c*.25*BH*lw*(.55+.45*wx),z0+dz+w*.03);
+   pa.setXYZ(i,x0+(gx-x0)*w*.2,y0+c*.07*BH*lw*(.55+.45*wx),z0+dz+w*.03);
    const sh=1+w*(.5*Math.cos(a1)*.9+.34*Math.cos(a2)+.2*Math.cos(a3))*.85-w*.12;
    col[i*3]=col[i*3+1]=col[i*3+2]=sh<.55?.55:sh>1.3?1.3:sh;
   }
@@ -342,9 +342,9 @@ function keyFrame(){
  const im=pX.getImageData(0,0,360,640),d=im.data;
  for(let i=0;i<d.length;i+=4){
   const r=d[i],g=d[i+1],b=d[i+2],m=r>b?r:b,df=g-m;
-  if(df>8){
-   let a=1-(df-8)/58;a=a<0?0:a>1?1:a;a=a*a*(3-2*a);
-   d[i+3]=a*255;d[i+1]=m+(g-m)*.12;
+  if(df>1){
+   let a=df>10?1-(df-10)/50:1;a=a<0?0:a>1?1:a;a=a*a*(3-2*a);
+   d[i+3]=a*255;d[i+1]=m+(g-m)*.06; // tira o verde que sobra na borda
   }
  }
  pX.putImageData(im,0,0);
@@ -357,8 +357,8 @@ function puxaDisp(a,u){
   if(!pOn){ // primeiro quadro da abertura: escolhe escala e posição do homem pelo cartão levantado (como ficará na pegada)
    pOn=true;
    const vh=innerHeight,ch=a.h*1.08,cw=ch*1.587,cx=a.x,cy=a.y-26*u;
-   const gy=cy+ch/2-ch*.07,gx=cx-cw/2+cw*.28;
-   // o homem fica ATRÁS do cartão e as mãos empurram a parte de baixo por dentro (escondidas atrás do cartão); o corpo sai pela parte de baixo da tela
+   const gy=cy+ch/2+ch*.02,gx=cx-cw/2+cw*.28;
+   // o homem fica ATRÁS do cartão: a mão segura a borda de baixo por trás e o dedão aparece por cima da borda, na frente do cartão
    const sc=clamp((vh-gy)/(640-PK_Y[2]),.42,1.25);
    pG={s:sc,L:gx-PK_X[2]*sc,T:gy-PK_Y[2]*sc,gx,gy};
    try{pV.currentTime=P0;pV.playbackRate=.95;const pr=pV.play();pr&&pr.catch&&pr.catch(()=>{})}catch(e){}
@@ -375,11 +375,20 @@ function stepPuxa(cv,dt){
  if(!pV||!pG)return;
  const p=smoother(clamp(oT/.1)),q=smoother(clamp((oT-.64)/.2));
  pA=dmp(pA,pOn?p*(1-q):0,16,dt);
- const on=pA>.01;if(on!==cv._on){cv._on=on;cv.classList.toggle('on',on)}
+ const on=pA>.01;if(on!==cv._on){cv._on=on;cv.classList.toggle('on',on);if(!on){const c2=$('#puxa2');if(c2){c2._on=false;c2.classList.remove('on')}}}
  if(on){
   if(pV.currentTime>P1)pV.pause();
   keyFrame();
-  const s=pG.s,sl=-(1-pA)*360*s;
+  const c2=$('#puxa2'),s=pG.s,sl=-(1-pA)*360*s,v=pV.currentTime;
+  if(c2){ // cópia só do dedão, por cima do cartão: o resto da mão fica atrás
+   const x2=c2._x||(c2._x=c2.getContext('2d'));x2.clearRect(0,0,360,640);x2.drawImage(cv,0,0);
+   if(!c2._on){c2._on=true;c2.classList.add('on')}
+   c2.style.width=(360*s).toFixed(1)+'px';c2.style.height=(640*s).toFixed(1)+'px';
+   c2.style.opacity=(clamp(pA*1.5)*(1-sst(1.3,1.6,v))).toFixed(3); // o dedão só aparece enquanto os punhos seguram a borda
+   c2.style.transform='translate3d('+(pG.L+sl).toFixed(1)+'px,'+pG.T.toFixed(1)+'px,0)';
+   c2.style.setProperty('--tx',((pk(PK_X,v)-1)*s).toFixed(1)+'px');c2.style.setProperty('--ty',((pk(PK_Y,v)-9)*s).toFixed(1)+'px');
+   c2.style.setProperty('--rx',(24*s).toFixed(1)+'px');c2.style.setProperty('--ry',(19*s).toFixed(1)+'px');
+  }
   cv.style.width=(360*s).toFixed(1)+'px';cv.style.height=(640*s).toFixed(1)+'px';
   cv.style.opacity=clamp(pA*1.5).toFixed(3);
   cv.style.transform='translate3d('+(pG.L+sl).toFixed(1)+'px,'+pG.T.toFixed(1)+'px,0)';
