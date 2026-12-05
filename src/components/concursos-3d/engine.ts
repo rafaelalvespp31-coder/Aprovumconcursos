@@ -248,6 +248,7 @@ function renderDetail(){
  $('#fk').style.backgroundImage=`var(--card-${it.org})`;
  $$('#sw button').forEach((b,i)=>b.classList.toggle('on',i===curRec));
  const sv=$('#dSave');sv.classList.toggle('saved',saved.has(curRec));sv.innerHTML=`<span class="bi">${ic(saved.has(curRec)?I.ck:I.bm)}</span>${saved.has(curRec)?'Edital salvo':'Salvar edital'}`;
+ collectRev();updateRev();
 }
 {const bn=$('#dBanner');if(bn&&'IntersectionObserver' in window){new IntersectionObserver(es=>{es.forEach(e=>{bnIn=e.isIntersecting;bn.classList.toggle('go',bnIn)})},{threshold:0,rootMargin:'-12% 0px -30% 0px'}).observe(bn.parentElement)}else{bnIn=true;bn.classList.add('go')}}
 IT.forEach((it,i)=>{const b=document.createElement('button');b.innerHTML=`<i style="background-image:var(--logo-${it.org})"></i>${it.sigla}`;b.addEventListener('click',()=>{const j=Math.round(target),k=mod(i-mod(j,N)+2,N)-2;goTo(j+k,true)});$('#sw').appendChild(b)});
@@ -263,6 +264,28 @@ function fly(src,done){
 $('#dTags').addEventListener('click',async e=>{const b=e.target.closest('button[data-a]');if(!b||b.disabled)return;const it=IT[curRec];if(b.dataset.a==='raio'){onRaio&&onRaio(it.id);return}const old=b.textContent;b.disabled=true;b.textContent='Abrindo…';const err=onStudy?await onStudy(it.id):null;if(err){b.textContent=err.length>34?'Indisponível agora':err;setTimeout(()=>{b.textContent=old;b.disabled=false},2600)}else{setTimeout(()=>{b.textContent=old;b.disabled=false},4000)}});
 $('#dSave').addEventListener('click',()=>{const r=curRec;if(saved.has(r)){saved.delete(r);cart=saved.size;setCart(cart);onSave&&onSave(IT[r].id,false);renderDetail();return}fly($('#fk'),()=>{saved.add(r);setCart(saved.size);onSave&&onSave(IT[r].id,true);renderDetail()})});
 
+
+/* cartões inferiores do edital: aparecem conforme a tela desce (progresso ligado à posição na tela, reversível) */
+let revEls=[];
+function collectRev(){
+ revEls=[...$$('#dStats .stat'),$('.panel.dados'),...$$('#dKv > div'),$('.note')].filter(Boolean);
+ revEls.forEach((e,i)=>{e.classList.add('rv');e._i=i});
+ revEls.forEach(e=>{e._rv=undefined});
+}
+function updateRev(){
+ if(!revEls.length)return;
+ const rs=revEls.map(e=>e.getBoundingClientRect().top);
+ const g={st:0,kv:0};
+ revEls.forEach((e,i)=>{
+  let v=1;
+  if(!reduced){
+   const isStat=e.classList.contains('stat'),isRow=e.parentElement&&e.parentElement.id==='dKv';
+   const k=isStat?g.st++:isRow?g.kv++:0,d=isStat?k*.12:isRow?(k%2)*.1+Math.min(k,6)*.03:.08;
+   const p=clamp((vh*.97-rs[i])/(vh*.3)-d);v=smoother(p);
+  }
+  const q=Math.round(v*500)/500;if(e._rv!==q){e._rv=q;e.style.setProperty('--rv',q)}
+ });
+}
 /* open / close: time-based, not scroll-scrubbed */
 let oT=0, oTw=null, selTilt={x:0,y:0}, tiltS={x:0,y:0};
 function editalY(){return Math.max(0,$('#edital').getBoundingClientRect().top+scrollY)}
@@ -352,6 +375,7 @@ function tick(now){
  }
  press=dmp(press,pressT,pressT?22:12,dt);
  stepReveal(now);
+ updateRev();
  // open / close tween
  if(oTw){
   const t=clamp((now-oTw.t0)/oTw.dur);oT=lerp(oTw.from,oTw.to,t);

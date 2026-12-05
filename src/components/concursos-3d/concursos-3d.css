@@ -448,3 +448,8 @@ html[data-c3d] .pastel>div.fixed.inset-0{background:linear-gradient(180deg,var(-
  .c3d #title .l{letter-spacing:.03em}
  .c3d #title::after{margin-top:.55em;width:clamp(120px,38vw,220px)}
 }
+
+/* cartões inferiores do edital: entram em sequência conforme a tela desce */
+.c3d .rv { opacity: var(--rv, 1); translate: 0 calc((1 - var(--rv, 1)) * 56px); scale: calc(0.95 + 0.05 * var(--rv, 1)); transform-origin: 50% 0; will-change: opacity, translate, scale; }
+.c3d #dKv > .rv { translate: 0 calc((1 - var(--rv, 1)) * 22px); scale: none; }
+@media (prefers-reduced-motion: reduce) { .c3d .rv { opacity: 1; translate: none; scale: none; will-change: auto; } }
