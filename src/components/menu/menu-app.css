@@ -4,7 +4,7 @@
   --menu-h: calc(var(--ma-bot) + var(--ma-nav) + 14px); }
 .ma, .ma *, .ma *::before, .ma *::after, .ma-mais, .ma-mais *, .ma-mais *::before, .ma-mais *::after { box-sizing: border-box; }
 .ma { position: fixed; left: 50%; bottom: var(--ma-bot); z-index: 60; width: var(--ma-wv); transform: translateX(-50%); pointer-events: none; }
-.ma-barra { position: relative; width: 100%; aspect-ratio: 2048 / 330; background: url(/menu/base.webp) center / 100% 100% no-repeat; pointer-events: none; filter: drop-shadow(0 12px 14px rgb(10 10 14 / 0.45)); -webkit-user-select: none; user-select: none; }
+.ma-barra { position: relative; width: 100%; aspect-ratio: 2048 / 330; pointer-events: none; -webkit-user-select: none; user-select: none; }
 .ma-ab { position: absolute; inset: 0; pointer-events: none; }
 .ma-ab img { position: absolute; display: block; max-width: none; opacity: 0.92; transition: transform 0.35s cubic-bezier(.34, 1.55, .5, 1), opacity 0.2s, filter 0.25s; transform-origin: 50% 60%; }
 .ma-ab.on img { opacity: 1; filter: drop-shadow(0 0 5px rgb(255 255 255 / 0.55)); }
@@ -92,3 +92,12 @@
 .ma-neon::after { content: ""; position: absolute; inset: -6px -10px; border-radius: 50%; background: radial-gradient(closest-side, rgb(255 42 56 / 0.35), transparent); }
 @keyframes ma-neon-pulso { 0%, 100% { filter: brightness(1); } 50% { filter: brightness(1.4); } }
 @media (prefers-reduced-motion: reduce) { .ma-neon { animation: none; transition: none; } }
+
+/* ===== Vidro (glass), como a barra de abas do Instagram/iOS: o conteúdo da página aparece desfocado através do trilho ===== */
+.ma-sombra, .ma-vidro, .ma-arte { position: absolute; inset: 0; display: block; pointer-events: none; }
+.ma-arte { background: url(/menu/base.webp) center / 100% 100% no-repeat; }
+.ma-sombra { background: rgb(8 8 12 / 0.5); filter: blur(11px); transform: translateY(9px) scale(0.97); -webkit-mask: url(/menu/vidro.webp) center / 100% 100% no-repeat; mask: url(/menu/vidro.webp) center / 100% 100% no-repeat; }
+.ma-vidro { -webkit-mask: url(/menu/vidro.webp) center / 100% 100% no-repeat; mask: url(/menu/vidro.webp) center / 100% 100% no-repeat;
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.16), rgb(255 255 255 / 0.04) 45%, rgb(20 20 28 / 0.18));
+  -webkit-backdrop-filter: blur(20px) saturate(1.9) brightness(1.04); backdrop-filter: blur(20px) saturate(1.9) brightness(1.04); }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .ma-vidro { background: rgb(24 24 30 / 0.82); } }

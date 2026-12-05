@@ -156,6 +156,9 @@ export function MenuApp({ basePath = "" }: { basePath?: string }) {
     <>
       <nav ref={raiz} className="ma" aria-label="Menu principal" data-testid="menu-inferior" onPointerDown={() => { try { navigator.vibrate?.(6); } catch { /* sem vibração neste aparelho */ } }}>
         <div className="ma-barra" ref={barra}>
+          <i className="ma-sombra" aria-hidden />
+          <i className="ma-vidro" aria-hidden />
+          <i className="ma-arte" aria-hidden />
           <span className="ma-luz" aria-hidden><i className="ma-pal" /><i className="ma-pal ma-pal-l" /><i className="ma-luz-g" /><i className="ma-luz-w" /><i className="ma-luz-b" /></span>
           {ABAS.map((a) => (
             <span key={a.k} className={"ma-ab" + (sel === a.k ? " on" : "")} aria-hidden>
