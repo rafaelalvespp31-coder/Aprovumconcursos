@@ -39,6 +39,9 @@ import { StudyClock } from "./study-clock";
 import { TopoRolagem } from "./topo-rolagem";
 import "./topo.css";
 import "./cab-clara.css";
+import "./premium.css";
+import "@fontsource/oxanium/latin-700.css";
+import "@fontsource/oxanium/latin-800.css";
 import { MenuTatico } from "./menu-tatico";
 import { MenuApp } from "@/components/menu/menu-app";
 
