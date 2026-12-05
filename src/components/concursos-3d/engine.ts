@@ -1,9 +1,8 @@
 /* eslint-disable */
 // @ts-nocheck
 /* Motor 3D da página Concursos (Three.js). Montado e desmontado pelo componente React. */
-import initOrb from './mentor-orb';
 export default function mount(host: any, opts: any): () => void {
-const {items:IT,assets:A,today,THREE,RoomEnvironment,favorites=[] as string[],onSave,onStudy,onRaio,onMentor,semCat,links}=opts;
+const {items:IT,assets:A,today,THREE,RoomEnvironment,favorites=[] as string[],onSave,onStudy,onRaio,semCat,links}=opts;
 
 const TODAY=new Date(today+'T12:00:00');
 const offs=[],wadd=(t,f,o)=>{window.addEventListener(t,f,o);offs.push(()=>window.removeEventListener(t,f,o))};let raf=0,dead=false;
@@ -409,7 +408,6 @@ wadd('pointermove',e=>{
 });
 
 initPuxa();
-{const w=$('#morbw');if(w)offs.push(initOrb(w,()=>onMentor&&onMentor(),reduced))}
 /* ---------- interactions ---------- */
 let drag=null;
 arcEl.addEventListener('pointerdown',e=>{if(e.button!==0||!entered||oTw)return;pressT=(hitPack(e.clientX,e.clientY)===trav&&!detailOpen)?1:0;drag={x0:e.clientX,pos0:pos,moved:false,v:0,lx:e.clientX,lt:performance.now()};lastInt=performance.now()});
@@ -477,7 +475,6 @@ function tick(now){
  press=dmp(press,pressT,pressT?22:12,dt);
  stepReveal(now);
  updateRev();
- {const w=$('#morbw');if(w){const oo=1-smoother(clamp(oT/.35));$('#edital').style.setProperty('--oo',oo.toFixed(3));const off=oo<.02;if(off!==w._off){w._off=off;w.classList.toggle('off',off)}}}
  // open / close tween
  if(oTw){
   const t=clamp((now-oTw.t0)/oTw.dur);oT=lerp(oTw.from,oTw.to,t);
