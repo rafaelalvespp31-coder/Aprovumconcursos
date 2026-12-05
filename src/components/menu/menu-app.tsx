@@ -19,14 +19,26 @@ const MAIS = [
 ] as const;
 
 
-/** Posições na arte original (2048 x 330 px): ícone e rótulo de cada aba, recortados da própria arte. */
+/**
+ * Canvas da arte de referência: 2048 x 768 px. O menu usa a faixa vertical y 258..650 (halo do botão central incluído);
+ * toda posição abaixo está em px desse canvas e vira porcentagem da caixa, então escala com a largura da tela sem deformar.
+ */
+const CX0 = 0, CY0 = 258, CW = 2048, CH = 392;
+type Cx = readonly [x: number, y: number, w: number, h: number];
+const box = ([x, y, w, h]: Cx) => ({ left: `${((x - CX0) / CW) * 100}%`, top: `${((y - CY0) / CH) * 100}%`, width: `${(w / CW) * 100}%`, height: `${(h / CH) * 100}%` });
+/** Área de toque de cada aba (300 x 280 px do canvas) e a posição do ícone e do rótulo dentro dela. */
+const TOQUE_Y = 340, TOQUE_W = 300, TOQUE_H = 280;
+const dentro = (x0: number, [x, y, w, h]: Cx) => ({ left: `${((x - x0) / TOQUE_W) * 100}%`, top: `${((y - TOQUE_Y) / TOQUE_H) * 100}%`, width: `${(w / TOQUE_W) * 100}%`, height: `${(h / TOQUE_H) * 100}%` });
 const ABAS = [
-  { k: "inicio", href: "/painel", nome: "Início", cx: 246, i: [173, 96, 146, 90], t: [205, 209, 82, 38] },
-  { k: "redacao", href: "/redacao", nome: "Redação IA", cx: 622, i: [555, 93, 135, 97], t: [536, 213, 177, 37] },
-  { k: "aulas", href: "/trilhas", nome: "Aulas", cx: 1460, i: [1409, 95, 103, 92], t: [1410, 213, 88, 30] },
-  { k: "mais", href: "", nome: "Mais", cx: 1824, i: [1771, 90, 107, 94], t: [1789, 214, 74, 29] },
-] as const;
-const pos = ([x, y, w, h]: readonly [number, number, number, number]) => ({ left: `${(x / 2048) * 100}%`, top: `${(y / 330) * 100}%`, width: `${(w / 2048) * 100}%`, height: `${(h / 330) * 100}%` });
+  { k: "inicio", href: "/painel", nome: "Início", x0: 100, cx: 250, ic: [190, 395, 120, 110], tx: [190, 510, 120, 55], luz: false },
+  { k: "redacao", href: "/redacao", nome: "Redação IA", x0: 475, cx: 625, ic: [560, 390, 130, 120], tx: [515, 510, 235, 55], luz: true },
+  { k: "aulas", href: "/trilhas", nome: "Aulas", x0: 1285, cx: 1435, ic: [1365, 390, 140, 115], tx: [1360, 510, 150, 55], luz: true },
+  { k: "mais", href: "", nome: "Mais", x0: 1665, cx: 1815, ic: [1745, 390, 140, 115], tx: [1735, 510, 160, 55], luz: false },
+] as const satisfies readonly { k: string; href: string; nome: string; x0: number; cx: number; ic: Cx; tx: Cx; luz: boolean }[];
+const G = "/menu/glass";
+/* Peças do vidro e do botão central (posição no canvas de referência) */
+const PECAS = { vidroE: [61, 365, 824, 230], vidroD: [1165, 365, 822, 230], botao: [870, 315, 310, 300], brilho: [874, 315, 306, 300], halo: [700, 270, 650, 390] } as const satisfies Record<string, Cx>;
+const SEPARADORES: readonly (readonly [number, number])[] = [[426, 1], [803, 2], [1145, 3], [1612, 4]];
 
 /**
  * Menu inferior ÚNICO do app (celular): Início, Desempenho, A (Mentor), Aulas e Mais. O Mentor flutuante se encaixa em cima do A
@@ -39,71 +51,9 @@ export function MenuApp({ basePath = "" }: { basePath?: string }) {
   const fechar = useRef<HTMLButtonElement>(null);
   const raiz = useRef<HTMLElement>(null);
   useBordaViva();
-  const barra = useRef<HTMLDivElement>(null);
-  // Lanterna: um foco circular que investiga o fundo pontilhado em loop (vai a um ponto, para, aperta o foco, passa a outro); o dedo a chama
-  useEffect(() => {
-    const b = barra.current;
-    if (!b) return;
-    const parado = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    // pontos a investigar (x, y em % da barra) e tempo parado em cada um (ms)
-    // alvo aleatório: sempre longe o bastante do anterior, ora subindo/descendo, ora indo para o lado; cada parada tem seu jeito de examinar
-    let padrao = 0, dur = 2800, px = 14, py = 52;
-    const sorteia = () => {
-      const eixo = Math.random();
-      let nx = px, ny = py;
-      for (let n = 0; n < 8; n++) {
-        nx = eixo < 0.35 ? px + (Math.random() - 0.5) * 16 : 6 + Math.random() * 88;
-        ny = eixo < 0.65 && eixo >= 0.35 ? (py < 50 ? 58 + Math.random() * 16 : 26 + Math.random() * 16) : 26 + Math.random() * 48;
-        if (Math.hypot(nx - px, (ny - py) * 2.2) > 14) break;
-      }
-      px = nx; py = ny; padrao = Math.floor(Math.random() * 4); dur = 2200 + Math.random() * 2400;
-    };
-    let x = 14, y = 52, vx = 0, vy = 0, br = 0.12, alvoBr = 0.12, raf = 0, ultimo = 0, chegouEm = 0, seguraAte = 0, tx = 14, ty = 52;
-    const pct = (e: PointerEvent) => { const r = b.getBoundingClientRect(); return [Math.max(0, Math.min(100, ((e.clientX - r.left) / r.width) * 100)), Math.max(20, Math.min(80, ((e.clientY - r.top) / r.height) * 100))] as const; };
-    const pegar = (e: PointerEvent) => { const [px, py] = pct(e); tx = px; ty = py; seguraAte = performance.now() + 2200; b.dataset.luz = "foco"; };
-    const solta = () => { seguraAte = performance.now() + 900; };
-    b.addEventListener("pointerdown", pegar);
-    b.addEventListener("pointermove", (e) => { if (e.buttons || e.pointerType === "mouse") pegar(e); });
-    b.addEventListener("pointerup", solta);
-    b.addEventListener("pointercancel", solta);
-    b.addEventListener("pointerleave", solta);
-    const quadro = (now: number) => {
-      raf = requestAnimationFrame(quadro);
-      if (document.hidden) return;
-      const dt = Math.min(0.05, (now - (ultimo || now)) / 1000); ultimo = now;
-      const preso = now < seguraAte;
-      if (!preso) {
-        b.dataset.luz = "investiga";
-        const exame = chegouEm ? now - chegouEm : 0;
-        const o = Math.sin(exame * 0.0021);
-        // 0: sobe e desce  1: vai e volta de lado  2: pequenas voltas  3: olha para cima e depois para baixo
-        const dx = padrao === 1 ? o * 6 : padrao === 2 ? Math.sin(exame * 0.0018) * 3.2 : 0;
-        const dy = padrao === 0 ? o * 11 : padrao === 2 ? Math.cos(exame * 0.0015) * 6 : padrao === 3 ? Math.sin(exame * 0.0012) * 12 : 0;
-        tx = px + dx; ty = Math.max(24, Math.min(76, py + dy));
-        const d = Math.hypot(px - x, (py - y) * 2);
-        if (d < 4) { if (!chegouEm) chegouEm = now; if (now - chegouEm > dur) { sorteia(); chegouEm = 0; } } else if (d > 26) chegouEm = 0;
-      }
-      // mola amortecida em direção ao alvo: arranca devagar, passa rápido e assenta com um pequeno balanço
-      const k = preso ? 120 : 4.2, c = preso ? 2 * Math.sqrt(k) : 2 * Math.sqrt(k) * 0.95;
-      vx += ((tx - x) * k - vx * c) * dt; vy += ((ty - y) * k - vy * c) * dt; x += vx * dt; y += vy * dt;
-      // raio: aperta o foco ao parar (procurando) e abre ao se mover; leve tremor de mão
-      const mov = Math.min(1, Math.hypot(vx, vy * 2) / 25);
-      alvoBr = preso ? 0.17 : 0.115 + 0.06 * mov;
-      br += (alvoBr - br) * Math.min(1, dt * 6);
-      const tre = Math.sin(now * 0.006) * 0.25 + Math.sin(now * 0.011) * 0.15;
-      b.style.setProperty("--bx", `${(x + tre * (1 - mov)).toFixed(2)}%`);
-      b.style.setProperty("--by", `${(y + tre * 0.6).toFixed(2)}%`);
-      b.style.setProperty("--br", br.toFixed(4));
-      b.style.setProperty("--bi", (0.85 + 0.15 * Math.sin(now * 0.0017) * Math.sin(now * 0.0043) + (chegouEm ? 0.07 * Math.sin(now * 0.018) : 0)).toFixed(3));
-    };
-    if (parado) { b.style.setProperty("--bx", "24%"); b.style.setProperty("--by", "50%"); return; }
-    raf = requestAnimationFrame(quadro);
-    return () => { cancelAnimationFrame(raf); b.removeEventListener("pointerdown", pegar); };
-  }, []);
-  const [pend, setPend] = useState<string | null>(null);
+  const [pend, setPend] = useState<{ k: string; de: string | null } | null>(null);
   const ativo = rel === "/painel" || rel.startsWith("/painel/") ? "inicio" : rel.startsWith("/redacao") ? "redacao" : rel.startsWith("/trilhas") || rel.startsWith("/aula") || rel.startsWith("/estudar") ? "aulas" : null;
-  useEffect(() => setPend(null), [ativo]);
-  const sel = mais ? "mais" : (pend ?? ativo);
+  const sel = mais ? "mais" : pend && pend.de === ativo ? pend.k : ativo;
   const cxSel = ABAS.find((a) => a.k === sel)?.cx;
 
   // O Mentor só se encaixa no A enquanto o menu está mesmo visível; fora disso ele volta a ser a bolha solta.
@@ -155,31 +105,46 @@ export function MenuApp({ basePath = "" }: { basePath?: string }) {
   return (
     <>
       <nav ref={raiz} className="ma" aria-label="Menu principal" data-testid="menu-inferior" onPointerDown={() => { try { navigator.vibrate?.(6); } catch { /* sem vibração neste aparelho */ } }}>
-        <div className="ma-barra" ref={barra}>
-          <i className="ma-sombra" aria-hidden />
-          <i className="ma-vidro" aria-hidden />
-          <i className="ma-arte" aria-hidden />
-          <span className="ma-luz" aria-hidden><i className="ma-pal" /><i className="ma-pal ma-pal-l" /><i className="ma-luz-g" /><i className="ma-luz-w" /><i className="ma-luz-b" /></span>
-          {ABAS.map((a) => (
-            <span key={a.k} className={"ma-ab" + (sel === a.k ? " on" : "")} aria-hidden>
-              {/* eslint-disable-next-line @next/next/no-img-element -- ícone e rótulo recortados da arte do menu */}
-              <img className="ma-ic" src={`/menu/${a.k}_i.png`} alt="" style={pos(a.i)} draggable={false} />
-              {/* eslint-disable-next-line @next/next/no-img-element -- rótulo recortado da arte */}
-              <img className="ma-tx" src={`/menu/${a.k}_t.png`} alt="" style={pos(a.t)} draggable={false} />
-            </span>
+        <div className="ma-barra">
+          {/* Vidro de verdade: só desfoca o que passa por trás; o formato (bordas que se dissolvem) vem da máscara das artes de vidro */}
+          <i className="ma-vidro" style={{ ...box(PECAS.vidroE), ["--m" as string]: `url(${G}/vidro/mascara_esquerdo.webp)` }} aria-hidden />
+          <i className="ma-vidro" style={{ ...box(PECAS.vidroD), ["--m" as string]: `url(${G}/vidro/mascara_direito.webp)` }} aria-hidden />
+          {SEPARADORES.map(([x, n]) => (
+            // eslint-disable-next-line @next/next/no-img-element -- recorte da arte (divisória vertical)
+            <img key={n} className="ma-sep" src={`${G}/separadores/separador_${n}.webp`} alt="" style={box([x, 385, 11, 185])} draggable={false} />
           ))}
-          <i className="ma-neon" aria-hidden style={cxSel ? { left: `${((cxSel - 64) / 2048) * 100}%`, opacity: 1 } : { left: "0%", opacity: 0 }} />
+          {/* Iluminação discreta atrás de Redação IA e Aulas (Início e Mais ficam sem neon) */}
+          {ABAS.filter((a) => a.luz).map((a) => <i key={a.k} className={"ma-lz" + (sel === a.k ? " on" : "")} style={box([a.cx - 150, 380, 300, 190])} aria-hidden />)}
+          <i className="ma-ponto" aria-hidden style={cxSel ? { left: `${((cxSel - 13) / CW) * 100}%`, opacity: 1 } : { left: "0%", opacity: 0 }} />
           {ABAS.map((a) => {
-            const alvo = { left: `${((a.cx - 150) / 2048) * 100}%`, width: `${(300 / 2048) * 100}%` };
+            const props = { className: "ma-i" + (sel === a.k ? " on" : ""), "data-aba": a.k, style: { left: `${(a.x0 / CW) * 100}%`, top: `${((TOQUE_Y - CY0) / CH) * 100}%`, width: `${(TOQUE_W / CW) * 100}%`, height: `${(TOQUE_H / CH) * 100}%` } };
+            const filhos = (
+              <>
+                {/* eslint-disable-next-line @next/next/no-img-element -- ícone recortado da arte */}
+                <img className="ma-ic" src={`${G}/icones/icone_${a.k === "inicio" ? "inicio" : a.k === "redacao" ? "redacao_ia" : a.k}.webp`} alt="" style={dentro(a.x0, a.ic)} draggable={false} />
+                {/* eslint-disable-next-line @next/next/no-img-element -- rótulo recortado da arte */}
+                <img className="ma-tx" src={`${G}/textos/texto_${a.k === "redacao" ? "redacao_ia" : a.k}.webp`} alt="" style={dentro(a.x0, a.tx)} draggable={false} />
+              </>
+            );
             return a.k === "mais" ? (
-              <button key={a.k} type="button" className="ma-i" style={alvo} aria-label="Mais opções" aria-haspopup="dialog" aria-expanded={mais} onClick={() => setMais(true)} />
+              <button key={a.k} type="button" {...props} aria-label="Mais opções" aria-haspopup="dialog" aria-expanded={mais} onClick={() => setMais(true)}>{filhos}</button>
             ) : (
-              <Link key={a.k} href={`${basePath}${a.href}`} onClick={() => setPend(a.k)} className="ma-i" style={alvo} aria-label={a.nome} aria-current={ativo === a.k ? "page" : undefined} />
+              <Link key={a.k} href={`${basePath}${a.href}`} {...props} onClick={() => setPend({ k: a.k, de: ativo })} aria-label={a.nome} aria-current={ativo === a.k ? "page" : undefined}>{filhos}</Link>
             );
           })}
+          {/* Botão central: brilho vermelho (CSS), botão da arte (aro, disco e marca) e reflexo metálico que corre pelo aro */}
+          <span className="ma-centro" aria-hidden>
+            <i className="ma-halo" style={box(PECAS.halo)} />
+            <i className="ma-flare ma-fl-a" /><i className="ma-flare ma-fl-b" /><i className="ma-flare ma-fl-c" /><i className="ma-flare ma-fl-d" />
+            <span className="ma-botao">
+              {/* eslint-disable-next-line @next/next/no-img-element -- botão central recortado da arte */}
+              <img className="ma-disco" src={`${G}/botao/botao_central_completo.webp`} alt="" style={box(PECAS.botao)} draggable={false} />
+              <i className="ma-brilho" style={{ ...box(PECAS.brilho), ["--m" as string]: `url(${G}/botao/aro_metalico_e_contorno.webp)` }} />
+            </span>
+          </span>
         </div>
         {/* A central: o Mentor flutuante fica por cima (transparente) e recebe o toque; sem ele, o A leva à conversa do Mentor */}
-        <Link href={`${basePath}/mentor`} className="ma-a" aria-label="Mentor IA"><span className="ma-a-anel" aria-hidden /></Link>
+        <Link href={`${basePath}/mentor`} className="ma-a" aria-label="Mentor IA"></Link>
       </nav>
 
       {mais && (

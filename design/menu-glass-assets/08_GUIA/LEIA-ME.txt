@@ -1,0 +1,27 @@
+# Aprovum — Menu inferior Glass | Pacote de artes
+
+Este pacote contém recortes PNG com transparência, extraídos da composição de referência gerada para o menu inferior.
+
+## Pastas
+- 01_MENU_REFERENCIA: composição completa para consulta.
+- 02_ICONES: ícones individuais.
+- 03_TEXTOS: rótulos individuais.
+- 04_BOTAO_CENTRAL: botão completo, aro metálico e disco interno.
+- 05_LOGO_EM_PARTES: símbolo completo e separações aproximadas branco/vermelho.
+- 06_EFEITOS: halo vermelho, reflexos e recortes do vidro lateral.
+- 07_SEPARADORES: divisórias verticais.
+- 08_GUIA: este arquivo e notas de montagem.
+
+## Observações importantes
+Os PNGs são camadas raster recortadas da imagem de referência, não arquivos vetoriais ou um projeto PSD/After Effects com camadas nativas. As separações do logo e dos efeitos são máscaras aproximadas por cor; podem exigir pequenos ajustes de máscara antes de animação em close. A textura/blur de vidro deve preferencialmente ser reconstruída no próprio app com backdrop-filter, para que o conteúdo real da página apareça através dela.
+
+## Ordem sugerida de montagem
+1. Aplicar o blur/translucidez de vidro no container da navegação via CSS.
+2. Posicionar ícones e textos em camadas independentes.
+3. Posicionar os separadores.
+4. Montar o disco interno e aro do botão central.
+5. Sobrepor a marca branca/vermelha.
+6. Usar halo e reflexos em Screen/Adicionar (ou opacidade baixa) para animar a luz central.
+
+## Coordenadas de referência
+Canvas original: 2048 × 768 px. O arquivo menu_completo_referencia.png preserva a composição e a proporção originais.
