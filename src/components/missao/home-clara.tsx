@@ -220,17 +220,15 @@ export function HomeClara({ concursos = [], materias = [], metas = {}, saudacaoN
 
         <nav className="hc-cards" aria-label="Escolha por onde começar">
           {CARDS.map((c) => {
-            const vitrine = c.id === "concursos" && concursos.length > 0;
+            const vitrine = (c.id === "concursos" && concursos.length > 0) || (c.id === "materias" && materias.length > 0);
             const corpo = (
               <>
-                {vitrine && <RotorConcursos lista={concursos} />}
+                {vitrine && (c.id === "materias" ? <RotorMaterias slugs={materias} /> : <RotorConcursos lista={concursos} />)}
                 <span className="hc-card-num" aria-hidden>{`0${CARDS.indexOf(c) + 1}`}</span>
                 <span className="hc-card-glare" aria-hidden />
                 <span className="hc-card-arte" aria-hidden data-oculta={vitrine ? "" : undefined}>
-                  {c.id === "materias" && materias.length > 0 ? <RotorMaterias slugs={materias} /> : (
-                    // eslint-disable-next-line @next/next/no-img-element -- arte do card (WebP em public/home/ref)
-                    <img src={`/home/ref/${c.arte}.webp`} alt="" width={652} height={680} loading="eager" decoding="async" />
-                  )}
+                  {/* eslint-disable-next-line @next/next/no-img-element -- arte do card (WebP em public/home/ref) */}
+                  <img src={`/home/ref/${c.arte}.webp`} alt="" width={652} height={680} loading="eager" decoding="async" />
                 </span>
                 <span className="hc-card-corpo">
                   <span className="hc-card-ico" aria-hidden><c.Icone /></span>
