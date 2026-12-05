@@ -527,3 +527,7 @@ html[data-c3d] .pastel>div.fixed.inset-0{background:linear-gradient(180deg,var(-
   .c3d .ed-r { margin-top: calc(var(--s, 0.155) * -12px); }
   .c3d .ed-r .banner { padding-top: calc(clamp(22px, 3vw, 40px) + 8px); }
 }
+
+/* Título do banner: Big Shoulders Display (condensada, tática); cresce com a largura e quebra sem estourar */
+.c3d .banner .dh { font-family: "Big Shoulders Display Variable", "Sora Variable", sans-serif; font-weight: 900; font-style: normal; letter-spacing: 0.012em; line-height: 0.92; font-size: clamp(44px, 15.5vw, 104px); text-wrap: balance; text-shadow: none; background: linear-gradient(180deg, #fff 35%, #c3c7d1 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent; filter: drop-shadow(0 6px 18px rgb(0 0 0 / 0.55)); }
+@media (min-width: 820px) { .c3d .banner .dh { font-size: clamp(56px, 6.2vw, 112px); } }
