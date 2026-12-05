@@ -288,13 +288,52 @@ function updateRev(){
  });
 }
 /* open / close: time-based, not scroll-scrubbed */
-let armA=0, oT=0, oTw=null, selTilt={x:0,y:0}, tiltS={x:0,y:0};
+let oT=0, oTw=null, selTilt={x:0,y:0}, tiltS={x:0,y:0};
 function editalY(){return Math.max(0,$('#edital').getBoundingClientRect().top+scrollY)}
 function openDetail(){
  if(!entered||detailOpen&&!oTw&&oT>=1)return;
  detailOpen=true;renderDetail();lastInt=performance.now();
  const y0=scrollY,y1=editalY();
  oTw={t0:performance.now(),dur:reduced?1:1500,from:oT,to:1,y0,y1};document.body.classList.add('c3d-locked');
+}
+
+/* Homem que puxa o cartão: vídeo em chroma key (canvas), mostra só o trecho do braço e da mão ao abrir o edital */
+const P0=.6,P1=2.9;let pV=null,pX=null,pOn=false,pPlay=false,pFrame=0,pA=0;
+function initPuxa(){
+ const cv=$('#puxa');if(!cv||reduced)return;
+ pX=cv.getContext('2d',{willReadFrequently:true});
+ pV=document.createElement('video');pV.muted=true;pV.playsInline=true;pV.preload='auto';pV.setAttribute('playsinline','');pV.src='/concursos/puxador.mp4';
+ pV.addEventListener('loadeddata',()=>{try{pV.currentTime=P0}catch(e){}});
+ pV.load();
+ offs.push(()=>{try{pV.pause();pV.removeAttribute('src');pV.load()}catch(e){}pV=null});
+}
+function keyFrame(){
+ if(!pV||!pX||pV.readyState<2)return;
+ pX.drawImage(pV,0,0,360,640);
+ const im=pX.getImageData(0,0,360,640),d=im.data;
+ for(let i=0;i<d.length;i+=4){
+  const r=d[i],g=d[i+1],b=d[i+2],m=r>b?r:b,df=g-m;
+  if(df>8){
+   let a=1-(df-8)/58;a=a<0?0:a>1?1:a;a=a*a*(3-2*a);
+   d[i+3]=a*255;d[i+1]=m+(g-m)*.12; // remove o verde que sobra nas bordas
+  }
+ }
+ pX.putImageData(im,0,0);
+}
+function stepPuxa(cv,dt){
+ if(!pV)return;
+ const want=detailOpen&&!!oTw&&oTw.to===1&&oT<1;
+ if(want&&!pOn){pOn=true;try{pV.currentTime=P0;pV.playbackRate=(P1-P0)/1.5;const pr=pV.play();pr&&pr.catch&&pr.catch(()=>{})}catch(e){}}
+ if(!want&&pOn){pOn=false;try{pV.pause()}catch(e){}}
+ const p=smoother(clamp(oT/.1)),q=smoother(clamp((oT-.9)/.1));
+ pA=dmp(pA,want?p*(1-q):0,14,dt);
+ const on=pA>.01;if(on!==cv._on){cv._on=on;cv.classList.toggle('on',on)}
+ if(on){
+  if(pV.currentTime>P1)pV.pause();
+  keyFrame();
+  cv.style.opacity=clamp(pA*1.4).toFixed(3);
+  cv.style.transform='translate3d('+((-(1-pA))*34).toFixed(2)+'%,0,0)';
+ }
 }
 function closeDetail(scroll=true){
  if(!detailOpen)return;detailOpen=false;lastInt=performance.now();
@@ -310,6 +349,7 @@ wadd('pointermove',e=>{
  selTilt=(Math.abs(x)<.9&&Math.abs(y)<.9)?{x:clamp(x,-.5,.5),y:clamp(y,-.5,.5)}:{x:0,y:0};
 });
 
+initPuxa();
 {const w=$('#morbw');if(w)offs.push(initOrb(w,()=>onMentor&&onMentor(),reduced))}
 /* ---------- interactions ---------- */
 let drag=null;
@@ -412,17 +452,7 @@ function tick(now){
    st=mixS(a,C,fo);
   }
   trav.place(st);
-  {const arm=$('#arm');if(arm){
-   const cw=st.h*1.587,p=smoother(clamp(oT/.2)),q=smoother(clamp((oT-.8)/.2));
-   armA=dmp(armA,reduced||!detailOpen?0:p*(1-q),9,dt);
-   const on=armA>.01;if(on!==arm._on){arm._on=on;arm.classList.toggle('on',on)}
-   if(on){
-    const gy=st.y-st.h/2+st.h*.1,hx=st.x+cw*.2,hy=gy-(1-p)*(st.h*1.1+240)-q*(st.h*1.2+300);
-    arm.style.setProperty('--aw',(cw*.42).toFixed(1)+'px');
-    arm.style.opacity=clamp(armA*1.8).toFixed(3);
-    arm.style.transform='translate3d('+hx.toFixed(1)+'px,'+hy.toFixed(1)+'px,0) rotate('+(9+st.rz*.6+(1-p)*5).toFixed(2)+'deg)';
-   }
-  }}
+  {const cv=$('#puxa');if(cv)stepPuxa(cv,dt)}
  }else{pool.forEach(p=>{p.group.visible=p.sh.visible=p.gw.visible=false});trav.group.visible=trav.sh.visible=trav.gw.visible=false}
  renderer.render(scene,camera);
  updateNav();

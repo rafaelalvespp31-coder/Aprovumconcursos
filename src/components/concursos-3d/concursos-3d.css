@@ -503,28 +503,7 @@ html[data-c3d] .pastel>div.fixed.inset-0{background:linear-gradient(180deg,var(-
 @media (max-width: 819px) { .c3d .morb { width: 100vw; max-width: none; border-radius: 0; } }
 @media (max-width: 819px) { .c3d .morb-w { max-width: none; width: 100vw; aspect-ratio: auto; height: calc((100vw - 2 * clamp(16px, 4.5vw, 72px)) * 0.63); } .c3d .morb { justify-self: stretch; } }
 
-/* Braço fardado que desce e puxa o cartão do concurso para baixo ao abrir o edital */
-.c3d .morb-tit { text-wrap: balance; }
-.c3d #arm { position: fixed; left: 0; top: 0; z-index: 3; width: 0; height: 0; pointer-events: none; opacity: 0; visibility: hidden; transform-origin: 0 0; will-change: transform, opacity; }
-.c3d #arm.on { visibility: visible; }
-.c3d #arm .arm-in { position: absolute; left: 0; top: 0; width: var(--aw, 160px); translate: -50% -92%; filter: drop-shadow(0 16px 14px rgb(0 0 0 / 0.4)); }
-.c3d #arm .arm-svg { display: block; width: 100%; height: auto; overflow: visible; }
-.c3d #arm .arm-m { position: absolute; left: 11%; width: 78%; bottom: calc(100% - 1.6%); height: 150vh; background: repeating-linear-gradient(0deg, rgb(255 255 255 / 0.025) 0 2px, transparent 2px 7px), linear-gradient(90deg, #0f141e, #262f42 45%, #0c1018); }
-@media (prefers-reduced-motion: reduce) { .c3d #arm { display: none; } }
-
-/* Cartão do Mentor menor e sem vazio: o espaço reservado ao cartão 3D encolhe enquanto o edital está fechado (--oo) */
-.c3d .morb-w { aspect-ratio: auto; height: auto; max-width: min(560px, 100%); }
-.c3d .morb { --od: clamp(64px, 18vw, 80px); min-height: 0; padding: 11px clamp(12px, 4vw, 18px); gap: clamp(10px, 3.4vw, 16px); border-radius: 18px; }
-.c3d .morb-tit { font-size: clamp(17px, 4.9vw, 21px); }
-.c3d .morb-kick { font-size: 10px; }
-.c3d .morb-sub { font-size: 12px; }
-.c3d .morb-seta { width: 38px; height: 38px; }
-.c3d .morb-seta svg { width: 18px; height: 18px; }
-.c3d .morb-aura { left: calc(clamp(12px, 4vw, 18px) + var(--od) / 2); width: calc(var(--od) * 2.9); }
-.c3d .morb[aria-pressed="true"] { box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.18), 0 0 0 1px rgb(255 60 75 / 0.5), 0 0 28px -4px rgb(229 9 20 / calc(0.25 + var(--nv, 0) * 0.6)); }
-.c3d .morb[aria-pressed="true"] .morb-seta { background: linear-gradient(180deg, #3a3d46, #1c1e25); }
-.c3d .morb[aria-pressed="true"] .morb-seta svg { display: none; }
-.c3d .morb[aria-pressed="true"] .morb-seta::after { content: ""; width: 12px; height: 12px; border-radius: 3px; background: #fff; }
-@media (max-width: 819px) { .c3d .morb-w { max-width: none; width: 100vw; height: auto; aspect-ratio: auto; } .c3d .morb { border-radius: 0; } }
-.c3d #dCard { margin-bottom: calc(var(--oo, 1) * -1 * max(0px, min(100%, 560px) * 0.63 - 98px)); }
-.c3d #edital { padding-top: calc(28px + (clamp(88px, 9vw, 124px) - 28px) * (1 - var(--oo, 1))); }
+/* Homem que puxa o cartão: fica na lateral esquerda, preenchendo a lateral e a parte de baixo da tela, só enquanto o edital abre */
+.c3d #puxa { position: fixed; left: -7%; bottom: 0; height: min(68svh, 760px); width: auto; aspect-ratio: 360 / 640; z-index: 3; pointer-events: none; opacity: 0; visibility: hidden; will-change: transform, opacity; filter: drop-shadow(10px 0 22px rgb(0 0 0 / 0.35)); }
+.c3d #puxa.on { visibility: visible; }
+@media (prefers-reduced-motion: reduce) { .c3d #puxa { display: none; } }
