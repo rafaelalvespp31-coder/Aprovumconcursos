@@ -120,6 +120,7 @@ export function CentralMissao({ primeiroNome, email, materias, concursos, indica
     <main className="hm" data-folha={folha ?? undefined}>
       <HomeClara
         concursos={vitrine}
+        materias={materias.map((m) => m.slug)}
         metas={metas}
         saudacaoNome={saudacaoNome}
         inicial={(nome ?? "A").slice(0, 1).toUpperCase()}

@@ -627,3 +627,10 @@ html[data-mentor-voz] .hc-mentor .bv::before { animation-play-state: running; }
 @keyframes hc-esf-gira-vidro { to { transform: rotate(360deg); } }
 @keyframes hc-esf-logo-resp { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.018); } }
 @media (prefers-reduced-motion: reduce) { .hc-esf-img, .hc-esf-logo { animation: none !important; } }
+
+/* Card Matérias: fundo que alterna como o de Concursos (artes dentro da área da arte, sem o degradê de leitura) */
+.hc-rot.hc-rot-mat { background: transparent; }
+.hc-rot.hc-rot-mat::after { display: none; }
+.hc-card-arte .hc-rot-mat img { object-position: center; transform: scale(1.12); transition: opacity 1.1s ease, transform 7s linear; }
+.hc-card-arte .hc-rot-mat img.on { transform: scale(1); }
+html[data-mentor-voz] .hc-card-arte .hc-rot-mat img { transition: opacity 0.4s; transform: none; }

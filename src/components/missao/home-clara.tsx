@@ -33,6 +33,8 @@ export interface ConcursoVitrine { id: string; nome: string; uf: string | null; 
 
 interface Props {
   concursos?: ConcursoVitrine[];
+  /** Matérias do catálogo (slugs): o card Matérias alterna o fundo entre as que têm arte. */
+  materias?: string[];
   metas?: Record<string, { chips: string[]; progresso?: number }>;
   saudacaoNome: string;
   inicial: string;
@@ -99,6 +101,29 @@ function RotorConcursos({ lista }: { lista: ConcursoVitrine[] }) {
   );
 }
 
+/** Artes das matérias (sem os anéis de progresso) para o fundo do card Matérias; ordem de exibição. */
+const ARTE_MATERIA = ["matematica", "informatica", "lingua_portuguesa", "geopolitica", "raciocinio_logico", "etica_e_cidadania"] as const;
+/** Fundo do card Matérias: alterna (fade + zoom lento) entre as artes das matérias, com indicadores, como o card Concursos. */
+function RotorMaterias({ slugs }: { slugs: string[] }) {
+  const lista = ["", ...ARTE_MATERIA.filter((s) => slugs.includes(s))]; // "" = pilha de livros (arte original)
+  const [i, setI] = useState(0);
+  const pausa = useRef(false);
+  useEffect(() => {
+    if (lista.length < 2 || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const t = window.setInterval(() => { if (!pausa.current && !document.hidden && !document.documentElement.hasAttribute("data-mentor-voz")) setI((v) => (v + 1) % lista.length); }, 4600);
+    return () => window.clearInterval(t);
+  }, [lista.length]);
+  return (
+    <span className="hc-rot hc-rot-mat" aria-hidden onPointerEnter={() => { pausa.current = true; }} onPointerLeave={() => { pausa.current = false; }}>
+      {lista.map((s, k) => (
+        // eslint-disable-next-line @next/next/no-img-element -- artes das matérias (WebP em public/home/materias)
+        <img key={s || "livros"} src={s ? `/home/materias/${s}.webp` : "/home/ref/materias.webp"} alt="" className={k === i ? "on" : undefined} loading={k === 0 ? "eager" : "lazy"} decoding="async" />
+      ))}
+      {lista.length > 1 && <span className="hc-rot-pts">{lista.map((s, k) => <u key={s || "livros"} className={k === i ? "on" : undefined} />)}</span>}
+    </span>
+  );
+}
+
 /** Home clara (branco / branco-gelo): cabeçalho, faixa do Mentor IA com robô, três cards e menu inferior. */
 /** Foco de luz que segue o dedo/mouse e posição normalizada (−1 a 1) para o robô e as camadas acompanharem. */
 function luz(e: PE<HTMLElement>) {
@@ -145,7 +170,7 @@ function useSaudacao() {
   return t;
 }
 
-export function HomeClara({ concursos = [], metas = {}, saudacaoNome, inicial, nomeLabel, sinoLigado, aoSino, aoAbrirFolha, toque, navegacao, falando, aoFalando }: Props) {
+export function HomeClara({ concursos = [], materias = [], metas = {}, saudacaoNome, inicial, nomeLabel, sinoLigado, aoSino, aoAbrirFolha, toque, navegacao, falando, aoFalando }: Props) {
   const saudacao = useSaudacao();
   const raiz = useRef<HTMLDivElement>(null);
   useGiro(raiz);
@@ -202,8 +227,10 @@ export function HomeClara({ concursos = [], metas = {}, saudacaoNome, inicial, n
                 <span className="hc-card-num" aria-hidden>{`0${CARDS.indexOf(c) + 1}`}</span>
                 <span className="hc-card-glare" aria-hidden />
                 <span className="hc-card-arte" aria-hidden data-oculta={vitrine ? "" : undefined}>
-                  {/* eslint-disable-next-line @next/next/no-img-element -- arte do card (WebP em public/home/ref) */}
-                  <img src={`/home/ref/${c.arte}.webp`} alt="" width={652} height={680} loading="eager" decoding="async" />
+                  {c.id === "materias" && materias.length > 0 ? <RotorMaterias slugs={materias} /> : (
+                    // eslint-disable-next-line @next/next/no-img-element -- arte do card (WebP em public/home/ref)
+                    <img src={`/home/ref/${c.arte}.webp`} alt="" width={652} height={680} loading="eager" decoding="async" />
+                  )}
                 </span>
                 <span className="hc-card-corpo">
                   <span className="hc-card-ico" aria-hidden><c.Icone /></span>
