@@ -322,75 +322,69 @@ function openDetail(){
  oTw={t0:performance.now(),dur:reduced?1:2600,from:oT,to:1,y0,y1};document.body.classList.add('c3d-locked');
 }
 
-/* Homem que puxa o cartão: vídeo em chroma key (canvas). As mãos dele seguram o cartão e o deslocamento do cartão
-   sai da posição real dos punhos no vídeo (tabela PK), então o encaixe é exato em qualquer tela. */
-const P0=.6,P1=2.6,PK_T=[.6,.9,1.2,1.5,1.8,2.1,2.4,2.7],PK_X=[200,212,215,212,230,178,190,190],PK_Y=[115,108,128,222,408,545,573,578];
-let pV=null,pX=null,pOn=false,pA=0,pG=null,pD=0,pC=0;
+/* Homem que puxa o cartão: sequência de quadros já recortados (sem vídeo e sem recorte em tempo real), conduzida pelo progresso
+   da abertura (oT). Cartão, amassado e mão saem do mesmo relógio, então ficam sempre sincronizados e sem engasgo. */
+const P0=.6,P1=2.6,FN=48,FW=450,FH=800,VK=FW/360,PK_T=[.6,.9,1.2,1.5,1.8,2.1,2.4,2.7],PK_X=[200,212,215,212,230,178,190,190],PK_Y=[115,108,128,222,408,545,573,578];
+let pF=[],pRdy=false,pOn=false,pA=0,pG=null,pD=0,pC=0,pE=0,pv=P0,pKey=-1;
 const pk=(arr,v)=>{if(v<=PK_T[0])return arr[0];for(let i=1;i<PK_T.length;i++)if(v<=PK_T[i])return lerp(arr[i-1],arr[i],(v-PK_T[i-1])/(PK_T[i]-PK_T[i-1]));return arr[arr.length-1]};
+// tempo do vídeo (s) em função do progresso da abertura: agarra ~.3, puxa até ~.52, solta e sai
+const vOf=o=>o<=.02?P0:o<=.52?P0+(o-.02)*3:Math.min(P1,2.1+(o-.52)*2.273);
 function initPuxa(){
- const cv=$('#puxa');if(!cv||reduced)return;
- pX=cv.getContext('2d',{willReadFrequently:true});
- pV=document.createElement('video');pV.muted=true;pV.playsInline=true;pV.preload='auto';pV.setAttribute('playsinline','');pV.src='/concursos/puxador.mp4';
- pV.addEventListener('loadeddata',()=>{try{pV.currentTime=P0}catch(e){}});
- pV.load();
- offs.push(()=>{try{pV.pause();pV.removeAttribute('src');pV.load()}catch(e){}pV=null});
+ if(!$('#puxa')||reduced)return;
+ let dead2=false;
+ const t=setTimeout(()=>{ // carrega depois que a página assentou
+  const all=[];
+  for(let i=0;i<FN;i++){const im=new Image();im.decoding='async';im.src='/concursos/puxa/f'+String(i).padStart(2,'0')+'.webp';pF.push(im);all.push(im.decode?im.decode().catch(()=>{}):new Promise(r=>{im.onload=im.onerror=r}))}
+  Promise.all(all).then(()=>{if(!dead2)pRdy=pF.every(im=>im.complete&&im.naturalWidth>0)});
+ },900);
+ offs.push(()=>{dead2=true;clearTimeout(t);pF=[];pRdy=false});
 }
-function keyFrame(){
- if(!pV||!pX||pV.readyState<2)return;
- pX.drawImage(pV,0,0,360,640);
- const im=pX.getImageData(0,0,360,640),d=im.data;
- for(let i=0;i<d.length;i+=4){
-  const r=d[i],g=d[i+1],b=d[i+2],m=r>b?r:b,df=g-m;
-  if(df>1){
-   let a=df>10?1-(df-10)/50:1;a=a<0?0:a>1?1:a;a=a*a*(3-2*a);
-   d[i+3]=a*255;d[i+1]=m+(g-m)*.06; // tira o verde que sobra na borda
-  }
- }
- pX.putImageData(im,0,0);
-}
-const PW=()=>detailOpen&&!!oTw&&oTw.to===1&&oT<.9;
-/* chamado depois de calcular o estado do cartão: segura o cartão nas mãos e o desce junto com os punhos */
+const PW=()=>detailOpen&&!!oTw&&oTw.to===1&&oT<.9&&pRdy;
+/* chamado depois de calcular o estado do cartão: o cartão acompanha os punhos, é amassado pela mão e, ao fim da puxada, desce por cima da mão */
 function puxaDisp(a,u){
- if(!pV)return 0;
  if(PW()){
   if(!pOn){ // primeiro quadro da abertura: escolhe escala e posição do homem pelo cartão levantado (como ficará na pegada)
-   pOn=true;
+   pOn=true;pKey=-1;
    const vh=innerHeight,ch=a.h*1.08,cw=ch*1.587,cx=a.x,cy=a.y-26*u;
    const gy=cy+ch/2+ch*.02,gx=cx-cw/2+cw*.28;
-   // o homem fica ATRÁS do cartão: a mão segura a borda de baixo por trás e o dedão aparece por cima da borda, na frente do cartão
    const sc=clamp((vh-gy)/(640-PK_Y[2]),.42,1.25);
-   pG={s:sc,L:gx-PK_X[2]*sc,T:gy-PK_Y[2]*sc,gx,gy};
-   try{pV.currentTime=P0;pV.playbackRate=.95;const pr=pV.play();pr&&pr.catch&&pr.catch(()=>{})}catch(e){}
+   pG={s:sc,L:gx-PK_X[2]*sc,T:gy-PK_Y[2]*sc,ch};
   }
-  const v=pV.currentTime;
-  pD=pG?(clamp(pk(PK_Y,v),PK_Y[2],PK_Y[5])-PK_Y[2])*pG.s:0;
-  pC=sst(.75,1.22,v)*(1-sst(1.32,2.0,v)); // amassa quando a mão agarra e desamassa quando puxa para baixo
- }else if(pOn&&oT>=.9){pOn=false;pC=0;try{pV.pause()}catch(e){}}
- else if(!detailOpen){pD=0;pC=0;if(pOn){pOn=false;try{pV.pause()}catch(e){}}}
- a.y+=pD;
- return pD;
+  pv=vOf(oT);
+  pD=(clamp(pk(PK_Y,pv),PK_Y[2],PK_Y[5])-PK_Y[2])*pG.s;
+  pE=sst(.5,.63,oT)*pG.ch*.36; // no fim da puxada o cartão passa por cima da mão e a tampa
+  pC=sst(.75,1.22,pv)*(1-sst(1.32,2.0,pv));
+ }else if(pOn&&oT>=.9){pOn=false;pD=pE=pC=0}
+ else if(!detailOpen){pOn=false;pD=pE=pC=0}
+ a.y+=pD+pE;
 }
 function stepPuxa(cv,dt){
- if(!pV||!pG)return;
+ const c2=$('#puxa2');
+ if(!pG||!pF.length){return}
  const p=smoother(clamp(oT/.1)),q=smoother(clamp((oT-.64)/.2));
  pA=dmp(pA,pOn?p*(1-q):0,16,dt);
- const on=pA>.01;if(on!==cv._on){cv._on=on;cv.classList.toggle('on',on);if(!on){const c2=$('#puxa2');if(c2){c2._on=false;c2.classList.remove('on')}}}
- if(on){
-  if(pV.currentTime>P1)pV.pause();
-  keyFrame();
-  const c2=$('#puxa2'),s=pG.s,sl=-(1-pA)*360*s,v=pV.currentTime;
-  if(c2){ // cópia só do dedão, por cima do cartão: o resto da mão fica atrás
-   const x2=c2._x||(c2._x=c2.getContext('2d'));x2.clearRect(0,0,360,640);x2.drawImage(cv,0,0);
+ const on=pA>.01;if(on!==cv._on){cv._on=on;cv.classList.toggle('on',on);if(!on&&c2){c2._on=false;c2.classList.remove('on')}}
+ if(!on)return;
+ const s=pG.s,sl=-(1-pA)*360*s;
+ // quadro atual com mistura entre vizinhos (24 q/s vira movimento contínuo a 60 q/s)
+ const fk=clamp((pv-P0)*24,0,FN-1.001),k0=Math.floor(fk),f=fk-k0,key=k0*20+Math.round(f*19);
+ if(key!==pKey){
+  pKey=key;const x=cv._x||(cv._x=cv.getContext('2d'));
+  x.globalCompositeOperation='source-over';x.clearRect(0,0,FW,FH);x.globalAlpha=1-f;x.drawImage(pF[k0],0,0);
+  x.globalCompositeOperation='lighter';x.globalAlpha=f;x.drawImage(pF[k0+1],0,0);x.globalAlpha=1;x.globalCompositeOperation='source-over';
+ }
+ cv.style.width=(360*s).toFixed(1)+'px';cv.style.height=(640*s).toFixed(1)+'px';
+ cv.style.opacity=clamp(pA*1.5).toFixed(3);
+ cv.style.transform='translate3d('+(pG.L+sl).toFixed(1)+'px,'+pG.T.toFixed(1)+'px,0)';
+ if(c2){ // dedão por cima da borda do cartão: pequeno recorte do mesmo quadro, só enquanto os punhos seguram
+  const fade=clamp(pA*1.5)*(1-sst(1.3,1.6,pv));
+  if(fade>.01){
+   const tx=pk(PK_X,pv)-1,ty=pk(PK_Y,pv)-9,x2=c2._x||(c2._x=c2.getContext('2d'));
+   x2.clearRect(0,0,80,60);x2.drawImage(cv,(tx-32)*VK,(ty-24)*VK,80,60,0,0,80,60);
    if(!c2._on){c2._on=true;c2.classList.add('on')}
-   c2.style.width=(360*s).toFixed(1)+'px';c2.style.height=(640*s).toFixed(1)+'px';
-   c2.style.opacity=(clamp(pA*1.5)*(1-sst(1.3,1.6,v))).toFixed(3); // o dedão só aparece enquanto os punhos seguram a borda
-   c2.style.transform='translate3d('+(pG.L+sl).toFixed(1)+'px,'+pG.T.toFixed(1)+'px,0)';
-   c2.style.setProperty('--tx',((pk(PK_X,v)-1)*s).toFixed(1)+'px');c2.style.setProperty('--ty',((pk(PK_Y,v)-9)*s).toFixed(1)+'px');
-   c2.style.setProperty('--rx',(24*s).toFixed(1)+'px');c2.style.setProperty('--ry',(19*s).toFixed(1)+'px');
-  }
-  cv.style.width=(360*s).toFixed(1)+'px';cv.style.height=(640*s).toFixed(1)+'px';
-  cv.style.opacity=clamp(pA*1.5).toFixed(3);
-  cv.style.transform='translate3d('+(pG.L+sl).toFixed(1)+'px,'+pG.T.toFixed(1)+'px,0)';
+   c2.style.width=(64*s).toFixed(1)+'px';c2.style.height=(48*s).toFixed(1)+'px';c2.style.opacity=fade.toFixed(3);
+   c2.style.transform='translate3d('+(pG.L+sl+(tx-32)*s).toFixed(1)+'px,'+(pG.T+(ty-24)*s).toFixed(1)+'px,0)';
+  }else if(c2._on){c2._on=false;c2.classList.remove('on')}
  }
 }
 function closeDetail(scroll=true){

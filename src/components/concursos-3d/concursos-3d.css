@@ -455,9 +455,9 @@ html[data-c3d] .pastel>div.fixed.inset-0{background:linear-gradient(180deg,var(-
 @media (prefers-reduced-motion: reduce) { .c3d .rv { opacity: 1; translate: none; scale: none; will-change: auto; } }
 
 /* Homem que puxa o cartão: fica na lateral esquerda, preenchendo a lateral e a parte de baixo da tela, só enquanto o edital abre */
-.c3d #puxa { position: fixed; left: 0; top: 0; z-index: 2; pointer-events: none; opacity: 0; visibility: hidden; will-change: transform, opacity; filter: drop-shadow(10px 0 22px rgb(0 0 0 / 0.35)); }
+.c3d #puxa { position: fixed; left: 0; top: 0; z-index: 2; pointer-events: none; opacity: 0; visibility: hidden; will-change: transform, opacity; }
 .c3d #puxa.on { visibility: visible; }
 @media (prefers-reduced-motion: reduce) { .c3d #puxa { display: none; } }
-.c3d #puxa2 { position: fixed; left: 0; top: 0; z-index: 3; pointer-events: none; opacity: 0; visibility: hidden; will-change: transform, opacity; -webkit-mask-image: radial-gradient(ellipse var(--rx, 24px) var(--ry, 19px) at var(--tx, 50%) var(--ty, 20%), #000 62%, transparent 100%); mask-image: radial-gradient(ellipse var(--rx, 24px) var(--ry, 19px) at var(--tx, 50%) var(--ty, 20%), #000 62%, transparent 100%); filter: drop-shadow(0 2px 3px rgb(0 0 0 / 0.35)); }
+.c3d #puxa2 { position: fixed; left: 0; top: 0; z-index: 3; pointer-events: none; opacity: 0; visibility: hidden; will-change: transform, opacity; -webkit-mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 62%, transparent 100%); mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 62%, transparent 100%); }
 .c3d #puxa2.on { visibility: visible; }
 @media (prefers-reduced-motion: reduce) { .c3d #puxa2 { display: none; } }
