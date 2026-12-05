@@ -64,15 +64,22 @@
   --furo: radial-gradient(circle calc(var(--ma-wv) * 0.082) at 50% 52%, transparent 96%, #000 100%); }
 .ma-luz i { position: absolute; display: block; }
 /* a própria arte (pontilhado e APROVUM), acesa só dentro do foco */
-.ma-luz-w { left: -3.19%; right: -3.19%; top: -22.06%; bottom: -25%; opacity: var(--bi, 1); background: url(/menu/base.webp) center / 100% 100% no-repeat; filter: brightness(4.2) contrast(1.5) saturate(0.7) drop-shadow(0 0 2px rgb(255 70 80 / 0.5));
+.ma-luz-w { left: -3.19%; right: -3.19%; top: -22.06%; bottom: -25%; opacity: var(--bi, 1); background: url(/menu/base.webp) center / 100% 100% no-repeat; filter: brightness(2.3) contrast(1.3) saturate(0.7) drop-shadow(0 0 2px rgb(255 70 80 / 0.5));
   --foco: radial-gradient(circle var(--raio) at var(--bx, 30%) var(--by, 50%), #000 0%, rgb(0 0 0 / 0.78) 38%, rgb(0 0 0 / 0.28) 72%, transparent 100%);
   -webkit-mask: var(--foco), var(--furo); -webkit-mask-composite: source-in; mask: var(--foco), var(--furo); mask-composite: intersect; }
 /* pontinhos extras que cintilam dentro do foco */
-.ma-luz-g { inset: 0; mix-blend-mode: screen; opacity: calc(var(--bi, 1) * 0.3); background: radial-gradient(circle at 50% 50%, rgb(255 255 255 / 0.9) 0 18%, transparent 30%) 0 0 / calc(var(--pt) * 0.7) calc(var(--pt) * 0.7); animation: ma-grao 1.1s steps(4) infinite;
+.ma-luz-g { inset: 0; mix-blend-mode: screen; opacity: calc(var(--bi, 1) * 0.16); background: radial-gradient(circle at 50% 50%, rgb(255 255 255 / 0.9) 0 18%, transparent 30%) 0 0 / calc(var(--pt) * 0.7) calc(var(--pt) * 0.7); animation: ma-grao 1.1s steps(4) infinite;
   -webkit-mask: radial-gradient(circle var(--raio) at var(--bl) var(--byl), #000 0%, rgb(0 0 0 / 0.45) 55%, transparent 100%), var(--furo); -webkit-mask-composite: source-in; mask: radial-gradient(circle var(--raio) at var(--bl) var(--byl), #000 0%, rgb(0 0 0 / 0.45) 55%, transparent 100%), var(--furo); mask-composite: intersect; }
 @keyframes ma-grao { 0% { background-position: 0 0; } 25% { background-position: 2px 1px; } 50% { background-position: 1px 3px; } 75% { background-position: 3px 2px; } 100% { background-position: 0 0; } }
 /* halo do facho */
-.ma-luz-b { inset: 0; mix-blend-mode: screen; opacity: calc(var(--bi, 1) * 0.9); background: radial-gradient(circle calc(var(--raio) * 1.15) at var(--bl) var(--byl), rgb(255 240 240 / 0.2), rgb(255 70 80 / 0.08) 45%, transparent 75%); -webkit-mask: var(--furo); mask: var(--furo); }
+.ma-luz-b { inset: 0; mix-blend-mode: screen; opacity: calc(var(--bi, 1) * 0.9); background: radial-gradient(circle calc(var(--raio) * 1.15) at var(--bl) var(--byl), rgb(255 240 240 / 0.1), rgb(255 70 80 / 0.04) 45%, transparent 75%); -webkit-mask: var(--furo); mask: var(--furo); }
+
+/* Nome APROVUM completo, pontilhado e translúcido: APRO | botão | VUM. A lanterna o acende ao passar. */
+.ma-pal { inset: 0; --pal: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 220' preserveAspectRatio='none'><g font-family='Arial Black,Arial,Helvetica,sans-serif' font-weight='900' font-size='183' fill='black' lengthAdjust='spacingAndGlyphs'><text x='20' y='180' textLength='384' lengthAdjust='spacingAndGlyphs'>APRO</text><text x='644' y='180' textLength='288' lengthAdjust='spacingAndGlyphs'>VUM</text></g></svg>");
+  background: radial-gradient(circle at 50% 50%, rgb(255 255 255 / 0.95) 0 24%, transparent 36%) 0 0 / calc(var(--pt) * 1.25) calc(var(--pt) * 1.25); opacity: 0.2;
+  -webkit-mask: var(--pal) center / 100% 100% no-repeat, var(--furo); -webkit-mask-composite: source-in; mask: var(--pal) center / 100% 100% no-repeat, var(--furo); mask-composite: intersect; }
+.ma-pal-l { opacity: calc(var(--bi, 1) * 0.55); background: radial-gradient(circle at 50% 50%, #fff 0 28%, rgb(255 80 90 / 0.85) 38%, transparent 50%) 0 0 / calc(var(--pt) * 1.25) calc(var(--pt) * 1.25);
+  -webkit-mask: var(--pal) center / 100% 100% no-repeat, radial-gradient(circle var(--raio) at var(--bl) var(--byl), #000 0%, rgb(0 0 0 / 0.6) 45%, transparent 100%), var(--furo); -webkit-mask-composite: source-in, source-in; mask: var(--pal) center / 100% 100% no-repeat, radial-gradient(circle var(--raio) at var(--bl) var(--byl), #000 0%, rgb(0 0 0 / 0.6) 45%, transparent 100%), var(--furo); mask-composite: intersect, intersect; }
 [data-luz="foco"] .ma-luz-b { opacity: 1; }
 /* reflexo que atravessa a barra de tempos em tempos */
 .ma-brilho { position: absolute; left: 4%; right: 4%; top: 13%; bottom: 15%; z-index: 1; overflow: hidden; border-radius: 22% / 40%; pointer-events: none; }
