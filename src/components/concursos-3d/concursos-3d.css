@@ -504,6 +504,6 @@ html[data-c3d] .pastel>div.fixed.inset-0{background:linear-gradient(180deg,var(-
 @media (max-width: 819px) { .c3d .morb-w { max-width: none; width: 100vw; aspect-ratio: auto; height: calc((100vw - 2 * clamp(16px, 4.5vw, 72px)) * 0.63); } .c3d .morb { justify-self: stretch; } }
 
 /* Homem que puxa o cartão: fica na lateral esquerda, preenchendo a lateral e a parte de baixo da tela, só enquanto o edital abre */
-.c3d #puxa { position: fixed; left: -7%; bottom: 0; height: min(68svh, 760px); width: auto; aspect-ratio: 360 / 640; z-index: 3; pointer-events: none; opacity: 0; visibility: hidden; will-change: transform, opacity; filter: drop-shadow(10px 0 22px rgb(0 0 0 / 0.35)); }
+.c3d #puxa { position: fixed; left: 0; top: 0; z-index: 3; pointer-events: none; opacity: 0; visibility: hidden; will-change: transform, opacity; filter: drop-shadow(10px 0 22px rgb(0 0 0 / 0.35)); }
 .c3d #puxa.on { visibility: visible; }
 @media (prefers-reduced-motion: reduce) { .c3d #puxa { display: none; } }

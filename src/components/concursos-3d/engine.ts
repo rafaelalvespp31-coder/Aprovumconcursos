@@ -294,11 +294,14 @@ function openDetail(){
  if(!entered||detailOpen&&!oTw&&oT>=1)return;
  detailOpen=true;renderDetail();lastInt=performance.now();
  const y0=scrollY,y1=editalY();
- oTw={t0:performance.now(),dur:reduced?1:1500,from:oT,to:1,y0,y1};document.body.classList.add('c3d-locked');
+ oTw={t0:performance.now(),dur:reduced?1:2600,from:oT,to:1,y0,y1};document.body.classList.add('c3d-locked');
 }
 
-/* Homem que puxa o cartão: vídeo em chroma key (canvas), mostra só o trecho do braço e da mão ao abrir o edital */
-const P0=.6,P1=2.9;let pV=null,pX=null,pOn=false,pPlay=false,pFrame=0,pA=0;
+/* Homem que puxa o cartão: vídeo em chroma key (canvas). As mãos dele seguram o cartão e o deslocamento do cartão
+   sai da posição real dos punhos no vídeo (tabela PK), então o encaixe é exato em qualquer tela. */
+const P0=.6,P1=2.6,PK_T=[.6,.9,1.2,1.5,1.8,2.1,2.4,2.7],PK_X=[200,212,215,212,230,178,190,190],PK_Y=[115,108,128,222,408,545,573,578];
+let pV=null,pX=null,pOn=false,pA=0,pG=null,pD=0;
+const pk=(arr,v)=>{if(v<=PK_T[0])return arr[0];for(let i=1;i<PK_T.length;i++)if(v<=PK_T[i])return lerp(arr[i-1],arr[i],(v-PK_T[i-1])/(PK_T[i]-PK_T[i-1]));return arr[arr.length-1]};
 function initPuxa(){
  const cv=$('#puxa');if(!cv||reduced)return;
  pX=cv.getContext('2d',{willReadFrequently:true});
@@ -315,24 +318,43 @@ function keyFrame(){
   const r=d[i],g=d[i+1],b=d[i+2],m=r>b?r:b,df=g-m;
   if(df>8){
    let a=1-(df-8)/58;a=a<0?0:a>1?1:a;a=a*a*(3-2*a);
-   d[i+3]=a*255;d[i+1]=m+(g-m)*.12; // remove o verde que sobra nas bordas
+   d[i+3]=a*255;d[i+1]=m+(g-m)*.12;
   }
  }
  pX.putImageData(im,0,0);
 }
+const PW=()=>detailOpen&&!!oTw&&oTw.to===1&&oT<.9;
+/* chamado depois de calcular o estado do cartão: segura o cartão nas mãos e o desce junto com os punhos */
+function puxaDisp(a,u){
+ if(!pV)return 0;
+ if(PW()){
+  if(!pOn){ // primeiro quadro da abertura: escolhe escala e posição do homem pelo cartão levantado (como ficará na pegada)
+   pOn=true;
+   const vh=innerHeight,ch=a.h*1.08,cw=ch*1.587,cx=a.x,cy=a.y-26*u;
+   const gx=cx-cw/2+cw*.24,gy=cy-ch/2+ch*.86;
+   const sc=clamp((vh-gy)/(640-PK_Y[2]),.42,1.25);
+   pG={s:sc,L:gx-PK_X[2]*sc,T:gy-PK_Y[2]*sc,gx,gy};
+   try{pV.currentTime=P0;pV.playbackRate=.95;const pr=pV.play();pr&&pr.catch&&pr.catch(()=>{})}catch(e){}
+  }
+  const v=pV.currentTime;
+  pD=pG?(clamp(pk(PK_Y,v),PK_Y[2],PK_Y[5])-PK_Y[2])*pG.s:0;
+ }else if(pOn&&oT>=.9){pOn=false;try{pV.pause()}catch(e){}}
+ else if(!detailOpen){pD=0;if(pOn){pOn=false;try{pV.pause()}catch(e){}}}
+ a.y+=pD;
+ return pD;
+}
 function stepPuxa(cv,dt){
- if(!pV)return;
- const want=detailOpen&&!!oTw&&oTw.to===1&&oT<1;
- if(want&&!pOn){pOn=true;try{pV.currentTime=P0;pV.playbackRate=(P1-P0)/1.5;const pr=pV.play();pr&&pr.catch&&pr.catch(()=>{})}catch(e){}}
- if(!want&&pOn){pOn=false;try{pV.pause()}catch(e){}}
- const p=smoother(clamp(oT/.1)),q=smoother(clamp((oT-.9)/.1));
- pA=dmp(pA,want?p*(1-q):0,14,dt);
+ if(!pV||!pG)return;
+ const p=smoother(clamp(oT/.1)),q=smoother(clamp((oT-.64)/.2));
+ pA=dmp(pA,pOn?p*(1-q):0,16,dt);
  const on=pA>.01;if(on!==cv._on){cv._on=on;cv.classList.toggle('on',on)}
  if(on){
   if(pV.currentTime>P1)pV.pause();
   keyFrame();
-  cv.style.opacity=clamp(pA*1.4).toFixed(3);
-  cv.style.transform='translate3d('+((-(1-pA))*34).toFixed(2)+'%,0,0)';
+  const s=pG.s,sl=-(1-pA)*360*s;
+  cv.style.width=(360*s).toFixed(1)+'px';cv.style.height=(640*s).toFixed(1)+'px';
+  cv.style.opacity=clamp(pA*1.5).toFixed(3);
+  cv.style.transform='translate3d('+(pG.L+sl).toFixed(1)+'px,'+pG.T.toFixed(1)+'px,0)';
  }
 }
 function closeDetail(scroll=true){
@@ -422,7 +444,7 @@ function tick(now){
  // open / close tween
  if(oTw){
   const t=clamp((now-oTw.t0)/oTw.dur);oT=lerp(oTw.from,oTw.to,t);
-  if(oTw.y1!=null){const fl=smoother(clamp((oT-.16)/.84));scrollTo(0,oTw.to===1?lerp(oTw.y0,oTw.y1,fl):lerp(oTw.y1,oTw.y0,fl))}
+  if(oTw.y1!=null){const fl=smoother(clamp((oT-(detailOpen?.6:.16))/(detailOpen?.4:.84)));scrollTo(0,oTw.to===1?lerp(oTw.y0,oTw.y1,fl):lerp(oTw.y1,oTw.y0,fl))}
   if(t>=1){oT=oTw.to;oTw=null;document.body.classList.remove('c3d-locked')}
  }
  // auto-close if the visitor scrolls back up to the hero by hand
@@ -432,7 +454,7 @@ function tick(now){
  tiltS.x=dmp(tiltS.x,selTilt.x,8,dt);tiltS.y=dmp(tiltS.y,selTilt.y,8,dt);
  if(entered){
   const jT=Math.round(target),fl=n=>{const b=Math.sin(now/4600*Math.PI*2+1.37*n);return{dy:-(.5*b+.5)*9*u,drz:.4*b}};
-  const lf=smoother(clamp(oT/.3)),fo=smoother(clamp((oT-.16)/.84));
+  const lf=smoother(clamp(oT/.3)),fo=smoother(clamp((oT-(detailOpen?.6:.16))/(detailOpen?.4:.84)));
   poolJ.clear();const j0=Math.floor(pos);
   for(let j=j0-5;j<=j0+5;j++){
    const pk=pool[mod(j,11)];poolJ.set(pk,j);
@@ -445,6 +467,7 @@ function tick(now){
   const a=arcState(jT-pos),f=reduced?{dy:0,drz:0}:fl(jT);a.y+=f.dy;a.rz+=f.drz;
   // click => the card floats up toward the viewer
   a.y-=26*u*lf;a.h*=1+.08*lf;a.z+=70*lf;a.ry*=1-lf;a.rz*=1-lf;a.shadow=1+.5*lf;a.h*=1-.035*press;a.z-=18*press;
+  puxaDisp(a,u);
   let st=a;
   if(oT>0){
    const r=$('#dCard').getBoundingClientRect(),bob=reduced?0:Math.sin(now/2600*Math.PI*2)*8,drz=reduced?0:Math.sin(now/3400*Math.PI*2)*1.4;
