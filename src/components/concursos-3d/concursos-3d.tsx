@@ -65,6 +65,7 @@ export function Concursos3D({ contests, today, favorites = EMPTY, toggleFavorite
           return r?.error ?? "Indisponível agora";
         },
         onRaio: (id: string) => nav.current.push(trav.current.includes(id) ? `/painel?curso=${encodeURIComponent(id)}` : `/analise-concurso/${id}?voltar=%2Fconcursos`),
+        onMentor: () => nav.current.push("/mentor"),
         links: { materias: "/meu-concurso" },
       });
     })();
