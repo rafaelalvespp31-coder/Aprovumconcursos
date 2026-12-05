@@ -519,3 +519,11 @@ html[data-c3d] .pastel>div.fixed.inset-0{background:linear-gradient(180deg,var(-
   .c3d .banner.aberto { box-shadow: 0 -1px 0 rgb(52 211 153 / .45), 0 1px 0 rgb(16 185 129 / .6), 0 0 34px -14px rgb(16 185 129 / .5), 0 30px 60px -28px rgb(0 0 0 / .8); }
   .c3d .banner > .bars { left: 0; }
 }
+/* Celular: a barra seletora fica encaixada no topo do card preto (sem vão entre os dois) */
+@media (max-width: 819px) {
+  .c3d .ed { row-gap: 0; }
+  .c3d .ed-l { padding-bottom: 0; }
+  .c3d .sel { margin-bottom: 0; position: relative; z-index: 3; filter: drop-shadow(0 4px 6px rgb(18 21 28 / 0.3)); }
+  .c3d .ed-r { margin-top: calc(var(--s, 0.155) * -12px); }
+  .c3d .ed-r .banner { padding-top: calc(clamp(22px, 3vw, 40px) + 8px); }
+}
