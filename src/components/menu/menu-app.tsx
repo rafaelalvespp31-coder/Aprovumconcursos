@@ -38,7 +38,7 @@ const ABAS = [
 const G = "/menu/glass";
 /* Peças do vidro e do botão central (posição no canvas de referência) */
 const PECAS = { vidro: [61, 372, 1926, 214], botao: [870, 315, 310, 300], brilho: [874, 315, 306, 300], halo: [700, 270, 650, 390] } as const satisfies Record<string, Cx>;
-const SEPARADORES: readonly (readonly [number, number])[] = [[426, 1], [803, 2], [1145, 3], [1612, 4]];
+const SEPARADORES: readonly (readonly [number, number])[] = [[426, 1], [1612, 4]]; // sem as linhas ao redor do botão central
 
 /**
  * Menu inferior ÚNICO do app (celular): Início, Desempenho, A (Mentor), Aulas e Mais. O Mentor flutuante se encaixa em cima do A
