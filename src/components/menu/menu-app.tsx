@@ -100,7 +100,11 @@ export function MenuApp({ basePath = "" }: { basePath?: string }) {
     raf = requestAnimationFrame(quadro);
     return () => { cancelAnimationFrame(raf); b.removeEventListener("pointerdown", pegar); };
   }, []);
+  const [pend, setPend] = useState<string | null>(null);
   const ativo = rel === "/painel" || rel.startsWith("/painel/") ? "inicio" : rel.startsWith("/redacao") ? "redacao" : rel.startsWith("/trilhas") || rel.startsWith("/aula") || rel.startsWith("/estudar") ? "aulas" : null;
+  useEffect(() => setPend(null), [ativo]);
+  const sel = mais ? "mais" : (pend ?? ativo);
+  const cxSel = ABAS.find((a) => a.k === sel)?.cx;
 
   // O Mentor só se encaixa no A enquanto o menu está mesmo visível; fora disso ele volta a ser a bolha solta.
   useEffect(() => {
@@ -154,20 +158,20 @@ export function MenuApp({ basePath = "" }: { basePath?: string }) {
         <div className="ma-barra" ref={barra}>
           <span className="ma-luz" aria-hidden><i className="ma-pal" /><i className="ma-pal ma-pal-l" /><i className="ma-luz-g" /><i className="ma-luz-w" /><i className="ma-luz-b" /></span>
           {ABAS.map((a) => (
-            <span key={a.k} className={"ma-ab" + (ativo === a.k || (a.k === "mais" && mais) ? " on" : "")} aria-hidden>
+            <span key={a.k} className={"ma-ab" + (sel === a.k ? " on" : "")} aria-hidden>
               {/* eslint-disable-next-line @next/next/no-img-element -- ícone e rótulo recortados da arte do menu */}
               <img className="ma-ic" src={`/menu/${a.k}_i.png`} alt="" style={pos(a.i)} draggable={false} />
               {/* eslint-disable-next-line @next/next/no-img-element -- rótulo recortado da arte */}
               <img className="ma-tx" src={`/menu/${a.k}_t.png`} alt="" style={pos(a.t)} draggable={false} />
-              <i className="ma-sub" style={{ left: `${((a.cx - 62) / 2048) * 100}%`, width: `${(124 / 2048) * 100}%`, top: `${(218 / 330) * 100}%` }} />
             </span>
           ))}
+          <i className="ma-neon" aria-hidden style={cxSel ? { left: `${((cxSel - 64) / 2048) * 100}%`, opacity: 1 } : { left: "0%", opacity: 0 }} />
           {ABAS.map((a) => {
             const alvo = { left: `${((a.cx - 150) / 2048) * 100}%`, width: `${(300 / 2048) * 100}%` };
             return a.k === "mais" ? (
               <button key={a.k} type="button" className="ma-i" style={alvo} aria-label="Mais opções" aria-haspopup="dialog" aria-expanded={mais} onClick={() => setMais(true)} />
             ) : (
-              <Link key={a.k} href={`${basePath}${a.href}`} className="ma-i" style={alvo} aria-label={a.nome} aria-current={ativo === a.k ? "page" : undefined} />
+              <Link key={a.k} href={`${basePath}${a.href}`} onClick={() => setPend(a.k)} className="ma-i" style={alvo} aria-label={a.nome} aria-current={ativo === a.k ? "page" : undefined} />
             );
           })}
         </div>
