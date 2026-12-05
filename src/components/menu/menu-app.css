@@ -92,11 +92,11 @@ html[data-menu-app] .ma-barra:has(~ .ma-a:hover) .ma-halo { opacity: 0.85; }
   html[data-menu-app] .mentor-flut .mentor-bolha-carregando { inset: 0; }
   html[data-menu-app] .mentor-flut .mentor-badge { top: -4px; right: -6px; min-width: 20px; height: 20px; font-size: 11px; box-shadow: 0 0 0 2px #fff; }
   html[data-menu-app] .mentor-flut .mentor-minicard, html[data-menu-app] .mentor-flut.is-esquerda .mentor-minicard { display: none; }
-  html[data-menu-app] .mentor-flut .mentor-aviso, html[data-menu-app] .mentor-flut.is-esquerda .mentor-aviso { right: auto; left: 50%; top: auto; bottom: calc(100% + 12px); translate: -50% 0; width: max-content; max-width: min(260px, calc(100vw - 32px)); font-size: 13px; animation: none !important; box-shadow: 0 10px 24px -8px rgb(0 0 0 / 0.4) !important; }
+  html[data-menu-app] .mentor-flut .mentor-aviso, html[data-menu-app] .mentor-flut.is-esquerda .mentor-aviso { right: auto; left: 50%; top: auto; bottom: calc(100% + 12px); translate: -50% 0; width: max-content; max-width: min(260px, calc(100vw - 32px)); font-size: 13px; animation: none !important; }
 }
 
 
 
 /* Cartão de aviso da esfera (Mentor): vidro também */
-html[data-menu-app] .mentor-flut .mentor-aviso:not(.mentor-aviso-conc) { background: linear-gradient(180deg, rgb(255 255 255 / 0.42), rgb(255 255 255 / 0.2)); border: 1px solid rgb(255 255 255 / 0.55); color: #0d0e12; text-shadow: 0 1px 0 rgb(255 255 255 / 0.35); -webkit-backdrop-filter: blur(12px) saturate(1.8); backdrop-filter: blur(12px) saturate(1.8); box-shadow: 0 10px 28px -10px rgb(0 0 0 / 0.4), inset 0 1px 0 rgb(255 255 255 / 0.6); }
+html[data-menu-app] .mentor-flut .mentor-aviso:not(.mentor-aviso-conc) { background: rgb(255 255 255 / 0.82); border: 1px solid rgb(255 255 255 / 0.9); color: #0d0e12; text-shadow: none; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); box-shadow: 0 6px 16px -10px rgb(0 0 0 / 0.35) !important; }
 .ma-halo, .ma-flare { display: none; } /* sem neon vermelho no botão central */
