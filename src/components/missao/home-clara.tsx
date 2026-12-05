@@ -103,6 +103,7 @@ function RotorConcursos({ lista }: { lista: ConcursoVitrine[] }) {
 
 /** Artes das matérias (sem os anéis de progresso) para o fundo do card Matérias; ordem de exibição. */
 const ARTE_MATERIA = ["matematica", "informatica", "lingua_portuguesa", "geopolitica", "raciocinio_logico", "etica_e_cidadania"] as const;
+const NOME_MATERIA: Record<string, string> = { matematica: "Matemática", informatica: "Informática", lingua_portuguesa: "Língua Portuguesa", geopolitica: "Geopolítica", raciocinio_logico: "Raciocínio Lógico", etica_e_cidadania: "Ética e Cidadania" };
 /** Fundo do card Matérias: alterna (fade + zoom lento) entre as artes das matérias, com indicadores, como o card Concursos. */
 function RotorMaterias({ slugs }: { slugs: string[] }) {
   const lista = ["", ...ARTE_MATERIA.filter((s) => slugs.includes(s))]; // "" = pilha de livros (arte original)
@@ -119,6 +120,7 @@ function RotorMaterias({ slugs }: { slugs: string[] }) {
         // eslint-disable-next-line @next/next/no-img-element -- artes das matérias (WebP em public/home/materias)
         <img key={s || "livros"} src={s ? `/home/materias/${s}.webp` : "/home/ref/materias.webp"} alt="" className={k === i ? "on" : undefined} loading={k === 0 ? "eager" : "lazy"} decoding="async" />
       ))}
+      <span className="hc-rot-leg" key={lista[i] || "livros"}><b>{lista[i] ? NOME_MATERIA[lista[i]!] : "Todas as matérias"}</b></span>
       {lista.length > 1 && <span className="hc-rot-pts">{lista.map((s, k) => <u key={s || "livros"} className={k === i ? "on" : undefined} />)}</span>}
     </span>
   );
