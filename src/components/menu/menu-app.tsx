@@ -58,8 +58,12 @@ export function MenuApp({ basePath = "" }: { basePath?: string }) {
       raf = requestAnimationFrame(quadro);
       if (document.hidden || now - ultimo < 28) return; // ~35 fps basta para uma luz suave
       ultimo = now;
-      if (now > seguraAte) { b.dataset.luz = "passeio"; alvo = 50 + 44 * Math.sin(now * 0.00062 + Math.sin(now * 0.0002) * 1.6); }
-      x += (alvo - x) * (now > seguraAte ? 0.035 : 0.14);
+      if (now > seguraAte) {
+        // varredura contínua da esquerda para a direita: acelera, atravessa e recomeça (como uma imagem sendo revelada)
+        const f = (now % 3400) / 2700;
+        const e = f >= 1 ? 1 : f * f * (3 - 2 * f);
+        b.dataset.luz = "passeio"; alvo = -14 + 128 * e; x = alvo;
+      } else x += (alvo - x) * 0.16;
       b.style.setProperty("--bx", `${x.toFixed(2)}%`);
       b.style.setProperty("--bi", (0.82 + 0.18 * Math.sin(now * 0.0021) * Math.sin(now * 0.0047)).toFixed(3));
     };
