@@ -46,7 +46,7 @@ export function MenuApp({ basePath = "" }: { basePath?: string }) {
     if (!b) return;
     const parado = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     // pontos a investigar (x, y em % da barra) e tempo parado em cada um (ms)
-    const PONTOS: [number, number, number][] = [[14, 52, 1300], [33, 40, 900], [26, 64, 1100], [43, 50, 800], [68, 44, 1200], [86, 56, 1400], [74, 62, 900], [58, 38, 1000], [38, 58, 1100], [9, 44, 1200], [50, 66, 700], [92, 42, 900]];
+    const PONTOS: [number, number, number][] = [[14, 52, 3200], [24, 42, 2600], [33, 58, 3400], [44, 46, 2400], [62, 42, 3000], [72, 58, 3600], [86, 48, 3200], [78, 40, 2400], [58, 60, 3000], [40, 40, 2800], [26, 62, 3400], [10, 46, 2600]];
     let i = 0, x = 14, y = 52, vx = 0, vy = 0, br = 0.12, alvoBr = 0.12, raf = 0, ultimo = 0, chegouEm = 0, seguraAte = 0, tx = 14, ty = 52;
     const pct = (e: PointerEvent) => { const r = b.getBoundingClientRect(); return [Math.max(0, Math.min(100, ((e.clientX - r.left) / r.width) * 100)), Math.max(20, Math.min(80, ((e.clientY - r.top) / r.height) * 100))] as const; };
     const pegar = (e: PointerEvent) => { const [px, py] = pct(e); tx = px; ty = py; seguraAte = performance.now() + 2200; b.dataset.luz = "foco"; };
@@ -64,22 +64,23 @@ export function MenuApp({ basePath = "" }: { basePath?: string }) {
       if (!preso) {
         b.dataset.luz = "investiga";
         const p = PONTOS[i % PONTOS.length]!;
-        tx = p[0]; ty = p[1];
-        const d = Math.hypot(tx - x, (ty - y) * 2);
-        if (d < 2.2) { if (!chegouEm) chegouEm = now; if (now - chegouEm > p[2]) { i += 1 + (i % 3 === 0 ? 1 : 0); chegouEm = 0; } } else chegouEm = 0;
+        const exame = chegouEm ? (now - chegouEm) : 0; // ao chegar, examina o lugar: pequenas voltas lentas em torno do ponto
+        tx = p[0] + Math.sin(exame * 0.0018) * 2.4; ty = p[1] + Math.cos(exame * 0.0013) * 4;
+        const d = Math.hypot(p[0] - x, (p[1] - y) * 2);
+        if (d < 4) { if (!chegouEm) chegouEm = now; if (now - chegouEm > p[2]) { i += 1 + (i % 3 === 0 ? 1 : 0); chegouEm = 0; } } else chegouEm = 0;
       }
       // mola amortecida em direção ao alvo: arranca devagar, passa rápido e assenta com um pequeno balanço
-      const k = preso ? 120 : 26, c = preso ? 2 * Math.sqrt(k) : 2 * Math.sqrt(k) * 0.72;
+      const k = preso ? 120 : 4.2, c = preso ? 2 * Math.sqrt(k) : 2 * Math.sqrt(k) * 0.95;
       vx += ((tx - x) * k - vx * c) * dt; vy += ((ty - y) * k - vy * c) * dt; x += vx * dt; y += vy * dt;
       // raio: aperta o foco ao parar (procurando) e abre ao se mover; leve tremor de mão
-      const mov = Math.min(1, Math.hypot(vx, vy * 2) / 60);
+      const mov = Math.min(1, Math.hypot(vx, vy * 2) / 25);
       alvoBr = preso ? 0.17 : 0.115 + 0.06 * mov;
       br += (alvoBr - br) * Math.min(1, dt * 6);
-      const tre = Math.sin(now * 0.013) * 0.35 + Math.sin(now * 0.021) * 0.25;
+      const tre = Math.sin(now * 0.006) * 0.25 + Math.sin(now * 0.011) * 0.15;
       b.style.setProperty("--bx", `${(x + tre * (1 - mov)).toFixed(2)}%`);
       b.style.setProperty("--by", `${(y + tre * 0.6).toFixed(2)}%`);
       b.style.setProperty("--br", br.toFixed(4));
-      b.style.setProperty("--bi", (0.85 + 0.15 * Math.sin(now * 0.0023) * Math.sin(now * 0.0061) + (chegouEm ? 0.08 * Math.sin(now * 0.04) : 0)).toFixed(3));
+      b.style.setProperty("--bi", (0.85 + 0.15 * Math.sin(now * 0.0017) * Math.sin(now * 0.0043) + (chegouEm ? 0.07 * Math.sin(now * 0.018) : 0)).toFixed(3));
     };
     if (parado) { b.style.setProperty("--bx", "24%"); b.style.setProperty("--by", "50%"); return; }
     raf = requestAnimationFrame(quadro);
