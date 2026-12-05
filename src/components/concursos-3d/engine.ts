@@ -45,8 +45,8 @@ function sizeGL(){
 sizeGL();
 
 // card: flat slab, front + back planes, corners cut by the texture alpha
-function makeGeo(back){
- const g=new THREE.PlaneGeometry(1,BH,1,1), p=g.attributes.position, uv=g.attributes.uv;
+function makeGeo(back,sx=1,sy=1){
+ const g=new THREE.PlaneGeometry(1,BH,sx,sy), p=g.attributes.position, uv=g.attributes.uv;
  for(let i=0;i<p.count;i++){p.setZ(i,back?-.006:.006);if(back)uv.setX(i,1-uv.getX(i))}
  if(back){const ix=g.index;for(let i=0;i<ix.count;i+=3){const b=ix.getX(i+1),c=ix.getX(i+2);ix.setX(i+1,c);ix.setX(i+2,b)}}
  g.computeVertexNormals();return g;
@@ -85,9 +85,33 @@ const shTex=(()=>{const c=document.createElement('canvas');c.width=128;c.height=
 const shGeo=new THREE.PlaneGeometry(1.25,1.04*BH);
 const TX=[],GLT=[], D2R=Math.PI/180, gwGeo=new THREE.PlaneGeometry(1,1);
 function glowTex(col){const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d'),g=x.createRadialGradient(128,128,4,128,128,126),n=parseInt(col.slice(1),16),rgb=`${(n>>16)*.9|0},${((n>>8)&255)*.9|0},${(n&255)*.9|0}`;g.addColorStop(0,`rgba(${rgb},.62)`);g.addColorStop(.5,`rgba(${rgb},.2)`);g.addColorStop(1,`rgba(${rgb},0)`);x.fillStyle=g;x.fillRect(0,0,256,256);return new THREE.CanvasTexture(c)}
-function mkPack(){
- const mat=()=>new THREE.MeshStandardMaterial({transparent:true,alphaTest:.5,roughness:.55,metalness:0,envMapIntensity:.08});
- const group=new THREE.Group(), f=new THREE.Mesh(geoF,mat()), b=new THREE.Mesh(geoB,mat());
+const sst=(a,b,v)=>{const t=clamp((v-a)/(b-a));return t*t*(3-2*t)};
+/* amassado da parte de baixo do cartão (só no cartão que viaja): vértices deslocados + sombreamento nas dobras */
+function mkCrumple(g){
+ const pa=g.attributes.position,n=pa.count,base=new Float32Array(pa.array),col=new Float32Array(n*3).fill(1);
+ g.setAttribute('color',new THREE.BufferAttribute(col,3));
+ let last=0;
+ return(c,gx)=>{
+  if(c<.002&&last<.002)return;last=c;
+  for(let i=0;i<n;i++){
+   const x0=base[i*3],y0=base[i*3+1],z0=base[i*3+2],v=(y0+BH/2)/BH;
+   const lw=Math.pow(sst(0,1,clamp((.78-v)/.78)),1.15),dx=(x0-gx)/.5,wx=.45+.55*Math.exp(-dx*dx);
+   const w=c*lw*wx;
+   const a1=14*x0+9*y0/BH+.4,a2=23*x0-11*y0/BH+1.7,a3=37*x0+6*y0/BH+4.1;
+   const dz=w*(.05*Math.sin(a1)+.034*Math.sin(a2)+.02*Math.sin(a3));
+   pa.setXYZ(i,x0+(gx-x0)*w*.2,y0+c*.25*BH*lw*(.55+.45*wx),z0+dz+w*.03);
+   const sh=1+w*(.5*Math.cos(a1)*.9+.34*Math.cos(a2)+.2*Math.cos(a3))*.85-w*.12;
+   col[i*3]=col[i*3+1]=col[i*3+2]=sh<.55?.55:sh>1.3?1.3:sh;
+  }
+  pa.needsUpdate=true;g.attributes.color.needsUpdate=true;g.computeVertexNormals();
+ };
+}
+function mkPack(sub){
+ const mat=()=>new THREE.MeshStandardMaterial({transparent:true,alphaTest:.5,roughness:.55,metalness:0,envMapIntensity:.08,vertexColors:!!sub});
+ const gF=sub?makeGeo(false,28,18):geoF,gB=sub?makeGeo(true,28,18):geoB;
+ const dfF=sub?mkCrumple(gF):null,dfB=sub?mkCrumple(gB):null;
+ const group=new THREE.Group(), f=new THREE.Mesh(gF,mat()), b=new THREE.Mesh(gB,mat());
+ if(sub){f.frustumCulled=b.frustumCulled=false}
  group.add(f,b); group.rotation.order='ZYX';
  const sh=new THREE.Mesh(shGeo,new THREE.MeshBasicMaterial({map:shTex,transparent:true,depthWrite:false}));sh.renderOrder=-1;
  const gw=new THREE.Mesh(gwGeo,new THREE.MeshBasicMaterial({transparent:true,depthWrite:false}));gw.renderOrder=-2;gw.visible=false;gw.material.opacity=0;scene.add(gw,sh,group);
@@ -95,6 +119,7 @@ function mkPack(){
   setRec(r){if(p.rec===r)return;p.rec=r;f.material.map=TX[r].f;b.material.map=TX[r].b;gw.material.map=GLT[r];f.material.needsUpdate=b.material.needsUpdate=gw.material.needsUpdate=true},
   place(s){
    const op=s.op??1, vis=op>.01&&s.h>1; group.visible=sh.visible=gw.visible=vis; if(!vis)return;
+   if(sub){const c=s.crumple||0;dfF(c,-.26);dfB(c,-.26)}
    const k=s.h/BH, sx=s.sx??1, sy=s.sy??1;
    group.position.set(s.x-vw/2,vh/2-s.y,s.z||0); group.scale.set(k*sx,k*sy,k);
    group.rotation.set((s.rx||0)*D2R,(s.ry||0)*D2R,-(s.rz||0)*D2R);
@@ -184,7 +209,7 @@ function goTo(n,instant){
 }
 
 /* ---------- packs ---------- */
-const pool=Array.from({length:11},()=>mkPack()), trav=mkPack();
+const pool=Array.from({length:11},()=>mkPack()), trav=mkPack(true);
 const raycaster=new THREE.Raycaster(), ndc=new THREE.Vector2(), poolJ=new Map();
 function hitPack(cx_,cy_){
  ndc.set(cx_/vw*2-1,-(cy_/vh)*2+1); raycaster.setFromCamera(ndc,camera);
@@ -300,7 +325,7 @@ function openDetail(){
 /* Homem que puxa o cartão: vídeo em chroma key (canvas). As mãos dele seguram o cartão e o deslocamento do cartão
    sai da posição real dos punhos no vídeo (tabela PK), então o encaixe é exato em qualquer tela. */
 const P0=.6,P1=2.6,PK_T=[.6,.9,1.2,1.5,1.8,2.1,2.4,2.7],PK_X=[200,212,215,212,230,178,190,190],PK_Y=[115,108,128,222,408,545,573,578];
-let pV=null,pX=null,pOn=false,pA=0,pG=null,pD=0;
+let pV=null,pX=null,pOn=false,pA=0,pG=null,pD=0,pC=0;
 const pk=(arr,v)=>{if(v<=PK_T[0])return arr[0];for(let i=1;i<PK_T.length;i++)if(v<=PK_T[i])return lerp(arr[i-1],arr[i],(v-PK_T[i-1])/(PK_T[i]-PK_T[i-1]));return arr[arr.length-1]};
 function initPuxa(){
  const cv=$('#puxa');if(!cv||reduced)return;
@@ -338,8 +363,9 @@ function puxaDisp(a,u){
   }
   const v=pV.currentTime;
   pD=pG?(clamp(pk(PK_Y,v),PK_Y[2],PK_Y[5])-PK_Y[2])*pG.s:0;
- }else if(pOn&&oT>=.9){pOn=false;try{pV.pause()}catch(e){}}
- else if(!detailOpen){pD=0;if(pOn){pOn=false;try{pV.pause()}catch(e){}}}
+  pC=sst(.75,1.22,v)*(1-sst(1.32,2.0,v)); // amassa quando a mão agarra e desamassa quando puxa para baixo
+ }else if(pOn&&oT>=.9){pOn=false;pC=0;try{pV.pause()}catch(e){}}
+ else if(!detailOpen){pD=0;pC=0;if(pOn){pOn=false;try{pV.pause()}catch(e){}}}
  a.y+=pD;
  return pD;
 }
@@ -474,7 +500,7 @@ function tick(now){
    const C={x:r.left+r.width/2,y:r.top+r.height/2+bob,h:r.height,rz:drz,ry:tiltS.x*18,rx:-tiltS.y*18,z:50,op:1,shadow:.8,glow:.85};
    st=mixS(a,C,fo);
   }
-  trav.place(st);
+  st.crumple=pC;trav.place(st);
   {const cv=$('#puxa');if(cv)stepPuxa(cv,dt)}
  }else{pool.forEach(p=>{p.group.visible=p.sh.visible=p.gw.visible=false});trav.group.visible=trav.sh.visible=trav.gw.visible=false}
  renderer.render(scene,camera);
