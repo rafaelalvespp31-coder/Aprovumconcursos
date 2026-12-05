@@ -1,48 +1,29 @@
-/* Menu inferior único do app: barra flutuante de vidro + A central elevado. Medidas fixas em px (estáveis em qualquer celular). */
-:root { --ma-w: min(100vw, 520px); --ma-nav: clamp(58px, 15vw, 64px); --ma-d: clamp(54px, 14.5vw, 62px); --ma-gap: 14px;
+/* Menu inferior: a arte original (2048 x 330) é a própria barra; ícones e rótulos são recortes dela, alinhados em porcentagem. Escala com a largura da tela. */
+:root { --ma-wv: min(calc(100vw - 10px), 520px); --ma-nav: calc(var(--ma-wv) * 0.1611); --ma-d: calc(var(--ma-wv) * 0.1294); --ma-gap: 8px;
   --ma-bot: calc(env(safe-area-inset-bottom, 0px) + var(--ma-gap));
-  --menu-h: calc(var(--ma-bot) + var(--ma-nav) + 20px); }
+  --menu-h: calc(var(--ma-bot) + var(--ma-nav) + 14px); }
 .ma, .ma *, .ma *::before, .ma *::after, .ma-mais, .ma-mais *, .ma-mais *::before, .ma-mais *::after { box-sizing: border-box; }
-.ma { position: fixed; left: 50%; bottom: var(--ma-bot); z-index: 60; width: min(calc(100vw - 32px), 460px); transform: translateX(-50%); pointer-events: none; }
+.ma { position: fixed; left: 50%; bottom: var(--ma-bot); z-index: 60; width: var(--ma-wv); transform: translateX(-50%); pointer-events: none; }
+.ma-barra { position: relative; width: 100%; aspect-ratio: 2048 / 330; background: url(/menu/base.webp) center / 100% 100% no-repeat; pointer-events: none; filter: drop-shadow(0 12px 14px rgb(10 10 14 / 0.45)); -webkit-user-select: none; user-select: none; }
+.ma-ab { position: absolute; inset: 0; pointer-events: none; }
+.ma-ab img { position: absolute; display: block; max-width: none; opacity: 0.92; transition: transform 0.35s cubic-bezier(.34, 1.55, .5, 1), opacity 0.2s, filter 0.25s; transform-origin: 50% 60%; }
+.ma-ab .ma-sub { position: absolute; height: 1.6%; min-height: 2px; border-radius: 3px; background: linear-gradient(90deg, transparent, #ff2a3c 20%, #ff2a3c 80%, transparent); box-shadow: 0 0 8px 1px rgb(255 30 45 / 0.85), 0 0 16px 2px rgb(229 9 24 / 0.5); opacity: 0; transform: scaleX(0.3); transition: opacity 0.25s, transform 0.4s cubic-bezier(.3, 1.4, .5, 1); }
+.ma-ab.on img { opacity: 1; filter: drop-shadow(0 0 5px rgb(255 255 255 / 0.55)); }
+.ma-ab.on .ma-ic { animation: ma-ico 0.55s cubic-bezier(.3, 1.6, .5, 1); }
+.ma-ab.on .ma-sub { opacity: 1; transform: none; }
+@keyframes ma-ico { 0% { transform: scale(0.75) translateY(6%); } 60% { transform: scale(1.12) translateY(-5%); } 100% { transform: none; } }
+.ma-i { position: absolute; top: 12%; height: 78%; z-index: 2; padding: 0; border: 0; background: none; border-radius: 22%; pointer-events: auto; cursor: pointer; -webkit-tap-highlight-color: transparent; outline: none; }
+.ma-i:focus-visible { outline: 2px solid #ff3a48; outline-offset: -2px; }
+.ma-barra:has(.ma-i:active) .ma-ab { transition: none; }
+/* toque: ícone afunda e acende em vermelho */
+.ma-i[data-p] ~ .ma-ab img, .ma-barra .ma-i:active { transform: none; }
+.ma-i:active { background: radial-gradient(60% 70% at 50% 50%, rgb(229 9 24 / 0.28), transparent 72%); }
 
-/* Barra moderna escura com encaixe circular recortado: o botão A fica "sentado" no recorte (mesma linguagem, uma peça só) */
-.ma-barra { --enc: calc(var(--ma-d) / 2 + 13px); isolation: isolate; pointer-events: none; position: relative; display: grid; grid-template-columns: 1fr 1fr calc(var(--ma-d) + 30px) 1fr 1fr; align-items: stretch; height: var(--ma-nav); padding: 0 8px;
-  filter: drop-shadow(0 1px 1px rgb(0 0 0 / 0.35)) drop-shadow(0 14px 16px rgb(10 10 14 / 0.38)); }
-.ma-barra::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: 26px; pointer-events: none;
-  background: linear-gradient(180deg, #232328 0%, #121215 38%, #08080a 100%);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.16), inset 0 -1px 0 rgb(0 0 0 / 0.6), inset 0 0 0 1px rgb(255 255 255 / 0.05);
-  -webkit-mask: radial-gradient(circle var(--enc) at 50% -4px, transparent 98%, #000 100%); mask: radial-gradient(circle var(--enc) at 50% -4px, transparent 98%, #000 100%); }
-.ma-barra::after { content: ""; position: absolute; left: 14%; right: 14%; bottom: 0; height: 1px; z-index: -1; background: linear-gradient(90deg, transparent, rgb(229 9 24 / 0.55), transparent); }
-.ma-vao { display: block; }
-.ma-i { pointer-events: auto; position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 0; border: 0; background: transparent; font: inherit; font-size: clamp(9px, 2.55vw, 10.5px); font-weight: 600; letter-spacing: 0; white-space: nowrap; color: #8e8e9a; text-decoration: none; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: color 0.2s ease-out, transform 0.14s ease-out; }
-.ma-i svg { width: clamp(22px, 6vw, 25px); height: auto; aspect-ratio: 1; stroke-width: 1.7; transition: transform 0.25s cubic-bezier(.2,.8,.2,1), color 0.2s, filter 0.2s; }
-.ma-i svg .d { opacity: 0.14; transition: opacity 0.25s; }
-.ma-i:active { transform: scale(0.92); }
-/* aba ativa: ícone com neon vermelho, texto branco e uma luz fina embaixo */
-.ma-i[aria-current="page"] { color: #fff; font-weight: 700; }
-.ma-i[aria-current="page"] svg { color: #ff3a48; transform: translateY(-1px); filter: drop-shadow(0 0 6px rgb(255 30 45 / 0.75)); }
-.ma-i[aria-current="page"]::after { content: ""; position: absolute; bottom: 5px; width: 16px; height: 3px; border-radius: 3px; background: linear-gradient(90deg, #ff5a64, #e50918); box-shadow: 0 0 8px rgb(255 30 45 / 0.8); animation: ma-pop 0.35s cubic-bezier(.2,.9,.3,1.3) both; }
-@keyframes ma-pop { from { opacity: 0; transform: scale(0.6); } }
-.ma-i:focus-visible, .ma-a:focus-visible { outline: 2px solid #ff3a48; outline-offset: 2px; border-radius: 16px; }
-
-/* Botão central: disco compacto preto com a logo A preenchendo, aro de luz vermelho e lateral extrudada fina */
-.ma-a { pointer-events: auto; position: absolute; left: 50%; bottom: calc(var(--ma-nav) - var(--ma-d) / 2 + 4px); z-index: 2; display: grid; place-items: center; width: var(--ma-d); height: var(--ma-d); transform: translateX(-50%); border-radius: 50%; text-decoration: none;
-  background: radial-gradient(110% 110% at 30% 12%, #3d3d44 0%, #121215 48%, #040405 100%);
-  box-shadow: inset 0 1.5px 1px rgb(255 255 255 / 0.28), inset 0 -4px 7px rgb(0 0 0 / 0.6), 0 0 0 3px #0a0a0c, 0 3px 0 3px #040405, 0 10px 14px 2px rgb(17 17 24 / 0.3);
-  transition: transform 0.42s cubic-bezier(.34,1.7,.5,1), box-shadow 0.42s cubic-bezier(.34,1.7,.5,1); }
-/* neon vermelho em volta da borda */
-.ma-a::after { content: ""; position: absolute; inset: -5px; border-radius: 50%; border: 2px solid #ff3a48; pointer-events: none;
-  box-shadow: 0 0 3px rgb(255 42 56 / 0.7), 0 0 8px rgb(255 30 45 / 0.4), 0 0 14px 1px rgb(229 9 24 / 0.22), inset 0 0 4px rgb(255 42 56 / 0.35); animation: ma-neon 2.8s ease-in-out infinite; }
-@keyframes ma-neon { 0%, 100% { opacity: 1; filter: brightness(1); } 50% { opacity: 0.82; filter: brightness(0.88); } }
-.ma-a::before { content: ""; position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(60% 38% at 50% 10%, rgb(255 255 255 / 0.26), transparent 70%); pointer-events: none; }
-.ma-a img { position: relative; display: block; width: 88%; height: 88%; object-fit: contain; filter: drop-shadow(0 1.5px 1px rgb(0 0 0 / 0.7)) drop-shadow(0 3px 4px rgb(0 0 0 / 0.4)); }
-/* Pressionado (dedo): afunda e diminui; ao soltar volta ao tamanho normal com uma leve mola */
-.ma-a:active, html[data-ma-press] .ma-a { transform: translateX(-50%) translateY(3px) scale(0.84); transition: transform 0.12s ease-out, box-shadow 0.12s ease-out;
-  box-shadow: inset 0 3px 8px rgb(0 0 0 / 0.75), inset 0 -2px 4px rgb(255 255 255 / 0.08), 0 0 0 3px #0a0a0c, 0 1px 0 3px #040405, 0 3px 5px 0 rgb(17 17 24 / 0.3); }
-.ma-a img { transition: transform 0.42s cubic-bezier(.34,1.7,.5,1), filter 0.2s; }
-.ma-a:active img, html[data-ma-press] .ma-a img { transform: scale(0.92); transition: transform 0.12s ease-out; filter: drop-shadow(0 1px 1px rgb(0 0 0 / 0.8)); }
-.ma-a::after { transition: inset 0.42s cubic-bezier(.34,1.7,.5,1), opacity 0.2s; }
-.ma-a:active::after, html[data-ma-press] .ma-a::after { inset: -3px; animation: none; box-shadow: 0 0 4px #ff2a38, 0 0 18px 3px rgb(255 30 45 / 0.95), 0 0 34px 6px rgb(229 9 24 / 0.7), inset 0 0 10px 2px rgb(255 42 56 / 0.85); transition: inset 0.12s ease-out; }
+/* Botão central: área de toque sobre o botão da arte; o toque afunda a arte e acende o aro */
+.ma-a { pointer-events: auto; position: absolute; left: 50%; bottom: calc(var(--ma-nav) * 0.4545 - var(--ma-d) / 2); z-index: 3; width: var(--ma-d); height: var(--ma-d); transform: translateX(-50%); border-radius: 50%; text-decoration: none; -webkit-tap-highlight-color: transparent; outline: none; }
+.ma-a-anel { position: absolute; inset: 2%; border-radius: 50%; pointer-events: none; box-shadow: 0 0 0 0 rgb(255 30 45 / 0); transition: box-shadow 0.25s, transform 0.3s cubic-bezier(.34, 1.7, .5, 1); }
+.ma-a:active .ma-a-anel, html[data-ma-press] .ma-a-anel { transform: scale(0.93); box-shadow: 0 0 10px 2px rgb(255 42 56 / 0.9), 0 0 26px 6px rgb(229 9 24 / 0.6), inset 0 0 14px 2px rgb(255 42 56 / 0.6); transition-duration: 0.1s; }
+.ma-a:focus-visible { outline: 2px solid #ff3a48; outline-offset: 3px; }
 
 /* Mais */
 .ma-mais { position: fixed; inset: 0; z-index: 90; display: flex; align-items: flex-end; justify-content: center; }
@@ -60,13 +41,15 @@
 @keyframes ma-fade { from { opacity: 0; } }
 @keyframes ma-sobe { from { transform: translateY(24px); opacity: 0; } }
 
-@media (prefers-reduced-motion: reduce) { .ma-mais-folha, .ma-mais-fundo, .ma-a, .ma-a img, .ma-a::after, .ma-i, .ma-i svg { animation: none !important; transition: none !important; } }
+.ma-mais li a.bv { border-radius: inherit; }
+
+@media (prefers-reduced-motion: reduce) { .ma-mais-folha, .ma-mais-fundo, .ma-ab img, .ma-ab .ma-sub, .ma-a-anel { animation: none !important; transition: none !important; } }
 /* Desktop: o menu é o da barra lateral / do cabeçalho */
 @media (min-width: 1000px) { .ma { display: none; } :root { --menu-h: 0px; } }
 
 /* O Mentor flutuante se encaixa no A: bolha totalmente transparente por cima (toque, selo e avisos), sem anel nem brilho próprio */
 @media (max-width: 999px) {
-  html[data-menu-app] .mentor-flut { left: calc(50% - var(--ma-d) / 2) !important; right: auto !important; top: auto !important; translate: none; width: var(--ma-d) !important; height: var(--ma-d) !important; bottom: calc(var(--ma-bot) + var(--ma-nav) - var(--ma-d) / 2 + 4px) !important; z-index: 70; transform: none !important; opacity: 1 !important; }
+  html[data-menu-app] .mentor-flut { left: calc(50% - var(--ma-d) / 2) !important; right: auto !important; top: auto !important; translate: none; width: var(--ma-d) !important; height: var(--ma-d) !important; bottom: calc(var(--ma-bot) + var(--ma-nav) * 0.4545 - var(--ma-d) / 2) !important; z-index: 70; transform: none !important; opacity: 1 !important; }
   html[data-menu-app] .mentor-flut .mentor-bolha, html[data-menu-app] .mentor-flut .mentor-bolha.mentor-piscando, html[data-menu-app] .mentor-flut .mentor-bolha.mentor-pulso { position: absolute; inset: 0; margin: 0; width: 100%; height: 100%; translate: none; transform: none !important; background: transparent !important; box-shadow: none !important; animation: none !important; border: 0 !important; }
   html[data-menu-app] .mentor-flut .mentor-bolha > :not(.mentor-badge):not(.mentor-bolha-carregando) { opacity: 0; }
   html[data-menu-app] .mentor-flut .mentor-bolha-carregando { inset: 0; }
@@ -75,86 +58,3 @@
   html[data-menu-app] .mentor-flut .mentor-aviso, html[data-menu-app] .mentor-flut.is-esquerda .mentor-aviso { right: auto; left: 50%; top: auto; bottom: calc(100% + 12px); translate: -50% 0; width: max-content; max-width: min(260px, calc(100vw - 32px)); font-size: 13px; animation: none !important; box-shadow: 0 10px 24px -8px rgb(0 0 0 / 0.4) !important; }
 }
 
-/* ===== Interatividade do menu: lente deslizante, ondas ao toque e ícones que ganham vida ===== */
-.ma-lente { position: absolute; z-index: 0; top: 7px; left: 0; width: 56px; height: calc(100% - 14px); border-radius: 18px; pointer-events: none; transform: translateX(calc(var(--lx, 0px) - 50%)); opacity: var(--lo, 0);
-  background: radial-gradient(80% 90% at 50% 0%, rgb(229 9 24 / 0.3), rgb(229 9 24 / 0.07) 70%); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.12), 0 0 18px -2px rgb(229 9 24 / 0.5);
-  transition: transform 0.5s cubic-bezier(.34,1.45,.5,1), opacity 0.25s; }
-.ma-i { border-radius: 18px; z-index: 1; }
-.ma-clip { position: absolute; inset: 0; z-index: 0; overflow: hidden; border-radius: 18px; pointer-events: none; }
-.ma-i span:not(.ma-onda) { position: relative; z-index: 1; }
-.ma-onda { position: absolute; z-index: 0; width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 50%; background: radial-gradient(circle, rgb(255 90 100 / 0.8), rgb(229 9 24 / 0.0) 70%); animation: ma-onda 0.6s ease-out forwards; pointer-events: none; }
-@keyframes ma-onda { to { transform: scale(14); opacity: 0; } }
-.ma-i:active svg { transform: scale(0.82) translateY(1px); }
-.ma-i[aria-current="page"] svg .d { opacity: 0.32; }
-.ma-i[aria-current="page"] svg { animation: ma-ico 0.55s cubic-bezier(.3,1.6,.5,1); }
-@keyframes ma-ico { 0% { transform: scale(0.7) translateY(3px); } 60% { transform: scale(1.14) translateY(-3px); } 100% { transform: scale(1) translateY(-1px); } }
-.ma-i[aria-current="page"] svg .pt { transform-box: fill-box; transform-origin: 50% 100%; }
-.ma-i[data-i="redacao"][aria-current="page"] svg .pt { transform-box: fill-box; transform-origin: 20% 90%; animation: ma-caneta 1.2s cubic-bezier(.3,1.2,.5,1) both; }
-@keyframes ma-caneta { 0% { transform: translate(-3px, 3px) rotate(-14deg); } 40% { transform: translate(1px, -1px) rotate(8deg); } 70% { transform: translate(-1px, 1px) rotate(-4deg); } 100% { transform: none; } }
-.ma-i[data-i="aulas"][aria-current="page"] svg .pt { transform-origin: 50% 50%; animation: ma-play 1.8s ease-in-out infinite; }
-@keyframes ma-play { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.18); } }
-.ma-i[data-i="inicio"][aria-current="page"] svg .pt { animation: ma-porta 0.9s ease-out both; transform-origin: 50% 100%; }
-@keyframes ma-porta { from { transform: scaleY(0.2); } to { transform: scaleY(1); } }
-.ma-i[data-i="mais"] svg .pt { transform-box: fill-box; transform-origin: 50% 50%; transition: transform 0.35s cubic-bezier(.3,1.6,.5,1); }
-.ma-i[data-i="mais"][aria-expanded="true"] svg .pt { transform: rotate(135deg); }
-@media (prefers-reduced-motion: reduce) { .ma-lente, .ma-onda, .ma-i svg, .ma-i svg .pt { animation: none !important; transition: none !important; } }
-
-/* ===== 3D: ícones extrudados que giram para o dedo, afundam ao pressionar e ganham espessura vermelha quando ativos ===== */
-.ma-i { perspective: 420px; }
-.ma-i svg { transform-style: preserve-3d; transform: translateY(var(--lift, 0px)) perspective(260px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) scale(var(--sc, 1)); transition: transform 0.5s cubic-bezier(.34,1.55,.5,1), filter 0.25s;
-  filter: drop-shadow(0 1px 0 #3a3a44) drop-shadow(0 2px 0 #26262d) drop-shadow(0 4px 3px rgb(0 0 0 / 0.55)); }
-.ma-i:active { transform: none; --sc: 0.84; --lift: 2px; }
-.ma-i:active svg { transform: translateY(var(--lift)) perspective(260px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) scale(var(--sc)); transition: transform 0.1s ease-out;
-  filter: drop-shadow(0 1px 0 #26262d) drop-shadow(0 2px 2px rgb(0 0 0 / 0.6)); }
-.ma-i[aria-current="page"] { --lift: -2px; }
-.ma-i[aria-current="page"] svg { color: #ff3a48;
-  filter: drop-shadow(0 1px 0 #b5000f) drop-shadow(0 2px 0 #7a0009) drop-shadow(0 6px 6px rgb(229 9 24 / 0.5)); }
-.ma-i[aria-current="page"]:active svg { filter: drop-shadow(0 1px 0 #7a0009) drop-shadow(0 3px 3px rgb(229 9 24 / 0.5)); }
-.ma-i span:not(.ma-onda):not(.ma-clip) { transition: transform 0.4s cubic-bezier(.34,1.55,.5,1), color 0.2s; }
-.ma-i[aria-current="page"] span:not(.ma-onda):not(.ma-clip) { transform: translateY(-1px); text-shadow: 0 0 10px rgb(255 58 72 / 0.55); }
-@media (prefers-reduced-motion: reduce) { .ma-i svg { transform: none !important; } }
-
-/* borda viva da barra (com o recorte do encaixe do botão A) */
-.ma-borda { position: absolute; inset: 0; z-index: 1; border-radius: 26px; pointer-events: none; }
-.ma-borda.bv::before { -webkit-mask: radial-gradient(circle var(--enc) at 50% -4px, transparent 98%, #000 100%), linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: source-in, xor;
-  mask: radial-gradient(circle var(--enc) at 50% -4px, transparent 98%, #000 100%) intersect, linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
-.ma-mais li a.bv { border-radius: inherit; }
-
-/* "APROVUM" pontilhado dentro da barra: translúcido, alterna entre branco e vermelho (só muda a cor do traço). */
-.ma-barra .ma-marca-clip { position: absolute; inset: 0; z-index: 0; border-radius: 26px; overflow: hidden; pointer-events: none; -webkit-mask: radial-gradient(circle var(--enc) at 50% -4px, transparent 98%, #000 100%); mask: radial-gradient(circle var(--enc) at 50% -4px, transparent 98%, #000 100%); }
-.ma-marca-clip .ma-marca { position: absolute; left: 12px; right: 12px; top: 50%; height: 56%; width: calc(100% - 24px); translate: 0 -50%; opacity: 0.2; }
-.ma-marca text { fill: none; stroke: rgb(255 255 255 / 0.5); stroke-width: 1.1; stroke-linecap: round; stroke-dasharray: 0.1 4.2; font-family: Inter, "Arial Black", system-ui, sans-serif; font-weight: 900; animation: ma-marca-cor 6s ease-in-out infinite; }
-@keyframes ma-marca-cor { 0%, 100% { stroke: rgb(255 255 255 / 0.5); } 50% { stroke: rgb(229 9 24 / 0.8); } }
-@media (prefers-reduced-motion: reduce) { .ma-marca text { animation: none; } }
-
-/* Itens do menu sem "mini botão" translúcido: sem lente deslizante, sem fundo nem borda, sem onda de toque. */
-.ma-lente, .ma-clip { display: none !important; }
-.ma-i, .ma-i:active, .ma-i:focus-visible, .ma-i[aria-current="page"] { background: transparent; box-shadow: none; border: 0; outline: none; -webkit-tap-highlight-color: transparent; }
-
-/* Botão central: aro branco fino por dentro, em volta do círculo */
-.ma-a::before { inset: 5px; border: 1.5px solid rgb(255 255 255 / 0.95); background: radial-gradient(60% 38% at 50% 8%, rgb(255 255 255 / 0.16), transparent 70%); box-shadow: 0 0 0 1px rgb(0 0 0 / 0.35), inset 0 0 0 1px rgb(0 0 0 / 0.3); }
-.ma-a img { width: 70%; height: 70%; }
-
-/* neon branco suave no aro branco interno */
-.ma-a::before { box-shadow: 0 0 0 1px rgb(0 0 0 / 0.3), 0 0 4px rgb(255 255 255 / 0.85), 0 0 10px 1px rgb(255 255 255 / 0.4), inset 0 0 5px rgb(255 255 255 / 0.4), inset 0 0 0 1px rgb(0 0 0 / 0.3); }
-.ma-a:active::after, html[data-ma-press] .ma-a::after { box-shadow: 0 0 3px rgb(255 42 56 / 0.8), 0 0 10px 1px rgb(255 30 45 / 0.5), inset 0 0 5px rgb(255 42 56 / 0.5); }
-
-/* Ícones: brancos, traço fino e nítido, sem extrusão pesada (qualidade e leitura melhores) */
-.ma-i { color: rgb(255 255 255 / 0.74); }
-.ma-i svg { width: clamp(24px, 6.6vw, 27px); stroke-width: 1.5; color: #fff; shape-rendering: geometricPrecision; filter: drop-shadow(0 2px 3px rgb(0 0 0 / 0.55)); }
-.ma-i svg .d { opacity: 0.2; }
-.ma-i:active svg { filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.6)); }
-.ma-i[aria-current="page"] { color: #fff; }
-.ma-i[aria-current="page"] svg { color: #fff; filter: drop-shadow(0 0 5px rgb(255 255 255 / 0.55)) drop-shadow(0 2px 3px rgb(0 0 0 / 0.5)); }
-.ma-i[aria-current="page"] svg .d { opacity: 0.3; }
-.ma-i[aria-current="page"]:active svg { filter: drop-shadow(0 0 3px rgb(255 255 255 / 0.5)); }
-.ma-i[aria-current="page"] span:not(.ma-onda):not(.ma-clip) { text-shadow: 0 0 8px rgb(255 255 255 / 0.4); }
-
-/* Avisos do Mentor no celular: pílula pequena que some sozinha em poucos segundos (o número vermelho no A segue indicando as novidades) */
-@media (max-width: 999px) {
-  html[data-menu-app] .mentor-flut .mentor-aviso, html[data-menu-app] .mentor-flut.is-esquerda .mentor-aviso { bottom: calc(100% + 6px); max-width: min(210px, calc(100vw - 32px)); padding: 6px 12px !important; border-radius: 99px !important; font-size: 11.5px !important; line-height: 1.25; font-weight: 700; pointer-events: none; box-shadow: 0 6px 16px -6px rgb(0 0 0 / 0.35) !important; animation: ma-aviso 5.5s cubic-bezier(.2,.8,.2,1) both !important; }
-  html[data-menu-app] .mentor-flut .mentor-aviso span:not(.mentor-conc-ponto) { display: none; }
-  html[data-menu-app] .mentor-flut .mentor-aviso b { font-size: 11.5px; }
-}
-@keyframes ma-aviso { 0% { opacity: 0; transform: translateY(6px) scale(.94); visibility: visible; } 8%, 78% { opacity: 1; transform: none; visibility: visible; } 100% { opacity: 0; transform: translateY(4px) scale(.96); visibility: hidden; } }
-@media (prefers-reduced-motion: reduce) { html[data-menu-app] .mentor-flut .mentor-aviso { animation: ma-aviso-rm 5.5s linear both !important; } @keyframes ma-aviso-rm { 0%, 85% { opacity: 1; visibility: visible; } 100% { opacity: 0; visibility: hidden; } } }
