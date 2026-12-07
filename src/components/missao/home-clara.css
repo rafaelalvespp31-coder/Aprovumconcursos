@@ -712,16 +712,22 @@ html[data-mentor-voz] .hc .hc-robo-fig, html[data-mentor-voz] .hc .hc-robo .hc-c
   .hc .hc-mentor { --pl: calc(var(--hh) * 0.8); --pe: calc(var(--hh) * 0.18); }
 }
 
-/* ===== Caveira que desce com a rolagem e agarra o 2º card (poses em camadas; a camada rola junto com a página) ===== */
-.cv-desc { position: absolute; left: 0; top: 0; width: 100%; height: 0; z-index: 40; pointer-events: none; }
+/* ===== Caveira que desce com a rolagem e agarra o 1º card =====
+   Trilha "sticky" entre o Mentor e os cards (no DOM): passa por cima do Mentor e por trás dos cards; a descida é nativa. */
+.cv-trilho { position: relative; height: 0; z-index: 0; pointer-events: none; }
+.cv-pista { position: absolute; left: 0; width: 100%; top: var(--cv-top, 0); height: var(--cv-h, 0); }
+.cv-fig { position: sticky; top: var(--cv-st, 0); height: 0; width: 0; margin-left: var(--cv-x, 0); }
 .cv-pose { position: absolute; left: 0; top: 0; max-width: none; transform-origin: 0 0; will-change: transform, opacity; user-select: none; -webkit-user-drag: none; }
-.hc .hc-mentor .hc-robo, .hc .hc-mentor .hc-luz-3d { opacity: var(--cv-hero, 1); }
-.hc .hc-mentor[data-cv="1"] .hc-robo, .hc .hc-mentor[data-cv="1"] .hc-luz-3d { visibility: hidden; }
-.cv-desc[data-preso] .cv-pose[data-pose="espia"] { animation: cv-respira 3.4s ease-in-out infinite; }
+.cv-pose[data-pose="em-pe"] { -webkit-mask-image: linear-gradient(180deg, #000 46%, transparent 58%); mask-image: linear-gradient(180deg, #000 46%, transparent 58%); }
+.cv-trilho[data-preso] .cv-pose[data-pose="espia"] { animation: cv-respira 3.4s ease-in-out infinite; }
 @keyframes cv-respira { 0%, 100% { translate: 0 0; } 50% { translate: 0 -2px; } }
 .hc-card.cv-agarrou { animation: cv-puxa 0.7s cubic-bezier(.2,.9,.3,1.2); }
 @keyframes cv-puxa { 0% { scale: 1; translate: 0 0; } 30% { scale: 0.988; translate: 0 4px; } 100% { scale: 1; translate: 0 0; } }
-@media (prefers-reduced-motion: reduce) { .cv-desc[data-preso] .cv-pose[data-pose="espia"], .hc-card.cv-agarrou { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .cv-trilho[data-preso] .cv-pose[data-pose="espia"], .hc-card.cv-agarrou { animation: none; } }
+/* o herói só guarda a área de toque e a lanterna (a arte é da trilha, na mesma posição e escala) */
+.hc .hc-robo .hc-cav-corpo, .hc .hc-robo .hc-cav-olho { display: none; }
+.hc .hc-robo .hc-cav-lanterna { left: 76.7%; top: 5.6%; }
+.hc .hc-robo { width: calc(var(--ch) * 0.4296); left: calc(var(--ch) * 0.4296 * var(--cx)); }
 
 /* ===== Cards grandes: cada um ocupa quase a tela inteira (a página rola de verdade e a caveira desce com ela) ===== */
 @media (max-width: 999px) {
@@ -748,12 +754,12 @@ html[data-mentor-voz] .hc .hc-robo-fig, html[data-mentor-voz] .hc .hc-robo .hc-c
 /* ===== Celular: o herói (caveira grande + card do Mentor embaixo) ocupa a tela inteira; os cards começam abaixo da dobra ===== */
 @media (max-width: 999px) {
   .hc .hc-mentor { --hh: max(540px, calc(100dvh - 215px)); --cw: min(94vw, 470px); --pe: 0px; height: var(--hh); }
-  .hc .hc-robo { --ch: calc(var(--cw) / 0.4674); left: calc(var(--cw) * -0.06); top: 0; width: var(--cw); height: var(--ch); }
-  .hc .hc-mentor .hc-mentor-pill { left: 8px; right: 8px; top: calc(var(--cw) * 0.9); bottom: 8px; height: auto; padding: 14px 16px 16px; }
+  .hc .hc-robo { --ch: calc(var(--cw) / 0.4296); left: calc(var(--cw) * -0.06); top: 0; width: var(--cw); height: var(--ch); }
+  .hc .hc-mentor .hc-mentor-pill { left: 8px; right: 8px; top: calc(var(--cw) * 0.96); bottom: 8px; height: auto; padding: 14px 16px 16px; }
   .hc .hc-mentor { --pl: 8px; }
   .hc .hc-mentor .hc-mic { width: min(58%, 190px); }
   .hc .hc-mentor .hc-mentor-nome b { font-size: 22px; }
   .hc .hc-mentor .hc-mentor-sub { font-size: 14px; }
   .hc .hc-mentor .hc-mentor-cta { padding: 10px 20px; font-size: 14px; }
-  .hc .hc-cards { padding-top: 26px; }
+  .hc .hc-cards { padding-top: 250px; }
 }

@@ -1,13 +1,12 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { createPortal } from "react-dom";
+import { useEffect, useRef } from "react";
 
 /**
- * Caveira que desce junto com a rolagem da home e agarra a borda de um card.
- * Poses (recortes do chat): em pé → agachada alcançando → pendurada espiando por cima do card.
- * A camada vive DENTRO da área rolável (.hc): depois de encaixada no card ela rola nativamente, sem JS e sem engasgo.
- * Só durante a descida a posição é recalculada (transform), com medidas em cache (nada de ler layout a cada quadro).
+ * A caveira acompanha a rolagem da home e agarra a borda do 1º card.
+ * - Ela é a figura do herói (pose em pé) e fica numa trilha "sticky": a descida é nativa do navegador (suave, sem JS por quadro).
+ * - A camada fica DEPOIS do Mentor e ANTES dos cards no DOM: passa por cima do Mentor e por trás dos cards.
+ * - Só as poses (em pé → agachada → pendurada) e o escalonamento mudam com a rolagem (opacity/transform, sem ler layout).
  * Medidas em pixels da imagem recortada (w,h); (hx,hy) = centro da caveira (alinha as poses); CORTE = linha do card.
  */
 const POSES = [
@@ -16,12 +15,11 @@ const POSES = [
   { id: "espia", src: "/home/caveira-op/pose-espia.webp", w: 998, h: 566, hx: 530, hy: 239 },
 ] as const;
 const CORTE = 491; // y (na pose "espia") onde o corpo some atrás do card
-const ALVO = 1; // 2º card da home
 
 const lim = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const suave = (v: number, a: number, b: number) => { const t = lim((v - a) / (b - a)); return t * t * (3 - 2 * t); };
 
-/** posição de um elemento dentro do conteúdo rolável (ignora transformações e animações) */
+/** posição de um elemento no conteúdo rolável (ignora transformações e animações) */
 function naPagina(el: HTMLElement, raiz: HTMLElement) {
   let x = 0, y = 0;
   let e: HTMLElement | null = el;
@@ -30,84 +28,59 @@ function naPagina(el: HTMLElement, raiz: HTMLElement) {
 }
 
 export default function CaveiraDescida() {
-  const [alvo, setAlvo] = useState<HTMLElement | null>(null);
-  const raiz = useRef<HTMLDivElement>(null);
-
-  // eslint-disable-next-line react-hooks/set-state-in-effect -- o portal só existe no cliente
-  useEffect(() => { setAlvo(document.querySelector<HTMLElement>(".hc")); }, []);
+  const trilho = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (!alvo) return;
-    const el = raiz.current;
-    if (!el) return;
+    const el = trilho.current;
+    const hc = el?.closest<HTMLElement>(".hc");
+    if (!el || !hc) return;
     const imgs = POSES.map((p) => el.querySelector<HTMLElement>(`[data-pose="${p.id}"]`));
-    let raf = 0, timer = 0, preso = false, ultimoS = -1, escondido = true;
-    let heroVis = -1;
-    // medidas em cache: cabeça no herói e posição/largura do card alvo (em coordenadas da página)
-    let m = { xs: 0, ys: 0, cx: 0, cy: 0, cw: 0, vh: 0, fw: 0, ok: false };
+    let raf = 0, timer = 0, preso = false, ultimoS = -1;
+    let m = { sD: 0, S0: 1, Sd: 1, xs: 0, xd: 0, ok: false };
 
     const medir = () => {
-      const mentor = alvo.querySelector<HTMLElement>(".hc-mentor");
-      const fig = mentor?.querySelector<HTMLElement>(".hc-robo");
-      const card = alvo.querySelectorAll<HTMLElement>(".hc-cards .hc-card")[ALVO];
-      if (!mentor || !fig || !card) { m.ok = false; return; }
-      const f = naPagina(fig, alvo), c = naPagina(card, alvo);
-      m = { xs: f.x + fig.offsetWidth * 0.515, ys: f.y + fig.offsetHeight * 0.11, cx: c.x, cy: c.y, cw: card.offsetWidth, vh: alvo.clientHeight, fw: fig.offsetWidth, ok: true };
+      const robo = hc.querySelector<HTMLElement>(".hc-mentor .hc-robo");
+      const card = hc.querySelectorAll<HTMLElement>(".hc-cards .hc-card")[0];
+      if (!robo || !card) { m.ok = false; return; }
+      const r = naPagina(robo, hc), c = naPagina(card, hc), w = naPagina(el, hc);
+      const S0 = robo.offsetWidth / POSES[0].w; // mesma escala do herói
+      const Sd = Math.min(S0, (card.offsetWidth * 0.62) / 998);
+      const xs = r.x + POSES[0].hx * S0, ys = r.y + POSES[0].hy * S0;
+      const pd1 = c.y - (CORTE - POSES[2].hy) * Sd; // y (na página) da cabeça quando encaixada
+      const xd = c.x + card.offsetWidth * 0.64;
+      el.style.setProperty("--cv-top", `${ys - w.y}px`);
+      el.style.setProperty("--cv-h", `${Math.max(0, pd1 - ys)}px`);
+      el.style.setProperty("--cv-st", `${ys}px`);
+      el.style.setProperty("--cv-x", `${xs - w.x}px`);
+      m = { sD: Math.max(80, pd1 - ys), S0, Sd, xs, xd, ok: true };
     };
 
     const quadro = () => {
       raf = 0;
       if (!m.ok) return;
-      const mentor = alvo.querySelector<HTMLElement>(".hc-mentor");
-      const card = alvo.querySelectorAll<HTMLElement>(".hc-cards .hc-card")[ALVO];
-      if (!mentor || !card) return;
-      const s = Math.max(0, alvo.scrollTop);
+      const s = Math.max(0, hc.scrollTop);
       ultimoS = s;
-      const { vh, cw } = m;
-
-      // a figura do herói some nos primeiros instantes da rolagem; a da descida assume
-      const entra = suave(s, 6, 70);
-      const hv = entra >= 0.999 ? 1 : entra <= 0 ? 0 : 0.5;
-      if (hv !== heroVis) { heroVis = hv; mentor.style.setProperty("--cv-hero", String(1 - entra)); mentor.dataset.cv = hv === 1 ? "1" : ""; }
-      else if (hv === 0.5) mentor.style.setProperty("--cv-hero", String(1 - entra));
-
-      const Sd = (cw * 0.62) / 998;
-      const S0 = Math.max((cw * 0.66) / 998, (m.fw * 0.5) / 644); // começa do tamanho do herói e encolhe até o card
-      const pd1 = m.cy - (CORTE - POSES[2].hy) * Sd; // y (na página) da cabeça quando encaixada
-      // a descida termina quando a borda do card chega à metade da tela
-      const R = Math.max(240, pd1 + (CORTE - POSES[2].hy) * Sd - vh * 0.5);
-      const u = lim(s / R);
-      const fora = entra === 0 || s > R + vh * 1.2;
-      if (fora !== escondido) { escondido = fora; el.style.visibility = fora ? "hidden" : "visible"; }
-      if (fora) return;
-
-      const t = u;
-      const S = S0 + (Sd - S0) * t;
-      // em tela: sai da cabeça do herói e vai até o ponto do card; em página: + rolagem
-      const yTela = (m.ys - s) + ((m.cy - s - (CORTE - POSES[2].hy) * S) - (m.ys - s)) * suave(t, 0, 1);
-      const y = yTela + s;
-      const xd = m.cx + cw * 0.64;
-      const x = m.xs + (xd - m.xs) * suave(t, 0.1, 1);
-
-      const wC = suave(t, 0.85, 0.97);
-      const wB = suave(t, 0.3, 0.42) - wC;
-      const wA = 1 - suave(t, 0.3, 0.42);
-      const pesos = [wA, wB, wC];
+      const u = lim(s / m.sD);
+      const S = m.S0 + (m.Sd - m.S0) * suave(u, 0.05, 0.7);
+      const dx = (m.xd - m.xs) * suave(u, 0.35, 1);
+      const wC = suave(u, 0.84, 0.92);
+      const wA = 1 - suave(u, 0.15, 0.23);
+      const pesos = [wA, Math.max(0, 1 - wA - wC), wC];
       POSES.forEach((p, i) => {
         const im = imgs[i];
         if (!im) return;
-        const w = Math.max(0, pesos[i] ?? 0);
+        const w = pesos[i] ?? 0;
         im.style.visibility = w > 0.01 ? "visible" : "hidden";
         im.style.opacity = w.toFixed(3);
-        im.style.transform = `translate3d(${(x - p.hx * S).toFixed(1)}px, ${(y - p.hy * S).toFixed(1)}px, 0) scale(${S.toFixed(4)})`;
+        im.style.transform = `translate3d(${(dx - p.hx * S).toFixed(1)}px, ${(-p.hy * S).toFixed(1)}px, 0) scale(${S.toFixed(4)})`;
       });
-
       // encaixou: o card cede um pouco, como se a caveira puxasse a borda
-      const agora = t >= 0.97;
+      const agora = u >= 0.995;
       if (agora && !preso) {
-        card.classList.add("cv-agarrou");
+        const card = hc.querySelectorAll<HTMLElement>(".hc-cards .hc-card")[0];
+        card?.classList.add("cv-agarrou");
         window.clearTimeout(timer);
-        timer = window.setTimeout(() => card.classList.remove("cv-agarrou"), 700);
+        timer = window.setTimeout(() => card?.classList.remove("cv-agarrou"), 700);
       }
       preso = agora;
       if (agora) el.dataset.preso = ""; else delete el.dataset.preso;
@@ -117,34 +90,33 @@ export default function CaveiraDescida() {
     const remedir = () => { medir(); ultimoS = -1; pedir(); };
 
     remedir();
-    alvo.addEventListener("scroll", pedir, { passive: true });
+    hc.addEventListener("scroll", pedir, { passive: true });
     window.addEventListener("resize", remedir);
     const ro = new ResizeObserver(remedir);
-    ro.observe(alvo);
-    const cards = alvo.querySelector(".hc-cards");
+    ro.observe(hc);
+    const cards = hc.querySelector(".hc-cards");
     if (cards) ro.observe(cards);
-    const t1 = window.setTimeout(remedir, 700), t2 = window.setTimeout(remedir, 2000); // depois das animações de entrada
-    const vigia = window.setInterval(() => { if (alvo.scrollTop !== ultimoS) pedir(); }, 150);
+    const t1 = window.setTimeout(remedir, 700), t2 = window.setTimeout(remedir, 2200); // depois das animações de entrada
+    const vigia = window.setInterval(() => { if (hc.scrollTop !== ultimoS) pedir(); }, 200);
     return () => {
-      alvo.removeEventListener("scroll", pedir);
+      hc.removeEventListener("scroll", pedir);
       window.removeEventListener("resize", remedir);
       ro.disconnect();
       window.clearTimeout(t1); window.clearTimeout(t2); window.clearTimeout(timer); window.clearInterval(vigia);
       if (raf) cancelAnimationFrame(raf);
-      const mentor = alvo.querySelector<HTMLElement>(".hc-mentor");
-      mentor?.style.removeProperty("--cv-hero");
-      if (mentor) delete mentor.dataset.cv;
     };
-  }, [alvo]);
+  }, []);
 
-  if (!alvo) return null;
-  return createPortal(
-    <div ref={raiz} className="cv-desc" aria-hidden style={{ visibility: "hidden" }}>
-      {POSES.map((p) => (
-        // eslint-disable-next-line @next/next/no-img-element -- recorte da pose (WebP em public/home/caveira-op)
-        <img key={p.id} data-pose={p.id} className="cv-pose" src={p.src} alt="" width={p.w} height={p.h} decoding="async" draggable={false} style={{ width: p.w, height: p.h, opacity: 0, visibility: "hidden" }} />
-      ))}
-    </div>,
-    alvo,
+  return (
+    <div ref={trilho} className="cv-trilho" aria-hidden>
+      <div className="cv-pista">
+        <div className="cv-fig">
+          {POSES.map((p) => (
+            // eslint-disable-next-line @next/next/no-img-element -- recorte da pose (WebP em public/home/caveira-op)
+            <img key={p.id} data-pose={p.id} className="cv-pose" src={p.src} alt="" width={p.w} height={p.h} decoding="async" draggable={false} fetchPriority={p.id === "em-pe" ? "high" : "auto"} style={{ width: p.w, height: p.h, opacity: p.id === "em-pe" ? 1 : 0, visibility: p.id === "em-pe" ? "visible" : "hidden" }} />
+          ))}
+        </div>
+      </div>
+    </div>
   );
 }
