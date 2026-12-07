@@ -703,3 +703,11 @@ html[data-mentor-voz] .hc .hc-robo-fig, html[data-mentor-voz] .hc .hc-robo .hc-c
 .hc-luz-3d { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 4; pointer-events: none; }
 .hc .hc-mentor[data-luz] .hc-robo .hc-cav-lanterna { opacity: 0.95; }
 .hc .hc-mentor[data-luz] .hc-robo-fig { transform: translate(calc(var(--mx, 0) * 4px), calc(var(--my, 0) * 2px - var(--nv, 0) * 3px)) rotate(calc(var(--mx, 0) * 0.9deg + var(--luz-ang, 0) * 1.4deg)); }
+
+/* Caveira NA FRENTE do card do Mentor: o card começa por trás do corpo (o braço/ombro cobre a borda esquerda) */
+.hc .hc-mentor { --pl: calc(var(--hh) * 0.62); --pe: calc(var(--hh) * 0.2); }
+.hc .hc-mentor .hc-robo { z-index: 3; }
+.hc .hc-mentor .hc-mentor-pill { z-index: 2; padding-left: calc(12px + var(--pe)) !important; }
+@media (min-width: 1000px) {
+  .hc .hc-mentor { --pl: calc(var(--hh) * 0.8); --pe: calc(var(--hh) * 0.18); }
+}
