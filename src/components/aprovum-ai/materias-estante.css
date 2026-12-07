@@ -13,7 +13,7 @@
 .me-fita{--c:#e50918;--c2:#ff3b47;--tx:#fff}
 .me-fita[data-v=p]{--c:#0c0c0e;--c2:#2a2a2f}
 .me-fita[data-v=b]{--c:#ecebe8;--c2:#fff;--tx:#0c0c0e}
-.me-sp{inset:0;transform:translateZ(calc(var(--d)/2));overflow:hidden;color:var(--tx);background:var(--c);background-image:linear-gradient(115deg,transparent 0 42%,rgba(255,255,255,.12) 42% 46%,transparent 46% 70%,rgba(0,0,0,.22) 70% 78%,transparent 78%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}
+.me-sp{inset:0;transform:translateZ(calc(var(--d)/2));overflow:hidden;color:var(--tx);background:var(--c);background-size:cover;background-position:center;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}
 .me-fita[data-v=b] .me-sp{box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
 .me-sp img{position:absolute;left:50%;top:5%;width:78%;transform:translateX(-50%)}
 .me-sp b{position:absolute;left:50%;top:21%;bottom:19%;writing-mode:vertical-rl;transform:translateX(-50%) rotate(180deg);font:700 calc(var(--ws)*.4)/1 "Big Shoulders Display Variable","Big Shoulders Display",sans-serif;text-transform:uppercase;letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center}
@@ -22,10 +22,10 @@
 .me-cv{top:0;height:100%;width:var(--d);left:calc((var(--ws) - var(--d))/2);transform:rotateY(90deg) translateZ(calc(var(--ws)/2));overflow:hidden;background:#111;box-shadow:0 30px 40px -20px rgba(0,0,0,.8)}
 .me-lado{inset:0;transform:rotateY(-90deg) translateZ(calc(var(--ws)/2));width:var(--d);left:calc((var(--ws) - var(--d))/2);background:#cfcac0}
 .me-fundo{inset:0;transform:rotateY(180deg) translateZ(calc(var(--d)/2));background:#0a0a0a}
-.me-capa{position:absolute;inset:0;display:block;color:var(--tx,#fff);background:var(--c);background-image:linear-gradient(120deg,transparent 0 55%,rgba(255,255,255,.1) 55% 58%,transparent 58% 80%,rgba(0,0,0,.28) 80% 90%,transparent 90%)}
+.me-capa{position:absolute;inset:0;display:block;color:var(--tx,#fff);background:var(--c);background-size:cover;background-position:center}
 .me-capa[data-v=r]{--c:#b40a14}.me-capa[data-v=p]{--c:#0c0c0e;color:#fff}.me-capa[data-v=b]{--c:#ecebe8;color:#0c0c0e}
 .me-capa-logo{position:absolute;left:50%;top:6%;width:34%;transform:translateX(-50%)}
-.me-capa-arte{position:absolute;left:10%;right:10%;top:24%;bottom:32%;background:center/cover no-repeat;display:grid;place-items:center}
+.me-capa-arte{position:absolute;left:8%;right:8%;top:22%;bottom:30%;background:center/contain no-repeat;display:grid;place-items:center}
 .me-capa-arte svg{width:46%;height:auto;opacity:.85}
 .me-capa-t{position:absolute;left:6%;right:6%;bottom:14%;text-align:center;text-transform:uppercase;font:700 clamp(16px,calc(var(--H)*.075),34px)/.95 "Big Shoulders Display Variable","Big Shoulders Display",sans-serif}
 .me-capa-t b,.me-capa-t i{display:block;font-style:normal}

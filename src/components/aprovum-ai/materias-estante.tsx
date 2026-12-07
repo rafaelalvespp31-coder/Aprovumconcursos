@@ -12,15 +12,17 @@ import "./materias-estante.css";
 export type Fita = { id: string; nome: string; pct: number; feitos?: number; topicos: number; aulas: number; hue: number };
 
 const ARTES: Array<[RegExp, string]> = [
-  [/matemat/, "matematica"], [/inform/, "informatica"], [/portugu/, "lingua_portuguesa"],
-  [/geopol|geograf|atualid/, "geopolitica"], [/raciocinio/, "raciocinio_logico"], [/etica|cidadan/, "etica_e_cidadania"],
+  [/processual/, "direito-processual-penal"], [/penal/, "direito-penal"], [/constituc/, "direito-constitucional"], [/administr/, "direito-administrativo"],
+  [/legisla|seguranca/, "legislacao-especial"], [/crimin/, "criminologia"], [/inform/, "informatica"], [/raciocinio|logic/, "raciocinio-logico"],
+  [/matemat/, "matematica"], [/portugu/, "lingua-portuguesa"], [/redac/, "redacao"], [/atualid|geopol/, "atualidades"],
 ];
-const arteDe = (nome: string) => { const f = fold(nome); const a = ARTES.find(([re]) => re.test(f)); return a ? `/home/materias/${a[1]}.webp` : null; };
+const arteDe = (nome: string) => { const f = fold(nome); const a = ARTES.find(([re]) => re.test(f)); return a ? `/materias-arte/${a[1]}.webp` : null; };
 const ICONES: Array<[RegExp, LucideIcon]> = [
   [/processual|penal/, Gavel], [/constituc/, Scale], [/administr/, Landmark], [/legisla|seguranca/, Shield], [/crimin/, Fingerprint],
   [/inform/, Laptop], [/raciocinio|logic/, Brain], [/matemat/, Calculator], [/portugu/, BookOpen], [/redac/, PenLine], [/atualid|geopol/, Globe],
 ];
 const iconeDe = (nome: string, largura: number): ReactNode => { const Ic = ICONES.find(([re]) => re.test(fold(nome)))?.[1] ?? Scale; return <Ic strokeWidth={largura} aria-hidden />; };
+const VARN: Record<string, string> = { r: "vermelha", p: "preta", b: "branca" };
 const VAR = ["r", "p", "b"] as const; // vermelha, preta, branca (em ciclo)
 const ease = (x: number) => x * x * (3 - 2 * x);
 const ABAS = [["todas", "Todas"], ["andamento", "Em andamento"], ["comecar", "A começar"], ["concluidas", "Concluídas"]] as const;
@@ -30,7 +32,7 @@ function Capa({ f, v }: { f: Fita; v: string }) {
   const arte = arteDe(f.nome);
   const [a, ...resto] = f.nome.split(" ");
   return (
-    <span className="me-capa" data-v={v}>
+    <span className="me-capa" data-v={v} style={{ backgroundImage: `url(/materias-arte/capa-${VARN[v]}.webp)` }}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img className="me-capa-logo" src={v === "b" ? "/images/aprovum-logo-novo.png" : "/images/aprovum-logo-novo-claro.png"} alt="" />
       <span className="me-capa-arte" style={{ backgroundImage: arte ? `url(${arte})` : undefined }}>{!arte && iconeDe(f.nome, 1)}</span>
@@ -152,7 +154,7 @@ export function MateriasEstante({ fitas, detalhe }: { fitas: Fita[]; detalhe: (f
                   onPointerEnter={() => { est.current.hover = i; setSobre(Math.abs(i - est.current.s) < 0.5); }}
                   onClick={() => { if (est.current.moveu > 6) return; if (Math.abs(i - est.current.s) < 0.5) abrir(); else est.current.T = i; }}
                 >
-                  <span className="me-sp">
+                  <span className="me-sp" style={{ backgroundImage: `url(/materias-arte/lombada-${VARN[v]}.webp)` }}>
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src={v === "b" ? "/images/aprovum-logo-novo.png" : "/images/aprovum-logo-novo-claro.png"} alt="" />
                     <b>{fi.nome}</b>{iconeDe(fi.nome, 1.4)}<em>{Math.round(fi.pct)}%</em>
@@ -224,7 +226,8 @@ function Ficha({ f, r, onFechar, children }: { f: Fita; r: DOMRect; onFechar: ()
             </g></mask>
           </defs>
           <g mask="url(#me-mask)">
-            {arte ? <image href={arte} width="600" height="800" preserveAspectRatio="xMidYMid slice" /> : <rect width="600" height="800" fill="#b40a14" />}
+            <image href="/materias-arte/capa-preta.webp" width="600" height="800" preserveAspectRatio="xMidYMid slice" />
+            {arte && <image href={arte} x="40" y="120" width="520" height="680" preserveAspectRatio="xMidYMax meet" />}
           </g>
         </svg>
         <div className="me-corpo">
