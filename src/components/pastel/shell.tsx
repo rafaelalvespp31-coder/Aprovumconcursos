@@ -250,6 +250,12 @@ export function PastelShell({
 
           <div className="min-w-0 flex-1">
             <TopoDesktop nome={summary.name} pendentes={summary.counts.dueReviews} basePath={basePath} />
+            {premium && !isPainel && !/^\s*aprovum\s*$/i.test(String(title)) && (
+              <div className="td-titulo" data-testid="titulo-desktop">
+                <p>{title}</p>
+                {(heading?.subtitle ?? active?.subtitle ?? active?.desc) && <span>{heading?.subtitle ?? active?.subtitle ?? active?.desc}</span>}
+              </div>
+            )}
             {showCab && (
               <header className="mv-cabecalho td-cab relative z-20" style={{ top: "env(safe-area-inset-top, 0px)" }}>
                 <CabMobile summary={summary} basePath={basePath} menuRef={menuRef} />
