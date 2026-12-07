@@ -2,10 +2,11 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
-import { ArrowLeft, ArrowRight, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, BookOpen, Brain, Calculator, Fingerprint, Gavel, Globe, Landmark, Laptop, PenLine, Scale, Shield, X, type LucideIcon } from "lucide-react";
 import { fold } from "@/domain/edital/text";
 import "@fontsource-variable/newsreader";
 import "@fontsource-variable/inter-tight";
+import "@fontsource-variable/big-shoulders-display";
 import "./materias-estante.css";
 
 export type Fita = { id: string; nome: string; pct: number; feitos?: number; topicos: number; aulas: number; hue: number };
@@ -15,16 +16,26 @@ const ARTES: Array<[RegExp, string]> = [
   [/geopol|geograf|atualid/, "geopolitica"], [/raciocinio/, "raciocinio_logico"], [/etica|cidadan/, "etica_e_cidadania"],
 ];
 const arteDe = (nome: string) => { const f = fold(nome); const a = ARTES.find(([re]) => re.test(f)); return a ? `/home/materias/${a[1]}.webp` : null; };
+const ICONES: Array<[RegExp, LucideIcon]> = [
+  [/processual|penal/, Gavel], [/constituc/, Scale], [/administr/, Landmark], [/legisla|seguranca/, Shield], [/crimin/, Fingerprint],
+  [/inform/, Laptop], [/raciocinio|logic/, Brain], [/matemat/, Calculator], [/portugu/, BookOpen], [/redac/, PenLine], [/atualid|geopol/, Globe],
+];
+const iconeDe = (nome: string, largura: number): ReactNode => { const Ic = ICONES.find(([re]) => re.test(fold(nome)))?.[1] ?? Scale; return <Ic strokeWidth={largura} aria-hidden />; };
+const VAR = ["r", "p", "b"] as const; // vermelha, preta, branca (em ciclo)
 const ease = (x: number) => x * x * (3 - 2 * x);
 const ABAS = [["todas", "Todas"], ["andamento", "Em andamento"], ["comecar", "A começar"], ["concluidas", "Concluídas"]] as const;
 const pad = (n: number) => String(n).padStart(2, "0");
 
-function Capa({ f, grande }: { f: Fita; grande?: boolean }) {
+function Capa({ f, v }: { f: Fita; v: string }) {
   const arte = arteDe(f.nome);
+  const [a, ...resto] = f.nome.split(" ");
   return (
-    <span className="me-capa" data-grande={grande ? 1 : undefined} style={{ ["--h" as string]: f.hue, backgroundImage: arte ? `url(${arte})` : undefined }}>
-      <span className="me-capa-v" />
-      <span className="me-capa-t">{f.nome}</span>
+    <span className="me-capa" data-v={v}>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img className="me-capa-logo" src={v === "b" ? "/images/aprovum-logo-novo.png" : "/images/aprovum-logo-novo-claro.png"} alt="" />
+      <span className="me-capa-arte" style={{ backgroundImage: arte ? `url(${arte})` : undefined }}>{!arte && iconeDe(f.nome, 1)}</span>
+      <span className="me-capa-t"><b>{a}</b>{resto.length > 0 && <i>{resto.join(" ")}</i>}</span>
+      <span className="me-capa-lema">Sua preparação.<br />Seu próximo cargo.</span>
       <span className="me-capa-p">{Math.round(f.pct)}%</span>
     </span>
   );
@@ -134,14 +145,19 @@ export function MateriasEstante({ fitas, detalhe }: { fitas: Fita[]; detalhe: (f
           <div className="me-cena">
             {Array.from({ length: total }, (_, i) => {
               const fi = lista[i % n]!;
+              const v = VAR[(i % n) % 3]!;
               return (
                 <div
-                  key={`${aba}-${i}`} ref={(el) => { fitaEl.current[i] = el; }} className="me-fita" style={{ ["--h" as string]: fi.hue }}
+                  key={`${aba}-${i}`} ref={(el) => { fitaEl.current[i] = el; }} className="me-fita" data-v={v}
                   onPointerEnter={() => { est.current.hover = i; setSobre(Math.abs(i - est.current.s) < 0.5); }}
                   onClick={() => { if (est.current.moveu > 6) return; if (Math.abs(i - est.current.s) < 0.5) abrir(); else est.current.T = i; }}
                 >
-                  <span className="me-sp"><b>{fi.nome}</b><em>{Math.round(fi.pct)}%</em><u /></span>
-                  <span className="me-cv" ref={(el) => { capaEl.current[i] = el; }}><Capa f={fi} /></span>
+                  <span className="me-sp">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={v === "b" ? "/images/aprovum-logo-novo.png" : "/images/aprovum-logo-novo-claro.png"} alt="" />
+                    <b>{fi.nome}</b>{iconeDe(fi.nome, 1.4)}<em>{Math.round(fi.pct)}%</em>
+                  </span>
+                  <span className="me-cv" ref={(el) => { capaEl.current[i] = el; }}><Capa f={fi} v={v} /></span>
                   <span className="me-lado" /><span className="me-fundo" />
                 </div>
               );
@@ -208,8 +224,7 @@ function Ficha({ f, r, onFechar, children }: { f: Fita; r: DOMRect; onFechar: ()
             </g></mask>
           </defs>
           <g mask="url(#me-mask)">
-            {arte ? <image href={arte} width="600" height="800" preserveAspectRatio="xMidYMid slice" /> : <rect width="600" height="800" fill={`hsl(${f.hue} 55% 38%)`} />}
-            <rect width="600" height="800" fill={`hsl(${f.hue} 60% 30% / .28)`} />
+            {arte ? <image href={arte} width="600" height="800" preserveAspectRatio="xMidYMid slice" /> : <rect width="600" height="800" fill="#b40a14" />}
           </g>
         </svg>
         <div className="me-corpo">
