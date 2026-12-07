@@ -69,8 +69,9 @@
 .me-top b{font:500 17px/1.25 "Newsreader Variable",serif}
 .me-top small{grid-column:1;font-size:12px;color:var(--muted)}
 .me-top small i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;background:var(--k)}
-.me-top button{grid-column:2;grid-row:1/span 2;height:40px;padding:0 16px;border-radius:99px;border:1px solid var(--ink);background:none;color:var(--ink);font:600 13px/1 inherit;cursor:pointer;transition:background .25s,color .25s,transform .2s}
-.me-top button:hover:not(:disabled){background:var(--cobalt);border-color:var(--cobalt);color:#fff}
+.me-top button,.me-top .me-go{display:grid;place-items:center;grid-column:2;grid-row:1/span 2;height:40px;padding:0 16px;border-radius:99px;border:1px solid var(--ink);background:none;color:var(--ink);font:600 13px/1 inherit;cursor:pointer;transition:background .25s,color .25s,transform .2s}
+.me-top .me-go{text-decoration:none}
+.me-top button:hover:not(:disabled),.me-top .me-go:hover{background:var(--cobalt);border-color:var(--cobalt);color:#fff}
 .me-top button:active{transform:scale(.97)}
 .me-top button:disabled{opacity:.35;cursor:default}
 .me-top button:focus-visible{outline:2px solid var(--cobalt);outline-offset:2px}

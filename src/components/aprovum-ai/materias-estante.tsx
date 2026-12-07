@@ -8,7 +8,7 @@ import "@fontsource-variable/newsreader";
 import "@fontsource-variable/inter-tight";
 import "./materias-estante.css";
 
-export type Fita = { id: string; nome: string; pct: number; feitos: number; topicos: number; aulas: number; hue: number };
+export type Fita = { id: string; nome: string; pct: number; feitos?: number; topicos: number; aulas: number; hue: number };
 
 const ARTES: Array<[RegExp, string]> = [
   [/matemat/, "matematica"], [/inform/, "informatica"], [/portugu/, "lingua_portuguesa"],
@@ -156,7 +156,7 @@ export function MateriasEstante({ fitas, detalhe }: { fitas: Fita[]; detalhe: (f
           <div className="me-cap" key={f.id} aria-live="polite">
             <p className="me-ln"><span>{pad(ativo + 1)} / {pad(n)}</span></p>
             <h2 className="me-ln"><span>{f.nome}</span></h2>
-            <p className="me-ln me-sub"><span>{f.topicos} tópicos · {f.aulas} aulas · {Math.round(f.pct)}% concluído</span></p>
+            <p className="me-ln me-sub"><span>{f.topicos} {f.feitos != null ? "tópicos" : "assuntos"} · {f.aulas} aulas · {Math.round(f.pct)}% concluído</span></p>
           </div>
           <div className="me-nav">
             <button type="button" onClick={() => ir(-1)} aria-label="Matéria anterior"><ArrowLeft size={18} aria-hidden /></button>
@@ -215,7 +215,7 @@ function Ficha({ f, r, onFechar, children }: { f: Fita; r: DOMRect; onFechar: ()
         <div className="me-corpo">
           <p className="me-kick"><span>Matéria</span></p>
           <h2 className="me-tit"><span>{f.nome}</span></h2>
-          <p className="me-meta"><span>{f.feitos}/{f.topicos} tópicos concluídos · {f.aulas} aulas · {Math.round(f.pct)}%</span></p>
+          <p className="me-meta"><span>{f.feitos != null ? `${f.feitos}/${f.topicos} tópicos concluídos` : `${f.topicos} assuntos`} · {f.aulas} aulas · {Math.round(f.pct)}% concluído</span></p>
           <div className="me-bar" role="progressbar" aria-valuenow={Math.round(f.pct)} aria-valuemin={0} aria-valuemax={100}><i style={{ width: `${f.pct}%` }} /></div>
           <div className="me-det">{children}</div>
         </div>
