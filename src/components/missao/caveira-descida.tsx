@@ -93,7 +93,8 @@ export default function CaveiraDescida() {
       const pesos = [wA, wB, wC];
       POSES.forEach((p, i) => {
         const im = imgs[i];
-        im.style.opacity = String(Math.max(0, pesos[i]));
+        if (!im) return;
+        im.style.opacity = String(Math.max(0, pesos[i] ?? 0));
         im.style.transform = `translate3d(${(x - p.hx * S).toFixed(1)}px, ${(y - p.hy * S).toFixed(1)}px, 0) scale(${S.toFixed(4)})`;
       });
 
