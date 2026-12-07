@@ -1,0 +1,46 @@
+"use client";
+
+import { useEffect } from "react";
+
+const CHAVE = "aprovum-leve";
+
+/**
+ * Mantém a plataforma leve em qualquer aparelho: mede os quadros por segundo logo após abrir e, se o aparelho estiver
+ * sofrendo (ou for fraco / modo economia de dados), liga o "modo leve" (html[data-leve]) que desliga pulsos e brilhos
+ * infinitos e o desfoque de vidro. Também pausa todas as animações CSS quando a aba fica em segundo plano.
+ */
+export function PerfGuard() {
+  useEffect(() => {
+    const html = document.documentElement;
+    const nav = navigator as Navigator & { deviceMemory?: number; connection?: { saveData?: boolean } };
+    let leve = false;
+    try { const g = Number(localStorage.getItem(CHAVE) ?? 0); leve = g > Date.now(); } catch { /* sem storage */ }
+    if (nav.connection?.saveData || (nav.deviceMemory !== undefined && nav.deviceMemory <= 2) || nav.hardwareConcurrency <= 2) leve = true;
+    if (leve) html.setAttribute("data-leve", "");
+
+    // Sonda de desempenho: 60 quadros depois que a página assentou
+    let raf = 0, tm = 0, vivo = true;
+    const sondar = () => {
+      const t: number[] = []; let ult = performance.now();
+      const f = (n: number) => {
+        if (!vivo) return;
+        if (document.hidden) { ult = n; raf = requestAnimationFrame(f); return; }
+        t.push(n - ult); ult = n;
+        if (t.length < 70) { raf = requestAnimationFrame(f); return; }
+        const s = t.slice(5).sort((a, b) => a - b); const mediana = s[Math.floor(s.length / 2)]!; const p90 = s[Math.floor(s.length * 0.9)]!;
+        if (mediana > 24 || p90 > 45) {
+          html.setAttribute("data-leve", "");
+          try { localStorage.setItem(CHAVE, String(Date.now() + 7 * 864e5)); } catch { /* sem storage */ }
+        }
+      };
+      raf = requestAnimationFrame(f);
+    };
+    if (!leve) tm = window.setTimeout(sondar, 2500);
+
+    // Aba em segundo plano: pausa as animações (volta ao retornar)
+    const vis = () => html.toggleAttribute("data-oculto", document.hidden);
+    document.addEventListener("visibilitychange", vis);
+    return () => { vivo = false; cancelAnimationFrame(raf); clearTimeout(tm); document.removeEventListener("visibilitychange", vis); };
+  }, []);
+  return null;
+}

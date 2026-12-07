@@ -3,7 +3,9 @@ import type { Metadata, Viewport } from "next";
 import { ServiceWorkerRegistration } from "@/components/pwa";
 import { VisitaBeacon } from "@/components/visitas/visita-beacon";
 import { CookieNotice } from "@/components/legal/cookie-notice";
+import { PerfGuard } from "@/components/perf-guard";
 import "./globals.css";
+import "./perf-leve.css";
 
 export const metadata: Metadata = {
   title: { default: "APROVUM", template: "%s · APROVUM" },
@@ -34,6 +36,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <PartnerRefBeacon />
         <CookieNotice />
         <ServiceWorkerRegistration />
+        <PerfGuard />
       </body>
     </html>
   );

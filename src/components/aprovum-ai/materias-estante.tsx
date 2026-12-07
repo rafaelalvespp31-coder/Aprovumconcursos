@@ -208,6 +208,7 @@ function Livro3D({ f, v }: { f: Fita; v: string }) {
     let raf = 0, vivo = true; const t0 = performance.now(); let tp = t0;
     const tick = (now: number) => {
       if (!vivo) return;
+      if (document.hidden) { tp = now; raf = requestAnimationFrame(tick); return; }
       const dt = Math.min(0.05, (now - tp) / 1000); tp = now; const t = (now - t0) / 1000;
       const idle = e.arr || now - e.ult < 1800 ? 0 : 1;
       const alvoY = reduz ? -22 : e.ty + e.dy + idle * Math.sin(t * 0.6) * 34, alvoX = reduz ? -4 : e.tx + e.dx + idle * Math.cos(t * 0.55) * 3;

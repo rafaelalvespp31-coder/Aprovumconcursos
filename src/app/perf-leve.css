@@ -1,0 +1,116 @@
+/* Gerado: no modo leve (aparelho com poucos quadros por segundo), pulsos e brilhos infinitos que repintam a tela são desligados. */
+html[data-leve] .ai-doc-beam{animation:none!important}
+html[data-leve] .ai-prog[data-run="1"] i{animation:none!important}
+html[data-leve] .ai-scan::after{animation:none!important}
+html[data-leve] .ai-skull[data-pulse] img{animation:none!important}
+html[data-leve] .ai-xp-status-bar i{animation:none!important}
+html[data-leve] .ai-xp-status::before{animation:none!important}
+html[data-leve] .an-plano{animation:none!important}
+html[data-leve] .ap-halo{animation:none!important}
+html[data-leve] .at-prof-b.is-sel{animation:none!important}
+html[data-leve] .bigcta{animation:none!important}
+html[data-leve] .bn-cel[data-tier] .bn-ico{animation:none!important}
+html[data-leve] .bn-fundo::after{animation:none!important}
+html[data-leve] .bn-lente-corpo{animation:none!important}
+html[data-leve] .bn-lente-corpo::after{animation:none!important}
+html[data-leve] .bnv-cta{animation:none!important}
+html[data-leve] .bnv-selo::after{animation:none!important}
+html[data-leve] .bnv::after{animation:none!important}
+html[data-leve] .bnv::before{animation:none!important}
+html[data-leve] .c3d .banner .stp i{animation:none!important}
+html[data-leve] .c3d .banner.go .tg2.open{animation:none!important}
+html[data-leve] .c3d .banner.go .tg2.pre{animation:none!important}
+html[data-leve] .c3d .sel-cap{animation:none!important}
+html[data-leve] .c3d .sel.go .sel-cap{animation:none!important}
+html[data-leve] .cc-cta[data-v="forte"]{animation:none!important}
+html[data-leve] .cc-un{animation:none!important}
+html[data-leve] .cc::after{animation:none!important}
+html[data-leve] .cc[data-aberto] .cc-corpo{animation:none!important}
+html[data-leve] .ccx-brilho{animation:none!important}
+html[data-leve] .cd-botao-placa::after{animation:none!important}
+html[data-leve] .cd-passos li[data-atual] b{animation:none!important}
+html[data-leve] .cd-urgente{animation:none!important}
+html[data-leve] .cinza-brasa{animation:none!important}
+html[data-leve] .cm-sk-c{animation:none!important}
+html[data-leve] .cm-sk-l{animation:none!important}
+html[data-leve] .cp-an-tag i{animation:none!important}
+html[data-leve] .cp-primario{animation:none!important}
+html[data-leve] .cp-sec.cp-analise{animation:none!important}
+html[data-leve] .cx-chip-red i{animation:none!important}
+html[data-leve] .cx-sec-h h2 i{animation:none!important}
+html[data-leve] .cx-sk{animation:none!important}
+html[data-leve] .cz .live .mic{animation:none!important}
+html[data-leve] .cz .live .wave i{animation:none!important}
+html[data-leve] .cz .login-cena::before{animation:none!important}
+html[data-leve] .driver-active-element{animation:none!important}
+html[data-leve] .dup-center{animation:none!important}
+html[data-leve] .estudo-reflexo{animation:none!important}
+html[data-leve] .fogo-brasa{animation:none!important}
+html[data-leve] .hc .hc-mentor[data-estado="ao-vivo"] .hc-ch-painel{animation:none!important}
+html[data-leve] .hc .hc-robo-fig{animation:none!important}
+html[data-leve] .hm-card-face{animation:none!important}
+html[data-leve] .hm-card:not([data-vivo]) .hm-card-face{animation:none!important}
+html[data-leve] .hm-card[data-card="concursos"]{animation:none!important}
+html[data-leve] .hm-card[data-card="concursos"] .hm-card-seta{animation:none!important}
+html[data-leve] .hm-card[data-card="materias"]{animation:none!important}
+html[data-leve] .hm-card[data-card="materias"] .hm-card-seta{animation:none!important}
+html[data-leve] .hm-falar[data-estado="ao-vivo"] .hm-falar-mic{animation:none!important}
+html[data-leve] .hm-logo-esfera{animation:none!important}
+html[data-leve] .hm-mb-plano span{animation:none!important}
+html[data-leve] .hm-menu-a::after{animation:none!important}
+html[data-leve] .hm-pl-fio{animation:none!important}
+html[data-leve] .hm-sino[data-ligado]{animation:none!important}
+html[data-leve] .ip-ativ[data-status="em_andamento"] .ip-ativ-c{animation:none!important}
+html[data-leve] .ip-skel{animation:none!important}
+html[data-leve] .jogo-banner:focus-within .jogo-glitch::after{animation:none!important}
+html[data-leve] .jogo-banner:focus-within .jogo-glitch::before{animation:none!important}
+html[data-leve] .jogo-banner:hover .jogo-glitch::after{animation:none!important}
+html[data-leve] .jogo-banner:hover .jogo-glitch::before{animation:none!important}
+html[data-leve] .jogo-cta{animation:none!important}
+html[data-leve] .jogo-shine::after{animation:none!important}
+html[data-leve] .jogo-tatico{animation:none!important}
+html[data-leve] .lb-alunos .av i{animation:none!important}
+html[data-leve] .lb-alunos li.sk{animation:none!important}
+html[data-leve] .lb-live b{animation:none!important}
+html[data-leve] .login-cena::before{animation:none!important}
+html[data-leve] .lx-mentor-orbe video{animation:none!important}
+html[data-leve] .lx-orbe{animation:none!important}
+html[data-leve] .lx-ponto{animation:none!important}
+html[data-leve] .me-relat-arte{animation:none!important}
+html[data-leve] .mentor-aba-ponto{animation:none!important}
+html[data-leve] .mentor-aviso.mentor-aviso-conc{animation:none!important}
+html[data-leve] .mentor-badge{animation:none!important}
+html[data-leve] .mentor-bolha{animation:none!important}
+html[data-leve] .mentor-bolha.mentor-piscando{animation:none!important}
+html[data-leve] .mentor-conc-card{animation:none!important}
+html[data-leve] .mentor-conc-card::before{animation:none!important}
+html[data-leve] .mentor-seta-sino{animation:none!important}
+html[data-leve] .mp-ico{animation:none!important}
+html[data-leve] .mp-novo{animation:none!important}
+html[data-leve] .mpm{animation:none!important}
+html[data-leve] .mt-base::before{animation:none!important}
+html[data-leve] .mt-brasa{animation:none!important}
+html[data-leve] .mt-card.is-dentro{animation:none!important}
+html[data-leve] .mt-card[aria-current="page"]{animation:none!important}
+html[data-leve] .mt-grupo-topo::before{animation:none!important}
+html[data-leve] .mt-rec-ponto{animation:none!important}
+html[data-leve] .mt-selo{animation:none!important}
+html[data-leve] .mv-go[data-sub]:not([data-feito]){animation:none!important}
+html[data-leve] .pf-pulso{animation:none!important}
+html[data-leve] .ph-brasas{animation:none!important}
+html[data-leve] .ph::after{animation:none!important}
+html[data-leve] .plano-dup-faixa{animation:none!important}
+html[data-leve] .qz-esq-linha{animation:none!important}
+html[data-leve] .qz-nav-atual{animation:none!important}
+html[data-leve] .rk-brilho{animation:none!important}
+html[data-leve] .rxp .rxp-av[data-av="1"]{animation:none!important}
+html[data-leve] .rxp-in::after{animation:none!important}
+html[data-leve] .sb-plano[data-tier="vitalicio"]{animation:none!important}
+html[data-leve] .st-bar-rotulo{animation:none!important}
+html[data-leve] .st-bar::after{animation:none!important}
+html[data-leve] .tr-it[data-estado="atual"]{animation:none!important}
+html[data-leve] .vc-glow{animation:none!important}
+html[data-leve] html[data-menu-inferior] .mentor-flut .mentor-bolha{animation:none!important}
+html[data-leve] *,html[data-leve] *::before,html[data-leve] *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html[data-leve] *{scroll-behavior:auto!important}
+html[data-oculto] *,html[data-oculto] *::before,html[data-oculto] *::after{animation-play-state:paused!important}
