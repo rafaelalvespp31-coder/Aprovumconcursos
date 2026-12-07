@@ -36,7 +36,7 @@ function Capa({ f, v }: { f: Fita; v: string }) {
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img className="me-capa-logo" data-v={v} src={v === "b" ? "/images/aprovum-logo-novo.png" : "/images/aprovum-logo-novo-claro.png"} alt="" />
       <span className="me-capa-arte" style={{ backgroundImage: arte ? `url(${arte})` : undefined }}>{!arte && iconeDe(f.nome, 1)}</span>
-      <span className="me-capa-t"><b>{a}</b>{resto.length > 0 && <i>{resto.join(" ")}</i>}</span>
+      <span className="me-capa-t" style={{ ["--nl" as string]: Math.max(...f.nome.split(" ").map((w) => w.length), 5) }}><b>{a}</b>{resto.length > 0 && <i>{resto.join(" ")}</i>}</span>
       <span className="me-capa-lema">Sua preparação.<br />Seu próximo cargo.</span>
       <span className="me-capa-p">{Math.round(f.pct)}%</span>
     </span>
@@ -166,7 +166,7 @@ export function MateriasEstante({ fitas, detalhe }: { fitas: Fita[]; detalhe: (f
                   <span className="me-sp" style={{ backgroundImage: `url(/materias-arte/lombada-${VARN[v]}.webp)` }}>
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img data-v={v} src={v === "b" ? "/images/aprovum-logo-novo.png" : "/images/aprovum-logo-novo-claro.png"} alt="" />
-                    <b>{fi.nome}</b>{iconeDe(fi.nome, 1.4)}<em>{Math.round(fi.pct)}%</em>
+                    <b data-w={fi.nome.length > 13 && fi.nome.includes(" ") ? 2 : 1} style={{ ["--n" as string]: fi.nome.length > 13 && fi.nome.includes(" ") ? Math.ceil(fi.nome.length / 2) + 1 : fi.nome.length }}>{fi.nome}</b>{iconeDe(fi.nome, 1.4)}<em>{Math.round(fi.pct)}%</em>
                   </span>
                   <span className="me-cv" ref={(el) => { capaEl.current[i] = el; }}><Capa f={fi} v={v} /></span>
                   <span className="me-lado" /><span className="me-fundo" />

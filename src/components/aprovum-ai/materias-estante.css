@@ -17,7 +17,9 @@
 .me-fita[data-v=b] .me-sp{box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
 .me-sp img{position:absolute;left:50%;top:4.5%;width:86%;transform:translateX(-50%)}
 .me-sp img[data-v=r],.me-capa-logo[data-v=r]{filter:brightness(0) invert(1)}
-.me-sp b{position:absolute;left:50%;top:21%;bottom:19%;writing-mode:vertical-rl;transform:translateX(-50%) rotate(180deg);font:700 calc(var(--ws)*.4)/1 "Big Shoulders Display Variable","Big Shoulders Display",sans-serif;text-transform:uppercase;letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center}
+.me-sp b{position:absolute;left:50%;top:21%;bottom:19%;writing-mode:vertical-rl;transform:translateX(-50%) rotate(180deg);font:700 min(calc(var(--ws)*.4),calc(var(--H)*.58/(var(--n,10)*.5)))/1 "Big Shoulders Display Variable","Big Shoulders Display",sans-serif;text-transform:uppercase;letter-spacing:.02em;white-space:nowrap;display:flex;align-items:center;justify-content:center;text-shadow:0 1px 3px rgba(0,0,0,.7)}
+.me-sp b[data-w="2"]{white-space:normal;text-align:center;font-size:min(calc(var(--ws)*.34),calc(var(--H)*.58/(var(--n,10)*.5)));line-height:1.05;width:80%}
+.me-fita[data-v=b] .me-sp b{text-shadow:0 0 4px #fff,0 0 2px #fff}
 .me-sp svg{position:absolute;left:50%;bottom:7%;width:48%;height:auto;transform:translateX(-50%)}
 .me-sp em{position:absolute;left:0;right:0;bottom:2%;text-align:center;font:600 9px/1 "Inter Tight Variable","Inter Tight",system-ui,sans-serif;font-style:normal;opacity:.7;font-variant-numeric:tabular-nums}
 .me-cv{top:0;height:100%;width:var(--d);left:calc((var(--ws) - var(--d))/2);transform:rotateY(90deg) translateZ(calc(var(--ws)/2));overflow:hidden;background:#111}
@@ -28,10 +30,12 @@
 .me-capa-logo{position:absolute;left:50%;top:6%;width:34%;transform:translateX(-50%)}
 .me-capa-arte{position:absolute;left:8%;right:8%;top:22%;bottom:30%;background:center/contain no-repeat;display:grid;place-items:center}
 .me-capa-arte svg{width:46%;height:auto;opacity:.85}
-.me-capa-t{position:absolute;left:6%;right:6%;bottom:14%;text-align:center;text-transform:uppercase;font:700 clamp(16px,calc(var(--H)*.075),34px)/.95 "Big Shoulders Display Variable","Big Shoulders Display",sans-serif}
+.me-capa-t{position:absolute;left:6%;right:6%;bottom:14%;text-align:center;text-transform:uppercase;font:700 min(clamp(13px,calc(var(--H)*.075),34px),calc(var(--H)*.95/var(--nl,10)))/.95 "Big Shoulders Display Variable","Big Shoulders Display",sans-serif}
 .me-capa-t b,.me-capa-t i{display:block;font-style:normal}
 .me-capa-t i{color:#e50918}
-.me-capa[data-v=r] .me-capa-t i{color:#000}
+.me-capa[data-v=r] .me-capa-t i{color:#fff}
+.me-capa-t{text-shadow:0 2px 6px rgba(0,0,0,.55)}
+.me-capa[data-v=b] .me-capa-t{text-shadow:none}
 .me-capa-lema{position:absolute;left:0;right:0;bottom:4.5%;text-align:center;font:500 clamp(6px,calc(var(--H)*.016),9px)/1.4 "Inter Tight Variable","Inter Tight",system-ui,sans-serif;letter-spacing:.2em;text-transform:uppercase;opacity:.8}
 .me-capa-p{position:absolute;right:6%;top:6%;font:600 11px/1 "Inter Tight Variable","Inter Tight",system-ui,sans-serif;letter-spacing:.06em;padding:4px 7px;border:1px solid currentColor;border-radius:99px;opacity:.85}
 .me-cursor{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none;z-index:6;display:none}
