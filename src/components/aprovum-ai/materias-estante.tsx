@@ -198,6 +198,58 @@ export function MateriasEstante({ fitas, detalhe }: { fitas: Fita[]; detalhe: (f
   );
 }
 
+/** Livro 3D de verdade: capa, lombada, bordas de página e fundo; gira sozinho, balança com o dedo/mouse e pode ser arrastado. */
+function Livro3D({ f, v }: { f: Fita; v: string }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = ref.current!; const host = el.parentElement!.parentElement!;
+    const reduz = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const e = { ry: -100, rx: 8, ty: -10, tx: -5, dy: 0, dx: 0, arr: false, x0: 0, y0: 0, dy0: 0, dx0: 0, ult: 0 };
+    let raf = 0, vivo = true; const t0 = performance.now(); let tp = t0;
+    const tick = (now: number) => {
+      if (!vivo) return;
+      const dt = Math.min(0.05, (now - tp) / 1000); tp = now; const t = (now - t0) / 1000;
+      const idle = e.arr || now - e.ult < 1800 ? 0 : 1;
+      const alvoY = reduz ? -22 : e.ty + e.dy + idle * Math.sin(t * 0.6) * 34, alvoX = reduz ? -4 : e.tx + e.dx + idle * Math.cos(t * 0.55) * 3;
+      const k = e.arr ? 18 : t < 1.4 ? 3.2 : 5.5;
+      e.ry += (alvoY - e.ry) * (1 - Math.exp(-k * dt)); e.rx += (alvoX - e.rx) * (1 - Math.exp(-k * dt));
+      const flut = reduz ? 0 : Math.sin(t * 1.3) * 6;
+      el.style.transform = `translate3d(0, ${flut.toFixed(2)}px, 0) rotateX(${e.rx.toFixed(2)}deg) rotateY(${e.ry.toFixed(2)}deg)`;
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    const down = (ev: PointerEvent) => { if ((ev.target as HTMLElement).closest("button,a")) return; e.arr = true; e.x0 = ev.clientX; e.y0 = ev.clientY; e.dy0 = e.dy; e.dx0 = e.dx; };
+    const move = (ev: PointerEvent) => { if (!e.arr) return; e.dy = e.dy0 + (ev.clientX - e.x0) * 0.45; e.dx = Math.max(-25, Math.min(25, e.dx0 - (ev.clientY - e.y0) * 0.2)); };
+    const up = () => { if (e.arr) { e.arr = false; e.ult = performance.now(); e.ty += e.dy; e.dy = 0; e.tx += e.dx; e.dx = 0; e.tx = Math.max(-15, Math.min(15, e.tx)); } };
+    host.addEventListener("pointerdown", down); window.addEventListener("pointermove", move); window.addEventListener("pointerup", up); window.addEventListener("pointercancel", up);
+    return () => { vivo = false; cancelAnimationFrame(raf); host.removeEventListener("pointerdown", down); window.removeEventListener("pointermove", move); window.removeEventListener("pointerup", up); window.removeEventListener("pointercancel", up); };
+  }, []);
+  const longo = f.nome.length > 13 && f.nome.includes(" ");
+  const logo = v === "b" ? "/images/aprovum-logo-novo.png" : "/images/aprovum-logo-novo-claro.png";
+  return (
+    <div className="l3-cena">
+      <div ref={ref} className="l3" data-v={v}>
+        <div className="l3-f l3-frente"><Capa f={f} v={v} /></div>
+        <div className="l3-f l3-fundo" style={{ backgroundImage: `url(/materias-arte/capa-${VARN[v]}.webp)` }}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img data-v={v} src={logo} alt="" />
+        </div>
+        <div className="l3-f l3-lomb">
+          <span className="me-sp l3-sp" style={{ backgroundImage: `url(/materias-arte/lombada-${VARN[v]}.webp)` }}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img data-v={v} src={logo} alt="" />
+            <b data-w={longo ? 2 : 1} style={{ ["--n" as string]: longo ? Math.ceil(f.nome.length / 2) + 1 : f.nome.length }}>{f.nome}</b>{iconeDe(f.nome, 1.4)}
+          </span>
+        </div>
+        <div className="l3-f l3-pag" />
+        <div className="l3-f l3-topo" />
+        <div className="l3-f l3-base" />
+      </div>
+      <i className="l3-chao" aria-hidden />
+    </div>
+  );
+}
+
 /** Folha de papel que cresce a partir da capa; o pôster entra como mancha de tinta. */
 function Ficha({ f, r, v, onFechar, children }: { f: Fita; r: DOMRect; v: string; onFechar: () => void; children: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -231,7 +283,7 @@ function Ficha({ f, r, v, onFechar, children }: { f: Fita; r: DOMRect; v: string
     <div ref={ref} className="me-ficha" role="dialog" aria-modal="true" aria-label={f.nome} tabIndex={-1} style={{ ["--h" as string]: f.hue }}>
       <button type="button" className="me-x" onClick={fechar} aria-label="Fechar"><X size={20} aria-hidden /></button>
       <div className="me-fx">
-        <div className="me-poster"><div ref={livro} className="me-livro"><Capa f={f} v={v} /></div></div>
+        <div className="me-poster"><div ref={livro} className="me-livro"><Livro3D f={f} v={v} /></div></div>
         <div className="me-corpo">
           <p className="me-kick"><span>Matéria</span></p>
           <h2 className="me-tit"><span>{f.nome}</span></h2>
