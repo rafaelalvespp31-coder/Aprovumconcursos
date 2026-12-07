@@ -8,6 +8,7 @@ import { StartStudyDialog, type StartTheme } from "@/app/(app)/nova-trilha/start
 import { materiaOf, materiaOrder } from "@/domain/strategic/materias";
 import { fold } from "@/domain/edital/text";
 import type { PreparationTree, TreeTopic } from "@/server/services/edital-view";
+import { MateriasEstante, type Fita } from "./materias-estante";
 import "./materias-view.css";
 
 const HUES = [352, 24, 42, 145, 188, 214, 262, 318];
@@ -63,6 +64,10 @@ export function MateriasView({ tree }: { tree: PreparationTree }) {
     if (!ids.length) return;
     setTheme({ id: ids[0]!, title: t.title, discipline: disciplina, ...(ids.length > 1 ? { ids } : {}) });
   };
+  const fitas: Fita[] = disciplines.map((d, i) => ({
+    id: d.id, nome: d.name, pct: d.pct, feitos: d.doneCount, topicos: d.topics.length,
+    aulas: d.topics.reduce((s, t) => s + t.lessons.length, 0), hue: HUES[i % HUES.length]!,
+  }));
   const org = orgImageFor(prep.contestName, prep.roleName, prep.title);
   const nome = prep.contestName ?? prep.title;
   const cargo = prep.roleName && fold(prep.roleName) !== fold(nome) ? prep.roleName.replace(/^./, (c) => c.toUpperCase()) : null;
@@ -84,6 +89,36 @@ export function MateriasView({ tree }: { tree: PreparationTree }) {
         </div>
         <span className="mv-barra mv-geral" role="progressbar" aria-valuenow={pctGeral} aria-valuemin={0} aria-valuemax={100} aria-label="Progresso geral"><i style={{ width: `${totals.pct}%` }} /></span>
       </header>
+
+      <MateriasEstante
+        fitas={fitas}
+        detalhe={(f, fechar) => {
+          const d = disciplines.find((x) => x.id === f.id);
+          const b = blocos.find((x) => x.d.id === f.id) ?? (d ? { d, materias: [] as typeof blocos[number]["materias"] } : null);
+          if (!b) return null;
+          const base = disciplines.find((x) => x.id === f.id)!;
+          const topo = base.topics.reduce((m, t) => Math.min(m, t.depth), Infinity);
+          const arv: Array<{ t: TreeTopic; subs: TreeTopic[] }> = [];
+          for (const t of base.topics) { const l = arv[arv.length - 1]; if (t.depth > topo && l) l.subs.push(t); else arv.push({ t, subs: [] }); }
+          const grupos = new Map<string, typeof arv>();
+          for (const x of arv) { const k = materiaOf(base.name, x.t.title); grupos.set(k, [...(grupos.get(k) ?? []), x]); }
+          return [...grupos].sort((a, c) => materiaOrder(a[0]) - materiaOrder(c[0])).map(([m, xs]) => (
+            <section key={m}>
+              {grupos.size > 1 && <h3>{m}</h3>}
+              {xs.map(({ t, subs }) => {
+                const sk = statusKey(t); const tem = [t, ...subs].some((x) => x.lessons.length > 0);
+                return (
+                  <div key={t.id} className="me-top" style={{ ["--k" as string]: STATUS[sk]!.cor }}>
+                    <b>{t.code ? `${t.code}. ` : ""}{t.title}</b>
+                    <small><i />{STATUS[sk]!.label}{subs.length > 0 ? ` · ${subs.length} subtópicos` : ""}</small>
+                    <button type="button" disabled={!tem} onClick={() => { fechar(); window.setTimeout(() => estudar(t, base.name, subs), 900); }}>{t.done ? "Revisar" : "Estudar"}</button>
+                  </div>
+                );
+              })}
+            </section>
+          ));
+        }}
+      />
 
       <div className="mv-ferr">
         <input className="mv-busca" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar matéria ou tópico" aria-label="Buscar matéria ou tópico" />

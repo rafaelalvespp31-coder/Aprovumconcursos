@@ -1,0 +1,226 @@
+"use client";
+
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
+import { ArrowLeft, ArrowRight, X } from "lucide-react";
+import { fold } from "@/domain/edital/text";
+import "@fontsource-variable/newsreader";
+import "@fontsource-variable/inter-tight";
+import "./materias-estante.css";
+
+export type Fita = { id: string; nome: string; pct: number; feitos: number; topicos: number; aulas: number; hue: number };
+
+const ARTES: Array<[RegExp, string]> = [
+  [/matemat/, "matematica"], [/inform/, "informatica"], [/portugu/, "lingua_portuguesa"],
+  [/geopol|geograf|atualid/, "geopolitica"], [/raciocinio/, "raciocinio_logico"], [/etica|cidadan/, "etica_e_cidadania"],
+];
+const arteDe = (nome: string) => { const f = fold(nome); const a = ARTES.find(([re]) => re.test(f)); return a ? `/home/materias/${a[1]}.webp` : null; };
+const ease = (x: number) => x * x * (3 - 2 * x);
+const ABAS = [["todas", "Todas"], ["andamento", "Em andamento"], ["comecar", "A começar"], ["concluidas", "Concluídas"]] as const;
+const pad = (n: number) => String(n).padStart(2, "0");
+
+function Capa({ f, grande }: { f: Fita; grande?: boolean }) {
+  const arte = arteDe(f.nome);
+  return (
+    <span className="me-capa" data-grande={grande ? 1 : undefined} style={{ ["--h" as string]: f.hue, backgroundImage: arte ? `url(${arte})` : undefined }}>
+      <span className="me-capa-v" />
+      <span className="me-capa-t">{f.nome}</span>
+      <span className="me-capa-p">{Math.round(f.pct)}%</span>
+    </span>
+  );
+}
+
+/** Estante de fitas 3D das matérias: a fita ativa gira e mostra a capa; clicar abre a ficha da matéria. */
+export function MateriasEstante({ fitas, detalhe }: { fitas: Fita[]; detalhe: (f: Fita, fechar: () => void) => ReactNode }) {
+  const [aba, setAba] = useState<(typeof ABAS)[number][0]>("todas");
+  const lista = useMemo(() => fitas.filter((f) => aba === "todas" || (aba === "concluidas" ? f.pct >= 99.5 : aba === "comecar" ? f.pct < 0.5 : f.pct >= 0.5 && f.pct < 99.5)), [fitas, aba]);
+  const n = lista.length;
+  const copias = n ? (Math.ceil(24 / n) % 2 ? Math.ceil(24 / n) : Math.ceil(24 / n) + 1) : 1;
+  const total = n * copias;
+  const meio = Math.floor(copias / 2) * n;
+
+  const palco = useRef<HTMLDivElement>(null);
+  const fitaEl = useRef<Array<HTMLDivElement | null>>([]);
+  const capaEl = useRef<Array<HTMLSpanElement | null>>([]);
+  const est = useRef({ s: meio, T: meio, arr: false, x0: 0, T0: 0, moveu: 0, hover: -1, tx: 0, ty: 0, cx: 0, cy: 0, lift: [] as number[] });
+  const [ativo, setAtivo] = useState(0);
+  const [aberta, setAberta] = useState<{ f: Fita; r: DOMRect } | null>(null);
+  const cursor = useRef<HTMLDivElement>(null);
+  const [sobre, setSobre] = useState(false);
+
+  // Troca de aba: recomeça no meio da estante.
+  useEffect(() => { est.current.s = est.current.T = meio; }, [meio, aba]);
+
+  useEffect(() => {
+    if (!n) return;
+    const reduz = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const e = est.current;
+    let raf = 0, t0 = performance.now(), ult = -1, vivo = true;
+    const tick = (now: number) => {
+      if (!vivo) return;
+      const dt = Math.min(0.05, (now - t0) / 1000); t0 = now;
+      const k = reduz ? 200 : e.arr ? 18 : 5.2;
+      e.s += (e.T - e.s) * (1 - Math.exp(-k * dt));
+      while (e.s > meio + n / 2) { e.s -= n; e.T -= n; e.x0 += 0; }
+      while (e.s < meio - n / 2) { e.s += n; e.T += n; }
+      e.cx += (e.tx - e.cx) * (1 - Math.exp(-8 * dt)); e.cy += (e.ty - e.cy) * (1 - Math.exp(-8 * dt));
+      const H = palco.current?.clientHeight ? Math.min(palco.current.clientHeight * 0.74, palco.current.clientWidth * 0.62) : 300;
+      const ws = H * 142 / 840, d = H * 474 / 900, gap = H * 0.03;
+      palco.current?.style.setProperty("--H", `${H}px`);
+      for (let i = 0; i < total; i++) {
+        const el = fitaEl.current[i]; if (!el) continue;
+        const r = i - e.s;
+        if (Math.abs(r) > 7) { if (el.style.display !== "none") el.style.display = "none"; continue; }
+        if (el.style.display === "none") el.style.display = "";
+        const o = ease(Math.max(0, 1 - Math.abs(r)));
+        const B = Math.sign(r) * ease(Math.min(1, Math.abs(r))) * 0.5;
+        const x = r * (ws + gap) + (d - ws + 1.6 * gap) * B;
+        const alvo = e.hover === i && o < 0.5 ? 1 : 0;
+        e.lift[i] = (e.lift[i] ?? 0) + (alvo - (e.lift[i] ?? 0)) * (1 - Math.exp(-12 * dt));
+        const ry = -90 * o + e.cx * 9 * o, rx = e.cy * 6 * o;
+        el.style.width = `${ws}px`; el.style.height = `${H}px`; el.style.marginLeft = `${-ws / 2}px`; el.style.marginTop = `${-H / 2}px`;
+        el.style.setProperty("--ws", `${ws}px`); el.style.setProperty("--d", `${d}px`);
+        el.style.transform = `translate3d(${x}px, ${-o * 0.025 * H - e.lift[i]! * 0.045 * H}px, ${o * 0.2 * H}px) rotateX(${rx}deg) rotateY(${ry}deg) rotateZ(${-4.5 * o}deg)`;
+        el.style.zIndex = String(100 - Math.round(Math.abs(r) * 10));
+      }
+      const a = ((Math.round(e.s) % n) + n) % n;
+      if (a !== ult) { ult = a; setAtivo(a); }
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => { vivo = false; cancelAnimationFrame(raf); };
+  }, [n, total, meio]);
+
+  const ir = useCallback((d: number) => { est.current.T = Math.round(est.current.T) + d; }, []);
+  const abrir = useCallback(() => {
+    const idx = Math.round(est.current.s);
+    const f = lista[((idx % n) + n) % n]; const el = capaEl.current[idx];
+    if (f && el) setAberta({ f, r: el.getBoundingClientRect() });
+  }, [lista, n]);
+
+  const onWheel = (ev: React.WheelEvent) => {
+    const dx = Math.abs(ev.deltaX) > Math.abs(ev.deltaY) ? ev.deltaX : 0; // rolagem vertical continua rolando a página
+    if (dx) est.current.T += dx / 260;
+  };
+  const onKey = (ev: React.KeyboardEvent) => {
+    if (ev.key === "ArrowRight") { ev.preventDefault(); ir(1); } else if (ev.key === "ArrowLeft") { ev.preventDefault(); ir(-1); }
+    else if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); abrir(); }
+  };
+  const onDown = (ev: React.PointerEvent) => { const e = est.current; e.arr = true; e.x0 = ev.clientX; e.T0 = e.T; e.moveu = 0; };
+  const onMove = (ev: React.PointerEvent) => {
+    const e = est.current, b = palco.current!.getBoundingClientRect();
+    e.tx = ((ev.clientX - b.left) / b.width - 0.5) * 2; e.ty = ((ev.clientY - b.top) / b.height - 0.5) * 2;
+    if (cursor.current) cursor.current.style.transform = `translate3d(${ev.clientX - b.left}px, ${ev.clientY - b.top}px, 0)`;
+    if (e.arr) { const dx = ev.clientX - e.x0; e.moveu = Math.max(e.moveu, Math.abs(dx)); e.T = e.T0 - dx / (b.width / 7); }
+  };
+  const onUp = () => { const e = est.current; e.arr = false; if (e.moveu > 6) e.T = Math.round(e.T); };
+  const f = lista[ativo] ?? null;
+
+  return (
+    <section className="me" aria-label="Estante de matérias">
+      <div className="me-abas" role="tablist" aria-label="Filtrar matérias">
+        {ABAS.map(([k, rot], i) => (
+          <button key={k} role="tab" type="button" aria-selected={aba === k} onClick={() => setAba(k)} data-on={aba === k ? 1 : undefined} data-i={i}>{rot}</button>
+        ))}
+        <i className="me-ind" style={{ ["--i" as string]: ABAS.findIndex(([k]) => k === aba) }} aria-hidden />
+      </div>
+
+      {n === 0 ? <p className="me-vazio">Nenhuma matéria nesta aba.</p> : (
+        <div
+          ref={palco} className="me-palco" tabIndex={0} role="group" aria-roledescription="carrossel" aria-label="Fitas das matérias. Use as setas para trocar e Enter para abrir."
+          onKeyDown={onKey} onWheel={onWheel} onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}
+          onPointerLeave={() => { est.current.hover = -1; est.current.tx = est.current.ty = 0; setSobre(false); }}
+        >
+          <div className="me-cena">
+            {Array.from({ length: total }, (_, i) => {
+              const fi = lista[i % n]!;
+              return (
+                <div
+                  key={`${aba}-${i}`} ref={(el) => { fitaEl.current[i] = el; }} className="me-fita" style={{ ["--h" as string]: fi.hue }}
+                  onPointerEnter={() => { est.current.hover = i; setSobre(Math.abs(i - est.current.s) < 0.5); }}
+                  onClick={() => { if (est.current.moveu > 6) return; if (Math.abs(i - est.current.s) < 0.5) abrir(); else est.current.T = i; }}
+                >
+                  <span className="me-sp"><b>{fi.nome}</b><em>{Math.round(fi.pct)}%</em><u /></span>
+                  <span className="me-cv" ref={(el) => { capaEl.current[i] = el; }}><Capa f={fi} /></span>
+                  <span className="me-lado" /><span className="me-fundo" />
+                </div>
+              );
+            })}
+          </div>
+          <div ref={cursor} className="me-cursor" data-sobre={sobre ? 1 : undefined} aria-hidden><span>ABRIR</span></div>
+        </div>
+      )}
+
+      {f && (
+        <div className="me-leg">
+          <div className="me-cap" key={f.id} aria-live="polite">
+            <p className="me-ln"><span>{pad(ativo + 1)} / {pad(n)}</span></p>
+            <h2 className="me-ln"><span>{f.nome}</span></h2>
+            <p className="me-ln me-sub"><span>{f.topicos} tópicos · {f.aulas} aulas · {Math.round(f.pct)}% concluído</span></p>
+          </div>
+          <div className="me-nav">
+            <button type="button" onClick={() => ir(-1)} aria-label="Matéria anterior"><ArrowLeft size={18} aria-hidden /></button>
+            <button type="button" className="me-abrir" onClick={abrir}>Abrir matéria</button>
+            <button type="button" onClick={() => ir(1)} aria-label="Próxima matéria"><ArrowRight size={18} aria-hidden /></button>
+          </div>
+        </div>
+      )}
+
+      {aberta && <Ficha f={aberta.f} r={aberta.r} onFechar={() => setAberta(null)}>{detalhe(aberta.f, () => setAberta(null))}</Ficha>}
+    </section>
+  );
+}
+
+/** Folha de papel que cresce a partir da capa; o pôster entra como mancha de tinta. */
+function Ficha({ f, r, onFechar, children }: { f: Fita; r: DOMRect; onFechar: () => void; children: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const fechando = useRef(false);
+  const arte = arteDe(f.nome);
+  const ini = `inset(${r.top}px ${innerWidth - r.right}px ${innerHeight - r.bottom}px ${r.left}px round 4px)`;
+
+  useEffect(() => {
+    const el = ref.current!; const antes = document.body.style.overflow; document.body.style.overflow = "hidden";
+    const reduz = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!reduz) el.animate([{ clipPath: ini, transform: "rotate(-4.5deg)" }, { clipPath: "inset(0px 0px 0px 0px round 0px)", transform: "rotate(0deg)" }], { duration: 1050, easing: "cubic-bezier(.2,.8,.2,1)", fill: "both" });
+    el.focus({ preventScroll: true });
+    return () => { document.body.style.overflow = antes; };
+  }, [ini]);
+
+  const fechar = useCallback(() => {
+    const el = ref.current; if (!el || fechando.current) return; fechando.current = true;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return onFechar();
+    el.classList.add("me-sai");
+    el.animate([{ clipPath: "inset(0px 0px 0px 0px round 0px)", transform: "rotate(0deg)" }, { clipPath: ini, transform: "rotate(-4.5deg)" }], { duration: 850, easing: "cubic-bezier(.2,.8,.2,1)", fill: "both" }).finished.then(onFechar, onFechar);
+  }, [ini, onFechar]);
+  useEffect(() => { const k = (e: KeyboardEvent) => { if (e.key === "Escape") fechar(); }; window.addEventListener("keydown", k); return () => window.removeEventListener("keydown", k); }, [fechar]);
+
+  return createPortal(
+    <div ref={ref} className="me-ficha" role="dialog" aria-modal="true" aria-label={f.nome} tabIndex={-1} style={{ ["--h" as string]: f.hue }}>
+      <button type="button" className="me-x" onClick={fechar} aria-label="Fechar"><X size={20} aria-hidden /></button>
+      <div className="me-fx">
+        <svg className="me-poster" viewBox="0 0 600 800" preserveAspectRatio="xMidYMid slice" aria-hidden>
+          <defs>
+            <filter id="me-ink" x="-20%" y="-20%" width="140%" height="140%"><feTurbulence type="fractalNoise" baseFrequency="0.012" numOctaves="3" seed="7" result="n" /><feDisplacementMap in="SourceGraphic" in2="n" scale="90" /></filter>
+            <mask id="me-mask"><g filter="url(#me-ink)">
+              {[[300, 400, 0], [120, 160, 80], [480, 200, 140], [150, 650, 200], [470, 640, 260], [300, 120, 320], [300, 700, 380]].map(([cx, cy, dl], i) => (
+                <circle key={i} className="me-gota" cx={cx} cy={cy} r="300" fill="#fff" style={{ animationDelay: `${(dl ?? 0) + 250}ms` }} />
+              ))}
+            </g></mask>
+          </defs>
+          <g mask="url(#me-mask)">
+            {arte ? <image href={arte} width="600" height="800" preserveAspectRatio="xMidYMid slice" /> : <rect width="600" height="800" fill={`hsl(${f.hue} 55% 38%)`} />}
+            <rect width="600" height="800" fill={`hsl(${f.hue} 60% 30% / .28)`} />
+          </g>
+        </svg>
+        <div className="me-corpo">
+          <p className="me-kick"><span>Matéria</span></p>
+          <h2 className="me-tit"><span>{f.nome}</span></h2>
+          <p className="me-meta"><span>{f.feitos}/{f.topicos} tópicos concluídos · {f.aulas} aulas · {Math.round(f.pct)}%</span></p>
+          <div className="me-bar" role="progressbar" aria-valuenow={Math.round(f.pct)} aria-valuemin={0} aria-valuemax={100}><i style={{ width: `${f.pct}%` }} /></div>
+          <div className="me-det">{children}</div>
+        </div>
+      </div>
+    </div>,
+    document.body,
+  );
+}
