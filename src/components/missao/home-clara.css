@@ -669,3 +669,37 @@ html[data-mentor-voz] .hc-mentor .bv::before { animation-play-state: running; }
 @keyframes hc-cav-lampejo { 0% { opacity: 1; } 100% { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .hc .hc-robo-fig, .hc .hc-robo .hc-cav-olho, .hc .hc-mentor[data-toque] .hc-robo-fig { animation: none !important; transform: none !important; } .hc .hc-robo .hc-cav-olho { opacity: 0.7; } }
 html[data-mentor-voz] .hc .hc-robo-fig, html[data-mentor-voz] .hc .hc-robo .hc-cav-olho { animation: none; }
+
+/* ===== Card do Mentor redesenhado: ocupa o espaço ao lado da caveira, da borda de cima à de baixo ===== */
+/* celular: card vertical (nome, esfera, frase, chamada); computador: nome/frase/chamada à esquerda e a esfera grande à direita; a onda de voz cruza o card */
+.hc .hc-mentor { --pr: 26px; --pl: calc(var(--hh) * 0.78); }
+.hc .hc-mentor .hc-mentor-pill { left: var(--pl); right: 0; top: 6px; bottom: 6px; height: auto; display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 6px; padding: 16px 12px 14px; --gap: 0px; }
+.hc .hc-mentor .hc-chrome { border-radius: var(--pr); }
+.hc .hc-mentor .hc-ch-bisel { border-radius: var(--pr); }
+.hc .hc-mentor .hc-ch-painel { inset: 5px; border-radius: calc(var(--pr) - 4px); }
+.hc .hc-mentor .hc-ch-neon { bottom: 9px; }
+.hc .hc-mentor .hc-mentor-txt { display: contents; }
+.hc .hc-mentor .hc-mentor-txt::before { display: none; }
+.hc .hc-mentor .hc-mentor-nome { order: 1; align-self: center; padding: 3px 14px 3px 16px; gap: 10px; z-index: 2; }
+.hc .hc-mentor .hc-mentor-nome b { font-size: 17px; }
+.hc .hc-mentor .hc-mic { order: 2; flex: none; width: min(74%, 118px); height: auto; aspect-ratio: 1; margin: 0; z-index: 2; }
+.hc .hc-mentor .hc-mentor-sub { order: 3; position: relative; z-index: 2; text-align: center; font-size: 12.5px; line-height: 1.25; color: #d4d4da; -webkit-line-clamp: 2; }
+.hc .hc-mentor .hc-mentor-cta { order: 4; position: relative; z-index: 2; display: inline-flex; align-items: center; padding: 7px 14px; border-radius: 999px; font: 700 12px/1 Oxanium, Inter, system-ui, sans-serif; letter-spacing: 0.02em; color: #fff; white-space: nowrap;
+  background: linear-gradient(180deg, #ff3a48, #c4000f); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.4), 0 6px 14px -6px rgb(229 9 24 / 0.8); transition: transform 0.2s, filter 0.2s; }
+.hc .hc-mentor .hc-mentor-pill:hover .hc-mentor-cta { filter: brightness(1.12); transform: translateY(-1px); }
+.hc .hc-mentor .hc-mentor-pill .hc-freq, .hc .hc-mentor[data-estado="ao-vivo"] .hc-mentor-pill .hc-freq { top: 37% !important; bottom: auto !important; left: 4% !important; right: 4% !important; width: 92% !important; height: 24% !important; border-radius: 14px !important; }
+@media (min-width: 1000px) {
+  .hc .hc-mentor { --pr: 38px; --pl: calc(var(--hh) * 0.98); }
+  .hc .hc-mentor .hc-mentor-pill { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: 1fr auto auto auto 1fr; justify-items: start; align-items: center; column-gap: clamp(20px, 3vw, 56px); row-gap: 10px; padding: 22px clamp(28px, 3.4vw, 64px); }
+  .hc .hc-mentor .hc-mentor-nome { grid-column: 1; grid-row: 2; order: 0; align-self: end; }
+  .hc .hc-mentor .hc-mentor-nome b { font-size: clamp(24px, 2.3vw, 36px); }
+  .hc .hc-mentor .hc-mentor-sub { grid-column: 1; grid-row: 3; order: 0; text-align: left; font-size: clamp(15px, 1.3vw, 19px); max-width: 30ch; }
+  .hc .hc-mentor .hc-mentor-cta { grid-column: 1; grid-row: 4; order: 0; padding: 11px 22px; font-size: 15px; }
+  .hc .hc-mentor .hc-mic { grid-column: 2; grid-row: 1 / -1; order: 0; width: auto; height: min(100%, 260px); }
+  .hc .hc-mentor .hc-mentor-pill .hc-freq, .hc .hc-mentor[data-estado="ao-vivo"] .hc-mentor-pill .hc-freq { top: 30% !important; height: 40% !important; left: 42% !important; right: 3% !important; width: 55% !important; }
+}
+
+/* Luz 3D (Three.js) da lanterna: canvas sobre o hero, sem capturar cliques; a lanterna fica acesa enquanto o feixe procura */
+.hc-luz-3d { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 4; pointer-events: none; }
+.hc .hc-mentor[data-luz] .hc-robo .hc-cav-lanterna { opacity: 0.95; }
+.hc .hc-mentor[data-luz] .hc-robo-fig { transform: translate(calc(var(--mx, 0) * 4px), calc(var(--my, 0) * 2px - var(--nv, 0) * 3px)) rotate(calc(var(--mx, 0) * 0.9deg + var(--luz-ang, 0) * 1.4deg)); }

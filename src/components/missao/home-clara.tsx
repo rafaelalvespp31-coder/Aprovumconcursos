@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState, type PointerEvent as PE } from "react";
 import { BookOpenText, Bell, ChartNoAxesCombined, ChevronDown, ChevronRight, House, LayoutGrid, Loader2, Sparkles, Trophy } from "lucide-react";
+import dynamic from "next/dynamic";
 import { MentorVoz, type EstadoVoz, type ResultadoComando } from "@/components/mentor/mentor-voz";
 import type { Comando } from "@/domain/mentor/navegacao";
 import type { Bands } from "@/components/mentor/voz-orbe";
@@ -102,6 +103,7 @@ function RotorConcursos({ lista }: { lista: ConcursoVitrine[] }) {
 }
 
 /** Artes das matérias (sem os anéis de progresso) para o fundo do card Matérias; ordem de exibição. */
+const CaveiraLuz = dynamic(() => import("./caveira-luz"), { ssr: false });
 const ARTE_MATERIA = ["matematica", "informatica", "lingua_portuguesa", "geopolitica", "raciocinio_logico", "etica_e_cidadania"] as const;
 const NOME_MATERIA: Record<string, string> = { matematica: "Matemática", informatica: "Informática", lingua_portuguesa: "Língua Portuguesa", geopolitica: "Geopolítica", raciocinio_logico: "Raciocínio Lógico", etica_e_cidadania: "Ética e Cidadania" };
 /** Fundo do card Matérias: alterna (fade + zoom lento) entre as artes das matérias, com indicadores, como o card Concursos. */
@@ -348,6 +350,7 @@ function MentorFaixa({ navegacao, falando, aoFalando }: { navegacao: Props["nave
         <div className="hc-mentor-txt">
           <span className="hc-mentor-nome"><b>Mentor IA</b><i className="hc-on" aria-hidden /></span>
           <span className={aoVivo ? "hc-mentor-sub sr" : "hc-mentor-sub"} role="status" aria-live="polite">{sub}</span>
+          <span className="hc-mentor-cta" aria-hidden>{aoVivo ? "Encerrar conversa" : conectando ? "Conectando…" : "Falar com o Mentor"}</span>
         </div>
         <button type="button" className="hc-mic bv" aria-pressed={aoVivo} disabled={conectando} aria-label={aoVivo ? "Encerrar conversa por voz" : "Falar com o Mentor IA por voz"} onClick={alternar}>
           <span className="hc-mic-halo" aria-hidden />
@@ -365,6 +368,7 @@ function MentorFaixa({ navegacao, falando, aoFalando }: { navegacao: Props["nave
           </span>
         </button>
       </div>
+      <CaveiraLuz />
     </section>
   );
 }
