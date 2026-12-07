@@ -732,7 +732,7 @@ html[data-mentor-voz] .hc .hc-robo-fig, html[data-mentor-voz] .hc .hc-robo .hc-c
 /* ===== Cards grandes: cada um ocupa quase a tela inteira (a página rola de verdade e a caveira desce com ela) ===== */
 @media (max-width: 999px) {
   .hc .hc-cards { gap: 22px; padding-top: 22px; }
-  .hc .hc-card[data-card] { height: max(440px, calc(100dvh - 230px)); min-height: 0; aspect-ratio: auto; border-radius: 40px; }
+  .hc .hc-card[data-card] { height: max(440px, calc(100svh - 230px)); min-height: 0; aspect-ratio: auto; border-radius: 40px; }
   .hc .hc-card[data-card] .hc-card-arte { left: 0; top: 0; bottom: auto; width: 100%; height: calc(100% - 190px); -webkit-mask-image: linear-gradient(180deg, #000 72%, transparent); mask-image: linear-gradient(180deg, #000 72%, transparent); }
   .hc .hc-card[data-card] .hc-card-arte img { object-position: center; }
   .hc .hc-card[data-card] .hc-card-corpo { left: 24px !important; right: 90px !important; top: auto; bottom: 26px; height: auto; justify-content: flex-end; padding: 0; gap: 8px; transform: none; }
@@ -753,13 +753,14 @@ html[data-mentor-voz] .hc .hc-robo-fig, html[data-mentor-voz] .hc .hc-robo .hc-c
 
 /* ===== Celular: o herói (caveira grande + card do Mentor embaixo) ocupa a tela inteira; os cards começam abaixo da dobra ===== */
 @media (max-width: 999px) {
-  .hc .hc-mentor { --hh: max(540px, calc(100dvh - 215px)); --cw: min(94vw, 470px); --pe: 0px; height: var(--hh); }
+  .hc .hc-mentor { --hh: max(560px, calc(100svh - 215px)); --cw: min(94vw, 470px, calc(var(--hh) * 0.52)); --pe: 0px; height: var(--hh); }
   .hc .hc-robo { --ch: calc(var(--cw) / 0.4296); left: calc(var(--cw) * -0.06); top: 0; width: var(--cw); height: var(--ch); }
   .hc .hc-mentor .hc-mentor-pill { left: 8px; right: 8px; top: calc(var(--cw) * 0.96); bottom: 8px; height: auto; padding: 14px 16px 16px; }
   .hc .hc-mentor { --pl: 8px; }
-  .hc .hc-mentor .hc-mic { width: min(58%, 190px); }
+  .hc .hc-mentor .hc-mic { width: min(36%, 118px); }
+  .hc .hc-mentor .hc-mentor-pill { padding-top: 52px; gap: 4px; }
   .hc .hc-mentor .hc-mentor-nome b { font-size: 22px; }
   .hc .hc-mentor .hc-mentor-sub { font-size: 14px; }
   .hc .hc-mentor .hc-mentor-cta { padding: 10px 20px; font-size: 14px; }
-  .hc .hc-cards { padding-top: 250px; }
+  .hc .hc-cards { padding-top: 250px; gap: 250px; }
 }
