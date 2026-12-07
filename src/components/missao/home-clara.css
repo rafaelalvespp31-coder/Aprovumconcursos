@@ -725,3 +725,25 @@ html[data-mentor-voz] .hc .hc-robo-fig, html[data-mentor-voz] .hc .hc-robo .hc-c
 
 /* Desktop: o herói (caveira + Mentor) ocupa a parte de cima inteira; os cards ficam abaixo da dobra */
 @media (min-width: 1000px) { .hc .hc-cards { padding-top: clamp(150px, 22dvh, 260px); } }
+
+/* ===== Cards grandes: cada um ocupa quase a tela inteira (a página rola de verdade e a caveira desce com ela) ===== */
+@media (max-width: 999px) {
+  .hc .hc-cards { gap: 22px; padding-top: 22px; }
+  .hc .hc-card[data-card] { height: max(440px, calc(100dvh - 230px)); min-height: 0; aspect-ratio: auto; border-radius: 40px; }
+  .hc .hc-card[data-card] .hc-card-arte { left: 0; top: 0; bottom: auto; width: 100%; height: calc(100% - 190px); -webkit-mask-image: linear-gradient(180deg, #000 72%, transparent); mask-image: linear-gradient(180deg, #000 72%, transparent); }
+  .hc .hc-card[data-card] .hc-card-arte img { object-position: center; }
+  .hc .hc-card[data-card] .hc-card-corpo { left: 24px !important; right: 90px !important; top: auto; bottom: 26px; height: auto; justify-content: flex-end; padding: 0; gap: 8px; transform: none; }
+  .hc .hc-card[data-card] .hc-card-corpo::before { display: none; }
+  .hc .hc-card[data-card] .hc-card-ico { width: 46px; }
+  .hc .hc-card[data-card] .hc-card-titulo { font-size: 32px; }
+  .hc .hc-card[data-card] .hc-card-desc { font-size: 15px; -webkit-line-clamp: 3; }
+  .hc .hc-card[data-card] .hc-card-meta, .hc .hc-card[data-card] .hc-prog { padding-right: 0; margin-right: 0; }
+  .hc .hc-card[data-card] .hc-card-seta { right: 22px; bottom: 28px; width: 52px; }
+  .hc .hc-card[data-card] .hc-card-num { font-size: 84px; right: 22px; top: 18px; }
+  .hc .hc-rot-pts { top: 22px; left: 26px; }
+  .hc .hc-rot-leg { top: 46px; bottom: auto; left: 26px; max-width: 62%; padding: 5px 11px; }
+  .hc .hc-rot-leg i { display: none; }
+}
+@media (min-width: 1000px) {
+  .hc .hc-card[data-card] { height: max(560px, calc(100dvh - 190px)); min-height: 0; }
+}
