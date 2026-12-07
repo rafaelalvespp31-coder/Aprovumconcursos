@@ -104,7 +104,6 @@ function RotorConcursos({ lista }: { lista: ConcursoVitrine[] }) {
 
 /** Artes das matérias (sem os anéis de progresso) para o fundo do card Matérias; ordem de exibição. */
 const CaveiraLuz = dynamic(() => import("./caveira-luz"), { ssr: false });
-const CaveiraDescida = dynamic(() => import("./caveira-descida"), { ssr: false });
 const ARTE_MATERIA = ["matematica", "informatica", "lingua_portuguesa", "geopolitica", "raciocinio_logico", "etica_e_cidadania"] as const;
 const NOME_MATERIA: Record<string, string> = { matematica: "Matemática", informatica: "Informática", lingua_portuguesa: "Língua Portuguesa", geopolitica: "Geopolítica", raciocinio_logico: "Raciocínio Lógico", etica_e_cidadania: "Ética e Cidadania" };
 /** Fundo do card Matérias: alterna (fade + zoom lento) entre as artes das matérias, com indicadores, como o card Concursos. */
@@ -222,7 +221,6 @@ export function HomeClara({ concursos = [], materias = [], metas = {}, saudacaoN
         </header>
 
         <MentorFaixa navegacao={navegacao} falando={falando} aoFalando={aoFalando} />
-        <CaveiraDescida />
 
         <nav className="hc-cards" aria-label="Escolha por onde começar">
           {CARDS.map((c) => {
