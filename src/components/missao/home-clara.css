@@ -721,7 +721,7 @@ html[data-mentor-voz] .hc .hc-robo-fig, html[data-mentor-voz] .hc .hc-robo .hc-c
 @keyframes cv-respira { 0%, 100% { translate: 0 0; } 50% { translate: 0 -2px; } }
 .hc-card.cv-agarrou { animation: cv-puxa 0.7s cubic-bezier(.2,.9,.3,1.2); }
 @keyframes cv-puxa { 0% { scale: 1; translate: 0 0; } 30% { scale: 0.988; translate: 0 4px; } 100% { scale: 1; translate: 0 0; } }
-@media (prefers-reduced-motion: reduce) { .cv-desc { display: none; } .hc .hc-mentor .hc-robo, .hc .hc-mentor .hc-luz-3d { opacity: 1 !important; } }
+@media (prefers-reduced-motion: reduce) { .cv-desc[data-preso] .cv-pose[data-pose="espia"], .hc-card.cv-agarrou { animation: none; } }
 
 /* Desktop: o herói (caveira + Mentor) ocupa a parte de cima inteira; os cards ficam abaixo da dobra */
 @media (min-width: 1000px) { .hc .hc-cards { padding-top: clamp(150px, 22dvh, 260px); } }

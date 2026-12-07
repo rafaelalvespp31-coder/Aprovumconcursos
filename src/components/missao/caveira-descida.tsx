@@ -29,20 +29,21 @@ export default function CaveiraDescida() {
 
   useEffect(() => {
     if (!pronto) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const reduz = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const el = raiz.current;
     if (!el) return;
     const imgs = POSES.map((p) => el.querySelector<HTMLElement>(`[data-pose="${p.id}"]`)!);
-    // a rolagem da home acontece dentro de .hc (altura da tela); se não, na janela
-    const rolagem: HTMLElement | Window = document.querySelector<HTMLElement>(".hc") ?? window;
-    const topo = () => (rolagem instanceof Window ? rolagem.scrollY : rolagem.scrollTop);
+    // a rolagem da home acontece dentro de .hc (altura da tela); relida a cada quadro, pois o elemento pode ser recriado
+    const rolante = () => document.querySelector<HTMLElement>(".hc");
+    const topo = () => Math.max(window.scrollY, rolante()?.scrollTop ?? 0);
+    let ultimoS = -1;
     let raf = 0;
     let preso = false;
     let timer = 0;
 
     // páginas curtas (desktop quase não rolam): a descida toca por tempo, disparada ao rolar; nas longas, acompanha a rolagem
     let uTempo = 0, alvoTempo = 0, ultimo = 0, disparo = false;
-    const maxRolagem = () => (rolagem instanceof Window ? document.documentElement.scrollHeight - window.innerHeight : rolagem.scrollHeight - rolagem.clientHeight);
+    const maxRolagem = () => { const r = rolante(); return Math.max(document.documentElement.scrollHeight - window.innerHeight, r ? r.scrollHeight - r.clientHeight : 0); };
 
     const quadro = (agoraMs = performance.now()) => {
       raf = 0;
@@ -54,7 +55,7 @@ export default function CaveiraDescida() {
       const s = Math.max(0, topo());
       const cr = card.getBoundingClientRect();
       const fr = fig.getBoundingClientRect();
-      const curta = maxRolagem() < 200;
+      const curta = maxRolagem() < 200 && !reduz;
 
       let u: number;
       if (curta) {
@@ -110,12 +111,16 @@ export default function CaveiraDescida() {
     // página sem rolagem nenhuma: a roda do mouse já dispara a descida
     const aoRolar = (e: WheelEvent) => { if (maxRolagem() >= 8) return; disparo = e.deltaY > 0 || (disparo && topo() > 6); pedir(); };
     pedir();
-    rolagem.addEventListener("scroll", pedir, { passive: true });
+    document.addEventListener("scroll", pedir, { passive: true, capture: true });
+    document.addEventListener("touchmove", pedir, { passive: true });
+    const vigia = window.setInterval(() => { const t = topo(); if (t !== ultimoS) { ultimoS = t; pedir(); } }, 120);
     window.addEventListener("resize", pedir);
     window.addEventListener("wheel", aoRolar, { passive: true });
     const re = window.setTimeout(pedir, 900); // depois da animação de entrada dos cards
     return () => {
-      rolagem.removeEventListener("scroll", pedir);
+      document.removeEventListener("scroll", pedir, true);
+      document.removeEventListener("touchmove", pedir);
+      window.clearInterval(vigia);
       window.removeEventListener("resize", pedir);
       window.removeEventListener("wheel", aoRolar);
       window.clearTimeout(re);
