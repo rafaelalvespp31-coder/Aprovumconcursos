@@ -68,7 +68,7 @@ export function MateriasEstante({ fitas, detalhe }: { fitas: Fita[]; detalhe: (f
     if (!n) return;
     const reduz = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const e = est.current;
-    let raf = 0, t0 = performance.now(), ult = -1, vivo = true;
+    let raf = 0, t0 = performance.now(), ult = -1, vivo = true, lastH = -1, ps = Infinity, pcx = Infinity, pcy = Infinity;
     const tick = (now: number) => {
       if (!vivo) return;
       const dt = Math.min(0.05, (now - t0) / 1000); t0 = now;
@@ -77,24 +77,33 @@ export function MateriasEstante({ fitas, detalhe }: { fitas: Fita[]; detalhe: (f
       while (e.s > meio + n / 2) { e.s -= n; e.T -= n; e.x0 += 0; }
       while (e.s < meio - n / 2) { e.s += n; e.T += n; }
       e.cx += (e.tx - e.cx) * (1 - Math.exp(-8 * dt)); e.cy += (e.ty - e.cy) * (1 - Math.exp(-8 * dt));
-      const H = palco.current?.clientHeight ? Math.min(palco.current.clientHeight * 0.74, palco.current.clientWidth * 0.62) : 300;
+      const pal = palco.current;
+      const H = pal?.clientHeight ? Math.round(Math.min(pal.clientHeight * 0.74, pal.clientWidth * 0.62)) : 300;
       const ws = H * 142 / 840, d = H * 474 / 900, gap = H * 0.03;
-      palco.current?.style.setProperty("--H", `${H}px`);
-      for (let i = 0; i < total; i++) {
-        const el = fitaEl.current[i]; if (!el) continue;
-        const r = i - e.s;
-        if (Math.abs(r) > 7) { if (el.style.display !== "none") el.style.display = "none"; continue; }
-        if (el.style.display === "none") el.style.display = "";
-        const o = ease(Math.max(0, 1 - Math.abs(r)));
-        const B = Math.sign(r) * ease(Math.min(1, Math.abs(r))) * 0.5;
-        const x = r * (ws + gap) + (d - ws + 1.6 * gap) * B;
-        const alvo = e.hover === i && o < 0.5 ? 1 : 0;
-        e.lift[i] = (e.lift[i] ?? 0) + (alvo - (e.lift[i] ?? 0)) * (1 - Math.exp(-12 * dt));
-        const ry = -90 * o + e.cx * 9 * o, rx = e.cy * 6 * o;
-        el.style.width = `${ws}px`; el.style.height = `${H}px`; el.style.marginLeft = `${-ws / 2}px`; el.style.marginTop = `${-H / 2}px`;
-        el.style.setProperty("--ws", `${ws}px`); el.style.setProperty("--d", `${d}px`);
-        el.style.transform = `translate3d(${x}px, ${-o * 0.025 * H - e.lift[i]! * 0.045 * H}px, ${o * 0.2 * H}px) rotateX(${rx}deg) rotateY(${ry}deg) rotateZ(${-4.5 * o}deg)`;
-        el.style.zIndex = String(100 - Math.round(Math.abs(r) * 10));
+      let tamanho = false;
+      if (H !== lastH) { lastH = H; tamanho = true; pal?.style.setProperty("--H", `${H}px`); }
+      const alvoLift = e.hover;
+      let liftMov = false;
+      for (let i = 0; i < total; i++) { const l = e.lift[i] ?? 0; const al = alvoLift === i ? 1 : 0; if (Math.abs(al - l) > 0.002) { liftMov = true; break; } }
+      const parado = !tamanho && !liftMov && Math.abs(e.s - ps) < 0.00005 && Math.abs(e.cx - pcx) < 0.0005 && Math.abs(e.cy - pcy) < 0.0005;
+      if (!parado) {
+        ps = e.s; pcx = e.cx; pcy = e.cy;
+        for (let i = 0; i < total; i++) {
+          const el = fitaEl.current[i]; if (!el) continue;
+          const r = i - e.s;
+          if (Math.abs(r) > 7) { if (el.style.display !== "none") el.style.display = "none"; continue; }
+          if (el.style.display === "none") el.style.display = "";
+          const o = ease(Math.max(0, 1 - Math.abs(r)));
+          const B = Math.sign(r) * ease(Math.min(1, Math.abs(r))) * 0.5;
+          const x = r * (ws + gap) + (d - ws + 1.6 * gap) * B;
+          const alvo = e.hover === i && o < 0.5 ? 1 : 0;
+          e.lift[i] = (e.lift[i] ?? 0) + (alvo - (e.lift[i] ?? 0)) * (1 - Math.exp(-12 * dt));
+          if (Math.abs(alvo - e.lift[i]!) < 0.002) e.lift[i] = alvo;
+          const ry = -90 * o + e.cx * 9 * o, rx = e.cy * 6 * o;
+          if (tamanho) { el.style.width = `${ws}px`; el.style.height = `${H}px`; el.style.marginLeft = `${-ws / 2}px`; el.style.marginTop = `${-H / 2}px`; el.style.setProperty("--ws", `${ws}px`); el.style.setProperty("--d", `${d}px`); }
+          el.style.transform = `translate3d(${x.toFixed(2)}px, ${(-o * 0.025 * H - e.lift[i]! * 0.045 * H).toFixed(2)}px, ${(o * 0.2 * H).toFixed(2)}px) rotateX(${rx.toFixed(3)}deg) rotateY(${ry.toFixed(3)}deg) rotateZ(${(-4.5 * o).toFixed(3)}deg)`;
+          const zi = String(100 - Math.round(Math.abs(r) * 10)); if (el.style.zIndex !== zi) el.style.zIndex = zi;
+        }
       }
       const a = ((Math.round(e.s) % n) + n) % n;
       if (a !== ult) { ult = a; setAtivo(a); }
@@ -218,8 +227,7 @@ function Ficha({ f, r, onFechar, children }: { f: Fita; r: DOMRect; onFechar: ()
       <div className="me-fx">
         <svg className="me-poster" viewBox="0 0 600 800" preserveAspectRatio="xMidYMid slice" aria-hidden>
           <defs>
-            <filter id="me-ink" x="-20%" y="-20%" width="140%" height="140%"><feTurbulence type="fractalNoise" baseFrequency="0.012" numOctaves="3" seed="7" result="n" /><feDisplacementMap in="SourceGraphic" in2="n" scale="90" /></filter>
-            <mask id="me-mask"><g filter="url(#me-ink)">
+                        <mask id="me-mask"><g>
               {[[300, 400, 0], [120, 160, 80], [480, 200, 140], [150, 650, 200], [470, 640, 260], [300, 120, 320], [300, 700, 380]].map(([cx, cy, dl], i) => (
                 <circle key={i} className="me-gota" cx={cx} cy={cy} r="300" fill="#fff" style={{ animationDelay: `${(dl ?? 0) + 250}ms` }} />
               ))}
