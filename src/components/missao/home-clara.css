@@ -711,3 +711,14 @@ html[data-mentor-voz] .hc .hc-robo-fig, html[data-mentor-voz] .hc .hc-robo .hc-c
 @media (min-width: 1000px) {
   .hc .hc-mentor { --pl: calc(var(--hh) * 0.8); --pe: calc(var(--hh) * 0.18); }
 }
+
+/* ===== Caveira que desce com a rolagem e agarra o 2º card (poses em camadas, movidas por JS) ===== */
+.cv-desc { position: fixed; inset: 0; z-index: 40; pointer-events: none; overflow: hidden; opacity: 0; }
+.cv-pose { position: absolute; left: 0; top: 0; max-width: none; transform-origin: 0 0; will-change: transform, opacity; user-select: none;
+  filter: drop-shadow(0 10px 12px rgb(10 10 14 / 0.42)) drop-shadow(0 0 14px rgb(229 9 24 / 0.22)); }
+.hc .hc-mentor .hc-robo, .hc .hc-mentor .hc-luz-3d { opacity: var(--cv-hero, 1); }
+.cv-desc[data-preso] .cv-pose[data-pose="espia"] { animation: cv-respira 3.4s ease-in-out infinite; }
+@keyframes cv-respira { 0%, 100% { translate: 0 0; } 50% { translate: 0 -2px; } }
+.hc-card.cv-agarrou { animation: cv-puxa 0.7s cubic-bezier(.2,.9,.3,1.2); }
+@keyframes cv-puxa { 0% { scale: 1; translate: 0 0; } 30% { scale: 0.988; translate: 0 4px; } 100% { scale: 1; translate: 0 0; } }
+@media (prefers-reduced-motion: reduce) { .cv-desc { display: none; } .hc .hc-mentor .hc-robo, .hc .hc-mentor .hc-luz-3d { opacity: 1 !important; } }
