@@ -636,7 +636,7 @@ html[data-mentor-voz] .hc-mentor .bv::before { animation-play-state: running; }
 /* ===== Caveira Operacional: ocupa o topo do hero, da cabeça à cintura; da cintura para baixo fica atrás dos cards ===== */
 /* A seção do Mentor ganha altura (--hh) para o busto aparecer grande; o corpo inteiro é desenhado (cintura em 43% da altura = borda de baixo da seção) e o resto some atrás dos cards (a seção fica no mesmo nível deles, antes na ordem). */
 .hc .hc-mentor { --hh: clamp(236px, 64vw, 330px); --cx: -0.04; height: var(--hh); z-index: 0; }
-@media (min-width: 1000px) { .hc .hc-mentor { --hh: clamp(300px, 25vw, 380px); --cx: -0.06; } }
+@media (min-width: 1000px) { .hc .hc-mentor { --hh: clamp(380px, calc(100dvh - 150px), 660px); --cx: -0.06; } }
 .hc .hc-robo { --ch: calc(var(--hh) * 2.32); left: calc(var(--ch) * 0.4674 * var(--cx)); top: 0; bottom: auto; height: var(--ch); width: calc(var(--ch) * 0.4674); z-index: 1; overflow: visible; }
 .hc .hc-robo-fig { pointer-events: none; cursor: default; transform-origin: 48% 99%; animation: hc-cav-entra 1.1s 0.2s cubic-bezier(.16,.84,.24,1) backwards, hc-cav-respira 5.5s 1.4s ease-in-out infinite;
   transform: translate(calc(var(--mx, 0) * 4px), calc(var(--my, 0) * 2px - var(--nv, 0) * 3px)) rotate(calc(var(--mx, 0) * 0.9deg)); }
@@ -695,7 +695,7 @@ html[data-mentor-voz] .hc .hc-robo-fig, html[data-mentor-voz] .hc .hc-robo .hc-c
   .hc .hc-mentor .hc-mentor-nome b { font-size: clamp(24px, 2.3vw, 36px); }
   .hc .hc-mentor .hc-mentor-sub { grid-column: 1; grid-row: 3; order: 0; text-align: left; font-size: clamp(15px, 1.3vw, 19px); max-width: 30ch; }
   .hc .hc-mentor .hc-mentor-cta { grid-column: 1; grid-row: 4; order: 0; padding: 11px 22px; font-size: 15px; }
-  .hc .hc-mentor .hc-mic { grid-column: 2; grid-row: 1 / -1; order: 0; width: auto; height: min(100%, 260px); }
+  .hc .hc-mentor .hc-mic { grid-column: 2; grid-row: 1 / -1; order: 0; width: auto; height: min(100%, 420px); }
   .hc .hc-mentor .hc-mentor-pill .hc-freq, .hc .hc-mentor[data-estado="ao-vivo"] .hc-mentor-pill .hc-freq { top: 30% !important; height: 40% !important; left: 42% !important; right: 3% !important; width: 55% !important; }
 }
 
@@ -722,3 +722,6 @@ html[data-mentor-voz] .hc .hc-robo-fig, html[data-mentor-voz] .hc .hc-robo .hc-c
 .hc-card.cv-agarrou { animation: cv-puxa 0.7s cubic-bezier(.2,.9,.3,1.2); }
 @keyframes cv-puxa { 0% { scale: 1; translate: 0 0; } 30% { scale: 0.988; translate: 0 4px; } 100% { scale: 1; translate: 0 0; } }
 @media (prefers-reduced-motion: reduce) { .cv-desc { display: none; } .hc .hc-mentor .hc-robo, .hc .hc-mentor .hc-luz-3d { opacity: 1 !important; } }
+
+/* Desktop: o herói (caveira + Mentor) ocupa a parte de cima inteira; os cards ficam abaixo da dobra */
+@media (min-width: 1000px) { .hc .hc-cards { padding-top: clamp(150px, 22dvh, 260px); } }
