@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
-import { ChartNoAxesCombined, ChevronRight, Landmark, Crown, Gamepad2, Settings, SquareCheckBig, X } from "lucide-react";
+import { BookOpenText, ChartNoAxesCombined, ChevronRight, Landmark, Crown, Gamepad2, Settings, X } from "lucide-react";
 import "@/components/ui/borda-viva.css";
 import { useBordaViva } from "@/components/ui/borda-viva";
 import "./menu-app.css";
@@ -13,7 +13,7 @@ const MAIS = [
   { href: "/concursos", rotulo: "Concursos e editais", Icone: Landmark },
   { href: "/desempenho", rotulo: "Desempenho", Icone: ChartNoAxesCombined },
   { href: "/quiz", rotulo: "Modo Jogo", Icone: Gamepad2 },
-  { href: "/questoes", rotulo: "Questões e Simulados", Icone: SquareCheckBig },
+  { href: "/trilhas", rotulo: "Aulas e estudos", Icone: BookOpenText },
   { href: "/plano", rotulo: "Meu Plano", Icone: Crown },
   { href: "/perfil", rotulo: "Perfil e configurações", Icone: Settings },
 ] as const;
@@ -32,7 +32,7 @@ const dentro = (x0: number, [x, y, w, h]: Cx) => ({ left: `${((x - x0) / TOQUE_W
 const ABAS = [
   { k: "inicio", href: "/painel", nome: "Início", x0: 100, cx: 250, ic: [190, 395, 120, 110], tx: [190, 510, 120, 55], luz: false },
   { k: "redacao", href: "/redacao", nome: "Redação IA", x0: 475, cx: 625, ic: [560, 390, 130, 120], tx: [515, 510, 235, 55], luz: true },
-  { k: "aulas", href: "/trilhas", nome: "Aulas", x0: 1285, cx: 1435, ic: [1365, 390, 140, 115], tx: [1360, 510, 150, 55], luz: true },
+  { k: "questoes", href: "/questoes", nome: "Questões", x0: 1285, cx: 1435, ic: [1365, 390, 140, 115], tx: [1340, 510, 190, 55], luz: true },
   { k: "mais", href: "", nome: "Mais", x0: 1665, cx: 1815, ic: [1745, 390, 140, 115], tx: [1735, 510, 160, 55], luz: false },
 ] as const satisfies readonly { k: string; href: string; nome: string; x0: number; cx: number; ic: Cx; tx: Cx; luz: boolean }[];
 const G = "/menu/glass";
@@ -41,7 +41,7 @@ const PECAS = { vidro: [61, 372, 1926, 214], botao: [870, 315, 310, 300], brilho
 const SEPARADORES: readonly (readonly [number, number])[] = [[426, 1], [1612, 4]]; // sem as linhas ao redor do botão central
 
 /**
- * Menu inferior ÚNICO do app (celular): Início, Desempenho, A (Mentor), Aulas e Mais. O Mentor flutuante se encaixa em cima do A
+ * Menu inferior ÚNICO do app (celular): Início, Redação IA, A (Mentor), Questões e Mais. O Mentor flutuante se encaixa em cima do A
  * (selo de novidades, avisos e painel do Mentor); no computador o menu é o da barra lateral / cabeçalho.
  */
 export function MenuApp({ basePath = "" }: { basePath?: string }) {
@@ -52,7 +52,7 @@ export function MenuApp({ basePath = "" }: { basePath?: string }) {
   const raiz = useRef<HTMLElement>(null);
   useBordaViva();
   const [pend, setPend] = useState<{ k: string; de: string | null } | null>(null);
-  const ativo = rel === "/painel" || rel.startsWith("/painel/") ? "inicio" : rel.startsWith("/redacao") ? "redacao" : rel.startsWith("/trilhas") || rel.startsWith("/aula") || rel.startsWith("/estudar") ? "aulas" : null;
+  const ativo = rel === "/painel" || rel.startsWith("/painel/") ? "inicio" : rel.startsWith("/redacao") ? "redacao" : rel.startsWith("/questoes") ? "questoes" : null;
   const sel = mais ? "mais" : pend && pend.de === ativo ? pend.k : ativo;
   const cxSel = ABAS.find((a) => a.k === sel)?.cx;
 
@@ -117,7 +117,7 @@ export function MenuApp({ basePath = "" }: { basePath?: string }) {
             // eslint-disable-next-line @next/next/no-img-element -- recorte da arte (divisória vertical)
             <img key={n} className="ma-sep" src={`${G}/separadores/separador_${n}.webp`} alt="" style={box([x, 385, 11, 185])} draggable={false} />
           ))}
-          {/* Iluminação discreta atrás de Redação IA e Aulas (Início e Mais ficam sem neon) */}
+          {/* Iluminação discreta atrás de Redação IA e Questões (Início e Mais ficam sem neon) */}
           {ABAS.filter((a) => a.luz).map((a) => <i key={a.k} className={"ma-lz" + (sel === a.k ? " on" : "")} style={box([a.cx - 150, 380, 300, 190])} aria-hidden />)}
           <i className="ma-ponto" aria-hidden style={cxSel ? { left: `${((cxSel - 13) / CW) * 100}%`, opacity: 1 } : { left: "0%", opacity: 0 }} />
           {ABAS.map((a) => {

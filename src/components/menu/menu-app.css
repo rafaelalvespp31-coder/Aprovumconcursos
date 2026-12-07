@@ -25,15 +25,15 @@
 /* microanimação de cada ícone ao ficar ativo */
 .ma-i.on[data-aba="inicio"] .ma-ic { animation: ma-pulo 0.5s var(--ma-ease); }
 .ma-i.on[data-aba="redacao"] .ma-ic { animation: ma-ia 0.6s var(--ma-ease); }
-.ma-i.on[data-aba="aulas"] .ma-ic { animation: ma-play 0.45s var(--ma-ease); }
+.ma-i.on[data-aba="questoes"] .ma-ic { animation: ma-play 0.45s var(--ma-ease); }
 .ma-i.on[data-aba="mais"] .ma-ic { animation: ma-gira 0.4s var(--ma-ease); }
 @keyframes ma-pulo { 40% { transform: translateY(-9%) scale(1.06); } }
 @keyframes ma-ia { 30% { transform: scale(1.14); filter: drop-shadow(0 0 10px rgb(255 70 80 / 0.8)); } }
-@keyframes ma-play { 35% { transform: scale(0.88); } 70% { transform: scale(1.08); } }
+@keyframes ma-play { 30% { transform: rotate(-14deg) scale(1.06); } 65% { transform: rotate(8deg) scale(1.04); } }
 @keyframes ma-gira { 50% { transform: rotate(45deg) scale(1.08); } 100% { transform: rotate(90deg); } }
 /* indicador da aba ativa: um ponto branco discreto que desliza (sem neon) */
 .ma-ponto { position: absolute; z-index: 1; top: calc((588 - 258) / 392 * 100%); width: calc(26 / 2048 * 100%); aspect-ratio: 1; border-radius: 50%; background: #fff; box-shadow: 0 0 6px 1px rgb(255 255 255 / 0.55); pointer-events: none; transition: left 0.45s var(--ma-ease), opacity 0.2s; }
-/* iluminação discreta atrás de Redação IA e Aulas */
+/* iluminação discreta atrás de Redação IA e Questões */
 .ma-lz { position: absolute; pointer-events: none; background: radial-gradient(closest-side, rgb(255 52 64 / 0.2), transparent); opacity: 0.55; transition: opacity 0.3s; }
 .ma-lz.on { opacity: 1; }
 
