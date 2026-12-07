@@ -1,0 +1,15 @@
+APROVUM — CAVEIRA OPERACIONAL | ASSETS PARA ANIMAÇÃO
+
+Arquivos:
+01_caveira_corpo_completo.png — personagem de corpo inteiro, sem card, com transparência.
+02_modulo_lanterna_capacete.png — módulo da lanterna isolado para brilho/pulso.
+03_olhos_brasa_overlay.png — overlay dos olhos vermelhos para pulsação/intensidade.
+04_mandibula_dentes_overlay.png — overlay da mandíbula/dentes para sobreposição e animação.
+05_prancha_original_referencia.png — prancha de origem para referência visual.
+
+IMPORTANTE SOBRE AS CAMADAS:
+- PNGs preservam canal alfa sempre que presente na arte original.
+- Os overlays de olhos e mandíbula são recortes visuais independentes da prancha; não são um rig 3D nem uma malha facial articulada.
+- Para animar com CSS/JS, posicione olhos e mandíbula sobre o rosto usando transform: translate/scale/rotate e ajuste de opacity/filter.
+- A lanterna está separada como módulo visual para animar intensidade e bloom. O personagem-base também mantém a aparência original do capacete.
+- A arte é raster (PNG), não vetor nem modelo 3D.

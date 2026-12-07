@@ -326,9 +326,14 @@ function MentorFaixa({ navegacao, falando, aoFalando }: { navegacao: Props["nave
       {falando && <MentorVoz semTela autoStart boasVindas navegacao={navegacao} onEstado={estado} onLevel={(fn) => { nivelRef.current = fn; }} />}
       <span className="hc-robo" aria-hidden>
         <span className="hc-robo-fig">
-          {/* eslint-disable-next-line @next/next/no-img-element -- robô do Mentor (arte aprovada, fundo transparente) */}
-          <img src="/home/mentor-robo.webp" alt="" width={540} height={420} decoding="async" fetchPriority="high" draggable={false} />
-          <span className="hc-robo-olho" />
+          {/* Caveira Operacional (arte aprovada, recorte do busto com fundo transparente) + olhos e lanterna em camadas animadas por CSS */}
+          {/* eslint-disable-next-line @next/next/no-img-element -- arte do personagem */}
+          <img className="hc-cav-corpo" src="/home/caveira-op/corpo.webp" alt="" width={470} height={560} decoding="async" fetchPriority="high" draggable={false} />
+          <i className="hc-cav-lanterna" />
+          {/* eslint-disable-next-line @next/next/no-img-element -- brilho dos olhos */}
+          <img className="hc-cav-olho hc-cav-e" src="/home/caveira-op/olho-esq.webp" alt="" width={116} height={74} decoding="async" draggable={false} />
+          {/* eslint-disable-next-line @next/next/no-img-element -- brilho dos olhos */}
+          <img className="hc-cav-olho hc-cav-d" src="/home/caveira-op/olho-dir.webp" alt="" width={112} height={74} decoding="async" draggable={false} />
         </span>
       </span>
       <div className="hc-mentor-pill bv">
