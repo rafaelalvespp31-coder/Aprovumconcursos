@@ -34,7 +34,7 @@ function Capa({ f, v }: { f: Fita; v: string }) {
   return (
     <span className="me-capa" data-v={v} style={{ backgroundImage: `url(/materias-arte/capa-${VARN[v]}.webp)` }}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img className="me-capa-logo" src={v === "b" ? "/images/aprovum-logo-novo.png" : "/images/aprovum-logo-novo-claro.png"} alt="" />
+      <img className="me-capa-logo" data-v={v} src={v === "b" ? "/images/aprovum-logo-novo.png" : "/images/aprovum-logo-novo-claro.png"} alt="" />
       <span className="me-capa-arte" style={{ backgroundImage: arte ? `url(${arte})` : undefined }}>{!arte && iconeDe(f.nome, 1)}</span>
       <span className="me-capa-t"><b>{a}</b>{resto.length > 0 && <i>{resto.join(" ")}</i>}</span>
       <span className="me-capa-lema">Sua preparação.<br />Seu próximo cargo.</span>
@@ -57,7 +57,7 @@ export function MateriasEstante({ fitas, detalhe }: { fitas: Fita[]; detalhe: (f
   const capaEl = useRef<Array<HTMLSpanElement | null>>([]);
   const est = useRef({ s: meio, T: meio, arr: false, x0: 0, T0: 0, moveu: 0, hover: -1, tx: 0, ty: 0, cx: 0, cy: 0, lift: [] as number[] });
   const [ativo, setAtivo] = useState(0);
-  const [aberta, setAberta] = useState<{ f: Fita; r: DOMRect } | null>(null);
+  const [aberta, setAberta] = useState<{ f: Fita; r: DOMRect; v: string } | null>(null);
   const cursor = useRef<HTMLDivElement>(null);
   const [sobre, setSobre] = useState(false);
 
@@ -117,7 +117,7 @@ export function MateriasEstante({ fitas, detalhe }: { fitas: Fita[]; detalhe: (f
   const abrir = useCallback(() => {
     const idx = Math.round(est.current.s);
     const f = lista[((idx % n) + n) % n]; const el = capaEl.current[idx];
-    if (f && el) setAberta({ f, r: el.getBoundingClientRect() });
+    if (f && el) setAberta({ f, r: el.getBoundingClientRect(), v: VAR[(((idx % n) + n) % n) % 3]! });
   }, [lista, n]);
 
   const onWheel = (ev: React.WheelEvent) => {
@@ -165,7 +165,7 @@ export function MateriasEstante({ fitas, detalhe }: { fitas: Fita[]; detalhe: (f
                 >
                   <span className="me-sp" style={{ backgroundImage: `url(/materias-arte/lombada-${VARN[v]}.webp)` }}>
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={v === "b" ? "/images/aprovum-logo-novo.png" : "/images/aprovum-logo-novo-claro.png"} alt="" />
+                    <img data-v={v} src={v === "b" ? "/images/aprovum-logo-novo.png" : "/images/aprovum-logo-novo-claro.png"} alt="" />
                     <b>{fi.nome}</b>{iconeDe(fi.nome, 1.4)}<em>{Math.round(fi.pct)}%</em>
                   </span>
                   <span className="me-cv" ref={(el) => { capaEl.current[i] = el; }}><Capa f={fi} v={v} /></span>
@@ -193,25 +193,31 @@ export function MateriasEstante({ fitas, detalhe }: { fitas: Fita[]; detalhe: (f
         </div>
       )}
 
-      {aberta && <Ficha f={aberta.f} r={aberta.r} onFechar={() => setAberta(null)}>{detalhe(aberta.f, () => setAberta(null))}</Ficha>}
+      {aberta && <Ficha f={aberta.f} r={aberta.r} v={aberta.v} onFechar={() => setAberta(null)}>{detalhe(aberta.f, () => setAberta(null))}</Ficha>}
     </section>
   );
 }
 
 /** Folha de papel que cresce a partir da capa; o pôster entra como mancha de tinta. */
-function Ficha({ f, r, onFechar, children }: { f: Fita; r: DOMRect; onFechar: () => void; children: ReactNode }) {
+function Ficha({ f, r, v, onFechar, children }: { f: Fita; r: DOMRect; v: string; onFechar: () => void; children: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
   const fechando = useRef(false);
-  const arte = arteDe(f.nome);
+  const livro = useRef<HTMLDivElement>(null);
   const ini = `inset(${r.top}px ${innerWidth - r.right}px ${innerHeight - r.bottom}px ${r.left}px round 4px)`;
 
   useEffect(() => {
     const el = ref.current!; const antes = document.body.style.overflow; document.body.style.overflow = "hidden";
     const reduz = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (!reduz) el.animate([{ clipPath: ini, transform: "rotate(-4.5deg)" }, { clipPath: "inset(0px 0px 0px 0px round 0px)", transform: "rotate(0deg)" }], { duration: 1050, easing: "cubic-bezier(.2,.8,.2,1)", fill: "both" });
+    const lv = livro.current;
+    if (lv && !reduz) {
+      const b = lv.getBoundingClientRect();
+      const sx = r.width / b.width, sy = r.height / b.height;
+      lv.animate([{ transformOrigin: "0 0", transform: `translate(${r.left - b.left}px, ${r.top - b.top}px) scale(${sx}, ${sy}) rotate(-4.5deg)` }, { transformOrigin: "0 0", transform: "translate(0,0) scale(1) rotate(0deg)" }], { duration: 1050, easing: "cubic-bezier(.2,.8,.2,1)", fill: "backwards" });
+    }
     el.focus({ preventScroll: true });
     return () => { document.body.style.overflow = antes; };
-  }, [ini]);
+  }, [ini, r]);
 
   const fechar = useCallback(() => {
     const el = ref.current; if (!el || fechando.current) return; fechando.current = true;
@@ -225,19 +231,7 @@ function Ficha({ f, r, onFechar, children }: { f: Fita; r: DOMRect; onFechar: ()
     <div ref={ref} className="me-ficha" role="dialog" aria-modal="true" aria-label={f.nome} tabIndex={-1} style={{ ["--h" as string]: f.hue }}>
       <button type="button" className="me-x" onClick={fechar} aria-label="Fechar"><X size={20} aria-hidden /></button>
       <div className="me-fx">
-        <svg className="me-poster" viewBox="0 0 600 800" preserveAspectRatio="xMidYMid slice" aria-hidden>
-          <defs>
-                        <mask id="me-mask"><g>
-              {[[300, 400, 0], [120, 160, 80], [480, 200, 140], [150, 650, 200], [470, 640, 260], [300, 120, 320], [300, 700, 380]].map(([cx, cy, dl], i) => (
-                <circle key={i} className="me-gota" cx={cx} cy={cy} r="300" fill="#fff" style={{ animationDelay: `${(dl ?? 0) + 250}ms` }} />
-              ))}
-            </g></mask>
-          </defs>
-          <g mask="url(#me-mask)">
-            <image href="/materias-arte/capa-preta.webp" width="600" height="800" preserveAspectRatio="xMidYMid slice" />
-            {arte && <image href={arte} x="40" y="120" width="520" height="680" preserveAspectRatio="xMidYMax meet" />}
-          </g>
-        </svg>
+        <div className="me-poster"><div ref={livro} className="me-livro"><Capa f={f} v={v} /></div></div>
         <div className="me-corpo">
           <p className="me-kick"><span>Matéria</span></p>
           <h2 className="me-tit"><span>{f.nome}</span></h2>
