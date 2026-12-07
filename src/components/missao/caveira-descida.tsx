@@ -24,6 +24,7 @@ export default function CaveiraDescida() {
   const [pronto, setPronto] = useState(false);
   const raiz = useRef<HTMLDivElement>(null);
 
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- o portal só existe no cliente
   useEffect(() => { setPronto(true); }, []);
 
   useEffect(() => {
@@ -49,7 +50,7 @@ export default function CaveiraDescida() {
       const fig = mentor?.querySelector<HTMLElement>(".hc-robo");
       const card = document.querySelectorAll<HTMLElement>(".hc-cards .hc-card")[ALVO];
       if (!mentor || !fig || !card) { el.style.opacity = "0"; return; }
-      const vw = window.innerWidth, vh = window.innerHeight;
+      const vh = window.innerHeight;
       const s = Math.max(0, topo());
       const cr = card.getBoundingClientRect();
       const fr = fig.getBoundingClientRect();
