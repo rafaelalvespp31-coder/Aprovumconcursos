@@ -711,3 +711,19 @@ html[data-mentor-voz] .hc .hc-robo-fig, html[data-mentor-voz] .hc .hc-robo .hc-c
 @media (min-width: 1000px) {
   .hc .hc-mentor { --pl: calc(var(--hh) * 0.8); --pe: calc(var(--hh) * 0.18); }
 }
+
+/* ===== Cards Concursos, Matérias e Meu Estudo: sem degradê (cores chapadas, arte com corte reto) ===== */
+.hc .hc-card { background: #f6f6f9; }
+.hc .hc-card::before, .hc .hc-card-glare { display: none; }
+.hc .hc-card-arte, .hc .hc-rot img, .hc .hc-rot.hc-rot-mat img { -webkit-mask-image: none; mask-image: none; }
+.hc .hc-rot::after, .hc .hc-rot.hc-rot-mat::after { background: none; }
+.hc .hc-card-corpo::before { background: rgb(229 9 24 / 0.5); }
+.hc .hc-card-ico { background: #e50918; }
+.hc .hc-card-seta { background: #111114; }
+.hc .hc-prog i { background: #e50918; }
+@media (min-width: 1000px) {
+  .hc .hc-card-arte { height: calc(100% - var(--tx)); }
+  .hc .hc-card-corpo { height: var(--tx); padding-top: 0; background: #f6f6f9; }
+}
+.hc .hc-rot.hc-rot-mat img { width: 100%; max-width: none; right: 0; }
+@media (max-width: 999px) { .hc .hc-rot { right: auto; width: 40.5%; } .hc .hc-rot-leg { display: none; } }
