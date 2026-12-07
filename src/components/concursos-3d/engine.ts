@@ -349,6 +349,7 @@ const pk=(arr,v)=>{if(v<=PK_T[0])return arr[0];for(let i=1;i<PK_T.length;i++)if(
 // tempo do vídeo (s) em função do progresso da abertura: agarra ~.3, puxa até ~.52, solta e sai
 const vOf=o=>o<=.02?P0:o<=.52?P0+(o-.02)*3:Math.min(P1,2.1+(o-.52)*2.273);
 function initPuxa(){
+ return; // homem que puxava o cartão (e o amassado) removidos
  if(!$('#puxa')||reduced)return;
  let dead2=false;
  const t=setTimeout(()=>{ // carrega depois que a página assentou
@@ -503,7 +504,7 @@ function tick(now){
   trav.setRec(mod(jT,N));
   const a=arcState(jT-pos),f=reduced?{dy:0,drz:0}:fl(jT);a.y+=f.dy;a.rz+=f.drz;
   // click => the card floats up toward the viewer
-  a.y-=26*u*lf;a.h*=1+.08*lf;a.z+=70*lf;a.ry*=1-lf;a.rz*=1-lf;a.shadow=1+.5*lf;a.h*=1-.035*press;a.z-=18*press;
+  a.y-=26*u*lf;a.h*=1+.08*lf;a.z+=70*lf;a.ry*=1-lf;a.rz*=1-lf;a.shadow=1+.5*lf;
   puxaDisp(a,u);
   let st=a;
   if(oT>0){
