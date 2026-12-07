@@ -40,6 +40,7 @@ import { TopoRolagem } from "./topo-rolagem";
 import "./topo.css";
 import "./cab-clara.css";
 import "./premium.css";
+import { TopoDesktop } from "@/components/menu/topo-desktop";
 import "@fontsource/oxanium/latin-700.css";
 import "@fontsource/oxanium/latin-800.css";
 import { MenuTatico } from "./menu-tatico";
@@ -218,7 +219,7 @@ export function PastelShell({
         <div className="relative flex min-h-screen w-full max-w-[100vw]">
           {/* Barra lateral (desktop) */}
           <aside
-            className={`sticky top-0 z-30 hidden h-screen shrink-0 flex-col lg:flex ${collapsed ? "w-0 overflow-hidden" : "w-[304px] xl:w-[324px]"} ${saindo ? "mt-aside-saindo" : ""}`}
+            className={`sticky top-0 z-30 hidden h-screen shrink-0 flex-col ${collapsed ? "w-0 overflow-hidden" : "w-[304px] xl:w-[324px]"} ${saindo ? "mt-aside-saindo" : ""}`}
             style={{ paddingTop: "env(safe-area-inset-top, 0px)" }}
           >
             {!collapsed && (
@@ -241,20 +242,21 @@ export function PastelShell({
             />
             )}
           </aside>
-          {collapsed && (
+          {false && collapsed && (
             <button type="button" onClick={toggleCollapsed} className={`mt-abrir max-lg:hidden ${isAula || isStudy || isNovoEstudo || isQuestoes ? "mt-abrir-fino" : ""}`} aria-label="Abrir menu lateral" data-testid="abrir-menu-lateral">
               <ChevronRight aria-hidden /><span>Abrir menu</span>
             </button>
           )}
 
           <div className="min-w-0 flex-1">
+            <TopoDesktop nome={summary.name} pendentes={summary.counts.dueReviews} basePath={basePath} />
             {showCab && (
-              <header className="mv-cabecalho relative z-20" style={{ top: "env(safe-area-inset-top, 0px)" }}>
+              <header className="mv-cabecalho td-cab relative z-20" style={{ top: "env(safe-area-inset-top, 0px)" }}>
                 <CabMobile summary={summary} basePath={basePath} menuRef={menuRef} />
               </header>
             )}
             <header
-              className={`mv-cabecalho relative z-20 ${premium ? "ph" : "border-b backdrop-blur-[18px]"} ${premium ? "" : dark ? "border-transparent bg-[#070707] text-white" : "border-black/[0.06] bg-white/75"} ${isNotebookRun ? "max-lg:border-transparent max-lg:bg-transparent max-lg:backdrop-blur-none" : ""} ${showCab ? "hidden" : isPainel || isPerfilPage || isNotebookRun ? "max-lg:hidden" : ""}`}
+              className={`mv-cabecalho relative z-20 lg:!hidden ${premium ? "ph" : "border-b backdrop-blur-[18px]"} ${premium ? "" : dark ? "border-transparent bg-[#070707] text-white" : "border-black/[0.06] bg-white/75"} ${isNotebookRun ? "max-lg:border-transparent max-lg:bg-transparent max-lg:backdrop-blur-none" : ""} ${showCab ? "hidden" : isPainel || isPerfilPage || isNotebookRun ? "max-lg:hidden" : ""}`}
               style={{ top: "env(safe-area-inset-top, 0px)" }}
               data-aside={collapsed ? "fechado" : undefined}
             >
@@ -325,7 +327,7 @@ export function PastelShell({
             </main>
 
             {/* Menu inferior: só no celular. No computador, o menu é o da barra lateral. */}
-            <div className={isNotebookRun ? "hidden" : "lg:hidden"}>
+            <div className={isNotebookRun ? "hidden" : undefined}>
               <MenuApp basePath={basePath} />
             </div>
           </div>
