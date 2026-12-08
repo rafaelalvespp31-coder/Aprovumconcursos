@@ -13,6 +13,7 @@ import { hasBullets, wantsItemized } from "@/domain/study/explanation-format";
 import { isRichStructure, sanitizeStructure, structureMatchesQuote, type QuoteBlock } from "@/domain/study/postit-structure";
 import { getAIProvider, aiEnabled } from "@/ai";
 import { explainSelection } from "@/ai/services";
+import { reservarMensal } from "./plano-mensal";
 import type { PostitPdfSnapshot } from "../pdf/postit-types";
 
 export interface Postit {
@@ -104,6 +105,7 @@ export async function createPostit(userId: string, input: CreatePostitInput): Pr
   // Estrutura (tabela, lista…): só vale se o texto dela é o mesmo do trecho.
   const rich = sanitizeStructure(p.structure);
   const structure = rich && isRichStructure(rich) && structureMatchesQuote(rich, quote) ? rich : null;
+  const desfazer = await reservarMensal(userId, "postit");
   const ins = await db
     .from("lesson_postits")
     .insert({
@@ -119,8 +121,9 @@ export async function createPostit(userId: string, input: CreatePostitInput): Pr
         .from("lesson_postits").select(COLS)
         .eq("lesson_id", lesson.id).eq("section_id", sec.id).eq("quote", quote).eq("quote_start", p.quoteStart).eq("status", "ativo")
         .limit(1).maybeSingle();
-      if (ex.data) return { postit: toPostit(ex.data as Row), duplicate: true };
+      if (ex.data) { await desfazer(); return { postit: toPostit(ex.data as Row), duplicate: true }; }
     }
+    await desfazer();
     await logEvent("postit.create_failed", { lessonId: lesson.id, error: ins.error.message });
     throw new Error(`criar post-it: ${ins.error.message}`);
   }

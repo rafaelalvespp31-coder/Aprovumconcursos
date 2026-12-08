@@ -59,7 +59,7 @@ export function VozView({
           : fase === "indisponivel"
             ? "Mentor por voz indisponível"
             : fase === "esgotado"
-              ? "Seus 3 minutos acabaram"
+              ? "Seu tempo de hoje acabou"
               : "Fale com o Mentor";
   const sub =
     fase === "carregando"
@@ -67,7 +67,7 @@ export function VozView({
       : live
         ? "Pergunte sobre qualquer matéria do seu concurso. Se quiser, interrompa o Mentor falando."
         : fase === "plano"
-          ? "Tire dúvidas falando, em tempo real, com o Mentor. Disponível nos planos pagos: 3 minutos por dia, sem limite nos planos anual e vitalício."
+          ? "Tire dúvidas falando, em tempo real, com o Mentor. Disponível nos planos pagos: 5 minutos por dia no mensal (3 no semestral), sem limite nos planos anual e vitalício."
           : fase === "indisponivel"
             ? "Este recurso ainda não está ativo. Tente mais tarde."
             : fase === "esgotado"

@@ -18,7 +18,7 @@ type Folha = "concursos" | "materias";
 
 const AVISO: Partial<Record<EstadoVoz["fase"], string>> = {
   plano: "Mentor por voz: planos pagos",
-  esgotado: "Seus 3 minutos de hoje acabaram",
+  esgotado: "Seu tempo de voz de hoje acabou",
   indisponivel: "Voz indisponível agora",
 };
 

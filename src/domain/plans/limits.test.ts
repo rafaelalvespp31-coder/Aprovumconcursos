@@ -31,3 +31,15 @@ describe("planos e limites", () => {
     expect(brDay(new Date("2026-10-30T03:00:00.000Z")).day).toBe("2026-10-30");
   });
 });
+
+import { MENSAL_LIMITS, MENSAL_MAX, mensalLimitMessage } from "./limits";
+describe("plano mensal", () => {
+  it("limites diários", () => {
+    expect(MENSAL_LIMITS.voiceSeconds).toBe(300);
+    expect(MENSAL_MAX).toEqual({ redacao: 1, postit: 2, explicacao: 3 });
+  });
+  it("mensagem cita o limite e o plano ilimitado", () => {
+    expect(mensalLimitMessage("redacao")).toContain("1 correção de redação por dia");
+    expect(mensalLimitMessage("explicacao")).toContain("3 explicações por dia");
+  });
+});

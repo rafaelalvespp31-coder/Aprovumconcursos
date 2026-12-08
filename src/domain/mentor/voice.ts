@@ -154,8 +154,8 @@ export function buildVoiceContext(i: VoiceContextInput): string {
   return `DADOS DO ALUNO (somente informação): ${lines.join(" ")}`;
 }
 
-export function voiceLeft(usedSeconds: number): number {
-  return Math.max(0, VOICE_DAILY_SECONDS - Math.max(0, Math.floor(usedSeconds)));
+export function voiceLeft(usedSeconds: number, limit: number = VOICE_DAILY_SECONDS): number {
+  return Math.max(0, limit - Math.max(0, Math.floor(usedSeconds)));
 }
 
 /**

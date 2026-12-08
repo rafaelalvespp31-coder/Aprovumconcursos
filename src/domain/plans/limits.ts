@@ -97,3 +97,26 @@ export function redacaoIaMessage(kind: RedacaoIaKind, limit: number, free: boole
     ? `O plano gratuito libera ${limit} uso${limit > 1 ? "s" : ""} por dia para ${o} e o de hoje acabou. Volte amanhã ou assine um plano para usar mais.`
     : `Você atingiu o limite de ${limit} usos por dia para ${o}. Volte amanhã.`;
 }
+
+/**
+ * Plano MENSAL: usos por dia (fuso de Brasília). Semestral mantém as regras anteriores; anual e vitalício são ilimitados.
+ * Ajuste os números aqui.
+ */
+export const MENSAL_LIMITS = {
+  /** Mentor por voz: segundos por dia (5 min). */
+  voiceSeconds: 300,
+  /** Correções de redação por dia. */
+  redacoes: 1,
+  /** Post-its ("Marcar trecho") criados por dia. */
+  postits: 2,
+  /** Explicações do trecho ("Explicar") por dia. */
+  explicacoes: 3,
+} as const;
+export type MensalKind = "redacao" | "postit" | "explicacao";
+export const MENSAL_MAX: Record<MensalKind, number> = { redacao: MENSAL_LIMITS.redacoes, postit: MENSAL_LIMITS.postits, explicacao: MENSAL_LIMITS.explicacoes };
+
+export function mensalLimitMessage(kind: MensalKind): string {
+  const n = MENSAL_MAX[kind];
+  const nome = kind === "redacao" ? (n === 1 ? "correção de redação" : "correções de redação") : kind === "postit" ? (n === 1 ? "trecho marcado" : "trechos marcados") : (n === 1 ? "explicação" : "explicações");
+  return `O plano mensal inclui ${n} ${nome} por dia e o de hoje acabou. Volta amanhã, a partir da meia-noite (horário de Brasília). Nos planos anual e vitalício não há limite.`;
+}

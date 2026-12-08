@@ -18,6 +18,7 @@ import { enforceRateLimit } from "@/server/services/trails";
 import { createAdminClient } from "@/server/supabase";
 import { explainCacheKey } from "@/domain/study/explain-cache";
 import { attachExplanation } from "@/server/services/postits";
+import { reservarMensal } from "@/server/services/plano-mensal";
 
 export async function generateLessonAction(lessonId: string) {
   const user = await requireUser();
@@ -173,10 +174,12 @@ export async function explainSelectionAction(input: { lessonId: string; selectio
   const user = await requireUser();
   const parsed = explainInput.safeParse(input);
   if (!parsed.success) return { ok: false, error: "Selecione uma palavra, frase ou oração (até 600 caracteres)." };
+  let desfazer: () => Promise<void> = async () => undefined;
   try {
     const db = await createUserClient();
     const { data } = await db.from("lessons").select("title").eq("id", parsed.data.lessonId).maybeSingle();
     if (!data) return { ok: false, error: "Aula não encontrada." };
+    desfazer = await reservarMensal(user.id, "explicacao");
     // Cache: o mesmo trecho no mesmo contexto já explicado volta na hora, sem gastar IA nem o limite do aluno.
     const key = explainCacheKey(parsed.data.selection, parsed.data.around);
     const admin = createAdminClient();
@@ -186,13 +189,14 @@ export async function explainSelectionAction(input: { lessonId: string; selectio
       await attachExplanation(user.id, parsed.data.lessonId, parsed.data.selection, hit.meaning).catch(() => undefined);
       return { ok: true, meaning: hit.meaning };
     }
-    if (!aiEnabled("estudos")) return { ok: false, error: "O explicador está temporariamente indisponível. Tente de novo mais tarde." };
+    if (!aiEnabled("estudos")) { await desfazer(); return { ok: false, error: "O explicador está temporariamente indisponível. Tente de novo mais tarde." }; }
     await enforceRateLimit(user.id, "explain_selection", 20);
     const meaning = await explainSelection(getAIProvider("estudos"), { lessonTitle: (data as { title: string }).title, selection: parsed.data.selection, around: parsed.data.around });
     await admin.from("selection_explanations").upsert({ key, selection: parsed.data.selection.slice(0, 600), meaning: meaning.slice(0, 2500) }, { onConflict: "key" }).then(() => undefined, () => undefined);
     await attachExplanation(user.id, parsed.data.lessonId, parsed.data.selection, meaning).catch(() => undefined);
     return { ok: true, meaning };
   } catch (e) {
+    if (!(e instanceof UserFacingError && e.code === "plan_limit")) await desfazer();
     if (e instanceof UserFacingError) return { ok: false, error: e.message };
     await logEvent("lesson.explain_failed", { lessonId: input.lessonId, kind: e instanceof AIError ? e.kind : "unexpected", error: (e as Error).message });
     // A equipe vê o motivo real (chave, modelo, cota…); o aluno vê uma mensagem simples.

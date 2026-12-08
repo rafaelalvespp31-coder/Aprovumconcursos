@@ -6,7 +6,7 @@ import type { Fase } from "./voz-view";
 
 const AVISO: Partial<Record<Fase, string>> = {
   plano: "Mentor por voz: planos pagos",
-  esgotado: "Seus 3 minutos de hoje acabaram",
+  esgotado: "Seu tempo de voz de hoje acabou",
   indisponivel: "Voz indisponível agora",
 };
 

@@ -6,7 +6,8 @@ import { logEvent } from "../observability";
 import { getMyPlan } from "./plans";
 import { isAdmin } from "../auth";
 import { UserFacingError, enforceRateLimit } from "./trails";
-import { brDay, effectivePlan } from "@/domain/plans/limits";
+import { brDay, effectivePlan, MENSAL_LIMITS } from "@/domain/plans/limits";
+import { noPlanoMensal } from "./plano-mensal";
 import { voiceUnlimitedPlan } from "@/domain/plans/offers";
 import { diasEntre, escolherAngulo, regraSaudacao, sequenciaDe, type DadosSaudacao } from "@/domain/mentor/saudacao";
 import { loadMentorSnapshot } from "./mentor";
@@ -58,11 +59,16 @@ async function settle(userId: string, reported?: number | null): Promise<void> {
   const charged = settleSeconds({ startedAt: new Date(row.active_started_at), reserved: row.active_reserved ?? 0, reported });
   const up = await db
     .from("mentor_voice_usage")
-    .update({ used_seconds: Math.min(VOICE_DAILY_SECONDS, row.used_seconds + charged), active_started_at: null, active_reserved: null, updated_at: new Date().toISOString() })
+    .update({ used_seconds: Math.min(Math.max(VOICE_DAILY_SECONDS, MENSAL_LIMITS.voiceSeconds), row.used_seconds + charged), active_started_at: null, active_reserved: null, updated_at: new Date().toISOString() })
     .eq("user_id", userId)
     .eq("day", row.day)
     .eq("active_started_at", row.active_started_at);
   if (up.error) throw new Error(up.error.message);
+}
+
+/** Segundos de voz por dia do aluno: mensal 5 min; semestral 3 min (anual e vitalício são ilimitados). */
+export async function voiceLimitFor(userId: string): Promise<number> {
+  return (await noPlanoMensal(userId)) ? MENSAL_LIMITS.voiceSeconds : VOICE_DAILY_SECONDS;
 }
 
 async function usedToday(userId: string): Promise<number> {
@@ -92,10 +98,11 @@ export async function getVoiceStatus(userId: string): Promise<VoiceStatus> {
     return { available: true, limit: ADMIN_VOICE_SECONDS, left: ADMIN_VOICE_SECONDS, unlimited: true };
   }
   const plan = await getMyPlan(userId);
-  if (!plan.unlimited) return { available: false, reason: "plano", limit: VOICE_DAILY_SECONDS, left: 0 };
-  if (!hasKey()) return { available: false, reason: "indisponivel", limit: VOICE_DAILY_SECONDS, left: 0 };
+  const lim = await voiceLimitFor(userId);
+  if (!plan.unlimited) return { available: false, reason: "plano", limit: lim, left: 0 };
+  if (!hasKey()) return { available: false, reason: "indisponivel", limit: lim, left: 0 };
   await settle(userId);
-  return { available: true, limit: VOICE_DAILY_SECONDS, left: voiceLeft(await usedToday(userId)) };
+  return { available: true, limit: lim, left: voiceLeft(await usedToday(userId), lim) };
 }
 
 /**
@@ -293,17 +300,18 @@ export async function startVoice(userId: string, study?: StudyContext | null, le
   if (!apiKey) throw new UserFacingError("O Mentor por voz está indisponível no momento. Tente mais tarde.", "voice_unavailable");
   await enforceRateLimit(userId, "mentor_voz", 6, 60);
 
-  const base = await personalPrompt(userId, modo);
-  const instruction = (admin ? base.replace(STUDENT_TIME_RULE, ADMIN_TIME_RULE) : base) + PROFESSOR_RULE + (professor === "a" ? FEM_RULE : "") + LOUSA_RULE + studyContextInstruction(study ?? null) + (lessonId ? await lessonBrief(userId, lessonId).catch(() => "") : ""); // antes de reservar o tempo: a leitura dos dados não gasta os 3 minutos
+  const lim = admin ? VOICE_DAILY_SECONDS : await voiceLimitFor(userId);
+  const base = (await personalPrompt(userId, modo)).replace(STUDENT_TIME_RULE, STUDENT_TIME_RULE.replace("3 minutos", `${Math.round(lim / 60)} minutos`));
+  const instruction = (admin ? base.replace(STUDENT_TIME_RULE.replace("3 minutos", `${Math.round(lim / 60)} minutos`), ADMIN_TIME_RULE) : base) + PROFESSOR_RULE + (professor === "a" ? FEM_RULE : "") + LOUSA_RULE + studyContextInstruction(study ?? null) + (lessonId ? await lessonBrief(userId, lessonId).catch(() => "") : ""); // antes de reservar o tempo: a leitura dos dados não gasta os 3 minutos
   const now = new Date();
   let left = ADMIN_VOICE_SECONDS;
   if (!admin) {
     await settle(userId); // conversa anterior que não foi encerrada direito
-    left = voiceLeft(await usedToday(userId));
-    if (left <= 0) throw new UserFacingError("Seus 3 minutos de voz de hoje acabaram. Eles voltam amanhã!", "plan_limit");
+    left = voiceLeft(await usedToday(userId), lim);
+    if (left <= 0) throw new UserFacingError(`Seus ${lim / 60} minutos de voz de hoje acabaram. Eles voltam amanhã!`, "plan_limit");
     const mark = await createAdminClient()
       .from("mentor_voice_usage")
-      .upsert({ user_id: userId, day: brDay().day, used_seconds: VOICE_DAILY_SECONDS - left, active_started_at: now.toISOString(), active_reserved: left, updated_at: now.toISOString() }, { onConflict: "user_id,day" });
+      .upsert({ user_id: userId, day: brDay().day, used_seconds: lim - left, active_started_at: now.toISOString(), active_reserved: left, updated_at: now.toISOString() }, { onConflict: "user_id,day" });
     if (mark.error) throw new Error(mark.error.message);
   }
 
@@ -323,7 +331,7 @@ export async function startVoice(userId: string, study?: StudyContext | null, le
       },
     });
     if (!token.name) throw new Error("token vazio");
-    return admin ? { token: token.name, model, voice, left, limit: ADMIN_VOICE_SECONDS, unlimited: true } : { token: token.name, model, voice, left, limit: VOICE_DAILY_SECONDS };
+    return admin ? { token: token.name, model, voice, left, limit: ADMIN_VOICE_SECONDS, unlimited: true } : { token: token.name, model, voice, left, limit: lim };
   } catch (e) {
     if (!admin) await settle(userId, 0).catch(() => {}); // não houve conversa: devolve a reserva
     await logEvent("mentor.voz.token_error", { error: (e as Error).message.slice(0, 300) });
@@ -344,5 +352,5 @@ export async function endVoice(userId: string, reportedSeconds: unknown, transcr
     if (ins.error) await logEvent("mentor.voz.nota_error", { error: ins.error.message.slice(0, 200) });
   }
   if (admin) return { left: ADMIN_VOICE_SECONDS, unlimited: true };
-  return { left: voiceLeft(await usedToday(userId)) };
+  return { left: voiceLeft(await usedToday(userId), await voiceLimitFor(userId)) };
 }

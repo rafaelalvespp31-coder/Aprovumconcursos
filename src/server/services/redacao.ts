@@ -4,7 +4,8 @@ import { createAdminClient } from "../supabase";
 import { isAdmin } from "../auth";
 import { aiIsConfigured, AIError } from "@/ai";
 import { UserFacingError, enforceRateLimit } from "./trails";
-import { brDay, redacaoDailyLimit, redacaoIaLimit, redacaoIaMessage, redacaoLimitMessage, type RedacaoIaKind } from "@/domain/plans/limits";
+import { noPlanoMensal } from "./plano-mensal";
+import { MENSAL_MAX, mensalLimitMessage, brDay, redacaoDailyLimit, redacaoIaLimit, redacaoIaMessage, redacaoLimitMessage, type RedacaoIaKind } from "@/domain/plans/limits";
 import { REDACAO_OFFER, REDACAO_PAGAMENTO_MSG } from "@/domain/payments/redacao";
 import { getMyPlan } from "./plans";
 import { MODALIDADES, rubricaDaModalidade } from "@/domain/redacao/rubricas";
@@ -115,10 +116,11 @@ export async function submitForCorrection(userId: string, id: string): Promise<{
     const plan = await getMyPlan(userId);
     if (plan.unlimited) {
       // Plano pago e degustação: limite geral de correções por dia.
-      const limite = redacaoDailyLimit(limiteDiario());
+      const mensal = await noPlanoMensal(userId);
+      const limite = mensal ? Math.min(MENSAL_MAX.redacao, redacaoDailyLimit(limiteDiario())) : redacaoDailyLimit(limiteDiario());
       const { start } = brDay();
       const q = await admin.from("writing_submissions").select("id", { count: "exact", head: true }).eq("user_id", userId).gte("submitted_at", start).in("status", ["processando", "concluida"]);
-      if ((q.count ?? 0) >= limite) throw new UserFacingError(redacaoLimitMessage(limite), "limit");
+      if ((q.count ?? 0) >= limite) throw new UserFacingError(mensal ? mensalLimitMessage("redacao") : redacaoLimitMessage(limite), "limit");
     } else if (!(await redacaoPaga(userId, id))) {
       // Plano gratuito: a correção por IA só sai depois do PIX de R$ 5,00 dessa redação.
       throw new UserFacingError(REDACAO_PAGAMENTO_MSG, "payment_required");

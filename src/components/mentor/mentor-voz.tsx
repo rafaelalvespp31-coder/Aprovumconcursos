@@ -472,7 +472,7 @@ export function MentorVoz({ navegacao, base = "", getStudy, autoStart = false, o
     }
     if (motivo === "saida") return;
     setLeft(restante);
-    setMsg(motivo === "tempo" ? "Seus 3 minutos de hoje acabaram. Voltam amanhã!" : motivo === "queda" ? "A conexão caiu. Você pode tentar de novo." : null);
+    setMsg(motivo === "tempo" ? "Seu tempo de voz de hoje acabou. Voltam amanhã!" : motivo === "queda" ? "A conexão caiu. Você pode tentar de novo." : null);
     setFase(restante <= 0 ? "esgotado" : "encerrada");
   }, []);
 
