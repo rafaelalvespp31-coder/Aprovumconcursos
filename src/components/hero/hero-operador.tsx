@@ -280,11 +280,7 @@ function Hero({ desk }: { desk: boolean }) {
           </div>
         </div>
         {/* a mão volta por cima da esfera (mesmos pixels da arte, recortados pelo contorno dos dedos): a esfera fica dentro da palma */}
-        <picture>
-          <source media="(min-width:1000px)" srcSet="/hero/clean.jpg" />
-          { }
-          <img className="ho-occ" src={C.arte} alt="" aria-hidden="true" draggable={false} style={{ clipPath: `polygon(${C.occ})` }} />
-        </picture>
+        <img className="ho-occ" src={C.arte} alt="" aria-hidden="true" draggable={false} style={{ clipPath: `polygon(${C.occ})` }} />
         <i className="ho-orb-pool" aria-hidden="true" />
         </div>
         {falando && <MentorVoz semTela autoStart boasVindas onEstado={estado} onLevel={(fn) => { nivelRef.current = fn; }} />}
