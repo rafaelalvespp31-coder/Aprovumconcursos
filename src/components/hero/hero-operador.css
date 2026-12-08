@@ -90,7 +90,7 @@ html[data-leve] .sir-wr,html[data-leve] .sir-wb{display:none}
 .hc3-box::before{content:"";position:absolute;left:0;right:0;top:0;height:7%;z-index:1;pointer-events:none;background:linear-gradient(#000,rgba(0,0,0,.6) 45%,transparent)}
 
 /* ===== esfera APROVUM sobre a mão (coordenadas do mock) ===== */
-.ho-orb{position:absolute;left:calc(var(--u)*442);top:calc(var(--u)*738);width:calc(var(--u)*205);height:calc(var(--u)*201);pointer-events:none;z-index:3;opacity:calc(1 - var(--p)*1.4)}
+.ho-orb{position:absolute;left:calc(var(--u)*432);top:calc(var(--u)*756);width:calc(var(--u)*205);height:calc(var(--u)*201);pointer-events:none;z-index:3;opacity:calc(1 - var(--p)*1.4)}
 .ho-orb-fl{position:absolute;inset:0;animation:ho-float 5.2s ease-in-out infinite;transform-origin:50% 60%}
 .ho-orb-fl img{position:absolute;inset:0;width:100%;height:100%;display:block;user-select:none;-webkit-user-drag:none}
 .ho-orb-glow{position:absolute;left:-30%;top:-30%;width:160%;height:160%;border-radius:50%;background:radial-gradient(closest-side,rgba(255,40,30,.42),rgba(255,30,20,.14) 55%,transparent);animation:ho-glow 3.4s ease-in-out infinite}
@@ -98,7 +98,7 @@ html[data-leve] .sir-wr,html[data-leve] .sir-wb{display:none}
  background:linear-gradient(115deg,transparent 38%,rgba(255,255,255,.42) 50%,transparent 62%);background-size:260% 100%;background-position:130% 0;animation:ho-glint 5.5s cubic-bezier(.45,0,.2,1) infinite;mix-blend-mode:screen}
 .ho-orb-ring{position:absolute;left:-8%;top:50%;width:116%;height:auto;margin-top:-14%;overflow:visible;transform:rotate(-16deg);animation:ho-ringp 3.4s ease-in-out infinite}
 .ho-occ{position:absolute;inset:0;width:100%;height:100%;z-index:4;pointer-events:none;opacity:calc(1 - var(--p)*1.4)}
-.ho-orb-pool{position:absolute;left:calc(var(--u)*415);top:calc(var(--u)*868);width:calc(var(--u)*260);height:calc(var(--u)*80);z-index:5;pointer-events:none;mix-blend-mode:screen;opacity:calc(1 - var(--p)*1.4);border-radius:50%;background:radial-gradient(closest-side,rgba(255,45,30,.5),rgba(255,30,20,.16) 60%,transparent);animation:ho-pool 5.2s ease-in-out infinite}
+.ho-orb-pool{position:absolute;left:calc(var(--u)*405);top:calc(var(--u)*878);width:calc(var(--u)*260);height:calc(var(--u)*80);z-index:5;pointer-events:none;mix-blend-mode:screen;opacity:calc(1 - var(--p)*1.4);border-radius:50%;background:radial-gradient(closest-side,rgba(255,45,30,.5),rgba(255,30,20,.16) 60%,transparent);animation:ho-pool 5.2s ease-in-out infinite}
 @keyframes ho-float{0%,100%{transform:translate3d(0,calc(var(--u)*5),0) rotate(-1.6deg) scale(1)}50%{transform:translate3d(0,calc(var(--u)*-11),0) rotate(1.6deg) scale(1.025)}}
 @keyframes ho-ringp{0%,100%{opacity:.25}50%{opacity:.9}}
 @keyframes ho-glow{0%,100%{opacity:.55;transform:scale(.96)}50%{opacity:1;transform:scale(1.06)}}
