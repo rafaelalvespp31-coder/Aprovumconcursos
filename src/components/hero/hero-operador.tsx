@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
 import * as THREE from "three";
+import { MentorVoz, type EstadoVoz } from "@/components/mentor/mentor-voz";
+import type { Bands } from "@/components/mentor/skull-orb-fx";
 import "./hero-operador.css";
 
 /** Arte do mock (852x1586). Só o fogo dos olhos anima, em three.js; o resto é a arte original parada. */
@@ -100,8 +101,55 @@ function Cards() {
   );
 }
 
+const AVISO: Partial<Record<EstadoVoz["fase"], string>> = {
+  plano: "Mentor por voz: planos pagos",
+  esgotado: "Seus 3 minutos de hoje acabaram",
+  indisponivel: "Voz indisponível agora",
+};
+
 export function HeroOperador() {
   const wrap = useRef<HTMLDivElement>(null);
+  const [falando, setFalando] = useState(false);
+  const [est, setEst] = useState<EstadoVoz | null>(null);
+  const [aviso, setAviso] = useState<string | null>(null);
+  const nivelRef = useRef<(() => Bands) | null>(null);
+  const fase = falando ? est?.fase ?? "carregando" : "pronto";
+  const aoVivo = fase === "ao-vivo";
+  const conectando = falando && (fase === "carregando" || fase === "conectando");
+  const mentorFala = aoVivo && !!est?.speaking;
+  const estado = (x: EstadoVoz) => {
+    setEst(x);
+    // plano gratuito, saldo esgotado ou falha: a conversa não abre, o botão volta ao normal e o motivo aparece embaixo
+    if (x.fase === "plano" || x.fase === "esgotado" || x.fase === "indisponivel" || x.fase === "erro" || x.fase === "encerrada") {
+      setAviso(x.msg ?? AVISO[x.fase] ?? null);
+      queueMicrotask(() => setFalando(false));
+    }
+  };
+  const alternar = () => {
+    if (falando) { setFalando(false); setEst(null); return; }
+    setEst(null); setAviso(null); setFalando(true);
+  };
+  // a energia real do áudio (voz do Mentor / microfone) vira --nv (0..1): a esfera pulsa com a voz e as barras do botão dançam
+  const flags = useRef({ aoVivo: false, fala: false });
+  useEffect(() => { flags.current = { aoVivo, fala: mentorFala }; }, [aoVivo, mentorFala]);
+  useEffect(() => {
+    const el = wrap.current;
+    if (!el) return;
+    const reduz = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let raf = 0, env = 0, ult = -1;
+    const laco = () => {
+      raf = requestAnimationFrame(laco);
+      const { aoVivo: vivo, fala } = flags.current;
+      let alvo = 0;
+      const b = vivo ? nivelRef.current?.() : null;
+      if (b) alvo = fala ? Math.min(1, (b.me ?? b.vol ?? 0) * 1.7) : Math.min(1, (b.mic ?? 0) * 0.9);
+      env += (alvo - env) * (alvo > env ? 0.5 : 0.09);
+      const v = reduz ? env * 0.3 : env;
+      if (Math.abs(v - ult) > 0.004) { ult = v; el.style.setProperty("--nv", v.toFixed(3)); }
+    };
+    raf = requestAnimationFrame(laco);
+    return () => cancelAnimationFrame(raf);
+  }, []);
   const cv = useRef<HTMLCanvasElement>(null);
   const img = useRef<HTMLImageElement>(null);
 
@@ -207,13 +255,15 @@ export function HeroOperador() {
       <link rel="preload" as="image" href="/hero/original.jpg" />
       <link rel="preload" as="image" href="/hero/esfera.png" />
       <link rel="preload" as="image" href="/hero/brasa.png" />
-      <div className="ho-wrap" ref={wrap}>
+      <div className="ho-wrap" ref={wrap} data-voz={aoVivo ? (mentorFala ? "fala" : "ouve") : conectando ? "con" : undefined}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img ref={img} className="ho-img" src="/hero/original.jpg" alt="Seu futuro começa aqui. Estude. Evolua. Conquiste." />
         <canvas ref={cv} aria-hidden="true" style={{ left: `${REG[0] / W * 100}%`, top: `${REG[1] / H * 100}%`, width: `${REG[2] / W * 100}%`, height: `${REG[3] / H * 100}%` }} />
         <div className="ho-orb" aria-hidden="true">
           <div className="ho-orb-fl">
             <i className="ho-orb-glow" />
+            <i className="ho-orb-voz" />
+            <i className="ho-orb-onda" /><i className="ho-orb-onda o2" />
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/hero/esfera.png" alt="" draggable={false} />
             <span className="ho-orb-lus"><i className="lx lx1"><i className="ly" /></i><i className="lx lx2"><i className="ly" /></i><i className="lx lx3"><i className="ly" /></i></span>
@@ -224,15 +274,25 @@ export function HeroOperador() {
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img className="ho-occ" src="/hero/original.jpg" alt="" aria-hidden="true" draggable={false} style={{ clipPath: `polygon(50.469% 62.421%,51.056% 61.160%,51.878% 59.899%,52.817% 58.764%,53.638% 57.692%,54.225% 56.557%,55.399% 56.053%,56.338% 55.801%,58.099% 55.422%,59.272% 55.170%,61.033% 55.422%,62.207% 56.116%,62.793% 56.873%,63.028% 57.440%,63.498% 57.755%,65.141% 58.134%,65.728% 58.323%,66.080% 58.260%,67.488% 57.377%,68.662% 56.494%,69.836% 55.612%,71.009% 55.296%,72.770% 55.107%,74.531% 55.422%,75.704% 56.116%,76.408% 56.557%,76.878% 56.305%,77.700% 55.485%,78.638% 54.981%,79.812% 54.540%,80.986% 54.224%,80.986% 62.421%)` }} />
         <i className="ho-orb-pool" aria-hidden="true" />
-        <Link href="/mentor" className="ho-cta" aria-label="Falar com o Mentor IA">
+        {falando && <MentorVoz semTela autoStart boasVindas onEstado={estado} onLevel={(fn) => { nivelRef.current = fn; }} />}
+        <button type="button" className="ho-cta" data-estado={aoVivo ? (mentorFala ? "fala" : "ouve") : conectando ? "conectando" : "parado"} aria-pressed={aoVivo} disabled={conectando} onClick={alternar} aria-label={aoVivo ? "Encerrar a conversa com o Mentor" : "Falar com o Mentor IA"}>
           <span className="ho-cta-sheen" aria-hidden="true" />
           <span className="ho-cta-play" aria-hidden="true">
             <i className="ho-cta-ring" />
-            <svg viewBox="0 0 24 24"><path d="M8.2 5.6v12.8a.6.6 0 0 0 .92.5l10-6.4a.6.6 0 0 0 0-1l-10-6.4a.6.6 0 0 0-.92.5Z" fill="currentColor" /></svg>
+            {conectando ? <i className="ho-cta-spin" /> : aoVivo ? (
+              <svg viewBox="0 0 24 24"><path d="M12 14.5a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v5.5a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5.5a6.5 6.5 0 0 0 5.75 6.45V21h1.5v-3.05A6.5 6.5 0 0 0 18.5 11.5H17Z" fill="currentColor" /></svg>
+            ) : (
+              <svg viewBox="0 0 24 24"><path d="M8.2 5.6v12.8a.6.6 0 0 0 .92.5l10-6.4a.6.6 0 0 0 0-1l-10-6.4a.6.6 0 0 0-.92.5Z" fill="currentColor" /></svg>
+            )}
           </span>
-          <span className="ho-cta-txt">Falar com o Mentor IA</span>
-          <svg className="ho-cta-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
-        </Link>
+          <span className="ho-cta-txt">{conectando ? "Conectando…" : aoVivo ? (mentorFala ? "Mentor falando…" : "Mentor ouvindo…") : "Falar com o Mentor IA"}</span>
+          {aoVivo ? (
+            <span className="ho-cta-eq" aria-hidden="true"><i /><i /><i /><i /><i /></span>
+          ) : (
+            <svg className="ho-cta-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
+          )}
+        </button>
+        <p className="ho-aviso" role="status" aria-live="polite">{aoVivo ? "Toque no botão para encerrar" : falando ? null : aviso}</p>
         <div className="ho-scroll" aria-hidden="true">
           <i className="ho-scroll-line"><b /></i>
           <i className="ho-scroll-halo" />
