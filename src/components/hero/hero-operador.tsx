@@ -224,13 +224,13 @@ export function HeroOperador() {
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img className="ho-occ" src="/hero/original.jpg" alt="" aria-hidden="true" draggable={false} style={{ clipPath: `polygon(50.469% 62.421%,51.056% 61.160%,51.878% 59.899%,52.817% 58.764%,53.638% 57.692%,54.225% 56.557%,55.399% 56.053%,56.338% 55.801%,58.099% 55.422%,59.272% 55.170%,61.033% 55.422%,62.207% 56.116%,62.793% 56.873%,63.028% 57.440%,63.498% 57.755%,65.141% 58.134%,65.728% 58.323%,66.080% 58.260%,67.488% 57.377%,68.662% 56.494%,69.836% 55.612%,71.009% 55.296%,72.770% 55.107%,74.531% 55.422%,75.704% 56.116%,76.408% 56.557%,76.878% 56.305%,77.700% 55.485%,78.638% 54.981%,79.812% 54.540%,80.986% 54.224%,80.986% 62.421%)` }} />
         <i className="ho-orb-pool" aria-hidden="true" />
-        <Link href="/concursos" className="ho-cta" aria-label="Começar a estudar">
+        <Link href="/mentor" className="ho-cta" aria-label="Falar com o Mentor IA">
           <span className="ho-cta-sheen" aria-hidden="true" />
           <span className="ho-cta-play" aria-hidden="true">
             <i className="ho-cta-ring" />
             <svg viewBox="0 0 24 24"><path d="M8.2 5.6v12.8a.6.6 0 0 0 .92.5l10-6.4a.6.6 0 0 0 0-1l-10-6.4a.6.6 0 0 0-.92.5Z" fill="currentColor" /></svg>
           </span>
-          <span className="ho-cta-txt">Começar a Estudar</span>
+          <span className="ho-cta-txt">Falar com o Mentor IA</span>
           <svg className="ho-cta-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
         </Link>
         <div className="ho-scroll" aria-hidden="true">
