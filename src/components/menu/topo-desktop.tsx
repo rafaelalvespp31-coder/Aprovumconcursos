@@ -8,15 +8,15 @@ import "./menu-topo.css";
 type Item = { href: string; label: string; casa: (p: string) => boolean };
 const ITENS: Item[] = [
   { href: "/painel", label: "Início", casa: (p) => p === "/painel" },
-  { href: "/desempenho", label: "Meu Progresso", casa: (p) => p.startsWith("/desempenho") },
-  { href: "/mentor", label: "Dúvidas", casa: (p) => p.startsWith("/mentor") },
+  { href: "/questoes", label: "Questões", casa: (p) => p.startsWith("/questoes") },
+  { href: "/redacao", label: "Laboratório de Redação", casa: (p) => p.startsWith("/redacao") },
 ];
 
 const Casa = () => (
   <svg className="tm-ic tm-casa" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.6 1.9 11.3a.9.9 0 0 0 .6 1.6H4.4V21a.9.9 0 0 0 .9.9H9.5v-6h5v6h4.2a.9.9 0 0 0 .9-.9v-8.1h1.9a.9.9 0 0 0 .6-1.6L12 2.6Zm6-.2h-2.7v2.7L18 7.4V2.4Z" /></svg>
 );
-const Livro = () => (
-  <svg className="tm-ic tm-livro" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M2.5 5.2c3.2-.9 6.2-.5 9.5 1.4 3.3-1.9 6.3-2.3 9.5-1.4v13.2c-3.2-.9-6.2-.5-9.5 1.4-3.3-1.9-6.3-2.3-9.5-1.4V5.2ZM12 6.6v13.2" /></svg>
+const Lapis = () => (
+  <svg className="tm-ic tm-lapis" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><g className="tm-lapis-g"><path d="M15.4 4.6a2.1 2.1 0 0 1 3 3L8 18l-4.4 1.2L4.8 15 15.4 4.6ZM13.6 6.4l3 3" /></g><path className="tm-risco" d="M12.5 20.6h8" /></svg>
 );
 const Duvida = () => (
   <svg className="tm-ic tm-duvida" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.4" /><path className="tm-q" d="M9.1 9.3a3 3 0 0 1 5.8 1c0 2-3 2.4-3 4.3M12 17.6h.01" /></svg>
@@ -39,7 +39,7 @@ export function TopoDesktop({ nome, pendentes = 0, basePath = "" }: { nome?: str
   const casa = p === "/painel" || p === "/";
   const primeiro = (nome ?? "").trim().split(/\s+/)[0] ?? "";
   const inicial = primeiro.charAt(0).toUpperCase();
-  const icones = [<Casa key="c" />, <Livro key="l" />, <Duvida key="d" />];
+  const icones = [<Casa key="c" />, <Duvida key="d" />, <Lapis key="l" />];
   return (
     <header className="tm" data-home={casa ? "" : undefined} data-testid="topo-desktop">
       <div className="tm-barra">

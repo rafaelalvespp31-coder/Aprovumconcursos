@@ -42,9 +42,9 @@ const CARDS: { clip: string; from: string; ir: string; l: [number, number, numbe
 const clipDe = (c: string, w: number, h: number) => `polygon(${c.split(",").map((p) => { const [x = "0", y = "0"] = p.trim().split(" "); return `${(+x / w * 100).toFixed(3)}% ${(+y / h * 100).toFixed(3)}%`; }).join(",")})`;
 
 const CARDS_D: typeof CARDS = [
-  { clip: "0 0,1672 0,1672 332,940 432,545 430,0 368", from: "0,-6%", ir: "/concursos", l: [0, 0, 0, 0], nome: "Concursos: acessar agora" },
-  { clip: "0 355,545 418,940 420,880 810,0 810", from: "-6%,0", ir: "/materias", l: [0, 0, 0, 0], nome: "Matérias: acessar agora" },
-  { clip: "970 410,1672 312,1672 810,872 810", from: "6%,0", ir: "/trilhas", l: [0, 0, 0, 0], nome: "Minhas aulas: acessar agora" },
+  { clip: "0 0,1672 0,1672 332,940 432,545 430,0 368", from: "0,-6%", ir: "/concursos", l: [237, 276, 280, 62], nome: "Concursos: acessar agora" },
+  { clip: "0 355,545 418,940 420,880 810,0 810", from: "-6%,0", ir: "/materias", l: [97, 657, 259, 61], nome: "Matérias: acessar agora" },
+  { clip: "970 410,1672 312,1672 810,872 810", from: "6%,0", ir: "/trilhas", l: [1013, 682, 228, 54], nome: "Minhas aulas: acessar agora" },
 ];
 
 function Cards({ desk }: { desk: boolean }) {
@@ -90,7 +90,7 @@ function Cards({ desk }: { desk: boolean }) {
     if (!sec || !canvas || !box) return;
     const [aw, ah] = desk ? [1672, 810] : [941, 1550];
     const ctl = criarCartoesGL({
-      canvas, box, src: desk ? "/hero/d-cards.jpg" : "/hero/cards.jpg", W: aw, H: ah, cards: L.map((c) => ({ clip: c.clip, from: c.from })),
+      canvas, box, src: desk ? "/hero/d-cards.jpg" : "/hero/cards.jpg", W: aw, H: ah, cards: L.map((c) => ({ clip: c.clip, from: c.from, btn: c.l })),
       leve: document.documentElement.hasAttribute("data-leve"), reduz: matchMedia("(prefers-reduced-motion: reduce)").matches,
       aoPronto: () => sec.setAttribute("data-gl", ""), aoPerder: () => sec.removeAttribute("data-gl"),
     });
