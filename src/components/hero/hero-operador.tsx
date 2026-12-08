@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import * as THREE from "three";
@@ -8,13 +8,11 @@ import { MentorVoz, type EstadoVoz } from "@/components/mentor/mentor-voz";
 import type { Bands } from "@/components/mentor/skull-orb-fx";
 import "./hero-operador.css";
 
-/** Arte do mock (852x1586). Só o fogo dos olhos anima, em three.js; o resto é a arte original parada. */
-const W = 852;
-const H = 1586;
-/** A tela WebGL cobre só a região dos olhos (pouca memória de GPU; se o contexto cair, a imagem original aparece). */
-const REG: [number, number, number, number] = [500, 235, 340, 255];
-const OLHOS: [number, number][] = [[636, 358], [742, 400]];
-const BRASA: [number, number, number, number] = [510, 345, 310, 140];
+/** Duas artes: celular (852x1586) e desktop (1672x941). Só o fogo dos olhos anima, em three.js; o resto é a arte parada. A tela WebGL cobre só a região dos olhos (pouca memória de GPU; se o contexto cair, a imagem aparece). */
+type Cfg = { W: number; H: number; OLHOS: [number, number][]; BRASA: [number, number, number, number]; REG: [number, number, number, number]; arte: string; brasaImg: string; occ: string };
+const OCC_M = "50.469% 62.421%,51.056% 61.160%,51.878% 59.899%,52.817% 58.764%,53.638% 57.692%,54.225% 56.557%,55.399% 56.053%,56.338% 55.801%,58.099% 55.422%,59.272% 55.170%,61.033% 55.422%,62.207% 56.116%,62.793% 56.873%,63.028% 57.440%,63.498% 57.755%,65.141% 58.134%,65.728% 58.323%,66.080% 58.260%,67.488% 57.377%,68.662% 56.494%,69.836% 55.612%,71.009% 55.296%,72.770% 55.107%,74.531% 55.422%,75.704% 56.116%,76.408% 56.557%,76.878% 56.305%,77.700% 55.485%,78.638% 54.981%,79.812% 54.540%,80.986% 54.224%,80.986% 62.421%";
+const CFG_M: Cfg = { W: 852, H: 1586, OLHOS: [[636, 358], [742, 400]], BRASA: [510, 345, 310, 140], REG: [500, 235, 340, 255], arte: "/hero/original.jpg", brasaImg: "/hero/brasa.png", occ: OCC_M };
+const CFG_D: Cfg = { W: 1672, H: 941, OLHOS: [[1273, 213], [1377, 250]], BRASA: [1225, 172, 180, 110], REG: [1160, 100, 290, 225], arte: "/hero/d-hero.jpg", brasaImg: "/hero/d-brasa.png", occ: "65.191% 69.607%,65.789% 66.419%,66.687% 64.931%,67.883% 64.187%,69.079% 64.081%,70.126% 64.612%,70.574% 65.675%,71.322% 65.143%,72.368% 64.506%,73.714% 64.187%,74.910% 64.506%,75.807% 65.462%,76.316% 64.825%,77.452% 63.549%,78.648% 63.337%,79.486% 64.081%,80.024% 66.525%,80.144% 70.138%,74.761% 76.514%,65.191% 76.514%" };
 
 const VERT = "varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}";
 const NOISE = `float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
@@ -40,9 +38,17 @@ const CARDS: { clip: string; from: string; ir: string; l: [number, number, numbe
   { clip: "0 1049,860 1237,941 1237,941 1550,0 1550", from: "0,6%", ir: "/trilhas", l: [63, 1458, 286, 67], nome: "Minhas aulas: acessar agora" },
 ];
 
-const clipDe = (c: string) => `polygon(${c.split(",").map((p) => { const [x = "0", y = "0"] = p.trim().split(" "); return `${(+x / 941 * 100).toFixed(3)}% ${(+y / 1550 * 100).toFixed(3)}%`; }).join(",")})`;
+const clipDe = (c: string, w: number, h: number) => `polygon(${c.split(",").map((p) => { const [x = "0", y = "0"] = p.trim().split(" "); return `${(+x / w * 100).toFixed(3)}% ${(+y / h * 100).toFixed(3)}%`; }).join(",")})`;
 
-function Cards() {
+const CARDS_D: typeof CARDS = [
+  { clip: "0 0,1672 0,1672 372,940 470,545 468,0 400", from: "0,-6%", ir: "/concursos", l: [0, 0, 0, 0], nome: "Concursos: acessar agora" },
+  { clip: "0 422,545 476,938 478,885 830,440 860,0 795", from: "-6%,0", ir: "/materias", l: [0, 0, 0, 0], nome: "Matérias: acessar agora" },
+  { clip: "975 478,1672 372,1672 780,1230 860,880 830", from: "6%,0", ir: "/trilhas", l: [0, 0, 0, 0], nome: "Minhas aulas: acessar agora" },
+];
+
+function Cards({ desk }: { desk: boolean }) {
+  const L = desk ? CARDS_D : CARDS;
+  const [AW, AH] = desk ? [1672, 941] : [941, 1550];
   const root = useRef<HTMLElement>(null);
   const router = useRouter();
   const [press, setPress] = useState<number | null>(null);
@@ -76,12 +82,12 @@ function Cards() {
     return () => io.disconnect();
   }, []);
   return (
-    <section ref={root} className="hc3" aria-label="Acesso rápido">
+    <section ref={root} className="hc3" data-m={desk ? "d" : "m"} aria-label="Acesso rápido">
       <div className={`hc3-box${indo !== null ? " going" : ""}`}>
-        {CARDS.map((c, i) => (
-          <div key={i} data-card className="hc3-card" data-press={press === i ? "" : undefined} data-go={indo === i ? "" : undefined} style={{ clipPath: clipDe(c.clip), ["--fx" as string]: c.from.split(",")[0], ["--fy" as string]: c.from.split(",")[1] }}>
+        {L.map((c, i) => (
+          <div key={i} data-card className="hc3-card" data-press={press === i ? "" : undefined} data-go={indo === i ? "" : undefined} style={{ clipPath: clipDe(c.clip, AW, AH), ["--fx" as string]: c.from.split(",")[0], ["--fy" as string]: c.from.split(",")[1] }}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/hero/cards.jpg" alt="" draggable={false} decoding="async" />
+            <img src={desk ? "/hero/d-cards.jpg" : "/hero/cards.jpg"} alt="" draggable={false} decoding="async" />
             <i className="hc3-glint" aria-hidden="true" />
             <i className="hc3-rip" aria-hidden="true" />
             {i === 0 && (
@@ -92,8 +98,8 @@ function Cards() {
             )}
           </div>
         ))}
-        {CARDS.map((c, i) => (
-          <Link key={i} href={c.ir} className="hc3-a" aria-label={c.nome} style={{ clipPath: clipDe(c.clip) }}
+        {L.map((c, i) => (
+          <Link key={i} href={c.ir} className="hc3-a" aria-label={c.nome} style={{ clipPath: clipDe(c.clip, AW, AH) }}
             onClick={(e) => abrir(e, i, c.ir)} onPointerDown={() => setPress(i)} onPointerUp={() => setPress(null)} onPointerLeave={() => setPress(null)} onPointerCancel={() => setPress(null)} />
         ))}
       </div>
@@ -107,7 +113,9 @@ const AVISO: Partial<Record<EstadoVoz["fase"], string>> = {
   indisponivel: "Voz indisponível agora",
 };
 
-export function HeroOperador() {
+function Hero({ desk }: { desk: boolean }) {
+  const C = desk ? CFG_D : CFG_M;
+  const { W, H, OLHOS, BRASA, REG } = C;
   const wrap = useRef<HTMLDivElement>(null);
   const [falando, setFalando] = useState(false);
   const [est, setEst] = useState<EstadoVoz | null>(null);
@@ -169,9 +177,9 @@ export function HeroOperador() {
     const extra = (src: string) => { const i = new Image(); i.src = src; return pronta(i); };
     const limite = setTimeout(abrir, 9000);
     const principal = img.current ? pronta(img.current) : Promise.resolve();
-    void Promise.all([principal, extra("/hero/esfera.png"), extra("/hero/brasa.png")]).then(() => { clearTimeout(limite); requestAnimationFrame(() => requestAnimationFrame(abrir)); });
+    void Promise.all([principal, extra("/hero/esfera.png"), extra(C.brasaImg)]).then(() => { clearTimeout(limite); requestAnimationFrame(() => requestAnimationFrame(abrir)); });
     return () => { vivo = false; clearTimeout(limite); };
-  }, []);
+  }, [C]);
 
   useEffect(() => {
     // transição ao descer: o hero fica para trás (paralaxe), escurece e os botões somem enquanto os cartões sobem por cima
@@ -207,7 +215,7 @@ export function HeroOperador() {
     const scene = new THREE.Scene();
     const cam = new THREE.OrthographicCamera(REG[0], REG[0] + REG[2], H - REG[1], H - REG[1] - REG[3], -10, 10);
     const disp: { dispose: () => void }[] = [];
-    const t = new THREE.TextureLoader().load("/hero/brasa.png");
+    const t = new THREE.TextureLoader().load(C.brasaImg);
     t.colorSpace = THREE.NoColorSpace; t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; disp.push(t);
     const U = { t: { value: 0 } };
     const mk = (w: number, h: number, x: number, y: number, mat: THREE.ShaderMaterial) => {
@@ -248,20 +256,17 @@ export function HeroOperador() {
     };
     raf = requestAnimationFrame(frame);
     return () => { canvas.removeEventListener("webglcontextlost", lost); canvas.removeEventListener("webglcontextrestored", back); cancelAnimationFrame(raf); ro.disconnect(); io.disconnect(); disp.forEach((d) => d.dispose()); renderer.dispose(); };
-  }, []);
+  }, [C]);
 
   return (
-    <main className="ho">
-      <link rel="preload" as="image" href="/hero/original.jpg" media="(max-width:999px)" />
-      <link rel="preload" as="image" href="/hero/clean.jpg" media="(min-width:1000px)" />
+    <main className="ho" data-m={desk ? "d" : "m"}>
+      <link rel="preload" as="image" href={C.arte} />
       <link rel="preload" as="image" href="/hero/esfera.png" />
-      <link rel="preload" as="image" href="/hero/brasa.png" />
-      <div className="ho-hero" ref={wrap} data-voz={aoVivo ? (mentorFala ? "fala" : "ouve") : conectando ? "con" : undefined}>
+      <link rel="preload" as="image" href={C.brasaImg} />
+      <div className="ho-hero" data-m={desk ? "d" : "m"} ref={wrap} data-voz={aoVivo ? (mentorFala ? "fala" : "ouve") : conectando ? "con" : undefined}>
         <div className="ho-wrap">
-        <picture>
-          <source media="(min-width:1000px)" srcSet="/hero/clean.jpg" />
-          <img ref={img} className="ho-img" src="/hero/original.jpg" alt="Seu futuro começa aqui. Estude. Evolua. Conquiste." />
-        </picture>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img ref={img} className="ho-img" src={C.arte} alt="Seu futuro começa aqui. Estude. Evolua. Conquiste." />
         <canvas ref={cv} aria-hidden="true" style={{ left: `${REG[0] / W * 100}%`, top: `${REG[1] / H * 100}%`, width: `${REG[2] / W * 100}%`, height: `${REG[3] / H * 100}%` }} />
         <div className="ho-orb" aria-hidden="true">
           <div className="ho-orb-fl">
@@ -278,24 +283,11 @@ export function HeroOperador() {
         <picture>
           <source media="(min-width:1000px)" srcSet="/hero/clean.jpg" />
           { }
-          <img className="ho-occ" src="/hero/original.jpg" alt="" aria-hidden="true" draggable={false} style={{ clipPath: `polygon(50.469% 62.421%,51.056% 61.160%,51.878% 59.899%,52.817% 58.764%,53.638% 57.692%,54.225% 56.557%,55.399% 56.053%,56.338% 55.801%,58.099% 55.422%,59.272% 55.170%,61.033% 55.422%,62.207% 56.116%,62.793% 56.873%,63.028% 57.440%,63.498% 57.755%,65.141% 58.134%,65.728% 58.323%,66.080% 58.260%,67.488% 57.377%,68.662% 56.494%,69.836% 55.612%,71.009% 55.296%,72.770% 55.107%,74.531% 55.422%,75.704% 56.116%,76.408% 56.557%,76.878% 56.305%,77.700% 55.485%,78.638% 54.981%,79.812% 54.540%,80.986% 54.224%,80.986% 62.421%)` }} />
+          <img className="ho-occ" src={C.arte} alt="" aria-hidden="true" draggable={false} style={{ clipPath: `polygon(${C.occ})` }} />
         </picture>
         <i className="ho-orb-pool" aria-hidden="true" />
         </div>
-        <i className="ho-fade" aria-hidden="true" />
         {falando && <MentorVoz semTela autoStart boasVindas onEstado={estado} onLevel={(fn) => { nivelRef.current = fn; }} />}
-        <div className="ho-texto">
-        <div className="ho-live">
-          <p className="ho-eb"><span>APROVUM CONCURSOS</span><i /></p>
-          <h1 className="ho-h1"><span>Seu futuro</span><span>começa <em>aqui.</em></span></h1>
-          <p className="ho-sub">Estude. Evolua.<br />Conquiste.</p>
-          <i className="ho-tr" />
-          <ul className="ho-feats">
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M9.5 3.5a3 3 0 0 0-3 3 3 3 0 0 0-2 2.8 3 3 0 0 0 1 2.2 3.2 3.2 0 0 0 .9 4.3A3 3 0 0 0 10 19.5V3.7a.2.2 0 0 0-.5-.2ZM14.5 3.5a3 3 0 0 1 3 3 3 3 0 0 1 2 2.8 3 3 0 0 1-1 2.2 3.2 3.2 0 0 1-.9 4.3 3 3 0 0 1-3.6 3.2V3.7a.2.2 0 0 1 .5-.2Z" /></svg><span><b>Mentor IA</b>com inteligência real</span></li>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M4 20V14M9 20V10M14 20V12M19 20V5M3 20.5h18M15 5h4v4" /></svg><span><b>Estudo progressivo</b>e personalizado</span></li>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M8 4h8v5a4 4 0 0 1-8 0V4ZM8 6H4.5a3 3 0 0 0 3.5 4M16 6h3.5A3 3 0 0 1 16 10M12 13v4M8.5 20h7M10 17h4v3h-4z" /></svg><span><b>Preparação completa</b>para os maiores concursos</span></li>
-          </ul>
-        </div>
         <button type="button" className="ho-cta" data-estado={aoVivo ? (mentorFala ? "fala" : "ouve") : conectando ? "conectando" : "parado"} aria-pressed={aoVivo} disabled={conectando} onClick={alternar} aria-label={aoVivo ? "Encerrar a conversa com o Mentor" : "Falar com o Mentor IA"}>
           <span className="ho-cta-sheen" aria-hidden="true" />
           <span className="ho-cta-play" aria-hidden="true">
@@ -314,9 +306,8 @@ export function HeroOperador() {
           )}
         </button>
         <p className="ho-aviso" role="status" aria-live="polite">{aoVivo ? "Toque no botão para encerrar" : falando ? null : aviso}</p>
-        </div>
+        {desk && <span className="ho-fix" aria-hidden="true">Mentor IA</span>}
         <div className="ho-scroll" aria-hidden="true">
-          <span className="ho-scroll-txt">Role para descobrir</span>
           <i className="ho-scroll-line"><b /></i>
           <i className="ho-scroll-halo" />
           <svg viewBox="0 0 26 38"><rect x="1.2" y="1.2" width="23.6" height="35.6" rx="11.8" fill="none" stroke="#fff" strokeWidth="1.6" /><rect className="ho-scroll-dot" x="11.4" y="8" width="3.2" height="7" rx="1.6" fill="#ff3b2f" /></svg>
@@ -324,7 +315,15 @@ export function HeroOperador() {
         <div className="ho-dim" aria-hidden="true" />
         <div className="ho-veil" aria-hidden="true" />
       </div>
-      <Cards />
+      <Cards desk={desk} />
     </main>
   );
+}
+
+const assinarDesk = (f: () => void) => { const m = matchMedia("(min-width:1000px)"); m.addEventListener("change", f); return () => m.removeEventListener("change", f); };
+
+/** Celular: arte vertical. Desktop (≥1000px): arte horizontal, caveira com o Mentor em cima e os cartões embaixo. */
+export function HeroOperador() {
+  const desk = useSyncExternalStore(assinarDesk, () => matchMedia("(min-width:1000px)").matches, () => false);
+  return <Hero key={desk ? "d" : "m"} desk={desk} />;
 }
