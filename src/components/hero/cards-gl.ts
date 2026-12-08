@@ -92,8 +92,8 @@ export function criarCartoesGL(o: Opcoes): CartoesGL | null {
   const cartoes: Cartao[] = [];
   const disp: { dispose: () => void }[] = [];
   const tex = new THREE.TextureLoader().load(o.src, () => { pronto = true; const agora = performance.now(); cartoes.forEach((c) => { if (c.quer && c.inicio < 0) c.inicio = agora; }); o.aoPronto(); });
-  tex.colorSpace = THREE.NoColorSpace; tex.generateMipmaps = false; tex.minFilter = THREE.LinearFilter; tex.magFilter = THREE.LinearFilter;
-  tex.anisotropy = 1; disp.push(tex);
+  tex.colorSpace = THREE.NoColorSpace; tex.generateMipmaps = true; tex.minFilter = THREE.LinearMipmapLinearFilter; tex.magFilter = THREE.LinearFilter;
+  tex.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy()); disp.push(tex);
   let pronto = false;
   const U = { t: { value: 0 } };
 
@@ -123,7 +123,7 @@ export function criarCartoesGL(o: Opcoes): CartoesGL | null {
   let cw = 0, ch = 0;
   const ajustar = () => {
     const r = canvas.getBoundingClientRect();
-    const dpr = Math.min(devicePixelRatio || 1, o.leve ? 1 : 2);
+    const dpr = Math.min(devicePixelRatio || 1, o.leve ? 1 : 3);
     const w = Math.round(r.width * dpr), h = Math.round(r.height * dpr);
     if (!w || !h || (w === cw && h === ch)) return;
     cw = w; ch = h; renderer.setPixelRatio(1); renderer.setSize(w, h, false);
