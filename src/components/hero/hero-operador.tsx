@@ -160,7 +160,6 @@ export function HeroOperador() {
         <img className="ho-img" src="/hero/original.jpg" alt="Seu futuro começa aqui. Estude. Evolua. Conquiste." />
         <canvas ref={cv} aria-hidden="true" style={{ left: `${REG[0] / W * 100}%`, top: `${REG[1] / H * 100}%`, width: `${REG[2] / W * 100}%`, height: `${REG[3] / H * 100}%` }} />
         <div className="ho-orb" aria-hidden="true">
-          <i className="ho-orb-pool" />
           <div className="ho-orb-fl">
             <i className="ho-orb-glow" />
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -169,6 +168,10 @@ export function HeroOperador() {
             <svg className="ho-orb-ring" viewBox="0 0 100 100"><ellipse cx="50" cy="50" rx="58" ry="14" fill="none" stroke="rgba(255,70,55,.55)" strokeWidth=".5" /></svg>
           </div>
         </div>
+        {/* a mão volta por cima da esfera (mesmos pixels da arte, recortados pelo contorno dos dedos): a esfera fica dentro da palma */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img className="ho-occ" src="/hero/original.jpg" alt="" aria-hidden="true" draggable={false} style={{ clipPath: `polygon(50.469% 62.421%,50.469% 56.747%,52.347% 56.557%,54.225% 56.494%,55.399% 56.053%,56.338% 55.801%,58.099% 55.422%,59.272% 55.170%,61.033% 55.422%,62.207% 56.116%,62.793% 56.873%,63.028% 57.440%,63.498% 57.755%,65.141% 58.134%,65.728% 58.323%,66.080% 58.260%,67.488% 57.377%,68.662% 56.494%,69.836% 55.612%,71.009% 55.296%,72.770% 55.107%,74.531% 55.422%,75.704% 56.116%,76.408% 56.557%,76.878% 56.305%,77.700% 55.485%,78.638% 54.981%,79.812% 54.540%,80.986% 54.224%,80.986% 62.421%)` }} />
+        <i className="ho-orb-pool" aria-hidden="true" />
         <Link href="/concursos" className="ho-cta" aria-label="Começar a estudar">
           <span className="ho-cta-sheen" aria-hidden="true" />
           <span className="ho-cta-play" aria-hidden="true">
