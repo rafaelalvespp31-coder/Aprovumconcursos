@@ -10,26 +10,26 @@ import { criarCartoesGL, type CartoesGL } from "./cards-gl";
 import "./hero-operador.css";
 
 /** Duas artes: celular (852x1586) e desktop (1672x941). Só o fogo dos olhos anima, em three.js; o resto é a arte parada. A tela WebGL cobre só a região dos olhos (pouca memória de GPU; se o contexto cair, a imagem aparece). */
-type Cfg = { W: number; H: number; OLHOS: [number, number][]; BRASA: [number, number, number, number]; REG: [number, number, number, number]; arte: string; brasaImg: string; occ: string; kf: number; kg: number };
+type Cfg = { W: number; H: number; OLHOS: [number, number][]; BRASA: [number, number, number, number]; REG: [number, number, number, number]; arte: string; brasaImg: string; occ: string; kf: number; kg: number; kw: number };
 const OCC_M = "50.469% 62.421%,51.056% 61.160%,51.878% 59.899%,52.817% 58.764%,53.638% 57.692%,54.225% 56.557%,55.399% 56.053%,56.338% 55.801%,58.099% 55.422%,59.272% 55.170%,61.033% 55.422%,62.207% 56.116%,62.793% 56.873%,63.028% 57.440%,63.498% 57.755%,65.141% 58.134%,65.728% 58.323%,66.080% 58.260%,67.488% 57.377%,68.662% 56.494%,69.836% 55.612%,71.009% 55.296%,72.770% 55.107%,74.531% 55.422%,75.704% 56.116%,76.408% 56.557%,76.878% 56.305%,77.700% 55.485%,78.638% 54.981%,79.812% 54.540%,80.986% 54.224%,80.986% 62.421%";
-const CFG_M: Cfg = { W: 852, H: 1586, OLHOS: [[636, 358], [742, 400]], BRASA: [510, 345, 310, 140], REG: [500, 235, 340, 255], arte: "/hero/original.jpg", brasaImg: "/hero/brasa.png", occ: OCC_M, kf: 1, kg: 1 };
-const CFG_D: Cfg = { W: 1672, H: 941, OLHOS: [[1273, 213], [1377, 250]], BRASA: [1225, 172, 180, 110], REG: [1160, 100, 290, 225], arte: "/hero/d-hero.jpg", brasaImg: "/hero/d-brasa.png", occ: "65.191% 69.607%,65.789% 66.419%,66.687% 64.931%,67.883% 64.187%,69.079% 64.081%,70.126% 64.612%,70.574% 65.675%,71.322% 65.143%,72.368% 64.506%,73.714% 64.187%,74.910% 64.506%,75.807% 65.462%,76.316% 64.825%,77.452% 63.549%,78.648% 63.337%,79.486% 64.081%,80.024% 66.525%,80.144% 70.138%,74.761% 76.514%,65.191% 76.514%", kf: 1.5, kg: 2.2 };
+const CFG_M: Cfg = { W: 852, H: 1586, OLHOS: [[636, 358], [742, 400]], BRASA: [510, 345, 310, 140], REG: [500, 235, 340, 255], arte: "/hero/original.jpg", brasaImg: "/hero/brasa.png", occ: OCC_M, kf: 1, kg: 1, kw: 1 };
+const CFG_D: Cfg = { W: 1672, H: 941, OLHOS: [[1273, 213], [1377, 250]], BRASA: [1225, 172, 180, 110], REG: [1160, 100, 290, 225], arte: "/hero/d-hero.jpg", brasaImg: "/hero/d-brasa.png", occ: "65.191% 69.607%,65.789% 66.419%,66.687% 64.931%,67.883% 64.187%,69.079% 64.081%,70.126% 64.612%,70.574% 65.675%,71.322% 65.143%,72.368% 64.506%,73.714% 64.187%,74.910% 64.506%,75.807% 65.462%,76.316% 64.825%,77.452% 63.549%,78.648% 63.337%,79.486% 64.081%,80.024% 66.525%,80.144% 70.138%,74.761% 76.514%,65.191% 76.514%", kf: 1.5, kg: 2.2, kw: 1.9 };
 
 const VERT = "varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}";
 const NOISE = `float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}`;
-const FIRE_FRAG = `${NOISE}uniform sampler2D map;uniform float t,k;varying vec2 vUv;
+const FIRE_FRAG = `${NOISE}uniform sampler2D map;uniform float t,k,kw;varying vec2 vUv;
 void main(){float rise=1.-vUv.y;
 vec2 q=vUv*vec2(9.,6.)+vec2(0.,-t*2.4);
 float w=n(q)-.5;float w2=n(q*2.3+7.+vec2(t,0.))-.5;
-vec2 uv=vUv+vec2(w*.05+w2*.02,(w+w2)*.045*rise);
+vec2 uv=vUv+vec2(w*.05+w2*.02,(w+w2)*.045*rise)*kw;
 vec4 c=texture2D(map,uv);
-float fl=.78+.42*n(vec2(t*3.1,3.))+.18*sin(t*9.+vUv.x*6.);
+float fl=.78+.42*kw*n(vec2(t*3.1,3.))+.18*kw*sin(t*9.+vUv.x*6.);
 vec3 col=c.rgb*c.a*fl*1.25*k;col+=vec3(1.,.35,.05)*c.a*pow(max(fl-.8,0.),1.5)*.6;
 gl_FragColor=vec4(col,max(col.r,max(col.g,col.b)));}`;
-const GLOW_FRAG = `varying vec2 vUv;uniform float t,k;uniform float ph;
+const GLOW_FRAG = `varying vec2 vUv;uniform float t,k,kw;uniform float ph;
 void main(){float d=length(vUv-.5)*2.;float g=pow(max(1.-d,0.),2.2);
-float p=.7+.3*sin(t*2.6+ph)+.15*sin(t*7.1+ph*2.);
+float p=.7+.3*kw*sin(t*2.6+ph)+.15*kw*sin(t*7.1+ph*2.);
 vec3 c=vec3(1.,.25,.04)*g*.55*k*p;gl_FragColor=vec4(c,max(c.r,max(c.g,c.b)));}`;
 
 /** Painéis da arte (941x1550): cada um é a mesma imagem recortada pelo polígono do seu cartão e entra ao rolar. */
@@ -243,10 +243,10 @@ function Hero({ desk }: { desk: boolean }) {
       m.position.set(x, y, 0); scene.add(m); disp.push(g, mat);
     };
     const [bx, by, bw, bh] = BRASA;
-    mk(bw, bh, bx + bw / 2, H - (by + bh / 2), new THREE.ShaderMaterial({ uniforms: { map: { value: t }, t: U.t, k: { value: C.kf } }, vertexShader: VERT, fragmentShader: FIRE_FRAG, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor, blendSrcAlpha: THREE.OneFactor, blendDstAlpha: THREE.OneFactor, transparent: true, depthTest: false }));
+    mk(bw, bh, bx + bw / 2, H - (by + bh / 2), new THREE.ShaderMaterial({ uniforms: { map: { value: t }, t: U.t, k: { value: C.kf }, kw: { value: C.kw } }, vertexShader: VERT, fragmentShader: FIRE_FRAG, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor, blendSrcAlpha: THREE.OneFactor, blendDstAlpha: THREE.OneFactor, transparent: true, depthTest: false }));
     OLHOS.forEach(([x, y], i) => {
       const s = i ? 70 : 110;
-      mk(s * 2, s * 2, x, H - y, new THREE.ShaderMaterial({ uniforms: { t: U.t, ph: { value: i * 1.9 }, k: { value: C.kg } }, vertexShader: VERT, fragmentShader: GLOW_FRAG, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor, blendSrcAlpha: THREE.OneFactor, blendDstAlpha: THREE.OneFactor, transparent: true, depthTest: false }));
+      mk(s * 2, s * 2, x, H - y, new THREE.ShaderMaterial({ uniforms: { t: U.t, ph: { value: i * 1.9 }, k: { value: C.kg }, kw: { value: C.kw } }, vertexShader: VERT, fragmentShader: GLOW_FRAG, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor, blendSrcAlpha: THREE.OneFactor, blendDstAlpha: THREE.OneFactor, transparent: true, depthTest: false }));
     });
 
     let cw = 0, ch = 0;
@@ -271,7 +271,7 @@ function Hero({ desk }: { desk: boolean }) {
       if (!vis || perdido || document.hidden) return;
       if (document.documentElement.hasAttribute("data-leve") && now - last < 33) return;
       last = now;
-      U.t.value = reduz ? 0 : (now - t0) / 1000;
+      U.t.value = (now - t0) / 1000 * (reduz ? 0.35 : 1);
       renderer.render(scene, cam);
     };
     raf = requestAnimationFrame(frame);
