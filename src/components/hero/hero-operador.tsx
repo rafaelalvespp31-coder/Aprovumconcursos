@@ -41,14 +41,14 @@ const CARDS: { clip: string; from: string; ir: string; l: [number, number, numbe
 const clipDe = (c: string, w: number, h: number) => `polygon(${c.split(",").map((p) => { const [x = "0", y = "0"] = p.trim().split(" "); return `${(+x / w * 100).toFixed(3)}% ${(+y / h * 100).toFixed(3)}%`; }).join(",")})`;
 
 const CARDS_D: typeof CARDS = [
-  { clip: "0 0,1672 0,1672 372,940 470,545 468,0 400", from: "0,-6%", ir: "/concursos", l: [0, 0, 0, 0], nome: "Concursos: acessar agora" },
-  { clip: "0 422,545 476,938 478,885 830,440 860,0 795", from: "-6%,0", ir: "/materias", l: [0, 0, 0, 0], nome: "Matérias: acessar agora" },
-  { clip: "975 478,1672 372,1672 780,1230 860,880 830", from: "6%,0", ir: "/trilhas", l: [0, 0, 0, 0], nome: "Minhas aulas: acessar agora" },
+  { clip: "0 0,1672 0,1672 332,940 432,545 430,0 368", from: "0,-6%", ir: "/concursos", l: [0, 0, 0, 0], nome: "Concursos: acessar agora" },
+  { clip: "0 355,545 418,940 420,880 810,0 810", from: "-6%,0", ir: "/materias", l: [0, 0, 0, 0], nome: "Matérias: acessar agora" },
+  { clip: "970 410,1672 312,1672 810,872 810", from: "6%,0", ir: "/trilhas", l: [0, 0, 0, 0], nome: "Minhas aulas: acessar agora" },
 ];
 
 function Cards({ desk }: { desk: boolean }) {
   const L = desk ? CARDS_D : CARDS;
-  const [AW, AH] = desk ? [1672, 941] : [941, 1550];
+  const [AW, AH] = desk ? [1672, 810] : [941, 1550];
   const root = useRef<HTMLElement>(null);
   const router = useRouter();
   const [press, setPress] = useState<number | null>(null);
