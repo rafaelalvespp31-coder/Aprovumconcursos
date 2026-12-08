@@ -23,7 +23,7 @@ const FRAG = `uniform sampler2D map;uniform float t,p,hov,prs,go,dim,sp,seed,asp
 void main(){
  vec2 uv=vUv;
  // paralaxe: o conteúdo desliza um pouco com a rolagem e com o ponteiro; parado, é a arte exata
- float z=1.+hov*.018+prs*.012+go*.1;
+ float z=1.+hov*.03+prs*.012+go*.1;
  vec2 c=uv-.5;
  uv=.5+c/z+vec2((mo.x-.5)*.008*hov,sp*.010+(mo.y-.5)*.006*hov);
  // frente da varredura de entrada (diagonal, de cima-esquerda para baixo-direita)
@@ -43,8 +43,10 @@ void main(){
  // luz que segue o cursor
  vec2 q=(vUv-mo)*vec2(asp,1.);
  float spot=exp(-dot(q,q)*9.);
- col*=1.+hov*.1;
- col+=vec3(1.,.38,.28)*spot*hov*.2;
+ col*=1.+hov*.3;
+ col+=vec3(1.,.3,.2)*hov*.07+vec3(1.,.42,.3)*spot*hov*.42;
+ float bd=min(min(vUv.x,1.-vUv.x),min(vUv.y,1.-vUv.y));
+ col+=vec3(1.,.2,.14)*hov*smoothstep(.06,0.,bd)*.25;
  // aperto / clique: pulso e anel vermelho a partir do ponto clicado
  col*=1.+prs*.06+go*.28;
  vec2 g=(vUv-gp)*vec2(asp,1.);

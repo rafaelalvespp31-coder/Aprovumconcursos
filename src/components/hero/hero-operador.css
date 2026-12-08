@@ -162,8 +162,8 @@ html[data-leve] .ho-orb-onda{display:none}
  .ho[data-m="d"]{container-type:inline-size}
  .ho-hero[data-m="d"]{width:100%;--u:calc(100cqw/1672)}
  .ho-hero[data-m="d"] .ho-wrap{aspect-ratio:1672/941}
- .ho-hero[data-m="d"] .ho-orb{left:calc(var(--u)*1086);top:calc(var(--u)*476);width:calc(var(--u)*165);height:calc(var(--u)*162)}
- .ho-hero[data-m="d"] .ho-orb-pool{left:calc(var(--u)*1062);top:calc(var(--u)*592);width:calc(var(--u)*212);height:calc(var(--u)*62)}
+ .ho-hero[data-m="d"] .ho-orb{left:calc(var(--u)*1093);top:calc(var(--u)*462);width:calc(var(--u)*150);height:calc(var(--u)*147)}
+ .ho-hero[data-m="d"] .ho-orb-pool{left:calc(var(--u)*1072);top:calc(var(--u)*580);width:calc(var(--u)*192);height:calc(var(--u)*56)}
  .ho-hero[data-m="d"] .ho-cta{left:calc(var(--u)*112);top:calc(var(--u)*663);width:calc(var(--u)*366);height:calc(var(--u)*80)}
  .ho-hero[data-m="d"] .ho-aviso{left:calc(var(--u)*112);top:calc(var(--u)*752);width:calc(var(--u)*366);font-size:calc(var(--u)*15)}
  .ho-hero[data-m="d"] .ho-scroll{left:calc(var(--u)*824);top:calc(var(--u)*608)}
