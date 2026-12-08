@@ -33,7 +33,7 @@ vec3 c=vec3(1.,.25,.04)*g*.55*p;gl_FragColor=vec4(c,max(c.r,max(c.g,c.b)));}`;
 /** Painéis da arte (941x1550): cada um é a mesma imagem recortada pelo polígono do seu cartão e entra ao rolar. */
 const CARDS: { clip: string; from: string; ir: string; l: [number, number, number, number]; nome: string }[] = [
   { clip: "0 0,941 0,941 568,525 695,0 575", from: "-7%,0", ir: "/concursos", l: [45, 478, 307, 67], nome: "Concursos: acessar agora" },
-  { clip: "0 569,525 689,941 562,941 1243,860 1243,0 1055", from: "7%,0", ir: "/missao?folha=materias", l: [60, 976, 292, 67], nome: "Matérias: acessar agora" },
+  { clip: "0 569,525 689,941 562,941 1243,860 1243,0 1055", from: "7%,0", ir: "/materias", l: [60, 976, 292, 67], nome: "Matérias: acessar agora" },
   { clip: "0 1049,860 1237,941 1237,941 1550,0 1550", from: "0,6%", ir: "/trilhas", l: [63, 1458, 286, 67], nome: "Minhas aulas: acessar agora" },
 ];
 
