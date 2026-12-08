@@ -82,6 +82,7 @@ function Cards() {
 export function HeroOperador() {
   const wrap = useRef<HTMLDivElement>(null);
   const cv = useRef<HTMLCanvasElement>(null);
+  const img = useRef<HTMLImageElement>(null);
 
   useEffect(() => {
     // Só mostra o hero quando arte, esfera e brasa dos olhos já foram baixadas e decodificadas (tudo entra junto, sem montar aos pedaços).
@@ -89,12 +90,17 @@ export function HeroOperador() {
     if (!el) return;
     let vivo = true;
     const abrir = () => { if (vivo) el.setAttribute("data-ok", ""); };
-    const carregar = (src: string) => new Promise<void>((ok) => {
-      const i = new Image(); i.src = src;
-      (i.decode ? i.decode() : new Promise<void>((r) => { i.onload = () => r(); i.onerror = () => r(); })).then(() => ok(), () => ok());
+    // a própria <img> da tela (não uma cópia) precisa estar baixada e decodificada
+    const pronta = (i: HTMLImageElement) => new Promise<void>((ok) => {
+      const fim = () => ok();
+      const dec = () => (i.decode ? i.decode().then(fim, fim) : fim());
+      if (i.complete && i.naturalWidth) dec();
+      else { i.addEventListener("load", dec, { once: true }); i.addEventListener("error", fim, { once: true }); }
     });
-    const limite = setTimeout(abrir, 7000);
-    void Promise.all(["/hero/original.jpg", "/hero/esfera.png", "/hero/brasa.png"].map(carregar)).then(() => { clearTimeout(limite); requestAnimationFrame(() => requestAnimationFrame(abrir)); });
+    const extra = (src: string) => { const i = new Image(); i.src = src; return pronta(i); };
+    const limite = setTimeout(abrir, 9000);
+    const principal = img.current ? pronta(img.current) : Promise.resolve();
+    void Promise.all([principal, extra("/hero/esfera.png"), extra("/hero/brasa.png")]).then(() => { clearTimeout(limite); requestAnimationFrame(() => requestAnimationFrame(abrir)); });
     return () => { vivo = false; clearTimeout(limite); };
   }, []);
 
@@ -180,7 +186,7 @@ export function HeroOperador() {
       <link rel="preload" as="image" href="/hero/brasa.png" />
       <div className="ho-wrap" ref={wrap}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img className="ho-img" src="/hero/original.jpg" alt="Seu futuro começa aqui. Estude. Evolua. Conquiste." />
+        <img ref={img} className="ho-img" src="/hero/original.jpg" alt="Seu futuro começa aqui. Estude. Evolua. Conquiste." />
         <canvas ref={cv} aria-hidden="true" style={{ left: `${REG[0] / W * 100}%`, top: `${REG[1] / H * 100}%`, width: `${REG[2] / W * 100}%`, height: `${REG[3] / H * 100}%` }} />
         <div className="ho-orb" aria-hidden="true">
           <div className="ho-orb-fl">
