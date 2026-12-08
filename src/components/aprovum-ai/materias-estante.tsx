@@ -276,8 +276,15 @@ function Ficha({ f, r, v, onFechar, children }: { f: Fita; r: DOMRect; v: string
     const el = ref.current; if (!el || fechando.current) return; fechando.current = true;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return onFechar();
     el.classList.add("me-sai");
+    // o texto da ficha some logo (não fica um cartão com outro design encolhendo) e o livro volta voando para a lombada de onde saiu
+    el.querySelectorAll<HTMLElement>(".me-corpo, .me-x").forEach((n) => n.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, easing: "ease-out", fill: "both" }));
+    const lv = livro.current;
+    if (lv) {
+      const b = lv.getBoundingClientRect();
+      lv.animate([{ transformOrigin: "0 0", transform: "translate(0,0) scale(1) rotate(0deg)" }, { transformOrigin: "0 0", transform: `translate(${r.left - b.left}px, ${r.top - b.top}px) scale(${r.width / b.width}, ${r.height / b.height}) rotate(-4.5deg)` }], { duration: 850, easing: "cubic-bezier(.2,.8,.2,1)", fill: "both" });
+    }
     el.animate([{ clipPath: "inset(0px 0px 0px 0px round 0px)", transform: "rotate(0deg)" }, { clipPath: ini, transform: "rotate(-4.5deg)" }], { duration: 850, easing: "cubic-bezier(.2,.8,.2,1)", fill: "both" }).finished.then(onFechar, onFechar);
-  }, [ini, onFechar]);
+  }, [ini, onFechar, r]);
   useEffect(() => { const k = (e: KeyboardEvent) => { if (e.key === "Escape") fechar(); }; window.addEventListener("keydown", k); return () => window.removeEventListener("keydown", k); }, [fechar]);
 
   return createPortal(
