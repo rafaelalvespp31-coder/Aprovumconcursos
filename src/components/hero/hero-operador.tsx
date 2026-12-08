@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import * as THREE from "three";
 import { MentorVoz, type EstadoVoz } from "@/components/mentor/mentor-voz";
 import type { Bands } from "@/components/mentor/skull-orb-fx";
+import { criarCartoesGL, type CartoesGL } from "./cards-gl";
 import "./hero-operador.css";
 
 /** Duas artes: celular (852x1586) e desktop (1672x941). Só o fogo dos olhos anima, em three.js; o resto é a arte parada. A tela WebGL cobre só a região dos olhos (pouca memória de GPU; se o contexto cair, a imagem aparece). */
@@ -50,6 +51,8 @@ function Cards({ desk }: { desk: boolean }) {
   const L = desk ? CARDS_D : CARDS;
   const [AW, AH] = desk ? [1672, 810] : [941, 1550];
   const root = useRef<HTMLElement>(null);
+  const cvs = useRef<HTMLCanvasElement>(null);
+  const gl = useRef<CartoesGL | null>(null);
   const router = useRouter();
   const [press, setPress] = useState<number | null>(null);
   const [indo, setIndo] = useState<number | null>(null);
@@ -61,6 +64,7 @@ function Cards({ desk }: { desk: boolean }) {
     const card = root.current?.querySelectorAll<HTMLElement>(".hc3-card")[i];
     card?.style.setProperty("--rx", `${((e.clientX - r.left) / r.width * 100).toFixed(1)}%`);
     card?.style.setProperty("--ry", `${((e.clientY - r.top) / r.height * 100).toFixed(1)}%`);
+    gl.current?.ir(i, (e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height);
     setPress(null); setIndo(i);
     router.prefetch(href);
     setTimeout(() => router.push(href), matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 420);
@@ -73,7 +77,7 @@ function Cards({ desk }: { desk: boolean }) {
     const io = new IntersectionObserver((es) => {
       for (const e of es) if (e.isIntersecting) {
         const alvo = e.target as HTMLElement, im = alvo.querySelector("img");
-        const abrir = () => alvo.classList.add("on");
+        const abrir = () => { alvo.classList.add("on"); gl.current?.revelar(nodes.indexOf(alvo)); };
         if (!im || (im.complete && im.naturalWidth)) abrir(); else { im.addEventListener("load", abrir, { once: true }); im.addEventListener("error", abrir, { once: true }); }
         io.unobserve(e.target);
       }
@@ -81,9 +85,23 @@ function Cards({ desk }: { desk: boolean }) {
     nodes.forEach((n) => io.observe(n));
     return () => io.disconnect();
   }, []);
+  useEffect(() => {
+    const sec = root.current, canvas = cvs.current, box = sec?.querySelector<HTMLElement>(".hc3-box");
+    if (!sec || !canvas || !box) return;
+    const [aw, ah] = desk ? [1672, 810] : [941, 1550];
+    const ctl = criarCartoesGL({
+      canvas, box, src: desk ? "/hero/d-cards.jpg" : "/hero/cards.jpg", W: aw, H: ah, cards: L.map((c) => ({ clip: c.clip, from: c.from })),
+      leve: document.documentElement.hasAttribute("data-leve"), reduz: matchMedia("(prefers-reduced-motion: reduce)").matches,
+      aoPronto: () => sec.setAttribute("data-gl", ""), aoPerder: () => sec.removeAttribute("data-gl"),
+    });
+    gl.current = ctl;
+    return () => { ctl?.destruir(); gl.current = null; sec.removeAttribute("data-gl"); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [desk]);
   return (
     <section ref={root} className="hc3" data-m={desk ? "d" : "m"} aria-label="Acesso rápido">
       <div className={`hc3-box${indo !== null ? " going" : ""}`}>
+        <canvas ref={cvs} className="hc3-gl" aria-hidden="true" />
         {L.map((c, i) => (
           <div key={i} data-card className="hc3-card" data-press={press === i ? "" : undefined} data-go={indo === i ? "" : undefined} style={{ clipPath: clipDe(c.clip, AW, AH), ["--fx" as string]: c.from.split(",")[0], ["--fy" as string]: c.from.split(",")[1] }}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -100,7 +118,9 @@ function Cards({ desk }: { desk: boolean }) {
         ))}
         {L.map((c, i) => (
           <Link key={i} href={c.ir} className="hc3-a" aria-label={c.nome} style={{ clipPath: clipDe(c.clip, AW, AH) }}
-            onClick={(e) => abrir(e, i, c.ir)} onPointerDown={() => setPress(i)} onPointerUp={() => setPress(null)} onPointerLeave={() => setPress(null)} onPointerCancel={() => setPress(null)} />
+            onClick={(e) => abrir(e, i, c.ir)} onPointerDown={() => { setPress(i); gl.current?.apertar(i); }} onPointerUp={() => { setPress(null); gl.current?.apertar(null); }}
+            onPointerMove={(e) => { const r = e.currentTarget.getBoundingClientRect(); gl.current?.ponteiro(i, (e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height); }}
+            onPointerLeave={() => { setPress(null); gl.current?.apertar(null); gl.current?.ponteiro(null, .5, .5); }} onPointerCancel={() => { setPress(null); gl.current?.apertar(null); }} />
         ))}
       </div>
     </section>

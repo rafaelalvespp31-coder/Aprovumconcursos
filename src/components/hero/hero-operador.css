@@ -55,7 +55,7 @@ html[data-leve] .ho-scroll-halo{animation:none}
 .hc3-glint{position:absolute;inset:0;pointer-events:none;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.22) 50%,transparent 65%);transform:translate3d(-120%,0,0);mix-blend-mode:screen}
 .hc3-card.on .hc3-glint{animation:hc3-glint 1.5s .35s cubic-bezier(.4,0,.2,1) 1 both}
 @keyframes hc3-glint{to{transform:translate3d(120%,0,0)}}
-.hc3-a{position:absolute;inset:0;display:block;z-index:2;-webkit-tap-highlight-color:transparent;outline:none}
+.hc3-a{position:absolute;inset:0;display:block;z-index:3;-webkit-tap-highlight-color:transparent;outline:none}
 .hc3-a:focus-visible{outline:2px solid #e50918;outline-offset:3px}
 @media(prefers-reduced-motion:reduce){.hc3-card{opacity:1;transform:none;transition:none}.hc3-glint{display:none}}
 
@@ -177,3 +177,10 @@ html[data-leve] .ho-orb-onda{display:none}
  .hc3[data-m="d"] .sir-wr{left:74%;top:18.5%;width:22%;height:16%}
  .hc3[data-m="d"] .sir-wb{left:78%;top:18.5%;width:18%;height:14%}
 }
+
+/* cartões em three.js: a tela WebGL desenha a arte; as camadas HTML ficam só com sirene e clique */
+.hc3-gl{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;z-index:1}
+.hc3-card{z-index:2}
+.hc3[data-gl] .hc3-card{transform:none;transition:opacity .6s ease .6s}
+.hc3[data-gl] .hc3-card img,.hc3[data-gl] .hc3-glint,.hc3[data-gl] .hc3-seam{opacity:0;display:none}
+@media(prefers-reduced-motion:reduce){.hc3[data-gl] .hc3-card{transition:none}}
