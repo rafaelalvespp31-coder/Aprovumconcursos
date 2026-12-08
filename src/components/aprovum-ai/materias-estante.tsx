@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
-import { ArrowLeft, ArrowRight, BookOpen, Brain, Calculator, Fingerprint, Gavel, Globe, Landmark, Laptop, PenLine, Scale, Shield, X, type LucideIcon } from "lucide-react";
+import { ArrowLeft, ArrowRight, BookOpen, Brain, Calculator, Fingerprint, Gavel, Globe, Hourglass, Landmark, Laptop, PenLine, Scale, Shield, X, type LucideIcon } from "lucide-react";
 import { fold } from "@/domain/edital/text";
 import "@fontsource-variable/newsreader";
 import "@fontsource-variable/inter-tight";
@@ -14,14 +14,14 @@ export type Fita = { id: string; nome: string; pct: number; feitos?: number; top
 const ARTES: Array<[RegExp, string]> = [
   [/processual/, "direito-processual-penal"], [/penal/, "direito-penal"], [/constituc/, "direito-constitucional"], [/administr/, "direito-administrativo"],
   [/legisla|seguranca/, "legislacao-especial"], [/crimin/, "criminologia"], [/inform/, "informatica"], [/raciocinio|logic/, "raciocinio-logico"],
-  [/matemat/, "matematica"], [/portugu/, "lingua-portuguesa"], [/redac/, "redacao"], [/atualid|geopol/, "atualidades"],
+  [/matemat/, "matematica"], [/portugu/, "lingua-portuguesa"], [/redac/, "redacao"], [/atualid|geopol|geograf/, "atualidades"],
 ];
 const arteDe = (nome: string) => { const f = fold(nome); const a = ARTES.find(([re]) => re.test(f)); return a ? `/materias-arte/${a[1]}.webp` : null; };
 const ICONES: Array<[RegExp, LucideIcon]> = [
   [/processual|penal/, Gavel], [/constituc/, Scale], [/administr/, Landmark], [/legisla|seguranca/, Shield], [/crimin/, Fingerprint],
-  [/inform/, Laptop], [/raciocinio|logic/, Brain], [/matemat/, Calculator], [/portugu/, BookOpen], [/redac/, PenLine], [/atualid|geopol/, Globe],
+  [/inform/, Laptop], [/raciocinio|logic/, Brain], [/matemat/, Calculator], [/portugu/, BookOpen], [/redac/, PenLine], [/atualid|geopol|geograf/, Globe], [/histor/, Hourglass], [/direit|human|etica|cidadan/, Scale],
 ];
-const iconeDe = (nome: string, largura: number): ReactNode => { const Ic = ICONES.find(([re]) => re.test(fold(nome)))?.[1] ?? Scale; return <Ic strokeWidth={largura} aria-hidden />; };
+const iconeDe = (nome: string, largura: number): ReactNode => { const Ic = ICONES.find(([re]) => re.test(fold(nome)))?.[1] ?? BookOpen; return <Ic strokeWidth={largura} aria-hidden />; };
 const VARN: Record<string, string> = { r: "vermelha", p: "preta", b: "branca" };
 const VAR = ["r", "p", "b"] as const; // vermelha, preta, branca (em ciclo)
 const ease = (x: number) => x * x * (3 - 2 * x);
