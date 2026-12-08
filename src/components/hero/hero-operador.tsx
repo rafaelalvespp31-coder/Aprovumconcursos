@@ -12,7 +12,7 @@ import "./hero-operador.css";
 const W = 852;
 const H = 1586;
 /** A tela WebGL cobre só a região dos olhos (pouca memória de GPU; se o contexto cair, a imagem original aparece). */
-const REG: [number, number, number, number] = [500, 330, 340, 190];
+const REG: [number, number, number, number] = [500, 235, 340, 255];
 const OLHOS: [number, number][] = [[636, 358], [742, 400]];
 const BRASA: [number, number, number, number] = [510, 345, 310, 140];
 
@@ -252,12 +252,16 @@ export function HeroOperador() {
 
   return (
     <main className="ho">
-      <link rel="preload" as="image" href="/hero/original.jpg" />
+      <link rel="preload" as="image" href="/hero/original.jpg" media="(max-width:999px)" />
+      <link rel="preload" as="image" href="/hero/clean.jpg" media="(min-width:1000px)" />
       <link rel="preload" as="image" href="/hero/esfera.png" />
       <link rel="preload" as="image" href="/hero/brasa.png" />
-      <div className="ho-wrap" ref={wrap} data-voz={aoVivo ? (mentorFala ? "fala" : "ouve") : conectando ? "con" : undefined}>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img ref={img} className="ho-img" src="/hero/original.jpg" alt="Seu futuro começa aqui. Estude. Evolua. Conquiste." />
+      <div className="ho-hero" ref={wrap} data-voz={aoVivo ? (mentorFala ? "fala" : "ouve") : conectando ? "con" : undefined}>
+        <div className="ho-wrap">
+        <picture>
+          <source media="(min-width:1000px)" srcSet="/hero/clean.jpg" />
+          <img ref={img} className="ho-img" src="/hero/original.jpg" alt="Seu futuro começa aqui. Estude. Evolua. Conquiste." />
+        </picture>
         <canvas ref={cv} aria-hidden="true" style={{ left: `${REG[0] / W * 100}%`, top: `${REG[1] / H * 100}%`, width: `${REG[2] / W * 100}%`, height: `${REG[3] / H * 100}%` }} />
         <div className="ho-orb" aria-hidden="true">
           <div className="ho-orb-fl">
@@ -271,10 +275,27 @@ export function HeroOperador() {
           </div>
         </div>
         {/* a mão volta por cima da esfera (mesmos pixels da arte, recortados pelo contorno dos dedos): a esfera fica dentro da palma */}
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img className="ho-occ" src="/hero/original.jpg" alt="" aria-hidden="true" draggable={false} style={{ clipPath: `polygon(50.469% 62.421%,51.056% 61.160%,51.878% 59.899%,52.817% 58.764%,53.638% 57.692%,54.225% 56.557%,55.399% 56.053%,56.338% 55.801%,58.099% 55.422%,59.272% 55.170%,61.033% 55.422%,62.207% 56.116%,62.793% 56.873%,63.028% 57.440%,63.498% 57.755%,65.141% 58.134%,65.728% 58.323%,66.080% 58.260%,67.488% 57.377%,68.662% 56.494%,69.836% 55.612%,71.009% 55.296%,72.770% 55.107%,74.531% 55.422%,75.704% 56.116%,76.408% 56.557%,76.878% 56.305%,77.700% 55.485%,78.638% 54.981%,79.812% 54.540%,80.986% 54.224%,80.986% 62.421%)` }} />
+        <picture>
+          <source media="(min-width:1000px)" srcSet="/hero/clean.jpg" />
+          { }
+          <img className="ho-occ" src="/hero/original.jpg" alt="" aria-hidden="true" draggable={false} style={{ clipPath: `polygon(50.469% 62.421%,51.056% 61.160%,51.878% 59.899%,52.817% 58.764%,53.638% 57.692%,54.225% 56.557%,55.399% 56.053%,56.338% 55.801%,58.099% 55.422%,59.272% 55.170%,61.033% 55.422%,62.207% 56.116%,62.793% 56.873%,63.028% 57.440%,63.498% 57.755%,65.141% 58.134%,65.728% 58.323%,66.080% 58.260%,67.488% 57.377%,68.662% 56.494%,69.836% 55.612%,71.009% 55.296%,72.770% 55.107%,74.531% 55.422%,75.704% 56.116%,76.408% 56.557%,76.878% 56.305%,77.700% 55.485%,78.638% 54.981%,79.812% 54.540%,80.986% 54.224%,80.986% 62.421%)` }} />
+        </picture>
         <i className="ho-orb-pool" aria-hidden="true" />
+        </div>
+        <i className="ho-fade" aria-hidden="true" />
         {falando && <MentorVoz semTela autoStart boasVindas onEstado={estado} onLevel={(fn) => { nivelRef.current = fn; }} />}
+        <div className="ho-texto">
+        <div className="ho-live">
+          <p className="ho-eb"><span>APROVUM CONCURSOS</span><i /></p>
+          <h1 className="ho-h1"><span>Seu futuro</span><span>começa <em>aqui.</em></span></h1>
+          <p className="ho-sub">Estude. Evolua.<br />Conquiste.</p>
+          <i className="ho-tr" />
+          <ul className="ho-feats">
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M9.5 3.5a3 3 0 0 0-3 3 3 3 0 0 0-2 2.8 3 3 0 0 0 1 2.2 3.2 3.2 0 0 0 .9 4.3A3 3 0 0 0 10 19.5V3.7a.2.2 0 0 0-.5-.2ZM14.5 3.5a3 3 0 0 1 3 3 3 3 0 0 1 2 2.8 3 3 0 0 1-1 2.2 3.2 3.2 0 0 1-.9 4.3 3 3 0 0 1-3.6 3.2V3.7a.2.2 0 0 1 .5-.2Z" /></svg><span><b>Mentor IA</b>com inteligência real</span></li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M4 20V14M9 20V10M14 20V12M19 20V5M3 20.5h18M15 5h4v4" /></svg><span><b>Estudo progressivo</b>e personalizado</span></li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M8 4h8v5a4 4 0 0 1-8 0V4ZM8 6H4.5a3 3 0 0 0 3.5 4M16 6h3.5A3 3 0 0 1 16 10M12 13v4M8.5 20h7M10 17h4v3h-4z" /></svg><span><b>Preparação completa</b>para os maiores concursos</span></li>
+          </ul>
+        </div>
         <button type="button" className="ho-cta" data-estado={aoVivo ? (mentorFala ? "fala" : "ouve") : conectando ? "conectando" : "parado"} aria-pressed={aoVivo} disabled={conectando} onClick={alternar} aria-label={aoVivo ? "Encerrar a conversa com o Mentor" : "Falar com o Mentor IA"}>
           <span className="ho-cta-sheen" aria-hidden="true" />
           <span className="ho-cta-play" aria-hidden="true">
@@ -293,7 +314,9 @@ export function HeroOperador() {
           )}
         </button>
         <p className="ho-aviso" role="status" aria-live="polite">{aoVivo ? "Toque no botão para encerrar" : falando ? null : aviso}</p>
+        </div>
         <div className="ho-scroll" aria-hidden="true">
+          <span className="ho-scroll-txt">Role para descobrir</span>
           <i className="ho-scroll-line"><b /></i>
           <i className="ho-scroll-halo" />
           <svg viewBox="0 0 26 38"><rect x="1.2" y="1.2" width="23.6" height="35.6" rx="11.8" fill="none" stroke="#fff" strokeWidth="1.6" /><rect className="ho-scroll-dot" x="11.4" y="8" width="3.2" height="7" rx="1.6" fill="#ff3b2f" /></svg>
