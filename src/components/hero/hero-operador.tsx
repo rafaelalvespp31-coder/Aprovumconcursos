@@ -8,6 +8,8 @@ import "./hero-operador.css";
 /** Arte do mock (852x1586). Só o fogo dos olhos anima, em three.js; o resto é a arte original parada. */
 const W = 852;
 const H = 1586;
+/** A tela WebGL cobre só a região dos olhos (pouca memória de GPU; se o contexto cair, a imagem original aparece). */
+const REG: [number, number, number, number] = [500, 330, 340, 190];
 const OLHOS: [number, number][] = [[636, 358], [742, 400]];
 const BRASA: [number, number, number, number] = [510, 345, 310, 140];
 
@@ -43,7 +45,7 @@ export function HeroOperador() {
     renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
     renderer.setClearColor(0x000000, 0);
     const scene = new THREE.Scene();
-    const cam = new THREE.OrthographicCamera(0, W, H, 0, -10, 10);
+    const cam = new THREE.OrthographicCamera(REG[0], REG[0] + REG[2], H - REG[1], H - REG[1] - REG[3], -10, 10);
     const disp: { dispose: () => void }[] = [];
     const t = new THREE.TextureLoader().load("/hero/brasa.png");
     t.colorSpace = THREE.NoColorSpace; t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; disp.push(t);
@@ -61,27 +63,31 @@ export function HeroOperador() {
 
     let cw = 0, ch = 0;
     const fit = () => {
-      const r = el.getBoundingClientRect();
-      const dpr = Math.min(devicePixelRatio || 1, document.documentElement.hasAttribute("data-leve") ? 1 : 1.75);
-      const w = Math.round(r.width * dpr), h = Math.round(r.height * dpr);
+            const r2 = canvas.getBoundingClientRect();
+      const dpr = Math.min(devicePixelRatio || 1, document.documentElement.hasAttribute("data-leve") ? 1 : 2);
+      const w = Math.round(r2.width * dpr), h = Math.round(r2.height * dpr);
       if (w === cw && h === ch) return;
       cw = w; ch = h; renderer.setPixelRatio(1); renderer.setSize(w, h, false);
     };
     fit();
     const ro = new ResizeObserver(fit); ro.observe(el);
-    let raf = 0, vis = true, last = 0;
+    let raf = 0, vis = true, last = 0, perdido = false;
+    const lost = (e: Event) => { e.preventDefault(); perdido = true; canvas.style.visibility = "hidden"; };
+    const back = () => { perdido = false; cw = 0; fit(); canvas.style.visibility = "visible"; };
+    canvas.addEventListener("webglcontextlost", lost);
+    canvas.addEventListener("webglcontextrestored", back);
     const t0 = performance.now();
     const io = new IntersectionObserver((es) => { vis = es[0]?.isIntersecting ?? true; }, { threshold: 0 }); io.observe(el);
     const frame = (now: number) => {
       raf = requestAnimationFrame(frame);
-      if (!vis || document.hidden) return;
+      if (!vis || perdido || document.hidden) return;
       if (document.documentElement.hasAttribute("data-leve") && now - last < 33) return;
       last = now;
       U.t.value = reduz ? 0 : (now - t0) / 1000;
       renderer.render(scene, cam);
     };
     raf = requestAnimationFrame(frame);
-    return () => { cancelAnimationFrame(raf); ro.disconnect(); io.disconnect(); disp.forEach((d) => d.dispose()); renderer.dispose(); };
+    return () => { canvas.removeEventListener("webglcontextlost", lost); canvas.removeEventListener("webglcontextrestored", back); cancelAnimationFrame(raf); ro.disconnect(); io.disconnect(); disp.forEach((d) => d.dispose()); renderer.dispose(); };
   }, []);
 
   return (
@@ -89,8 +95,21 @@ export function HeroOperador() {
       <div className="ho-wrap" ref={wrap}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img className="ho-img" src="/hero/original.jpg" alt="Seu futuro começa aqui. Estude. Evolua. Conquiste." />
-        <canvas ref={cv} aria-hidden="true" />
-        <Link href="/concursos" className="ho-a" style={{ left: `${35 / W * 100}%`, top: `${1090 / H * 100}%`, width: `${385 / W * 100}%`, height: `${120 / H * 100}%` }} aria-label="Começar a estudar" />
+        <canvas ref={cv} aria-hidden="true" style={{ left: `${REG[0] / W * 100}%`, top: `${REG[1] / H * 100}%`, width: `${REG[2] / W * 100}%`, height: `${REG[3] / H * 100}%` }} />
+        <Link href="/concursos" className="ho-cta" aria-label="Começar a estudar">
+          <span className="ho-cta-sheen" aria-hidden="true" />
+          <span className="ho-cta-play" aria-hidden="true">
+            <i className="ho-cta-ring" />
+            <svg viewBox="0 0 24 24"><path d="M8.2 5.6v12.8a.6.6 0 0 0 .92.5l10-6.4a.6.6 0 0 0 0-1l-10-6.4a.6.6 0 0 0-.92.5Z" fill="currentColor" /></svg>
+          </span>
+          <span className="ho-cta-txt">Começar a Estudar</span>
+          <svg className="ho-cta-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
+        </Link>
+        <div className="ho-scroll" aria-hidden="true">
+          <i className="ho-scroll-line"><b /></i>
+          <i className="ho-scroll-halo" />
+          <svg viewBox="0 0 26 38"><rect x="1.2" y="1.2" width="23.6" height="35.6" rx="11.8" fill="none" stroke="#fff" strokeWidth="1.6" /><rect className="ho-scroll-dot" x="11.4" y="8" width="3.2" height="7" rx="1.6" fill="#ff3b2f" /></svg>
+        </div>
       </div>
     </main>
   );
