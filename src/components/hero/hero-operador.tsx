@@ -30,6 +30,44 @@ void main(){float d=length(vUv-.5)*2.;float g=pow(max(1.-d,0.),2.2);
 float p=.7+.3*sin(t*2.6+ph)+.15*sin(t*7.1+ph*2.);
 vec3 c=vec3(1.,.25,.04)*g*.55*p;gl_FragColor=vec4(c,max(c.r,max(c.g,c.b)));}`;
 
+/** Painéis da arte (941x1550): cada um é a mesma imagem recortada pelo polígono do seu cartão e entra ao rolar. */
+const CARDS: { clip: string; from: string; ir: string; l: [number, number, number, number]; nome: string }[] = [
+  { clip: "0 0,941 0,941 568,525 695,0 575", from: "-7%,0", ir: "/concursos", l: [45, 478, 307, 67], nome: "Concursos: acessar agora" },
+  { clip: "0 569,525 689,941 562,941 1243,860 1243,0 1055", from: "7%,0", ir: "/missao", l: [60, 976, 292, 67], nome: "Matérias: acessar agora" },
+  { clip: "0 1049,860 1237,941 1237,941 1550,0 1550", from: "0,6%", ir: "/trilhas", l: [63, 1458, 286, 67], nome: "Minhas aulas: acessar agora" },
+];
+
+function Cards() {
+  const root = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const el = root.current;
+    if (!el) return;
+    const nodes = Array.from(el.querySelectorAll<HTMLElement>("[data-card]"));
+    if (!("IntersectionObserver" in window)) { nodes.forEach((n) => n.classList.add("on")); return; }
+    const io = new IntersectionObserver((es) => {
+      for (const e of es) if (e.isIntersecting) { e.target.classList.add("on"); io.unobserve(e.target); }
+    }, { threshold: 0.18, rootMargin: "0px 0px -8% 0px" });
+    nodes.forEach((n) => io.observe(n));
+    return () => io.disconnect();
+  }, []);
+  return (
+    <section ref={root} className="hc3" aria-label="Acesso rápido">
+      <div className="hc3-box">
+        {CARDS.map((c, i) => (
+          <div key={i} data-card className="hc3-card" style={{ clipPath: `polygon(${c.clip.split(",").map((p) => { const [x = "0", y = "0"] = p.trim().split(" "); return `${(+x / 941 * 100).toFixed(3)}% ${(+y / 1550 * 100).toFixed(3)}%`; }).join(",")})`, ["--fx" as string]: c.from.split(",")[0], ["--fy" as string]: c.from.split(",")[1] }}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/hero/cards.jpg" alt="" draggable={false} loading="lazy" decoding="async" />
+            <i className="hc3-glint" aria-hidden="true" />
+          </div>
+        ))}
+        {CARDS.map((c, i) => (
+          <Link key={i} href={c.ir} className="hc3-a" aria-label={c.nome} style={{ left: `${c.l[0] / 941 * 100}%`, top: `${c.l[1] / 1550 * 100}%`, width: `${c.l[2] / 941 * 100}%`, height: `${c.l[3] / 1550 * 100}%` }} />
+        ))}
+      </div>
+    </section>
+  );
+}
+
 export function HeroOperador() {
   const wrap = useRef<HTMLDivElement>(null);
   const cv = useRef<HTMLCanvasElement>(null);
@@ -111,6 +149,7 @@ export function HeroOperador() {
           <svg viewBox="0 0 26 38"><rect x="1.2" y="1.2" width="23.6" height="35.6" rx="11.8" fill="none" stroke="#fff" strokeWidth="1.6" /><rect className="ho-scroll-dot" x="11.4" y="8" width="3.2" height="7" rx="1.6" fill="#ff3b2f" /></svg>
         </div>
       </div>
+      <Cards />
     </main>
   );
 }
