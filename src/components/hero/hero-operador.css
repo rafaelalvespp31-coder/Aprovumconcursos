@@ -60,3 +60,31 @@ html[data-leve] .ho-scroll-halo{animation:none}
 .hc3-a:active{background:rgba(255,255,255,.08)}
 .hc3-a:focus-visible{outline:2px solid #e50918;outline-offset:3px}
 @media(prefers-reduced-motion:reduce){.hc3-card{opacity:1;transform:none;transition:none}.hc3-glint{display:none}}
+
+/* ===== transição hero -> cartões (guiada pela rolagem via --p, 0..1) ===== */
+.ho-wrap{--p:0;transform:translate3d(0,calc(var(--p)*14%),0);will-change:transform;position:relative;z-index:0}
+.ho-dim{position:absolute;inset:0;z-index:5;background:radial-gradient(120% 90% at 50% 40%,rgba(0,0,0,.2),#000 95%);opacity:calc(var(--p)*.92);pointer-events:none}
+.ho-cta,.ho-scroll{opacity:calc(1 - var(--p)*2.2)}
+.ho-cta{z-index:6}
+.hc3{position:relative;z-index:2}
+.hc3-seam{position:absolute;left:0;right:0;top:0;height:calc(100cqw*.012);z-index:3;pointer-events:none;opacity:0;
+ background:linear-gradient(90deg,transparent,#ff2a1f 30%,#fff 50%,#ff2a1f 70%,transparent);box-shadow:0 0 calc(100cqw*.05) calc(100cqw*.01) rgba(255,40,30,.6);transform:translate3d(-100%,0,0)}
+.hc3-card.on .hc3-seam{animation:hc3-seam 1.3s cubic-bezier(.5,0,.2,1) both}
+@keyframes hc3-seam{0%{opacity:1;transform:translate3d(-100%,0,0)}85%{opacity:1}100%{opacity:0;transform:translate3d(100%,0,0)}}
+
+/* ===== sirene da viatura (coordenadas da arte 941x1550; só opacidade anima) ===== */
+.sir{position:absolute;inset:0;pointer-events:none}
+.sir i{position:absolute;border-radius:50%;opacity:0;transform:translate(-50%,-50%)}
+.hc3-card.on .sir i{animation-duration:1.5s;animation-iteration-count:infinite;animation-timing-function:steps(1,end)}
+.sir-r1{left:72.5%;top:24.9%;width:9%;height:4.2%;background:radial-gradient(closest-side,rgba(255,40,30,.95),rgba(255,30,20,.35) 55%,transparent)}
+.sir-r2{left:80.2%;top:24.35%;width:15%;height:5%;background:radial-gradient(closest-side,rgba(255,60,50,1),rgba(255,30,20,.4) 55%,transparent)}
+.sir-b{left:85.1%;top:24.35%;width:11%;height:5%;background:radial-gradient(closest-side,rgba(60,120,255,1),rgba(40,90,255,.4) 55%,transparent)}
+.sir-wr{left:79%;top:25%;width:46%;height:22%;background:radial-gradient(closest-side,rgba(255,30,20,.32),transparent)}
+.sir-wb{left:88%;top:25%;width:40%;height:20%;background:radial-gradient(closest-side,rgba(40,90,255,.34),transparent)}
+.hc3-card.on .sir-r1,.hc3-card.on .sir-r2,.hc3-card.on .sir-wr{animation-name:sir-red}
+.hc3-card.on .sir-b,.hc3-card.on .sir-wb{animation-name:sir-blue}
+@keyframes sir-red{0%{opacity:1}12%{opacity:.08}24%{opacity:1}36%{opacity:.08}48%{opacity:1}60%,100%{opacity:0}}
+@keyframes sir-blue{0%,50%{opacity:0}62%{opacity:1}74%{opacity:.08}86%{opacity:1}98%{opacity:.08}100%{opacity:0}}
+html[data-leve] .sir-wr,html[data-leve] .sir-wb{display:none}
+@media(prefers-reduced-motion:reduce){.sir i,.hc3-seam{animation:none!important}.sir{display:none}}
+.hc3-box::before{content:"";position:absolute;left:0;right:0;top:0;height:7%;z-index:1;pointer-events:none;background:linear-gradient(#000,rgba(0,0,0,.6) 45%,transparent)}

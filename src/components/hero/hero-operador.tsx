@@ -58,6 +58,12 @@ function Cards() {
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/hero/cards.jpg" alt="" draggable={false} loading="lazy" decoding="async" />
             <i className="hc3-glint" aria-hidden="true" />
+            {i === 0 && (
+              <>
+                <i className="hc3-seam" aria-hidden="true" />
+                <span className="sir" aria-hidden="true"><i className="sir-wr" /><i className="sir-wb" /><i className="sir-r1" /><i className="sir-r2" /><i className="sir-b" /></span>
+              </>
+            )}
           </div>
         ))}
         {CARDS.map((c, i) => (
@@ -71,6 +77,25 @@ function Cards() {
 export function HeroOperador() {
   const wrap = useRef<HTMLDivElement>(null);
   const cv = useRef<HTMLCanvasElement>(null);
+
+  useEffect(() => {
+    // transição ao descer: o hero fica para trás (paralaxe), escurece e os botões somem enquanto os cartões sobem por cima
+    const el = wrap.current;
+    if (!el || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let raf = 0, ult = -1;
+    const calc = () => {
+      raf = 0;
+      const r = el.getBoundingClientRect();
+      const p = Math.min(1, Math.max(0, -r.top / (r.height * 0.85)));
+      if (Math.abs(p - ult) < 0.004) return;
+      ult = p; el.style.setProperty("--p", p.toFixed(3));
+    };
+    const on = () => { if (!raf) raf = requestAnimationFrame(calc); };
+    document.addEventListener("scroll", on, { passive: true, capture: true });
+    window.addEventListener("resize", on);
+    calc();
+    return () => { document.removeEventListener("scroll", on, true); window.removeEventListener("resize", on); cancelAnimationFrame(raf); };
+  }, []);
 
   useEffect(() => {
     const el = wrap.current, canvas = cv.current;
@@ -148,6 +173,7 @@ export function HeroOperador() {
           <i className="ho-scroll-halo" />
           <svg viewBox="0 0 26 38"><rect x="1.2" y="1.2" width="23.6" height="35.6" rx="11.8" fill="none" stroke="#fff" strokeWidth="1.6" /><rect className="ho-scroll-dot" x="11.4" y="8" width="3.2" height="7" rx="1.6" fill="#ff3b2f" /></svg>
         </div>
+        <div className="ho-dim" aria-hidden="true" />
       </div>
       <Cards />
     </main>
