@@ -36,6 +36,8 @@ export interface CentralMissaoProps {
   cursos?: string[];
   /** Vindo de uma página travada: abre direto a oferta do curso deste concurso. */
   abrirCurso?: string | null;
+  /** Abre direto uma das folhas (Concursos/Matérias), sem passar pelos cards da Central. */
+  folhaInicial?: Folha | null;
   indicadores?: IndicadoresHome | null;
 }
 
@@ -47,9 +49,9 @@ const FOLHAS: Record<Folha, { titulo: string; kicker: string; sub: string }> = {
 };
 
 /** Home pós-login (celular): saudação com os números reais, Mentor por voz, seis caminhos e menu técnico inferior. */
-export function CentralMissao({ primeiroNome, email, materias, concursos, indicadores = null, plano = "gratuito", cursos = [], abrirCurso = null }: CentralMissaoProps) {
+export function CentralMissao({ primeiroNome, email, materias, concursos, indicadores = null, plano = "gratuito", cursos = [], abrirCurso = null, folhaInicial = null }: CentralMissaoProps) {
   const [falando, setFalando] = useState(false);
-  const [folha, setFolha] = useState<Folha | null>(null);
+  const [folha, setFolha] = useState<Folha | null>(folhaInicial);
   const [toque, setToque] = useState<string | null>(null);
   // Contas gratuitas e em degustação veem o card do curso da PM SP só ao tocar em "Estudar agora", com o curso do concurso escolhido.
   useEffect(() => {

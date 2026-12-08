@@ -33,7 +33,7 @@ vec3 c=vec3(1.,.25,.04)*g*.55*p;gl_FragColor=vec4(c,max(c.r,max(c.g,c.b)));}`;
 /** Painéis da arte (941x1550): cada um é a mesma imagem recortada pelo polígono do seu cartão e entra ao rolar. */
 const CARDS: { clip: string; from: string; ir: string; l: [number, number, number, number]; nome: string }[] = [
   { clip: "0 0,941 0,941 568,525 695,0 575", from: "-7%,0", ir: "/concursos", l: [45, 478, 307, 67], nome: "Concursos: acessar agora" },
-  { clip: "0 569,525 689,941 562,941 1243,860 1243,0 1055", from: "7%,0", ir: "/missao", l: [60, 976, 292, 67], nome: "Matérias: acessar agora" },
+  { clip: "0 569,525 689,941 562,941 1243,860 1243,0 1055", from: "7%,0", ir: "/missao?folha=materias", l: [60, 976, 292, 67], nome: "Matérias: acessar agora" },
   { clip: "0 1049,860 1237,941 1237,941 1550,0 1550", from: "0,6%", ir: "/trilhas", l: [63, 1458, 286, 67], nome: "Minhas aulas: acessar agora" },
 ];
 
@@ -159,6 +159,16 @@ export function HeroOperador() {
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img className="ho-img" src="/hero/original.jpg" alt="Seu futuro começa aqui. Estude. Evolua. Conquiste." />
         <canvas ref={cv} aria-hidden="true" style={{ left: `${REG[0] / W * 100}%`, top: `${REG[1] / H * 100}%`, width: `${REG[2] / W * 100}%`, height: `${REG[3] / H * 100}%` }} />
+        <div className="ho-orb" aria-hidden="true">
+          <i className="ho-orb-pool" />
+          <div className="ho-orb-fl">
+            <i className="ho-orb-glow" />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/hero/esfera.png" alt="" draggable={false} />
+            <i className="ho-orb-glint" />
+            <svg className="ho-orb-ring" viewBox="0 0 100 100"><ellipse cx="50" cy="50" rx="58" ry="14" fill="none" stroke="rgba(255,70,55,.55)" strokeWidth=".5" /></svg>
+          </div>
+        </div>
         <Link href="/concursos" className="ho-cta" aria-label="Começar a estudar">
           <span className="ho-cta-sheen" aria-hidden="true" />
           <span className="ho-cta-play" aria-hidden="true">

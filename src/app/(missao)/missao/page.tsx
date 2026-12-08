@@ -8,8 +8,8 @@ export const metadata = { title: "Central de Missão" };
 export const dynamic = "force-dynamic";
 
 /** Central de Missão (antiga home): Mentor, a pergunta e os quadrados dos concursos publicados e das matérias catalogadas. O restante do app segue nas rotas de sempre. */
-export default async function MissaoPage({ searchParams }: { searchParams: Promise<{ curso?: string }> }) {
-  const { curso } = await searchParams;
+export default async function MissaoPage({ searchParams }: { searchParams: Promise<{ curso?: string; folha?: string }> }) {
+  const { curso, folha } = await searchParams;
   const user = await requireUser("/missao");
   // O plano pinta o menu inferior do celular (mesmas cores do resto do app); em paralelo, sem atrasar a home.
   const [dados, plano, indicadores, cursos] = await Promise.all([
@@ -29,5 +29,5 @@ export default async function MissaoPage({ searchParams }: { searchParams: Promi
       .catch(() => null),
     cursosDoAluno(user.id).catch(() => [] as string[]),
   ]);
-  return <CentralMissao {...dados} email={user.email} plano={plano} indicadores={indicadores} cursos={cursos} abrirCurso={curso && /^[0-9a-f-]{36}$/i.test(curso) ? curso : null} />;
+  return <CentralMissao {...dados} email={user.email} plano={plano} indicadores={indicadores} cursos={cursos} folhaInicial={folha === "materias" || folha === "concursos" ? folha : null} abrirCurso={curso && /^[0-9a-f-]{36}$/i.test(curso) ? curso : null} />;
 }
