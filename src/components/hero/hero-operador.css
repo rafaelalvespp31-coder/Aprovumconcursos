@@ -90,7 +90,7 @@ html[data-leve] .sir-wr,html[data-leve] .sir-wb{display:none}
 .hc3-box::before{content:"";position:absolute;left:0;right:0;top:0;height:7%;z-index:1;pointer-events:none;background:linear-gradient(#000,rgba(0,0,0,.6) 45%,transparent)}
 
 /* ===== esfera APROVUM sobre a mão (coordenadas do mock) ===== */
-.ho-orb{position:absolute;left:calc(var(--u)*432);top:calc(var(--u)*756);width:calc(var(--u)*205);height:calc(var(--u)*201);pointer-events:none;z-index:3;opacity:calc(1 - var(--p)*1.4)}
+.ho-orb{position:absolute;left:calc(var(--u)*418);top:calc(var(--u)*772);width:calc(var(--u)*205);height:calc(var(--u)*201);pointer-events:none;z-index:3;opacity:calc(1 - var(--p)*1.4)}
 .ho-orb-fl{position:absolute;inset:0;animation:ho-float 5.2s ease-in-out infinite;transform-origin:50% 60%}
 .ho-orb-fl img{position:absolute;inset:0;width:100%;height:100%;display:block;user-select:none;-webkit-user-drag:none}
 .ho-orb-glow{position:absolute;left:-30%;top:-30%;width:160%;height:160%;border-radius:50%;background:radial-gradient(closest-side,rgba(255,40,30,.42),rgba(255,30,20,.14) 55%,transparent);animation:ho-glow 3.4s ease-in-out infinite}
