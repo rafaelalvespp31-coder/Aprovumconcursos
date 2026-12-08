@@ -277,7 +277,8 @@ function Ficha({ f, r, v, onFechar, children }: { f: Fita; r: DOMRect; v: string
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return onFechar();
     el.classList.add("me-sai");
     // o texto da ficha some logo (não fica um cartão com outro design encolhendo) e o livro volta voando para a lombada de onde saiu
-    el.querySelectorAll<HTMLElement>(".me-corpo, .me-x").forEach((n) => n.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, easing: "ease-out", fill: "both" }));
+    el.querySelectorAll<HTMLElement>(".me-corpo, .me-x").forEach((n) => n.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 70, easing: "linear", fill: "both" }));
+    el.animate([{ backgroundColor: "rgba(0,0,0,1)" }, { backgroundColor: "rgba(0,0,0,0)" }], { duration: 420, easing: "ease-out", fill: "both" });
     const lv = livro.current;
     if (lv) {
       const b = lv.getBoundingClientRect();
