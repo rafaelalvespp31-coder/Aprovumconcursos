@@ -112,7 +112,9 @@ export function HeroOperador() {
     const calc = () => {
       raf = 0;
       const r = el.getBoundingClientRect();
-      const p = Math.min(1, Math.max(0, -r.top / (r.height * 0.55)));
+      // só começa a apagar quando a página nova já cobre ~55% da tela e termina quando cobre quase tudo
+      const vh = window.innerHeight;
+      const p = Math.min(1, Math.max(0, (vh * 0.45 - r.bottom) / (vh * 0.4)));
       if (Math.abs(p - ult) < 0.004) return;
       ult = p; el.style.setProperty("--p", p.toFixed(3));
     };
