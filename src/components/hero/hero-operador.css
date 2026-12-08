@@ -106,3 +106,8 @@ html[data-leve] .sir-wr,html[data-leve] .sir-wb{display:none}
 @keyframes ho-pool{0%,100%{opacity:.95;transform:scale(1)}50%{opacity:.45;transform:scale(.88)}}
 html[data-leve] .ho-orb-glow,html[data-leve] .ho-orb-pool,html[data-leve] .ho-orb-ring{display:none}
 @media(prefers-reduced-motion:reduce){.ho-orb *{animation:none!important}}
+
+/* cortina preta: o hero aparece todo de uma vez quando tudo carregou */
+.ho-veil{position:absolute;inset:0;z-index:30;background:#000;pointer-events:none;opacity:1;transition:opacity .7s ease}
+.ho-wrap[data-ok] .ho-veil{opacity:0}
+@media(prefers-reduced-motion:reduce){.ho-veil{transition:none}}

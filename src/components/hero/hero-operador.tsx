@@ -45,7 +45,12 @@ function Cards() {
     const nodes = Array.from(el.querySelectorAll<HTMLElement>("[data-card]"));
     if (!("IntersectionObserver" in window)) { nodes.forEach((n) => n.classList.add("on")); return; }
     const io = new IntersectionObserver((es) => {
-      for (const e of es) if (e.isIntersecting) { e.target.classList.add("on"); io.unobserve(e.target); }
+      for (const e of es) if (e.isIntersecting) {
+        const alvo = e.target as HTMLElement, im = alvo.querySelector("img");
+        const abrir = () => alvo.classList.add("on");
+        if (!im || (im.complete && im.naturalWidth)) abrir(); else { im.addEventListener("load", abrir, { once: true }); im.addEventListener("error", abrir, { once: true }); }
+        io.unobserve(e.target);
+      }
     }, { threshold: 0.18, rootMargin: "0px 0px -8% 0px" });
     nodes.forEach((n) => io.observe(n));
     return () => io.disconnect();
@@ -56,7 +61,7 @@ function Cards() {
         {CARDS.map((c, i) => (
           <div key={i} data-card className="hc3-card" style={{ clipPath: `polygon(${c.clip.split(",").map((p) => { const [x = "0", y = "0"] = p.trim().split(" "); return `${(+x / 941 * 100).toFixed(3)}% ${(+y / 1550 * 100).toFixed(3)}%`; }).join(",")})`, ["--fx" as string]: c.from.split(",")[0], ["--fy" as string]: c.from.split(",")[1] }}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/hero/cards.jpg" alt="" draggable={false} loading="lazy" decoding="async" />
+            <img src="/hero/cards.jpg" alt="" draggable={false} decoding="async" />
             <i className="hc3-glint" aria-hidden="true" />
             {i === 0 && (
               <>
@@ -77,6 +82,21 @@ function Cards() {
 export function HeroOperador() {
   const wrap = useRef<HTMLDivElement>(null);
   const cv = useRef<HTMLCanvasElement>(null);
+
+  useEffect(() => {
+    // Só mostra o hero quando arte, esfera e brasa dos olhos já foram baixadas e decodificadas (tudo entra junto, sem montar aos pedaços).
+    const el = wrap.current;
+    if (!el) return;
+    let vivo = true;
+    const abrir = () => { if (vivo) el.setAttribute("data-ok", ""); };
+    const carregar = (src: string) => new Promise<void>((ok) => {
+      const i = new Image(); i.src = src;
+      (i.decode ? i.decode() : new Promise<void>((r) => { i.onload = () => r(); i.onerror = () => r(); })).then(() => ok(), () => ok());
+    });
+    const limite = setTimeout(abrir, 7000);
+    void Promise.all(["/hero/original.jpg", "/hero/esfera.png", "/hero/brasa.png"].map(carregar)).then(() => { clearTimeout(limite); requestAnimationFrame(() => requestAnimationFrame(abrir)); });
+    return () => { vivo = false; clearTimeout(limite); };
+  }, []);
 
   useEffect(() => {
     // transição ao descer: o hero fica para trás (paralaxe), escurece e os botões somem enquanto os cartões sobem por cima
@@ -155,6 +175,9 @@ export function HeroOperador() {
 
   return (
     <main className="ho">
+      <link rel="preload" as="image" href="/hero/original.jpg" />
+      <link rel="preload" as="image" href="/hero/esfera.png" />
+      <link rel="preload" as="image" href="/hero/brasa.png" />
       <div className="ho-wrap" ref={wrap}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img className="ho-img" src="/hero/original.jpg" alt="Seu futuro começa aqui. Estude. Evolua. Conquiste." />
@@ -187,6 +210,7 @@ export function HeroOperador() {
           <svg viewBox="0 0 26 38"><rect x="1.2" y="1.2" width="23.6" height="35.6" rx="11.8" fill="none" stroke="#fff" strokeWidth="1.6" /><rect className="ho-scroll-dot" x="11.4" y="8" width="3.2" height="7" rx="1.6" fill="#ff3b2f" /></svg>
         </div>
         <div className="ho-dim" aria-hidden="true" />
+        <div className="ho-veil" aria-hidden="true" />
       </div>
       <Cards />
     </main>
