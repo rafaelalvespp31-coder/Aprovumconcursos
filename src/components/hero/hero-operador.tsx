@@ -2,6 +2,8 @@
 
 import { useEffect, useRef } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
 import * as THREE from "three";
 import "./hero-operador.css";
 
@@ -37,8 +39,25 @@ const CARDS: { clip: string; from: string; ir: string; l: [number, number, numbe
   { clip: "0 1049,860 1237,941 1237,941 1550,0 1550", from: "0,6%", ir: "/trilhas", l: [63, 1458, 286, 67], nome: "Minhas aulas: acessar agora" },
 ];
 
+const clipDe = (c: string) => `polygon(${c.split(",").map((p) => { const [x = "0", y = "0"] = p.trim().split(" "); return `${(+x / 941 * 100).toFixed(3)}% ${(+y / 1550 * 100).toFixed(3)}%`; }).join(",")})`;
+
 function Cards() {
   const root = useRef<HTMLElement>(null);
+  const router = useRouter();
+  const [press, setPress] = useState<number | null>(null);
+  const [indo, setIndo] = useState<number | null>(null);
+  const abrir = (e: React.MouseEvent<HTMLAnchorElement>, i: number, href: string) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+    e.preventDefault();
+    if (indo !== null) return;
+    const r = e.currentTarget.getBoundingClientRect();
+    const card = root.current?.querySelectorAll<HTMLElement>(".hc3-card")[i];
+    card?.style.setProperty("--rx", `${((e.clientX - r.left) / r.width * 100).toFixed(1)}%`);
+    card?.style.setProperty("--ry", `${((e.clientY - r.top) / r.height * 100).toFixed(1)}%`);
+    setPress(null); setIndo(i);
+    router.prefetch(href);
+    setTimeout(() => router.push(href), matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 420);
+  };
   useEffect(() => {
     const el = root.current;
     if (!el) return;
@@ -57,12 +76,13 @@ function Cards() {
   }, []);
   return (
     <section ref={root} className="hc3" aria-label="Acesso rápido">
-      <div className="hc3-box">
+      <div className={`hc3-box${indo !== null ? " going" : ""}`}>
         {CARDS.map((c, i) => (
-          <div key={i} data-card className="hc3-card" style={{ clipPath: `polygon(${c.clip.split(",").map((p) => { const [x = "0", y = "0"] = p.trim().split(" "); return `${(+x / 941 * 100).toFixed(3)}% ${(+y / 1550 * 100).toFixed(3)}%`; }).join(",")})`, ["--fx" as string]: c.from.split(",")[0], ["--fy" as string]: c.from.split(",")[1] }}>
+          <div key={i} data-card className="hc3-card" data-press={press === i ? "" : undefined} data-go={indo === i ? "" : undefined} style={{ clipPath: clipDe(c.clip), ["--fx" as string]: c.from.split(",")[0], ["--fy" as string]: c.from.split(",")[1] }}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/hero/cards.jpg" alt="" draggable={false} decoding="async" />
             <i className="hc3-glint" aria-hidden="true" />
+            <i className="hc3-rip" aria-hidden="true" />
             {i === 0 && (
               <>
                 <i className="hc3-seam" aria-hidden="true" />
@@ -72,7 +92,8 @@ function Cards() {
           </div>
         ))}
         {CARDS.map((c, i) => (
-          <Link key={i} href={c.ir} className="hc3-a" aria-label={c.nome} style={{ left: `${c.l[0] / 941 * 100}%`, top: `${c.l[1] / 1550 * 100}%`, width: `${c.l[2] / 941 * 100}%`, height: `${c.l[3] / 1550 * 100}%` }} />
+          <Link key={i} href={c.ir} className="hc3-a" aria-label={c.nome} style={{ clipPath: clipDe(c.clip) }}
+            onClick={(e) => abrir(e, i, c.ir)} onPointerDown={() => setPress(i)} onPointerUp={() => setPress(null)} onPointerLeave={() => setPress(null)} onPointerCancel={() => setPress(null)} />
         ))}
       </div>
     </section>
@@ -195,7 +216,7 @@ export function HeroOperador() {
             <i className="ho-orb-glow" />
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/hero/esfera.png" alt="" draggable={false} />
-            <i className="ho-orb-glint" />
+            <span className="ho-orb-lus"><i className="lx lx1"><i className="ly" /></i><i className="lx lx2"><i className="ly" /></i><i className="lx lx3"><i className="ly" /></i></span>
             <svg className="ho-orb-ring" viewBox="0 0 100 100"><ellipse cx="50" cy="50" rx="58" ry="14" fill="none" stroke="rgba(255,70,55,.55)" strokeWidth=".5" /></svg>
           </div>
         </div>

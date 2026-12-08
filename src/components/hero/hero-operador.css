@@ -56,8 +56,7 @@ html[data-leve] .ho-scroll-halo{animation:none}
 .hc3-glint{position:absolute;inset:0;pointer-events:none;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.22) 50%,transparent 65%);transform:translate3d(-120%,0,0);mix-blend-mode:screen}
 .hc3-card.on .hc3-glint{animation:hc3-glint 1.5s .35s cubic-bezier(.4,0,.2,1) 1 both}
 @keyframes hc3-glint{to{transform:translate3d(120%,0,0)}}
-.hc3-a{position:absolute;display:block;border-radius:999px;z-index:2;-webkit-tap-highlight-color:transparent}
-.hc3-a:active{background:rgba(255,255,255,.08)}
+.hc3-a{position:absolute;inset:0;display:block;z-index:2;-webkit-tap-highlight-color:transparent;outline:none}
 .hc3-a:focus-visible{outline:2px solid #e50918;outline-offset:3px}
 @media(prefers-reduced-motion:reduce){.hc3-card{opacity:1;transform:none;transition:none}.hc3-glint{display:none}}
 
@@ -90,19 +89,16 @@ html[data-leve] .sir-wr,html[data-leve] .sir-wb{display:none}
 .hc3-box::before{content:"";position:absolute;left:0;right:0;top:0;height:7%;z-index:1;pointer-events:none;background:linear-gradient(#000,rgba(0,0,0,.6) 45%,transparent)}
 
 /* ===== esfera APROVUM sobre a mão (coordenadas do mock) ===== */
-.ho-orb{position:absolute;left:calc(var(--u)*430);top:calc(var(--u)*714);width:calc(var(--u)*205);height:calc(var(--u)*201);pointer-events:none;z-index:3;opacity:calc(1 - var(--p)*1.4)}
+.ho-orb{position:absolute;left:calc(var(--u)*430);top:calc(var(--u)*700);width:calc(var(--u)*205);height:calc(var(--u)*201);pointer-events:none;z-index:3;opacity:calc(1 - var(--p)*1.4)}
 .ho-orb-fl{position:absolute;inset:0;animation:ho-float 5.2s ease-in-out infinite;transform-origin:50% 60%}
 .ho-orb-fl img{position:absolute;inset:0;width:100%;height:100%;display:block;user-select:none;-webkit-user-drag:none}
 .ho-orb-glow{position:absolute;left:-30%;top:-30%;width:160%;height:160%;border-radius:50%;background:radial-gradient(closest-side,rgba(255,40,30,.42),rgba(255,30,20,.14) 55%,transparent);animation:ho-glow 3.4s ease-in-out infinite}
-.ho-orb-glint{position:absolute;inset:4%;border-radius:50%;overflow:hidden;pointer-events:none;
- background:linear-gradient(115deg,transparent 38%,rgba(255,255,255,.42) 50%,transparent 62%);background-size:260% 100%;background-position:130% 0;animation:ho-glint 5.5s cubic-bezier(.45,0,.2,1) infinite;mix-blend-mode:screen}
 .ho-orb-ring{position:absolute;left:-8%;top:50%;width:116%;height:auto;margin-top:-14%;overflow:visible;transform:rotate(-16deg);animation:ho-ringp 3.4s ease-in-out infinite}
 .ho-occ{position:absolute;inset:0;width:100%;height:100%;z-index:4;pointer-events:none;opacity:calc(1 - var(--p)*1.4)}
-.ho-orb-pool{position:absolute;left:calc(var(--u)*405);top:calc(var(--u)*850);width:calc(var(--u)*260);height:calc(var(--u)*80);z-index:5;pointer-events:none;mix-blend-mode:screen;opacity:calc(1 - var(--p)*1.4);border-radius:50%;background:radial-gradient(closest-side,rgba(255,45,30,.5),rgba(255,30,20,.16) 60%,transparent);animation:ho-pool 5.2s ease-in-out infinite}
+.ho-orb-pool{position:absolute;left:calc(var(--u)*405);top:calc(var(--u)*846);width:calc(var(--u)*260);height:calc(var(--u)*80);z-index:5;pointer-events:none;mix-blend-mode:screen;opacity:calc(1 - var(--p)*1.4);border-radius:50%;background:radial-gradient(closest-side,rgba(255,45,30,.5),rgba(255,30,20,.16) 60%,transparent);animation:ho-pool 5.2s ease-in-out infinite}
 @keyframes ho-float{0%,100%{transform:translate3d(0,calc(var(--u)*5),0) rotate(-1.6deg) scale(1)}50%{transform:translate3d(0,calc(var(--u)*-11),0) rotate(1.6deg) scale(1.025)}}
 @keyframes ho-ringp{0%,100%{opacity:.25}50%{opacity:.9}}
 @keyframes ho-glow{0%,100%{opacity:.55;transform:scale(.96)}50%{opacity:1;transform:scale(1.06)}}
-@keyframes ho-glint{0%,35%{background-position:130% 0}70%,100%{background-position:-30% 0}}
 @keyframes ho-pool{0%,100%{opacity:.95;transform:scale(1)}50%{opacity:.45;transform:scale(.88)}}
 html[data-leve] .ho-orb-glow,html[data-leve] .ho-orb-pool,html[data-leve] .ho-orb-ring{display:none}
 @media(prefers-reduced-motion:reduce){.ho-orb *{animation:none!important}}
@@ -111,3 +107,25 @@ html[data-leve] .ho-orb-glow,html[data-leve] .ho-orb-pool,html[data-leve] .ho-or
 .ho-veil{position:absolute;inset:0;z-index:30;background:#000;pointer-events:none;opacity:1;transition:opacity .7s ease}
 .ho-wrap[data-ok] .ho-veil{opacity:0}
 @media(prefers-reduced-motion:reduce){.ho-veil{transition:none}}
+
+/* toque / abertura do cartão */
+.hc3-card img{transition:transform .28s cubic-bezier(.2,.7,.2,1),filter .28s ease;transform-origin:var(--rx,50%) var(--ry,50%)}
+.hc3-card[data-press] img{transform:scale(1.025);filter:brightness(1.12)}
+.hc3-card[data-go] img{transform:scale(1.09);filter:brightness(1.28) saturate(1.15);transition-duration:.42s}
+.hc3-rip{position:absolute;inset:0;pointer-events:none;opacity:0;background:radial-gradient(circle at var(--rx,50%) var(--ry,50%),rgba(255,70,55,.75) 0,rgba(255,40,30,.35) 18%,transparent 19%);clip-path:circle(0% at var(--rx,50%) var(--ry,50%))}
+.hc3-card[data-go] .hc3-rip{animation:hc3-rip .5s cubic-bezier(.3,.6,.2,1) both}
+@keyframes hc3-rip{0%{opacity:1;clip-path:circle(0% at var(--rx,50%) var(--ry,50%))}100%{opacity:.0;clip-path:circle(140% at var(--rx,50%) var(--ry,50%))}}
+.hc3-box.going .hc3-card:not([data-go]){opacity:.25;transition:opacity .35s ease}
+.hc3-a:focus-visible{box-shadow:inset 0 0 0 3px #e50918}
+@media(prefers-reduced-motion:reduce){.hc3-card img{transition:none}.hc3-card[data-go] .hc3-rip{animation:none}}
+
+/* lustre interno: luzes suaves vagando devagar, em todos os sentidos, dentro da esfera (períodos diferentes em x e y = trajeto que parece aleatório) */
+.ho-orb-lus{position:absolute;inset:5%;border-radius:50%;overflow:hidden;pointer-events:none;mix-blend-mode:screen}
+.lx{position:absolute;left:50%;top:50%;width:0;height:0;animation:lus-x 17s ease-in-out infinite alternate}
+.ly{position:absolute;display:block;width:calc(var(--u)*92);height:calc(var(--u)*92);margin:calc(var(--u)*-46) 0 0 calc(var(--u)*-46);border-radius:50%;
+ background:radial-gradient(closest-side,rgba(255,255,255,.34),rgba(255,235,230,.12) 55%,transparent);animation:lus-y 11s ease-in-out infinite alternate}
+.lx2{animation-duration:23s;animation-delay:-9s}.lx2 .ly{animation-duration:15s;animation-delay:-4s;width:calc(var(--u)*70);height:calc(var(--u)*70);margin:calc(var(--u)*-35) 0 0 calc(var(--u)*-35);background:radial-gradient(closest-side,rgba(255,110,90,.38),rgba(255,60,45,.12) 55%,transparent)}
+.lx3{animation-duration:29s;animation-delay:-15s}.lx3 .ly{animation-duration:19s;animation-delay:-11s;width:calc(var(--u)*54);height:calc(var(--u)*54);margin:calc(var(--u)*-27) 0 0 calc(var(--u)*-27);background:radial-gradient(closest-side,rgba(255,255,255,.3),transparent)}
+@keyframes lus-x{0%{transform:translate3d(calc(var(--u)*-62),0,0)}35%{transform:translate3d(calc(var(--u)*30),0,0)}70%{transform:translate3d(calc(var(--u)*-18),0,0)}100%{transform:translate3d(calc(var(--u)*64),0,0)}}
+@keyframes lus-y{0%{transform:translate3d(0,calc(var(--u)*50),0)}30%{transform:translate3d(0,calc(var(--u)*-34),0)}65%{transform:translate3d(0,calc(var(--u)*22),0)}100%{transform:translate3d(0,calc(var(--u)*-58),0)}}
+html[data-leve] .ho-orb-lus{display:none}
