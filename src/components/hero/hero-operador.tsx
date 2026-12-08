@@ -22,11 +22,11 @@ vec2 uv=vUv+vec2(w*.05+w2*.02,(w+w2)*.045*rise);
 vec4 c=texture2D(map,uv);
 float fl=.78+.42*n(vec2(t*3.1,3.))+.18*sin(t*9.+vUv.x*6.);
 vec3 col=c.rgb*c.a*fl*1.25;col+=vec3(1.,.35,.05)*c.a*pow(max(fl-.8,0.),1.5)*.6;
-gl_FragColor=vec4(col,1.);}`;
+gl_FragColor=vec4(col,max(col.r,max(col.g,col.b)));}`;
 const GLOW_FRAG = `varying vec2 vUv;uniform float t;uniform float ph;
 void main(){float d=length(vUv-.5)*2.;float g=pow(max(1.-d,0.),2.2);
 float p=.7+.3*sin(t*2.6+ph)+.15*sin(t*7.1+ph*2.);
-gl_FragColor=vec4(vec3(1.,.25,.04)*g*.55*p,1.);}`;
+vec3 c=vec3(1.,.25,.04)*g*.55*p;gl_FragColor=vec4(c,max(c.r,max(c.g,c.b)));}`;
 
 export function HeroOperador() {
   const wrap = useRef<HTMLDivElement>(null);
@@ -38,7 +38,7 @@ export function HeroOperador() {
     const reduz = matchMedia("(prefers-reduced-motion: reduce)").matches;
     let renderer: THREE.WebGLRenderer;
     try {
-      renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: true, powerPreference: "low-power" });
+      renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: true, premultipliedAlpha: true, powerPreference: "low-power" });
     } catch { return; }
     renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
     renderer.setClearColor(0x000000, 0);
@@ -53,10 +53,10 @@ export function HeroOperador() {
       m.position.set(x, y, 0); scene.add(m); disp.push(g, mat);
     };
     const [bx, by, bw, bh] = BRASA;
-    mk(bw, bh, bx + bw / 2, H - (by + bh / 2), new THREE.ShaderMaterial({ uniforms: { map: { value: t }, t: U.t }, vertexShader: VERT, fragmentShader: FIRE_FRAG, blending: THREE.AdditiveBlending, transparent: true, depthTest: false }));
+    mk(bw, bh, bx + bw / 2, H - (by + bh / 2), new THREE.ShaderMaterial({ uniforms: { map: { value: t }, t: U.t }, vertexShader: VERT, fragmentShader: FIRE_FRAG, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor, blendSrcAlpha: THREE.OneFactor, blendDstAlpha: THREE.OneFactor, transparent: true, depthTest: false }));
     OLHOS.forEach(([x, y], i) => {
       const s = i ? 70 : 110;
-      mk(s * 2, s * 2, x, H - y, new THREE.ShaderMaterial({ uniforms: { t: U.t, ph: { value: i * 1.9 } }, vertexShader: VERT, fragmentShader: GLOW_FRAG, blending: THREE.AdditiveBlending, transparent: true, depthTest: false }));
+      mk(s * 2, s * 2, x, H - y, new THREE.ShaderMaterial({ uniforms: { t: U.t, ph: { value: i * 1.9 } }, vertexShader: VERT, fragmentShader: GLOW_FRAG, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor, blendSrcAlpha: THREE.OneFactor, blendDstAlpha: THREE.OneFactor, transparent: true, depthTest: false }));
     });
 
     let cw = 0, ch = 0;
