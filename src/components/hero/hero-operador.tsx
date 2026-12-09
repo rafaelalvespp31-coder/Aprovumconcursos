@@ -240,7 +240,7 @@ function Hero({ desk }: { desk: boolean }) {
           {el("mini-1", "pop", 0.9, 3, "hx-mini", undefined, { "--md": "-1s", "--md-t": "6.5s" } as CSSProperties)}
           {el("mini-2", "pop", 1.0, 3, "hx-mini", undefined, { "--md": "-3.5s", "--md-t": "8s" } as CSSProperties)}
           {el("mini-3", "pop", 1.1, 3, "hx-mini", undefined, { "--md": "-5.5s", "--md-t": "7.2s" } as CSSProperties)}
-          {el("pedestal", "up", 0.35, 3, "hx-ped")}
+          {el("pedestal", "up", 0.35, 3, "hx-ped", <>{Img("pedestal")}<div className="hx-giro" style={{ "--m": `url(${IMG}pedestal.webp)` } as CSSProperties}><i /></div></>)}
           {/* esfera: botão da conversa por voz */}
           {el("esfera", "pop", 0.25, 4, "", (
             <button type="button" className="hx-bt" style={{ borderRadius: "50%" }} aria-pressed={aoVivo} disabled={conectando} onClick={alternar} aria-label={nomeVoz}>
