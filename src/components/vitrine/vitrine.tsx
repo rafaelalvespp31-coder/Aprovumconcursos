@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
-import { OFFERS, installmentOf } from "@/domain/plans/offers";
+import { OFFERS, PROMO_ATE, installmentOf, promoAtiva } from "@/domain/plans/offers";
+import { Contagem } from "./contagem";
 import { AssinarProvider, BotaoAssinar } from "./assinar";
 import "./vitrine.css";
 
@@ -15,6 +16,14 @@ export function Vitrine({ publicKey = null, refCupom = null }: { publicKey?: str
   return (
     <AssinarProvider publicKey={publicKey} refCupom={refCupom}>
       <main id="conteudo" className="of">
+        {promoAtiva() && (
+          <BotaoAssinar className="of-faixa">
+            <span className="of-ponto" aria-hidden="true" />
+            <span className="of-ft">Promoção acaba em</span>
+            <Contagem ate={PROMO_ATE} className="of-tempo" />
+            <span className="of-fs" aria-hidden="true">›</span>
+          </BotaoAssinar>
+        )}
         <h1 className="sr-only">Aprovum Concursos: assine agora e garanta o curso completo da Polícia Civil de Minas Gerais</h1>
         <div className="of-arte">
           <Image
