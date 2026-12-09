@@ -110,8 +110,8 @@ html[data-leve] .hx-esfera-w,html[data-leve] .hx-rastro>img,html[data-leve] .hx-
 
 /* neon dentro da esfera: acende e apaga devagar (recortado pela própria imagem) */
 .hx-neon{position:absolute;inset:0;pointer-events:none;-webkit-mask:var(--m) center/100% 100% no-repeat;mask:var(--m) center/100% 100% no-repeat;mix-blend-mode:screen;
- background:radial-gradient(circle at 50% 56%,rgba(255,40,30,.75),rgba(255,30,25,.35) 38%,transparent 68%);animation:hx-neon 5s ease-in-out infinite}
-@keyframes hx-neon{0%,100%{opacity:.05}50%{opacity:1}}
+ background:radial-gradient(ellipse 46% 34% at 56% 45%,rgba(255,45,35,.95),rgba(255,30,25,.45) 45%,transparent 75%),radial-gradient(ellipse 70% 52% at 56% 45%,rgba(255,20,20,.35),transparent 80%);animation:hx-neon 4.6s ease-in-out infinite}
+@keyframes hx-neon{0%,100%{opacity:.25}50%{opacity:1}}
 
 /* "aqui.": entra com impacto (varredura inclinada + desfoque que assenta) e depois respira com brilho vermelho */
 .ho-hero[data-ok] .hx-aqui{animation-name:hx-aqui-in;animation-duration:1.15s;animation-timing-function:cubic-bezier(.16,1,.3,1);transform-origin:0 70%}
@@ -130,3 +130,6 @@ html[data-leve] .hx-esfera-w,html[data-leve] .hx-rastro>img,html[data-leve] .hx-
 .hx-polido::before{background:radial-gradient(ellipse 50% 50% at 50% 50%,rgba(255,255,255,.34),rgba(255,255,255,.08) 60%,transparent 80%);animation:hx-gira 7s cubic-bezier(.45,.05,.55,.95) infinite}
 .hx-polido::after{width:20%;background:radial-gradient(ellipse 50% 50% at 50% 50%,rgba(255,90,70,.32),transparent 75%);animation:hx-gira 7s cubic-bezier(.45,.05,.55,.95) -1.1s infinite}
 @keyframes hx-gira{0%{transform:translateX(-90%) scaleX(.35);opacity:0}15%{opacity:1}50%{transform:translateX(120%) scaleX(1.25);opacity:1}85%{opacity:1}100%{transform:translateX(420%) scaleX(.35);opacity:0}}
+
+.hx-logos{position:absolute;inset:3%;overflow:hidden;border-radius:50%;pointer-events:none;display:block}
+.hx-lg{position:absolute;left:calc((24.55% - 3%)/.94);top:calc((27.29% - 3%)/.94);width:calc(63.06%/.94);height:auto;opacity:0;will-change:transform,opacity;filter:drop-shadow(0 0 calc(var(--u)*5) rgba(255,40,30,.55))}
