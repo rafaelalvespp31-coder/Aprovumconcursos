@@ -1,13 +1,12 @@
+import { redirect } from "next/navigation";
 import { getSessionUser } from "@/server/auth";
 import { publicEnv } from "@/lib/env";
-import { Cinematic } from "@/components/landing/cinematic";
+import { Vitrine } from "@/components/vitrine/vitrine";
 
-/**
- * Landing pública do APROVUM: experiência cinematográfica com rolagem (cenas, cards de recursos,
- * Modo Jogo) que termina na tela de acesso. Quem já entrou vê o atalho para o painel.
- */
+/** Página pública do APROVUM. Quem já entrou vai direto ao painel. */
 export default async function Home() {
   const configured = publicEnv().configured;
   const user = configured ? await getSessionUser().catch(() => null) : null;
-  return <Cinematic loggedIn={!!user} />;
+  if (user) redirect("/painel");
+  return <Vitrine />;
 }
