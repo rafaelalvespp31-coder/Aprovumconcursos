@@ -142,3 +142,8 @@ html[data-menu-inferior] .mentor-flut { display: block; }
 @keyframes mi-neon-respira { 0%, 100% { opacity: 0.75; transform: scale(0.98); } 50% { opacity: 1; transform: scale(1.03); } }
 @keyframes mi-neon-gira { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .hm-neon-giro, .hm-neon-luz { animation: none; } }
+
+/* O menu preto vai até o fim da tela: atrás da barra do navegador (iPhone) não aparece mais faixa branca. */
+html[data-menu-inferior] { background: #000; }
+html[data-menu-inferior] body { min-height: 100lvh; }
+.hm-menu::after { content: ""; position: absolute; left: 0; right: 0; top: calc(100% - 1px); height: 140px; background: #000; pointer-events: none; }
