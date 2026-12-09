@@ -1,6 +1,6 @@
 .vt{--v:#e50918;--vd:#a80010;min-height:100dvh;color:#0b0b0d;background:#f6f6f7;position:relative;overflow-x:clip;font-family:inherit}
 .vt::before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 55%,rgba(0,0,0,.035) 55.1%,transparent 72%),linear-gradient(115deg,transparent 78%,rgba(0,0,0,.03) 78.1%,transparent 100%),radial-gradient(70% 40% at 20% 0,#fff,transparent)}
-.vt-in{position:relative;max-width:1040px;margin:0 auto;padding:clamp(16px,3vw,32px) clamp(16px,4vw,32px) calc(120px + env(safe-area-inset-bottom))}
+.vt-in{position:relative;max-width:1040px;margin:0 auto;padding:clamp(16px,3vw,32px) clamp(16px,4vw,32px) calc(170px + env(safe-area-inset-bottom))}
 .vt-topo{display:flex;align-items:center;justify-content:space-between;gap:16px}
 .vt-logo{width:clamp(150px,38vw,230px);height:auto}
 .vt-cta{border:0;cursor:pointer;font-family:inherit;display:inline-flex;align-items:center;justify-content:center;gap:.5em;color:#fff;font-weight:800;text-decoration:none;border-radius:999px;background:linear-gradient(180deg,#ee1424,var(--vd));box-shadow:0 8px 22px -8px rgba(229,9,24,.7),inset 0 1px 0 rgba(255,255,255,.35);transition:transform .18s cubic-bezier(.2,.8,.2,1),box-shadow .18s;white-space:nowrap;-webkit-tap-highlight-color:transparent}
@@ -62,3 +62,13 @@
 .vt-ent{margin:12px 0 0;text-align:center;font-size:13px;color:rgba(255,255,255,.7)}
 .vt-conta .plano-c{display:block;width:100%;text-align:center}
 .vt-ok input{margin-top:2px;flex:none}
+
+.vt-acesso{display:flex;align-items:center;gap:clamp(10px,2.4vw,20px)}
+.vt-ec{display:inline-flex;align-items:center;gap:6px;font-size:clamp(13px,3.5vw,16px);font-weight:800;white-space:nowrap}
+.vt-ec a{color:#0b0b0d;text-decoration:none;padding:10px 2px}
+.vt-ec a:last-child{color:var(--v)}
+.vt-ec i{font-style:normal;color:#8a8a92}
+.vt-ec a:focus-visible{outline:3px solid #0b0b0d;outline-offset:2px;border-radius:6px}
+@media(hover:hover){.vt-ec a:hover{text-decoration:underline}}
+@media(max-width:560px){.vt-cta-topo{display:none}}
+.vt-preco b{white-space:nowrap;font-size:clamp(26px,7.4vw,46px)}.vt-preco small{white-space:nowrap}

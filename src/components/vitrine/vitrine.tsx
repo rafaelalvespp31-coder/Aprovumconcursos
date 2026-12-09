@@ -31,7 +31,10 @@ export function Vitrine({ publicKey = null, refCupom = null }: { publicKey?: str
       <div className="vt-in">
         <header className="vt-topo">
           <Image src="/images/aprovum-lockup.png" alt="Aprovum Concursos" width={1312} height={200} priority className="vt-logo" />
-          <BotaoAssinar className="vt-cta vt-cta-s">Assinar agora <Seta /></BotaoAssinar>
+          <nav className="vt-acesso" aria-label="Acesso à conta">
+            <span className="vt-ec"><Link href="/entrar">Entrar</Link><i aria-hidden="true">/</i><Link href="/cadastro">Cadastrar</Link></span>
+            <BotaoAssinar className="vt-cta vt-cta-s vt-cta-topo">Assinar agora <Seta /></BotaoAssinar>
+          </nav>
         </header>
 
         <section className="vt-hero">
