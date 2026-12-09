@@ -57,8 +57,8 @@
 .hx-aneis.f>img{animation-name:hx-orb2}
 @keyframes hx-orb{0%,100%{transform:rotate(-1.6deg) scale(1) translate3d(0,0,0)}50%{transform:rotate(1.6deg) scale(1.015) translate3d(calc(var(--u)*6),calc(var(--u)*-6),0)}}
 @keyframes hx-orb2{0%,100%{transform:rotate(-1.6deg) scale(1) translate3d(0,0,0)}50%{transform:rotate(1.6deg) scale(1.015) translate3d(calc(var(--u)*6),calc(var(--u)*-6),0)}}
-.hx-mini>img{animation:hx-mini 8s ease-in-out infinite;animation-delay:var(--md,0s)}
-@keyframes hx-mini{0%,100%{transform:translate3d(0,0,0)}25%{transform:translate3d(calc(var(--u)*9),calc(var(--u)*-12),0)}50%{transform:translate3d(calc(var(--u)*2),calc(var(--u)*-20),0)}75%{transform:translate3d(calc(var(--u)*-8),calc(var(--u)*-8),0)}}
+.hx-mini>img{animation:hx-mini var(--md-t,7s) ease-in-out infinite;animation-delay:var(--md,0s);will-change:transform}
+@keyframes hx-mini{0%,100%{transform:translate3d(0,0,0) rotate(0)}20%{transform:translate3d(calc(var(--u)*14),calc(var(--u)*-22),0) rotate(4deg)}50%{transform:translate3d(calc(var(--u)*-6),calc(var(--u)*-38),0) rotate(-3deg)}80%{transform:translate3d(calc(var(--u)*-16),calc(var(--u)*-14),0) rotate(3deg)}}
 .hx-ped>img{animation:hx-ped 4.2s ease-in-out infinite;transform:scaleY(.84);transform-origin:50% 0;margin-bottom:calc(var(--u)*-26)}
 @keyframes hx-ped{0%,100%{filter:brightness(1) saturate(1)}50%{filter:brightness(1.14) saturate(1.25)}}
 .hx-rastro>img{animation:hx-rastro 5.5s ease-in-out infinite;transform-origin:50% 50%}

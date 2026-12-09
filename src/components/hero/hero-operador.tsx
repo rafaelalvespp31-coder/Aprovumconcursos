@@ -237,11 +237,10 @@ function Hero({ desk }: { desk: boolean }) {
           {/* brilho vermelho atrás da esfera e feixe sobre o pedestal */}
           <div className="hx-feixe z2" style={{ "--x": P.pedestal!.x + P.pedestal!.w * 0.18, "--y": P.pedestal!.y - P.pedestal!.w * 0.04, "--w": P.pedestal!.w * 0.64, "--h": P.pedestal!.w * 0.16 } as CSSProperties} aria-hidden="true" />
           {el("aneis", "fade", 0.55, 2, "hx-aneis t", Img("aneis-tras"))}
-          {el("mini-1", "pop", 0.9, 3, "hx-mini", undefined, { "--md": "-1s" } as CSSProperties)}
-          {el("mini-2", "pop", 1.0, 3, "hx-mini", undefined, { "--md": "-3.5s" } as CSSProperties)}
-          {el("mini-3", "pop", 1.1, 3, "hx-mini", undefined, { "--md": "-5.5s" } as CSSProperties)}
+          {el("mini-1", "pop", 0.9, 3, "hx-mini", undefined, { "--md": "-1s", "--md-t": "6.5s" } as CSSProperties)}
+          {el("mini-2", "pop", 1.0, 3, "hx-mini", undefined, { "--md": "-3.5s", "--md-t": "8s" } as CSSProperties)}
+          {el("mini-3", "pop", 1.1, 3, "hx-mini", undefined, { "--md": "-5.5s", "--md-t": "7.2s" } as CSSProperties)}
           {el("pedestal", "up", 0.35, 3, "hx-ped")}
-          {el("brilho", "fade", 0.9, 4, "hx-rastro")}
           {/* esfera: botão da conversa por voz */}
           {el("esfera", "pop", 0.25, 4, "", (
             <button type="button" className="hx-bt" style={{ borderRadius: "50%" }} aria-pressed={aoVivo} disabled={conectando} onClick={alternar} aria-label={nomeVoz}>
