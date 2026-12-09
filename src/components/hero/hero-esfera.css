@@ -53,10 +53,10 @@
 .hx-halo{position:absolute;left:-28%;top:-24%;width:156%;height:150%;border-radius:50%;pointer-events:none;
  background:radial-gradient(closest-side,rgba(255,40,30,.34),rgba(255,40,30,.1) 55%,transparent);opacity:calc(.55 + var(--nv,0)*.45);transform:scale(calc(1 + var(--nv,0)*.16));animation:hx-halo 3.6s ease-in-out infinite}
 @keyframes hx-halo{0%,100%{filter:brightness(.85)}50%{filter:brightness(1.25)}}
-.hx-aneis>img{animation:hx-orb 11s ease-in-out infinite;transform-origin:45% 41%}
+.hx-aneis>img{animation:hx-orb 9s ease-in-out infinite;transform-origin:45% 41%}
 .hx-aneis.f>img{animation-name:hx-orb2}
-@keyframes hx-orb{0%,100%{transform:rotate(-1.6deg) scale(1) translate3d(0,0,0)}50%{transform:rotate(1.6deg) scale(1.015) translate3d(calc(var(--u)*6),calc(var(--u)*-6),0)}}
-@keyframes hx-orb2{0%,100%{transform:rotate(-1.6deg) scale(1) translate3d(0,0,0)}50%{transform:rotate(1.6deg) scale(1.015) translate3d(calc(var(--u)*6),calc(var(--u)*-6),0)}}
+@keyframes hx-orb{0%,100%{transform:rotate(-7deg) scale(1,.9)}25%{transform:rotate(0deg) scale(1.02,1.04)}50%{transform:rotate(7deg) scale(1,1.14)}75%{transform:rotate(0deg) scale(1.02,1.04)}}
+@keyframes hx-orb2{0%,100%{transform:rotate(-7deg) scale(1,.9)}25%{transform:rotate(0deg) scale(1.02,1.04)}50%{transform:rotate(7deg) scale(1,1.14)}75%{transform:rotate(0deg) scale(1.02,1.04)}}
 .hx-mini>img{animation:hx-mini var(--md-t,7s) ease-in-out infinite;animation-delay:var(--md,0s);will-change:transform}
 @keyframes hx-mini{0%,100%{transform:translate3d(0,0,0) rotate(0)}20%{transform:translate3d(calc(var(--u)*22),calc(var(--u)*-34),0) rotate(4deg)}50%{transform:translate3d(calc(var(--u)*-10),calc(var(--u)*-58),0) rotate(-3deg)}80%{transform:translate3d(calc(var(--u)*-26),calc(var(--u)*-22),0) rotate(3deg)}}
 .hx-ped>img{animation:hx-ped 4.2s ease-in-out infinite;transform:scaleY(.84);transform-origin:50% 0;margin-bottom:calc(var(--u)*-26)}
@@ -102,16 +102,9 @@
 .ho-veil{z-index:30}
 .hx-el.escolhido{opacity:calc(1 - var(--p)*1.2)}
 
-html[data-leve] .hx-esfera-w,html[data-leve] .hx-aneis>img,html[data-leve] .hx-rastro>img,html[data-leve] .hx-feixe,html[data-leve] .hx-halo,html[data-leve] .hx-shine::after,html[data-leve] .hx-gl,html[data-leve] .hx-pil>.hx-bt>img{animation:none}
+html[data-leve] .hx-esfera-w,html[data-leve] .hx-rastro>img,html[data-leve] .hx-feixe,html[data-leve] .hx-halo,html[data-leve] .hx-shine::after,html[data-leve] .hx-gl,html[data-leve] .hx-pil>.hx-bt>img{animation:none}
 @media(prefers-reduced-motion:reduce){
- .hx-esfera-w,.hx-aneis>img,.hx-rastro>img,.hx-feixe,.hx-halo,.hx-shine::after,.hx-gl,.hx-seta .hx-bt>img,.hx-seta .hx-bt::after,.hx-pil>.hx-bt>img,.hx-onda{animation:none!important}
+ .hx-esfera-w,.hx-rastro>img,.hx-feixe,.hx-halo,.hx-shine::after,.hx-gl,.hx-seta .hx-bt>img,.hx-seta .hx-bt::after,.hx-pil>.hx-bt>img,.hx-onda{animation:none!important}
  .ho-hero[data-ok] .hx-el,.ho-hero[data-ok] .hx-fio{animation-duration:.01s;animation-delay:0s}
 }
 
-/* pedestal girando como um prato: reflexos cônicos rodam por cima, recortados pela própria imagem */
-.hx-ped{overflow:visible}
-.hx-ped>.hx-giro{position:absolute;left:0;top:0;width:100%;height:84%;overflow:hidden;-webkit-mask:var(--m) center/100% 100% no-repeat;mask:var(--m) center/100% 100% no-repeat;mix-blend-mode:screen;pointer-events:none}
-.hx-giro>i{position:absolute;left:50%;top:50%;width:130%;aspect-ratio:1;display:block;
- background:conic-gradient(from 0deg,transparent 0 6%,rgba(255,255,255,.55) 9%,transparent 13% 38%,rgba(255,70,55,.7) 42%,transparent 47% 62%,rgba(255,255,255,.45) 66%,transparent 70% 88%,rgba(255,70,55,.55) 92%,transparent 96%);
- transform:translate(-50%,-50%) scaleY(.22) rotate(0);animation:hx-giro 6s linear infinite}
-@keyframes hx-giro{to{transform:translate(-50%,-50%) scaleY(.22) rotate(360deg)}}
