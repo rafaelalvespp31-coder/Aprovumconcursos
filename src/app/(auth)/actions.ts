@@ -10,6 +10,7 @@ import { CANONICAL_URL, nameMatches } from "@/domain/auth/identity";
 import { getPartnerStatus } from "@/server/services/partner";
 import { initAvatarForNewUser } from "@/server/services/avatar";
 import { ensureReferralCode, referralCodeExists, registerReferral } from "@/server/services/referral";
+import { effectivePlan } from "@/domain/plans/limits";
 import { normalizeReferralCode } from "@/domain/referral/code";
 
 export interface AuthState {
@@ -18,6 +19,9 @@ export interface AuthState {
   message?: string;
   /** Cadastro feito já com sessão aberta (usado pelo "Assinar agora" da página inicial, que segue para o pagamento). */
   ready?: boolean;
+  /** E-mail da conta (para o pagamento) e se ela já tem plano pago. */
+  email?: string;
+  jaPago?: boolean;
 }
 
 /** Aceita apenas caminhos internos (evita redirecionamento aberto). */
@@ -97,6 +101,46 @@ export async function signIn(_: AuthState, form: FormData): Promise<AuthState> {
   redirect(safeNext(form.get("next"), fallback));
 }
 
+/**
+ * "Já tenho conta" no popup de assinatura da página inicial: entra com e-mail OU WhatsApp cadastrado + senha e segue para o pagamento
+ * (sem redirecionar). Conta que já tem plano pago volta com jaPago para ir direto ao painel.
+ */
+export async function signInCheckout(_: AuthState, form: FormData): Promise<AuthState> {
+  const ident = String(form.get("ident") ?? "").trim();
+  const senha = String(form.get("password") ?? "");
+  if (!ident) return { fieldErrors: { ident: "Informe o e-mail ou o WhatsApp cadastrado." } };
+  if (!senha) return { fieldErrors: { password: "Informe a senha." } };
+  if (await rateLimited("signin", 20)) return { error: "Muitas tentativas. Aguarde alguns minutos e tente de novo." };
+  const falha = { error: "Dados de acesso incorretos." };
+  let mail: string | null = null;
+  if (ident.includes("@")) {
+    const ok = z.email().max(254).safeParse(ident);
+    if (!ok.success) return { fieldErrors: { ident: "Informe um e-mail válido." } };
+    mail = ok.data;
+  } else {
+    const num = normalizeWhatsapp(ident);
+    if (!num) return { fieldErrors: { ident: "Informe um WhatsApp válido com DDD." } };
+    if (await rateLimitedKey(`signin-fone:${num}`, 30)) return { error: "Muitas tentativas. Aguarde alguns minutos e tente de novo." };
+    const r = await createAdminClient().rpc("email_por_whatsapp", { p_whatsapp: num });
+    mail = typeof r.data === "string" && r.data ? r.data : null;
+    if (!mail) return falha;
+  }
+  if (await rateLimitedKey(`signin-conta:${mail.toLowerCase()}`, 30)) return { error: "Muitas tentativas. Aguarde alguns minutos e tente de novo." };
+  const store = await cookies();
+  store.delete(SESSION_ONLY_COOKIE);
+  const supabase = await createUserClient();
+  const { data: signed, error } = await supabase.auth.signInWithPassword({ email: mail, password: senha });
+  if (error || !signed.user) {
+    if (error && /confirm/i.test(error.message)) return { error: "Confirme seu e-mail pelo link que enviamos antes de entrar." };
+    return falha;
+  }
+  await endOtherSessions(supabase);
+  const sub = await createAdminClient().from("subscriptions").select("plan_id, status, current_period_end").eq("user_id", signed.user.id).maybeSingle();
+  const row = sub.data as { plan_id: string; status: string; current_period_end: string | null } | null;
+  const eff = effectivePlan(row ? { planId: row.plan_id, status: row.status, currentPeriodEnd: row.current_period_end } : null);
+  return { ready: true, email: signed.user.email ?? mail, jaPago: eff.paid };
+}
+
 export async function signUp(_: AuthState, form: FormData): Promise<AuthState> {
   const parsed = z
     .object({
@@ -144,7 +188,7 @@ export async function signUp(_: AuthState, form: FormData): Promise<AuthState> {
   }
   // Sem confirmação de e-mail habilitada, a sessão já vem criada.
   if (data.session) {
-    if (form.get("checkout") === "1") return { ready: true };
+    if (form.get("checkout") === "1") return { ready: true, email: parsed.data.email };
     redirect("/painel");
   }
   return { message: "Enviamos um link de confirmação para o seu e-mail. Abra-o para ativar a conta." };

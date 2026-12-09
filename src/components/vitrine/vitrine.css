@@ -72,3 +72,8 @@
 @media(hover:hover){.vt-ec a:hover{text-decoration:underline}}
 @media(max-width:560px){.vt-cta-topo{display:none}}
 .vt-preco b{white-space:nowrap;font-size:clamp(26px,7.4vw,46px)}.vt-preco small{white-space:nowrap}
+
+.vt-abas{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;margin-bottom:14px;border-radius:12px;background:#17171a}
+.vt-abas button{min-height:40px;border-radius:9px;font-size:13px;font-weight:800;color:rgba(255,255,255,.7)}
+.vt-abas button[aria-selected=true]{background:linear-gradient(180deg,#ff2a1f,#b30400);color:#fff}
+.vt-abas button:focus-visible{outline:2px solid #fff;outline-offset:1px}
