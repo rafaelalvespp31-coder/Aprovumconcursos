@@ -20,11 +20,11 @@ export interface DadosMissao {
 /** O catálogo publicado é igual para todos os alunos: cache de 5 minutos. */
 const linhasDoCatalogo = unstable_cache(
   async () => {
-    const { data, error } = await createAdminClient().from("catalog_topics").select("id, discipline_mode, topic_group, estimated_minutes").eq("status", "publicado").limit(5000);
+    const { data, error } = await createAdminClient().from("catalog_topics").select("id, discipline_mode, topic_group, estimated_minutes, subtopic_code, title").eq("status", "publicado").limit(5000);
     if (error) throw new Error(error.message);
-    return (data ?? []) as Array<{ id: string; discipline_mode: string; topic_group: string | null; estimated_minutes: number | null }>;
+    return (data ?? []) as Array<{ id: string; discipline_mode: string; topic_group: string | null; estimated_minutes: number | null; subtopic_code: string | null; title: string }>;
   },
-  ["central-materias-catalogo-v2"],
+  ["central-materias-catalogo-v3"],
   { revalidate: 300 },
 );
 
@@ -48,6 +48,14 @@ async function progressoDoAluno(userId: string, linhas: ReadonlyArray<{ id: stri
   const out = new Map<string, number>();
   for (const [slug, n] of total) out.set(slug, Math.round(((feitos.get(slug) ?? 0) / n) * 100));
   return out;
+}
+
+/** Aulas (ids, na ordem do edital) de um assunto de uma matéria, direto do catálogo em cache (sem ir ao banco). */
+export async function idsDoAssunto(slug: string, titulo: string): Promise<string[]> {
+  const avulsas = titulo === "Aulas avulsas";
+  const ls = (await linhasDoCatalogo()).filter((l) => l.discipline_mode === slug && (avulsas ? !(l.topic_group ?? "").trim() : (l.topic_group ?? "").trim() === titulo));
+  const cmp = (a: string | null, b: string | null) => (a ?? "\uffff").localeCompare(b ?? "\uffff", "pt-BR", { numeric: true });
+  return ls.sort((a, b) => cmp(a.subtopic_code, b.subtopic_code) || a.title.localeCompare(b.title, "pt-BR")).map((l) => l.id).slice(0, 20);
 }
 
 export async function carregarMateriasCatalogo(userId?: string): Promise<MateriaCatalogo[]> {

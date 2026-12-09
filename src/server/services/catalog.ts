@@ -1,4 +1,5 @@
 import { cache } from "react";
+import { unstable_cache } from "next/cache";
 import "server-only";
 import { createHash } from "node:crypto";
 import { notFound } from "next/navigation";
@@ -82,22 +83,30 @@ export async function catalogModulesByTitle(topicId: string): Promise<Record<str
 // ---------------------------------------------------------------------------
 // Busca (aluno)
 // ---------------------------------------------------------------------------
+const indicePublicado = unstable_cache(
+  async (): Promise<CatalogTopicIndex[]> => {
+    const db = createAdminClient();
+    const { data, error } = await db
+      .from("catalog_topics")
+      .select("id, title, kind, law_code, articles, aliases")
+      .eq("status", "publicado")
+      .limit(5000);
+    if (error) throw new Error(error.message);
+    return (data ?? []).map((t) => ({
+      id: t.id as string,
+      title: t.title as string,
+      kind: t.kind as "tema" | "dispositivo",
+      lawCode: t.law_code as string | null,
+      articles: (t.articles as string[]) ?? [],
+      aliases: (t.aliases as string[]) ?? [],
+    }));
+  },
+  ["catalogo-indice-publicado-v1"],
+  { revalidate: 120 },
+);
+/** Índice dos temas publicados (em cache de 2 minutos: é igual para todos os alunos e pesado de buscar). */
 export async function loadPublishedIndex(): Promise<CatalogTopicIndex[]> {
-  const db = createAdminClient();
-  const { data, error } = await db
-    .from("catalog_topics")
-    .select("id, title, kind, law_code, articles, aliases")
-    .eq("status", "publicado")
-    .limit(5000);
-  if (error) throw new Error(error.message);
-  return (data ?? []).map((t) => ({
-    id: t.id as string,
-    title: t.title as string,
-    kind: t.kind as "tema" | "dispositivo",
-    lawCode: t.law_code as string | null,
-    articles: (t.articles as string[]) ?? [],
-    aliases: (t.aliases as string[]) ?? [],
-  }));
+  return indicePublicado();
 }
 
 /** Aulas publicadas, agrupadas por matéria, para o seletor do novo estudo. */
@@ -232,7 +241,8 @@ export async function createStudyFromCatalog(userId: string, req: TrailRequest, 
     const lessons = await db.from("lessons").select("id, key").eq("trail_id", trailId).eq("user_id", userId);
     if (lessons.error) throw new Error(lessons.error.message);
     const idByKey = new Map((lessons.data ?? []).map((l) => [l.key as string, l.id as string]));
-    for (const u of composed.units) {
+    // As unidades são independentes: gravadas em paralelo (cada uma mantém a ordem dos níveis).
+    await Promise.all(composed.units.map(async (u) => {
       const lessonId = idByKey.get(u.lessonKey);
       if (!lessonId) throw new Error("Unidade do catálogo não gravada.");
       const save = await db.rpc("save_lesson_content", { p_lesson: lessonId, p_user: userId, p_payload: lessonPayload(u.lesson, "ready") });
@@ -256,7 +266,8 @@ export async function createStudyFromCatalog(userId: string, req: TrailRequest, 
         });
         if (r.error) throw new Error(r.error.message);
       }
-    }
+    }));
+
     const legal = topics.some((t) => t.nodes.some((n) => n.kind === "artigo"));
     await db
       .from("study_trails")
