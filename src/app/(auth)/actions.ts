@@ -138,7 +138,8 @@ export async function signInCheckout(_: AuthState, form: FormData): Promise<Auth
   const sub = await createAdminClient().from("subscriptions").select("plan_id, status, current_period_end").eq("user_id", signed.user.id).maybeSingle();
   const row = sub.data as { plan_id: string; status: string; current_period_end: string | null } | null;
   const eff = effectivePlan(row ? { planId: row.plan_id, status: row.status, currentPeriodEnd: row.current_period_end } : null);
-  return { ready: true, email: signed.user.email ?? mail, jaPago: eff.paid };
+  // Entrou pelo "Assinar agora": quem já tem plano vai ao painel; os demais seguem direto para a página de pagamento.
+  redirect(eff.paid ? "/painel" : "/assinar");
 }
 
 export async function signUp(_: AuthState, form: FormData): Promise<AuthState> {
@@ -188,8 +189,7 @@ export async function signUp(_: AuthState, form: FormData): Promise<AuthState> {
   }
   // Sem confirmação de e-mail habilitada, a sessão já vem criada.
   if (data.session) {
-    if (form.get("checkout") === "1") return { ready: true, email: parsed.data.email };
-    redirect("/painel");
+    redirect(form.get("checkout") === "1" ? "/assinar" : "/painel");
   }
   return { message: "Enviamos um link de confirmação para o seu e-mail. Abra-o para ativar a conta." };
 }
