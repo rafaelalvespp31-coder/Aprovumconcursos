@@ -73,3 +73,6 @@
 .of-fim{width:min(100vw,600px);flex:1;display:flex;flex-direction:column;align-items:center;padding-top:6px;margin-top:-1px;background:url(/vitrine/oferta-fim.webp) top center/100% auto no-repeat,#f6f6f7}
 .of-fim .of-rodape{margin-bottom:calc(32px + env(safe-area-inset-bottom))}
 @media(min-width:640px){.of-arte{-webkit-mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent);mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent)}.of-fim{-webkit-mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent);mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent)}}
+
+/* o fundo da página inteira acompanha a arte (evita faixa branca sob a barra do navegador no iPhone) */
+html:has(.of),body:has(.of){background:#f6f6f7}
