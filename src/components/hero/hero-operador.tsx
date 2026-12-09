@@ -255,33 +255,6 @@ function Hero({ desk }: { desk: boolean }) {
     return () => cancelAnimationFrame(raf);
   }, [P]);
 
-  // a esfera gira no eixo vertical: as logos andam de lado a lado, comprimem nas bordas e somem por trás
-  useEffect(() => {
-    const raiz = wrap.current;
-    if (!raiz) return;
-    const caixa = raiz.querySelector<HTMLElement>(".hx-logos");
-    const lgs = caixa ? Array.from(caixa.querySelectorAll<HTMLElement>(".hx-lg")) : [];
-    if (!caixa || lgs.length < 2) return;
-    let raf = 0;
-    const ini = performance.now();
-    const laco = (agora: number) => {
-      raf = requestAnimationFrame(laco);
-      const W = caixa.offsetWidth;
-      if (!W) return;
-      const th = ((agora - ini) / 11000) * Math.PI * 2;
-      lgs.forEach((im, k) => {
-        const a = th + k * Math.PI;
-        const c = Math.cos(a), sn = Math.sin(a);
-        const x = (0.06 * c + 0.4 * sn) * W - 0.06 * W;
-        const vis = Math.max(0, Math.min(1, c * 2.6));
-        im.style.opacity = vis.toFixed(3);
-        im.style.transform = `translate3d(${x.toFixed(1)}px,0,0) scaleX(${Math.max(0.02, c).toFixed(3)})`;
-      });
-    };
-    raf = requestAnimationFrame(laco);
-    return () => cancelAnimationFrame(raf);
-  }, []);
-
   // eslint-disable-next-line @next/next/no-img-element
   const Img = (n: string) => <img src={`${IMG}${n}.webp`} alt="" draggable={false} />;
   // camadas: nome, animação de entrada, atraso (s), z
@@ -319,9 +292,6 @@ function Hero({ desk }: { desk: boolean }) {
                 {Img("esfera-base")}
                 <i className="hx-neon" style={{ "--m": `url(${IMG}esfera.webp)` } as CSSProperties} />
                 <i className="hx-logos" aria-hidden="true">
-                  {/* duas logos em lados opostos: a esfera gira e uma delas está sempre à frente */}
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img className="hx-lg" src={`${IMG}esfera-logo.webp`} alt="" draggable={false} />
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img className="hx-lg" src={`${IMG}esfera-logo.webp`} alt="" draggable={false} />
                 </i>
