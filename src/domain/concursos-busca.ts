@@ -123,6 +123,10 @@ export function filtrosAtivos(f: Filtros): number {
 const bancaKey = (v: string | null | undefined) => fold(v ?? "");
 export const orgOf = (c: Pick<Contest, "name" | "institution" | "orgao">) => orgImageFor(c.name, c.institution, c.orgao);
 
+/** Vitrine de concursos atual: só Polícia Civil de MG e PRF. */
+export const VITRINE_ORGS: readonly string[] = ["pcmg", "prf"];
+export const naVitrine = <T extends Pick<Contest, "name" | "institution" | "orgao">>(list: T[]): T[] => list.filter((c) => VITRINE_ORGS.includes(orgOf(c)?.slug ?? ""));
+
 /** Texto pesquisável: órgão, concurso, cargo, estado (nome e sigla), banca e cidade. */
 function haystack(c: Contest): string {
   return fold([c.name, c.institution, c.orgao, c.roleName, c.banca, c.city, c.uf, c.uf ? UF_NAME[c.uf] : null].filter(Boolean).join(" "));
