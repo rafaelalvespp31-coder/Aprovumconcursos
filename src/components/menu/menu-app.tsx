@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
-import { BookOpenText, ChartNoAxesCombined, ChevronRight, Landmark, Crown, Gamepad2, Settings, X } from "lucide-react";
+import { BookOpenText, ChartNoAxesCombined, ChevronRight, Landmark, Gamepad2, Settings, X } from "lucide-react";
 import "@/components/ui/borda-viva.css";
 import { useBordaViva } from "@/components/ui/borda-viva";
 import "./menu-app.css";
@@ -14,7 +14,6 @@ const MAIS = [
   { href: "/desempenho", rotulo: "Desempenho", Icone: ChartNoAxesCombined },
   { href: "/quiz", rotulo: "Modo Jogo", Icone: Gamepad2 },
   { href: "/trilhas", rotulo: "Aulas e estudos", Icone: BookOpenText },
-  { href: "/plano", rotulo: "Meu Plano", Icone: Crown },
   { href: "/perfil", rotulo: "Perfil e configurações", Icone: Settings },
 ] as const;
 
@@ -44,7 +43,7 @@ const SEPARADORES: readonly (readonly [number, number])[] = [[426, 1], [1612, 4]
  * Menu inferior ÚNICO do app (celular): Início, Redação IA, A (Mentor), Questões e Mais. O Mentor flutuante se encaixa em cima do A
  * (selo de novidades, avisos e painel do Mentor); no computador o menu é o da barra lateral / cabeçalho.
  */
-export function MenuApp({ basePath = "", semPlano = false }: { basePath?: string; /** Quem já tem o plano pago não vê "Meu Plano". */ semPlano?: boolean }) {
+export function MenuApp({ basePath = "" }: { basePath?: string }) {
   const path = usePathname() ?? "";
   const rel = path.startsWith(basePath) ? path.slice(basePath.length) : path;
   const [mais, setMais] = useState(false);
@@ -157,7 +156,7 @@ export function MenuApp({ basePath = "", semPlano = false }: { basePath?: string
           <div className="ma-mais-folha">
             <div className="ma-mais-cab"><b>Mais</b><button ref={fechar} type="button" aria-label="Fechar" onClick={() => setMais(false)}><X aria-hidden /></button></div>
             <ul>
-              {MAIS.filter((m) => !(semPlano && m.href === "/plano")).map((m) => (
+              {MAIS.map((m) => (
                 <li key={m.href}><Link href={`${basePath}${m.href}`} className="bv" onClick={() => setMais(false)}><span className="ma-mais-ico" aria-hidden><m.Icone /></span><span>{m.rotulo}</span><ChevronRight aria-hidden /></Link></li>
               ))}
             </ul>
