@@ -1,0 +1,109 @@
+/* ===== capa da esfera (clara): camadas separadas, cada uma anima sozinha =====
+   1 unidade de arte: celular = largura/941; desktop = 100cqw/1672 */
+.ho-hero{position:relative;width:min(100vw,640px);background:#f4f4f5;touch-action:pan-y;--u:calc(min(100vw,640px)/941);--p:0;opacity:calc(1 - var(--p));will-change:opacity;z-index:0}
+.ho-hero[data-m="d"]{width:100%;--u:calc(100cqw/1672)}
+.hx{position:relative;width:100%;overflow:hidden;isolation:isolate}
+.hx-placa{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 100%;pointer-events:none;user-select:none}
+.hx-el{position:absolute;left:calc(var(--u)*var(--x));top:calc(var(--u)*var(--y));width:calc(var(--u)*var(--w));opacity:0}
+.hx-el>img,.hx-el>button>img{display:block;width:100%;height:auto;user-select:none;-webkit-user-drag:none;pointer-events:none}
+.hx-bt{display:block;width:100%;padding:0;margin:0;border:0;background:none;font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;position:relative}
+.hx-bt:focus-visible{outline:2px solid #e50918;outline-offset:4px;border-radius:999px}
+.hx-bt:disabled{cursor:progress}
+.hx-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ordem das camadas */
+.z1{z-index:1}.z2{z-index:2}.z3{z-index:3}.z4{z-index:4}.z5{z-index:5}.z6{z-index:6}.z7{z-index:7}
+
+/* entrada (só quando tudo carregou: data-ok) */
+.ho-hero[data-ok] .hx-el{animation-duration:1s;animation-fill-mode:both;animation-timing-function:cubic-bezier(.2,.8,.2,1);animation-delay:var(--d,0s);animation-name:hx-fade}
+.ho-hero[data-ok] .hx-up{animation-name:hx-up}
+.ho-hero[data-ok] .hx-drop{animation-name:hx-drop}
+.ho-hero[data-ok] .hx-lt{animation-name:hx-lt}
+.ho-hero[data-ok] .hx-rt{animation-name:hx-rt}
+.ho-hero[data-ok] .hx-pop{animation-name:hx-pop;animation-duration:1.3s}
+.ho-hero[data-ok] .hx-wipe{animation-name:hx-wipe;animation-duration:1.1s}
+@keyframes hx-fade{from{opacity:0}to{opacity:1}}
+@keyframes hx-up{from{opacity:0;transform:translate3d(0,calc(var(--u)*34),0)}to{opacity:1;transform:none}}
+@keyframes hx-drop{from{opacity:0;transform:translate3d(0,calc(var(--u)*-26),0)}to{opacity:1;transform:none}}
+@keyframes hx-lt{from{opacity:0;transform:translate3d(calc(var(--u)*-46),0,0)}to{opacity:1;transform:none}}
+@keyframes hx-rt{from{opacity:0;transform:translate3d(calc(var(--u)*46),0,0)}to{opacity:1;transform:none}}
+@keyframes hx-pop{0%{opacity:0;transform:scale(.7) translate3d(0,calc(var(--u)*40),0)}60%{opacity:1}100%{opacity:1;transform:none}}
+@keyframes hx-wipe{from{opacity:1;clip-path:inset(0 100% 0 0)}to{opacity:1;clip-path:inset(0 0 0 0)}}
+
+/* linhas desenhadas em CSS (crescem da esquerda/direita) */
+.hx-fio{position:absolute;left:calc(var(--u)*var(--x));top:calc(var(--u)*var(--y));width:calc(var(--u)*var(--w));height:calc(var(--u)*var(--h,4));border-radius:99px;transform:scaleX(0);transform-origin:var(--o,0%) 50%;pointer-events:none}
+.ho-hero[data-ok] .hx-fio{animation:hx-fio .9s var(--d,0s) cubic-bezier(.3,.8,.2,1) both}
+@keyframes hx-fio{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.hx-fio.verm{background:linear-gradient(90deg,#e11d24,#ff3a3a);box-shadow:0 0 calc(var(--u)*10) rgba(255,40,40,.55)}
+.hx-fio.pret{background:#16161a;height:calc(var(--u)*var(--h,2.4))}
+.hx-fio.pret.v{transform:scaleY(0);transform-origin:50% 0}
+.ho-hero[data-ok] .hx-fio.v{animation-name:hx-fiov}
+@keyframes hx-fiov{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+
+/* brilho que passa pelas letras e pela logo (usa a própria imagem como máscara) */
+.hx-shine{--m:none}
+.hx-shine::after{content:"";position:absolute;inset:0;pointer-events:none;-webkit-mask:var(--m) center/100% 100% no-repeat;mask:var(--m) center/100% 100% no-repeat;
+ background:linear-gradient(105deg,transparent 38%,rgba(255,255,255,.85) 50%,transparent 62%) 150% 0/260% 100% no-repeat;animation:hx-shine 6s var(--sd,2.5s) ease-in-out infinite}
+@keyframes hx-shine{0%,40%{background-position:150% 0}80%,100%{background-position:-60% 0}}
+
+/* ----- vida contínua (nas imagens internas, sem brigar com a entrada) ----- */
+.hx-esfera-w{position:absolute;inset:0;animation:hx-flut 7s ease-in-out infinite;transform-origin:50% 60%}
+.hx-esfera-w img{display:block;width:100%;height:auto;transform:scale(calc(1 + var(--nv,0)*.045));transition:transform .08s linear}
+@keyframes hx-flut{0%,100%{transform:translate3d(0,calc(var(--u)*7),0) rotate(-.8deg)}50%{transform:translate3d(0,calc(var(--u)*-13),0) rotate(.8deg)}}
+.hx-halo{position:absolute;left:-28%;top:-24%;width:156%;height:150%;border-radius:50%;pointer-events:none;
+ background:radial-gradient(closest-side,rgba(255,40,30,.34),rgba(255,40,30,.1) 55%,transparent);opacity:calc(.55 + var(--nv,0)*.45);transform:scale(calc(1 + var(--nv,0)*.16));animation:hx-halo 3.6s ease-in-out infinite}
+@keyframes hx-halo{0%,100%{filter:brightness(.85)}50%{filter:brightness(1.25)}}
+.hx-aneis>img{animation:hx-orb 11s ease-in-out infinite;transform-origin:45% 41%}
+.hx-aneis.f>img{animation-name:hx-orb2}
+@keyframes hx-orb{0%,100%{transform:rotate(-1.6deg) scale(1) translate3d(0,0,0)}50%{transform:rotate(1.6deg) scale(1.015) translate3d(calc(var(--u)*6),calc(var(--u)*-6),0)}}
+@keyframes hx-orb2{0%,100%{transform:rotate(-1.6deg) scale(1) translate3d(0,0,0)}50%{transform:rotate(1.6deg) scale(1.015) translate3d(calc(var(--u)*6),calc(var(--u)*-6),0)}}
+.hx-mini>img{animation:hx-mini 8s ease-in-out infinite;animation-delay:var(--md,0s)}
+@keyframes hx-mini{0%,100%{transform:translate3d(0,0,0)}25%{transform:translate3d(calc(var(--u)*9),calc(var(--u)*-12),0)}50%{transform:translate3d(calc(var(--u)*2),calc(var(--u)*-20),0)}75%{transform:translate3d(calc(var(--u)*-8),calc(var(--u)*-8),0)}}
+.hx-ped>img{animation:hx-ped 4.2s ease-in-out infinite;transform:scaleY(.84);transform-origin:50% 0;margin-bottom:calc(var(--u)*-26)}
+@keyframes hx-ped{0%,100%{filter:brightness(1) saturate(1)}50%{filter:brightness(1.14) saturate(1.25)}}
+.hx-rastro>img{animation:hx-rastro 5.5s ease-in-out infinite;transform-origin:50% 50%}
+@keyframes hx-rastro{0%,100%{opacity:.45;transform:scaleX(.9)}50%{opacity:1;transform:scaleX(1.06)}}
+.hx-feixe{position:absolute;left:calc(var(--u)*var(--x));top:calc(var(--u)*var(--y));width:calc(var(--u)*var(--w));height:calc(var(--u)*var(--h));border-radius:50%;pointer-events:none;
+ background:radial-gradient(closest-side,rgba(255,50,40,.5),rgba(255,40,30,.16) 60%,transparent);animation:hx-feixe 3.4s ease-in-out infinite}
+@keyframes hx-feixe{0%,100%{opacity:.5;transform:scale(.92)}50%{opacity:1;transform:scale(1.08)}}
+.hx-pil>.hx-bt>img{animation:hx-pil 6s ease-in-out infinite}
+@keyframes hx-pil{0%,100%{transform:translate3d(0,0,0)}50%{transform:translate3d(0,calc(var(--u)*-6),0)}}
+.hx-pil .hx-bt::after{content:"";position:absolute;inset:3% 1%;border-radius:999px;pointer-events:none;opacity:0;box-shadow:0 0 0 calc(var(--u)*2) rgba(255,60,50,.8),0 0 calc(var(--u)*22) rgba(255,40,30,.65)}
+.ho-hero[data-voz] .hx-pil .hx-bt::after{animation:hx-pilring 1.6s ease-in-out infinite}
+.ho-hero[data-voz="con"] .hx-pil .hx-bt::after{animation-duration:.8s}
+@keyframes hx-pilring{0%,100%{opacity:.2}50%{opacity:1}}
+.hx-seta .hx-bt>img{animation:hx-seta 2.6s ease-in-out infinite}
+.hx-seta .hx-bt::after{content:"";position:absolute;inset:6%;border-radius:50%;box-shadow:0 0 0 calc(var(--u)*2) rgba(229,9,24,.5);animation:hx-setaring 2.6s ease-out infinite;pointer-events:none}
+@keyframes hx-seta{0%,60%,100%{transform:translate3d(0,0,0)}30%{transform:translate3d(0,calc(var(--u)*9),0)}}
+@keyframes hx-setaring{0%{transform:scale(1);opacity:.7}70%,100%{transform:scale(1.5);opacity:0}}
+
+/* brilhos (faíscas) na borda da esfera */
+.hx-gl{position:absolute;left:var(--gx);top:var(--gy);width:calc(var(--u)*54);height:calc(var(--u)*54);margin:calc(var(--u)*-27) 0 0 calc(var(--u)*-27);pointer-events:none;opacity:0;transform:scale(.3);animation:hx-gl 4.8s var(--gd,0s) ease-in-out infinite}
+.hx-gl::before,.hx-gl::after{content:"";position:absolute;left:50%;top:50%;border-radius:50%;background:radial-gradient(closest-side,#fff,rgba(255,70,50,.9) 35%,transparent)}
+.hx-gl::before{width:100%;height:7%;margin:-3.5% 0 0 -50%}
+.hx-gl::after{width:7%;height:100%;margin:-50% 0 0 -3.5%}
+@keyframes hx-gl{0%,62%,100%{opacity:0;transform:scale(.3) rotate(0)}74%{opacity:1;transform:scale(1) rotate(20deg)}88%{opacity:0;transform:scale(.4) rotate(45deg)}}
+
+/* esferas/anéis respondem à voz */
+.ho-hero[data-voz="ouve"] .hx-aneis>img,.ho-hero[data-voz="fala"] .hx-aneis>img{animation-duration:4.5s}
+.hx-onda{position:absolute;inset:4%;border-radius:50%;pointer-events:none;opacity:0;box-shadow:0 0 0 calc(var(--u)*2) rgba(255,70,55,.85),0 0 calc(var(--u)*18) rgba(255,50,40,.6)}
+.ho-hero[data-voz="ouve"] .hx-onda,.ho-hero[data-voz="fala"] .hx-onda{animation:hx-onda 2s ease-out infinite}
+.ho-hero[data-voz="fala"] .hx-onda{animation-duration:1.2s}
+.ho-hero[data-voz] .hx-onda.o2{animation-delay:-1s}
+@keyframes hx-onda{0%{transform:scale(1);opacity:.8}100%{transform:scale(1.9);opacity:0}}
+
+/* aviso da conversa */
+.hx-aviso{position:absolute;left:calc(var(--u)*var(--x));top:calc(var(--u)*var(--y));width:calc(var(--u)*var(--w));margin:0;text-align:center;font-size:calc(var(--u)*19);letter-spacing:.02em;color:#3a3a42;pointer-events:none;min-height:1.2em;z-index:7;opacity:calc(1 - var(--p)*2)}
+
+/* base: a capa clara escurece até encontrar os cartões */
+.hx-base{position:absolute;left:0;right:0;bottom:0;height:calc(var(--u)*(var(--bh,120)));pointer-events:none;z-index:8;background:linear-gradient(180deg,rgba(0,0,0,0),rgba(0,0,0,.55) 55%,#000)}
+.hx-base::before{content:"";position:absolute;left:8%;right:8%;bottom:0;height:calc(var(--u)*3);background:linear-gradient(90deg,transparent,#ff2a1f 30%,#fff 50%,#ff2a1f 70%,transparent);box-shadow:0 0 calc(var(--u)*18) calc(var(--u)*2) rgba(255,40,30,.65);opacity:.85}
+.ho-dim{position:absolute;inset:0;z-index:20;background:#000;opacity:calc(var(--p)*.92);pointer-events:none}
+.ho-veil{z-index:30}
+.hx-el.escolhido{opacity:calc(1 - var(--p)*1.2)}
+
+html[data-leve] .hx-esfera-w,html[data-leve] .hx-aneis>img,html[data-leve] .hx-mini>img,html[data-leve] .hx-ped>img,html[data-leve] .hx-rastro>img,html[data-leve] .hx-feixe,html[data-leve] .hx-halo,html[data-leve] .hx-shine::after,html[data-leve] .hx-gl,html[data-leve] .hx-pil>.hx-bt>img{animation:none}
+@media(prefers-reduced-motion:reduce){
+ .hx-esfera-w,.hx-aneis>img,.hx-mini>img,.hx-ped>img,.hx-rastro>img,.hx-feixe,.hx-halo,.hx-shine::after,.hx-gl,.hx-seta .hx-bt>img,.hx-seta .hx-bt::after,.hx-pil>.hx-bt>img,.hx-onda{animation:none!important}
+ .ho-hero[data-ok] .hx-el,.ho-hero[data-ok] .hx-fio{animation-duration:.01s;animation-delay:0s}
+}
