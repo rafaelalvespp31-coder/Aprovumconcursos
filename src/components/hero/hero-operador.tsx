@@ -289,7 +289,7 @@ function Hero({ desk }: { desk: boolean }) {
               <span className="hx-esfera-w">
                 
                 <i className="hx-onda" /><i className="hx-onda o2" />
-                {Img("esfera")}<i className="hx-neon" style={{ "--m": `url(${IMG}esfera.webp)` } as CSSProperties} />
+                {Img("esfera")}<i className="hx-neon" style={{ "--m": `url(${IMG}esfera.webp)` } as CSSProperties} /><i className="hx-polido" style={{ "--m": `url(${IMG}esfera.webp)` } as CSSProperties} />
               </span>
             </button>
           ))}
