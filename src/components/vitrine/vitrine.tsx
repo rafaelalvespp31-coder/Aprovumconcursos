@@ -1,4 +1,4 @@
-import Image from "next/image";
+import type { CSSProperties } from "react";
 import Link from "next/link";
 import { OFFERS, PROMO_ATE, installmentOf, promoAtiva } from "@/domain/plans/offers";
 import { Contagem } from "./contagem";
@@ -16,6 +16,7 @@ export function Vitrine({ publicKey = null, refCupom = null }: { publicKey?: str
   return (
     <AssinarProvider publicKey={publicKey} refCupom={refCupom}>
       <main id="conteudo" className="of">
+        <link rel="preload" as="image" href="/vitrine/oferta.webp" />
         {promoAtiva() && (
           <BotaoAssinar className="of-faixa">
             <span className="of-ponto" aria-hidden="true" />
@@ -25,17 +26,17 @@ export function Vitrine({ publicKey = null, refCupom = null }: { publicKey?: str
           </BotaoAssinar>
         )}
         <h1 className="sr-only">Aprovum Concursos: assine agora e garanta o curso completo da Polícia Civil de Minas Gerais</h1>
-        <div className="of-arte">
-          <Image
-            src="/vitrine/oferta.webp"
-            alt={`Assine agora e garanta. Concurso autorizado: Polícia Civil Minas Gerais, PCMG. Curso completo com mentoria, plano de estudo e Raio X. Apenas ${inst ? `${inst.value} em até ${inst.count}x` : o.price}, ou ${o.price} à vista. Compra segura, acesso imediato, sua aprovação em primeiro lugar.`}
-            width={941}
-            height={1672}
-            priority
-            sizes="(max-width: 600px) 100vw, 600px"
-            quality={95}
-            className="of-img"
-          />
+        <div className="of-arte" role="img" aria-label={`Assine agora e garanta. Concurso autorizado: Polícia Civil Minas Gerais, PCMG. Curso completo com mentoria, plano de estudo e Raio X. Apenas ${inst ? `${inst.value} em até ${inst.count}x` : o.price}, ou ${o.price} à vista. Compra segura, acesso imediato, sua aprovação em primeiro lugar.`}>
+          <div className="of-b topo" style={{ "--d": "0s" } as CSSProperties} aria-hidden="true" />
+          <div className="of-b card c" style={{ "--d": "0.12s" } as CSSProperties} aria-hidden="true" />
+          <div className="of-b curso" style={{ "--d": "0.3s" } as CSSProperties} aria-hidden="true" />
+          <div className="of-b preco p" style={{ "--d": "0.45s" } as CSSProperties} aria-hidden="true" />
+          <div className="of-b ou" style={{ "--d": "0.6s" } as CSSProperties} aria-hidden="true" />
+          <div className="of-b cta c" style={{ "--d": "0.75s" } as CSSProperties} aria-hidden="true" />
+          <div className="of-b t1" style={{ "--d": "0.95s" } as CSSProperties} aria-hidden="true" />
+          <div className="of-b t2" style={{ "--d": "1.05s" } as CSSProperties} aria-hidden="true" />
+          <div className="of-b t3" style={{ "--d": "1.15s" } as CSSProperties} aria-hidden="true" />
+          <div className="of-b fim" style={{ "--d": "0s" } as CSSProperties} aria-hidden="true" />
           <BotaoAssinar className="of-cta"><span className="sr-only">Assinar agora</span></BotaoAssinar>
         </div>
         <div className="of-fim">

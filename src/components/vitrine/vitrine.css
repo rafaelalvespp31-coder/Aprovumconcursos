@@ -76,3 +76,26 @@
 
 /* o fundo da página inteira acompanha a arte (evita faixa branca sob a barra do navegador no iPhone) */
 html:has(.of),body:has(.of){background:#f6f6f7}
+
+/* motion: a arte é fatiada em faixas idênticas à original; cada faixa entra em sequência */
+.of-arte{aspect-ratio:941/1672}
+.of-b{position:absolute;inset:0;background:url(/vitrine/oferta.webp) 0 0/100% 100% no-repeat;pointer-events:none;animation:of-in .7s cubic-bezier(.2,.8,.2,1) both;animation-delay:var(--d,0s)}
+.of-b.c{animation-name:of-card}.of-b.p{animation-name:of-preco;animation-duration:.8s}.of-b.fim{animation:none}
+@keyframes of-in{from{opacity:0;transform:translateY(16px);filter:blur(6px)}to{opacity:1;transform:none;filter:blur(0)}}
+@keyframes of-card{from{opacity:0;transform:translateY(24px) scale(.94);filter:blur(8px)}to{opacity:1;transform:none;filter:blur(0)}}
+@keyframes of-preco{0%{opacity:0;transform:scale(.95)}60%{opacity:1}100%{opacity:1;transform:none}}
+.of-b.topo{clip-path:inset(0.0% 0.0% 88.068% 0.0%)}
+.of-b.card{clip-path:inset(11.513% 0.0% 56.967% 0.0%)}
+.of-b.curso{clip-path:inset(42.613% 0.0% 47.697% 0.0%)}
+.of-b.preco{clip-path:inset(51.883% 0.0% 37.230000000000004% 0.0%)}
+.of-b.ou{clip-path:inset(62.35% 0.0% 27.362000000000002% 0.0%)}
+.of-b.cta{clip-path:inset(72.21799999999999% 0.0% 14.801999999999998% 0.0%)}
+.of-b.t1{clip-path:inset(84.77799999999999% 72.901% 6.428999999999993% 0.0%)}
+.of-b.t2{clip-path:inset(84.77799999999999% 44.74% 6.428999999999993% 27.099%)}
+.of-b.t3{clip-path:inset(84.77799999999999% 0.0% 6.428999999999993% 55.26%)}
+.of-b.fim{clip-path:inset(93.151% 0.0% 0.0% 0.0%)}
+.of-cta{overflow:hidden;animation:of-glow 2.8s ease-in-out 1.6s infinite}
+.of-cta::after{content:"";position:absolute;top:0;bottom:0;width:30%;left:0;background:linear-gradient(100deg,transparent,rgba(255,255,255,.35),transparent);transform:translateX(-140%) skewX(-18deg);animation:of-varre 3.6s ease-in-out 2s infinite}
+@keyframes of-glow{0%,100%{box-shadow:0 0 0 0 rgba(229,9,24,0)}50%{box-shadow:0 0 28px 4px rgba(229,9,24,.45)}}
+@keyframes of-varre{0%,55%{transform:translateX(-140%) skewX(-18deg)}100%{transform:translateX(480%) skewX(-18deg)}}
+@media(prefers-reduced-motion:reduce){.of-b,.of-cta,.of-cta::after{animation:none!important}}
