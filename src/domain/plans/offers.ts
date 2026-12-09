@@ -6,16 +6,22 @@ export const OFFERS: Record<OfferKey, { label: string; price: string; per: strin
   mensal: { label: "Combatente", price: "R$ 37,00", per: "por mês", cents: 3700 },
   semestral: { label: "Operador", price: "R$ 197,00", per: "por 6 meses", cents: 19700 },
   anual: { label: "Elite Tática", price: "R$ 347,00", per: "por 12 meses", cents: 34700 },
-  vitalicio: { label: "Comando Supremo", price: "R$ 697,00", per: "acesso para sempre", cents: 69700 },
+  vitalicio: { label: "Aprovum", price: "R$ 377,00", per: "acesso para sempre", cents: 37700 },
 };
 
 /** Planos que podem ser parcelados em 12x (o mensal já é cobrado todo mês). */
 export const INSTALLMENT_OFFERS: readonly OfferKey[] = ["semestral", "anual", "vitalicio"];
 export const INSTALLMENTS = 12;
 const brl = (cents: number) => `R$ ${(cents / 100).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-/** Parcela = valor à vista ÷ 12 (arredondada ao centavo). null quando o plano não é parcelado. */
+/** Plano à venda hoje: só o APROVUM (vitalício). Os outros ficam no código para quem já os tem. */
+export const FOR_SALE: readonly OfferKey[] = ["vitalicio"];
+/** Parcela fixa anunciada (centavos), quando não é o valor ÷ 12. */
+const FIXED_INSTALLMENT: Partial<Record<OfferKey, number>> = { vitalicio: 3500 };
+/** Parcela = valor à vista ÷ 12 (arredondada ao centavo), ou a parcela fixa do plano. null quando o plano não é parcelado. */
 export function installmentOf(o: OfferKey): { count: number; value: string; cash: string } | null {
   if (!INSTALLMENT_OFFERS.includes(o)) return null;
+  const fixa = FIXED_INSTALLMENT[o];
+  if (fixa) return { count: INSTALLMENTS, value: brl(fixa), cash: OFFERS[o].price };
   return { count: INSTALLMENTS, value: brl(Math.round(OFFERS[o].cents / INSTALLMENTS)), cash: OFFERS[o].price };
 }
 
@@ -47,7 +53,7 @@ export const PLAN_NAMES: Record<"gratuito" | OfferKey, { name: string; tagline: 
   mensal: { name: "Combatente", tagline: "Treinamento e preparação operacional" },
   semestral: { name: "Operador", tagline: "Domínio tático e evolução avançada" },
   anual: { name: "Elite Tática", tagline: "Preparação avançada para a aprovação" },
-  vitalicio: { name: "Comando Supremo", tagline: "Acesso definitivo à missão APROVUM" },
+  vitalicio: { name: "Aprovum", tagline: "Acesso completo e definitivo à missão APROVUM" },
 };
 
 /** Opções que o admin escolhe em "Alunos": as mesmas da tela "Meu Plano" (Recruta + os 4 planos pagos). */

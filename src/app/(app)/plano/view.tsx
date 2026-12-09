@@ -65,10 +65,7 @@ const CARD_Y = 432;
 type Card = { id: "gratuito" | OfferKey; x: number; w: number; label: string };
 const CARDS: Card[] = [
   { id: "gratuito", x: 0, w: 267, label: "Recruta — acesso gratuito" },
-  { id: "mensal", x: 267, w: 224, label: "Assinar Combatente — R$ 37,00 por mês" },
-  { id: "semestral", x: 491, w: 231, label: "Assinar Operador — R$ 197,00 por 6 meses" },
-  { id: "anual", x: 722, w: 226, label: "Assinar Elite Tática — R$ 347,00 por 12 meses" },
-  { id: "vitalicio", x: 948, w: 264, label: "Assinar Comando Supremo — R$ 697,00, acesso para sempre" },
+  { id: "vitalicio", x: 948, w: 264, label: "Assinar Aprovum — R$ 377,00 à vista ou 12x de R$ 35,00, acesso para sempre" },
 ];
 const PERKS = [
   { x: 0, w: 300 },
@@ -83,7 +80,7 @@ const PERK_H = 74;
 const PERKS_FREE = ["1 matéria por dia", "1 tema por dia", "3 questões por dia", "Aulas (demonstração)", "Mapas mentais (demo)", "Mentor IA (1 por dia)"];
 const PERKS_PAID = ["Acesso completo", "Questões ilimitadas", "Mapas mentais", "Mnemônicos", "Mentor IA avançado", "Simulados e muito mais!"];
 // Ícone de cada plano: recorte da arte oficial.
-const NAME: Record<Card["id"], string> = { gratuito: "RECRUTA", mensal: "COMBATENTE", semestral: "OPERADOR", anual: "ELITE TÁTICA", vitalicio: "COMANDO SUPREMO" };
+const NAME: Record<Card["id"], string> = { gratuito: "RECRUTA", mensal: "COMBATENTE", semestral: "OPERADOR", anual: "ELITE TÁTICA", vitalicio: "APROVUM" };
 
 function MobileCard({ id, current, onPick }: { id: Card["id"]; current: boolean; onPick: (k: OfferKey) => void }) {
   const free = id === "gratuito";
@@ -162,7 +159,7 @@ export function PlanoView({ current, choose, mp = null }: { current: "gratuito" 
 
   return (
     <div className="plano" data-testid="meu-plano">
-      <Crop x={0} y={0} w={W} h={CARD_Y} className="pl-topo" label="Escolha seu plano APROVUM: Gratuito, Mensal R$ 37, Semestral R$ 197, Anual R$ 347 e Vitalício R$ 697" />
+      <Crop x={0} y={0} w={W} h={CARD_Y} className="pl-topo" label="Escolha seu plano APROVUM: Gratuito ou Aprovum, R$ 377 à vista ou 12x de R$ 35" />
       {/* Celular: a arte vira o fundo da página (CSS) e o título passa a ser texto de verdade. */}
       <header className="pl-titulo-movel">
         <h1>ESCOLHA SEU <em>PLANO</em></h1>

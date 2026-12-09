@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ChevronRight, Flame, Zap } from "lucide-react";
 import "./caveira-empurra.css";
-import { OFFERS, OFFER_KEYS, PLAN_NAMES, installmentOf } from "@/domain/plans/offers";
+import { FOR_SALE, OFFERS, PLAN_NAMES, installmentOf } from "@/domain/plans/offers";
 
 /** A faixa sai do ar sozinha quando novembro acaba (horário de Brasília). */
 export function blackNovemberActive(now: Date = new Date()): boolean {
@@ -26,7 +26,7 @@ function CaveiraEmpurra() {
  * Pausa ao passar o mouse, tocar ou focar; cada plano e o botão levam para a tela de planos.
  */
 export function BlackNovemberTicker({ href = "/plano" }: { href?: string }) {
-  const planos = OFFER_KEYS.map((k) => {
+  const planos = FOR_SALE.map((k) => {
     const inst = installmentOf(k);
     return { k, nome: PLAN_NAMES[k].name.toUpperCase(), preco: inst ? `${inst.count}x ${inst.value}` : OFFERS[k].price, det: inst ? `ou ${inst.cash} à vista` : OFFERS[k].per };
   });

@@ -27,7 +27,7 @@ describe("parcelamento em 12x", () => {
     const nbsp = (s: string) => s.replace(/\s/g, " ");
     expect(nbsp(installmentOf("semestral")!.value)).toBe("R$ 16,42");
     expect(nbsp(installmentOf("anual")!.value)).toBe("R$ 28,92");
-    expect(nbsp(installmentOf("vitalicio")!.value)).toBe("R$ 58,08");
+    expect(nbsp(installmentOf("vitalicio")!.value)).toBe("R$ 35,00");
     expect(installmentOf("mensal")).toBeNull();
   });
 });

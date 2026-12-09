@@ -14,7 +14,7 @@ describe("cupom", () => {
     expect(quote("mensal", 10)).toMatchObject({ listCents: 3700, discountCents: 370, finalCents: 3330 });
     expect(quote("semestral", 10)).toMatchObject({ discountCents: 1970, finalCents: 17730 });
     expect(quote("anual", 10)).toMatchObject({ discountCents: 3470, finalCents: 31230 });
-    expect(quote("vitalicio", 10)).toMatchObject({ discountCents: 6970, finalCents: 62730 });
+    expect(quote("vitalicio", 10)).toMatchObject({ discountCents: 3770, finalCents: 33930 });
     expect(OFFERS.mensal.cents).toBe(3700);
   });
   it("nunca zera o preço e ignora percentuais inválidos", () => {

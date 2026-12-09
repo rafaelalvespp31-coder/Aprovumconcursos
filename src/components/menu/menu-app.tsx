@@ -44,7 +44,7 @@ const SEPARADORES: readonly (readonly [number, number])[] = [[426, 1], [1612, 4]
  * Menu inferior ÚNICO do app (celular): Início, Redação IA, A (Mentor), Questões e Mais. O Mentor flutuante se encaixa em cima do A
  * (selo de novidades, avisos e painel do Mentor); no computador o menu é o da barra lateral / cabeçalho.
  */
-export function MenuApp({ basePath = "" }: { basePath?: string }) {
+export function MenuApp({ basePath = "", semPlano = false }: { basePath?: string; /** Quem já tem o plano pago não vê "Meu Plano". */ semPlano?: boolean }) {
   const path = usePathname() ?? "";
   const rel = path.startsWith(basePath) ? path.slice(basePath.length) : path;
   const [mais, setMais] = useState(false);
@@ -157,7 +157,7 @@ export function MenuApp({ basePath = "" }: { basePath?: string }) {
           <div className="ma-mais-folha">
             <div className="ma-mais-cab"><b>Mais</b><button ref={fechar} type="button" aria-label="Fechar" onClick={() => setMais(false)}><X aria-hidden /></button></div>
             <ul>
-              {MAIS.map((m) => (
+              {MAIS.filter((m) => !(semPlano && m.href === "/plano")).map((m) => (
                 <li key={m.href}><Link href={`${basePath}${m.href}`} className="bv" onClick={() => setMais(false)}><span className="ma-mais-ico" aria-hidden><m.Icone /></span><span>{m.rotulo}</span><ChevronRight aria-hidden /></Link></li>
               ))}
             </ul>

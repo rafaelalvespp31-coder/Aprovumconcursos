@@ -128,7 +128,7 @@ export function PastelShell({
   // Libera o áudio no primeiro toque (o som do cronômetro do Modo Jogo depende disso, principalmente no iPhone).
   useEffect(() => armTickSound(), []);
   const router = useRouter();
-  const items = useMemo(() => navItems(summary, basePath), [summary, basePath]);
+  const items = useMemo(() => navItems(summary, basePath).filter((i) => !(i.id === "plano" && summary.plan !== "gratuito")), [summary, basePath]);
   const active = items.find((i) => [i.href, ...(i.also ?? [])].some((p) => path === p || path.startsWith(`${p}/`))) ?? null;
   // Grupos recolhíveis: "Estudos" (matérias) e "Evolução" (Desempenho e Revisões).
   const [estudosAberto, setEstudosAberto] = useStored("na:menu-estudos-aberto", true);

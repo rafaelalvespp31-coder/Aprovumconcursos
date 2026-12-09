@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
-import { OFFERS } from "@/domain/plans/offers";
+import { OFFERS, installmentOf } from "@/domain/plans/offers";
+import { AssinarProvider, BotaoAssinar } from "./assinar";
 import "./vitrine.css";
 
 /**
@@ -21,14 +22,16 @@ const Seta = () => (
   <svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
 );
 
-export function Vitrine() {
-  const o = OFFERS.mensal;
+export function Vitrine({ publicKey = null, refCupom = null }: { publicKey?: string | null; refCupom?: string | null }) {
+  const o = OFFERS.vitalicio;
+  const inst = installmentOf("vitalicio");
   return (
+    <AssinarProvider publicKey={publicKey} refCupom={refCupom}>
     <main id="conteudo" className="vt">
       <div className="vt-in">
         <header className="vt-topo">
           <Image src="/images/aprovum-lockup.png" alt="Aprovum Concursos" width={1312} height={200} priority className="vt-logo" />
-          <Link href="/cadastro" className="vt-cta vt-cta-s">Assinar agora <Seta /></Link>
+          <BotaoAssinar className="vt-cta vt-cta-s">Assinar agora <Seta /></BotaoAssinar>
         </header>
 
         <section className="vt-hero">
@@ -60,10 +63,11 @@ export function Vitrine() {
 
       <div className="vt-barra">
         <div className="vt-barra-in">
-          <p className="vt-preco"><span>R$</span><b>{o.price.replace("R$ ", "").replace(",00", "")}</b><span>,00</span><small>{o.per} · ou 12x nos planos longos</small></p>
-          <Link href="/cadastro" className="vt-cta vt-cta-g">Assinar agora <Seta /></Link>
+          <p className="vt-preco"><span>{inst ? "" : "R$"}</span><b>{inst ? inst.value : o.price}</b><small>{inst ? `em até ${inst.count}x · ou ${o.price} à vista` : o.per}</small></p>
+          <BotaoAssinar className="vt-cta vt-cta-g">Assinar agora <Seta /></BotaoAssinar>
         </div>
       </div>
     </main>
+    </AssinarProvider>
   );
 }

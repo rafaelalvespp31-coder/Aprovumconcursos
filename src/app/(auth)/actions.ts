@@ -16,6 +16,8 @@ export interface AuthState {
   error?: string;
   fieldErrors?: Record<string, string>;
   message?: string;
+  /** Cadastro feito já com sessão aberta (usado pelo "Assinar agora" da página inicial, que segue para o pagamento). */
+  ready?: boolean;
 }
 
 /** Aceita apenas caminhos internos (evita redirecionamento aberto). */
@@ -141,7 +143,10 @@ export async function signUp(_: AuthState, form: FormData): Promise<AuthState> {
     await ensureReferralCode(data.user.id).catch((e) => console.error("referral.code", (e as Error).message));
   }
   // Sem confirmação de e-mail habilitada, a sessão já vem criada.
-  if (data.session) redirect("/painel");
+  if (data.session) {
+    if (form.get("checkout") === "1") return { ready: true };
+    redirect("/painel");
+  }
   return { message: "Enviamos um link de confirmação para o seu e-mail. Abra-o para ativar a conta." };
 }
 
