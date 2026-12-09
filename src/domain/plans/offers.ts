@@ -76,3 +76,10 @@ export const LIFETIME_PAYMENT_END = "2999-12-31T23:59:59-03:00";
 export function storedOffer(planId: string, period: string | null, hasEnd: boolean): AdminOffer {
   return planId === "free" ? "gratuito" : currentOffer(true, period, hasEnd);
 }
+
+/**
+ * Fim da promoção de lançamento do APROVUM (instante real, igual para todos os visitantes — o cronômetro da página inicial
+ * conta até aqui e some quando acaba; ele NÃO reinicia por visitante). Para uma nova promoção, troque a data.
+ */
+export const PROMO_ATE = "2026-12-10T14:55:00-03:00";
+export const promoAtiva = (agora: number = Date.now()): boolean => agora < new Date(PROMO_ATE).getTime();

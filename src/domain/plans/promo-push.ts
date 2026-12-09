@@ -2,7 +2,6 @@ import { OFFERS, installmentOf } from "./offers";
 import { sortear, type Rand } from "../mentor/variar";
 
 /** Valores sempre vêm da tabela oficial de planos (nada digitado à mão aqui). */
-const brl = (cents: number) => `R$ ${(cents / 100).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
 /** Mensagens de convite aos planos pagos para quem usa a conta gratuita. Sem urgência falsa. */
 export function mensagensPlanos(): Array<{ title: string; body: string }> {

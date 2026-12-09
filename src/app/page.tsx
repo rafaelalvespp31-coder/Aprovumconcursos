@@ -7,6 +7,14 @@ import { PARTNER_COOKIE } from "@/server/services/referrals";
 import { mpConfigured } from "@/server/services/payments";
 import { Vitrine } from "@/components/vitrine/vitrine";
 
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "Aprovum Concursos — pague uma vez, estude para sempre",
+  description: "Mentor IA 24h, questões, simulados e redação corrigida. Acesso vitalício em até 12x de R$ 35,00 ou R$ 377,00 à vista.",
+  openGraph: { title: "Aprovum Concursos — promoção de lançamento", description: "Acesso vitalício em até 12x de R$ 35,00 ou R$ 377,00 à vista.", type: "website", locale: "pt_BR" },
+};
+
 /** Página pública do APROVUM. Quem já entrou vai direto ao painel. */
 export default async function Home() {
   const configured = publicEnv().configured;
