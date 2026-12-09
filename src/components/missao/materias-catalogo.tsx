@@ -1,9 +1,9 @@
 "use client";
 
-import Link from "next/link";
 import { type CSSProperties, type PointerEvent } from "react";
 import { BookMarked, Brain, Calculator, Car, Gavel, Globe, HeartHandshake, Landmark, Laptop, MessageSquareMore, Scale, Shield, type LucideIcon } from "lucide-react";
 import { dividirPorGrupo, filtrarMaterias, type GrupoMateria, type MateriaCatalogo } from "@/domain/missao/materias";
+import { AssuntoAbrir } from "./assunto-abrir";
 import { MateriasEstante, type Fita } from "@/components/aprovum-ai/materias-estante";
 import "./materias-catalogo.css";
 import "./catalogo-pagina.css";
@@ -36,7 +36,6 @@ const CORES: Array<[string, string]> = [
   ["#9be53d", "#3b7510"],
 ];
 
-const plural = (n: number, um: string, varios: string) => `${n} ${n === 1 ? um : varios}`;
 export const estilo = (i: number): CSSProperties => ({ "--c1": CORES[i % CORES.length]![0], "--c2": CORES[i % CORES.length]![1], "--i": i }) as CSSProperties;
 /** Recortes de arte do layout aprovado (public/home/catalogo): a matéria correspondente usa a sua; as de Direito usam a balança. */
 const ARTES: Record<string, string> = {
@@ -83,18 +82,17 @@ export function MateriasCatalogo({ materias, termo = "", grupos: mostrar = ["bas
   return (
     <MateriasEstante
       fitas={fitas}
-      detalhe={(f, fechar) => {
+      detalhe={(f) => {
         const x = materias.find((y) => y.slug === f.id);
         if (!x) return null;
         return (
           <>
-            {x.assuntos.map((a) => (
-              <div key={a.titulo} className="me-top" style={{ ["--k" as string]: "#1F3FB0" }}>
-                <b>{a.titulo}</b>
-                <small><i />{plural(a.aulas, "aula", "aulas")}</small>
-                <Link href={`/nova-trilha?modo=lista&materia=${encodeURIComponent(x.slug)}`} className="me-go" onClick={fechar}>Estudar</Link>
-              </div>
-            ))}
+            <p className="me-dica">Toque num tópico para abrir a aula agora.</p>
+            <div className="me-lista">
+              {x.assuntos.map((a, i) => (
+                <AssuntoAbrir key={a.titulo} materia={x.slug} titulo={a.titulo} aulas={a.aulas} indice={i} />
+              ))}
+            </div>
           </>
         );
       }}

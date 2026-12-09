@@ -122,3 +122,34 @@
 .l3-base{left:2%;top:calc((var(--h) - var(--t))/2);width:96%;height:var(--t);transform:rotateX(-90deg) translateZ(calc(var(--h)/2 - 1px));background:#cfcac0}
 .l3-chao{position:absolute;left:50%;bottom:-6%;width:70%;height:18px;transform:translateX(-50%);border-radius:50%;background:rgba(229,9,24,.45);filter:blur(18px)}
 @media (prefers-reduced-motion:reduce){.l3{will-change:auto}}
+
+/* ===== Ficha da matéria: novo visual (tópicos clicáveis que abrem a aula) ===== */
+.me-ficha{--cobalt:#ff2a1f}
+.me-poster{background:radial-gradient(70% 55% at 50% 42%,rgba(255,42,31,.28),transparent 70%),radial-gradient(90% 60% at 50% 120%,rgba(255,255,255,.06),transparent 70%),#050506}
+.me-corpo{background:linear-gradient(180deg,#050506,#0b0b0d 60%)}
+.me-kick{display:inline-flex;align-items:center;gap:8px}
+.me-kick::before{content:"";width:18px;height:2px;border-radius:2px;background:var(--cobalt)}
+.me-tit{font:700 clamp(30px,8vw,56px)/1.02 "Inter Tight Variable","Inter Tight",system-ui,sans-serif!important;letter-spacing:-.035em!important}
+.me-meta{font-size:13.5px;letter-spacing:.01em}
+.me-bar{height:6px;background:rgba(255,255,255,.1);box-shadow:inset 0 0 0 1px rgba(255,255,255,.04)}
+.me-bar i{background:linear-gradient(90deg,#b30010,#ff2a1f);box-shadow:0 0 14px rgba(255,42,31,.6)}
+.me-dica{margin:6px 0 12px;font-size:13px;color:var(--muted)}
+.me-lista{display:grid;gap:10px}
+.me-ass{margin:0;opacity:0;transform:translateY(12px);animation:me-ass-in .55s var(--ease) calc(.75s + var(--n,0) * 55ms) forwards}
+@keyframes me-ass-in{to{opacity:1;transform:none}}
+.me-ass>button{all:unset;box-sizing:border-box;width:100%;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:14px;min-height:68px;padding:12px 14px 12px 16px;border-radius:18px;cursor:pointer;color:var(--ink);background:linear-gradient(180deg,rgba(255,255,255,.075),rgba(255,255,255,.03));box-shadow:inset 0 0 0 1px rgba(255,255,255,.1),0 10px 30px -18px rgba(0,0,0,.9);transition:transform .2s var(--ease),box-shadow .25s,background .25s;-webkit-tap-highlight-color:transparent}
+.me-ass-n{font:700 13px/1 "Big Shoulders Display Variable","Inter Tight Variable",sans-serif;letter-spacing:.08em;color:var(--cobalt);min-width:2ch}
+.me-ass-t{display:grid;gap:3px;min-width:0}
+.me-ass-t b{font:600 16px/1.25 "Inter Tight Variable","Inter Tight",system-ui,sans-serif;letter-spacing:-.01em;overflow-wrap:anywhere}
+.me-ass-t small{font-size:12px;color:var(--muted)}
+.me-ass-go{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--cobalt);color:#fff;box-shadow:0 8px 20px -8px rgba(255,42,31,.8);transition:transform .25s var(--ease)}
+.me-ass>button:active{transform:scale(.98)}
+.me-ass>button:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.me-ass[data-pending]>button{box-shadow:inset 0 0 0 1px rgba(255,42,31,.7),0 0 26px -8px rgba(255,42,31,.6)}
+.me-ass>button:disabled{cursor:progress}
+@media(hover:hover){.me-ass>button:hover:not(:disabled){transform:translateY(-2px);background:linear-gradient(180deg,rgba(255,255,255,.11),rgba(255,255,255,.045));box-shadow:inset 0 0 0 1px rgba(255,42,31,.55),0 16px 36px -18px rgba(255,42,31,.55)}.me-ass>button:hover:not(:disabled) .me-ass-go{transform:translateX(3px)}}
+.me-gira{animation:me-gira .9s linear infinite}
+@keyframes me-gira{to{transform:rotate(360deg)}}
+.me-ass-erro{margin:8px 4px 0;font-size:13px;color:#ff8a82}
+@media(prefers-reduced-motion:reduce){.me-ass{animation:none;opacity:1;transform:none}.me-gira{animation:none}}
+.me-ficha,.me-fx{background:#050506}
