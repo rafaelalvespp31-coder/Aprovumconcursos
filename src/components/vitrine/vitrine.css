@@ -31,7 +31,7 @@
 .vt-abas button:focus-visible{outline:2px solid #fff;outline-offset:1px}
 
 /* página da oferta: a arte inteira, sem moldura; o botão da arte é a área de clique */
-.of{min-height:100dvh;background:#f3f3f4;display:flex;flex-direction:column;align-items:center;position:relative}
+.of{min-height:100dvh;background:#f6f6f7;display:flex;flex-direction:column;align-items:center;position:relative}
 .of-arte{position:relative;width:min(100vw,600px);line-height:0}
 .of-img{width:100%;height:auto;display:block;user-select:none;-webkit-user-select:none}
 .of-cta{position:absolute;left:5.1%;width:89.9%;top:73.4%;height:9.2%;border:0;border-radius:999px;background:transparent;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:box-shadow .18s,background .18s}
@@ -68,3 +68,8 @@
 .of-faixa:active{filter:brightness(.92)}
 .of-faixa:focus-visible{outline:3px solid #fff;outline-offset:-5px}
 @media(prefers-reduced-motion:reduce){.of-faixa::after,.of-ponto{animation:none}}
+
+/* continuação do fundo da arte: reflexo da borda inferior que se dissolve no fundo da página */
+.of-fim{width:min(100vw,600px);flex:1;display:flex;flex-direction:column;align-items:center;padding-top:6px;margin-top:-1px;background:url(/vitrine/oferta-fim.webp) top center/100% auto no-repeat,#f6f6f7}
+.of-fim .of-rodape{margin-bottom:calc(32px + env(safe-area-inset-bottom))}
+@media(min-width:640px){.of-arte{-webkit-mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent);mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent)}.of-fim{-webkit-mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent);mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent)}}
