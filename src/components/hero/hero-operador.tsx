@@ -212,6 +212,49 @@ function Hero({ desk }: { desk: boolean }) {
   const descer = () => document.querySelector(".hc3")?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
   const nomeVoz = aoVivo ? "Encerrar conversa com o Mentor IA" : conectando ? "Conectando ao Mentor IA" : "Falar com o Mentor IA";
   const estadoVoz = aoVivo ? (mentorFala ? "fala" : "ouve") : conectando ? "conectando" : "parado";
+  // mini esferas em órbita (aleatória) ao redor da esfera grande: passam por trás (z baixo) e pela frente (z alto)
+  useEffect(() => {
+    const raiz = wrap.current;
+    if (!raiz) return;
+    const nos = Array.from(raiz.querySelectorAll<HTMLElement>(".hx-orbita"));
+    const e = P.esfera!;
+    const sc = e.w / 496;
+    const cx = e.x + e.w / 2, cy = e.y + (e.w * 436) / 444 / 2;
+    const rnd = (a: number, b: number) => a + Math.random() * (b - a);
+    const o = nos.map((no, i) => {
+      const nome = `mini-${i + 1}`;
+      const m = P[nome]!;
+      return {
+        no, img: no.querySelector("img")!, m,
+        t: rnd(0, Math.PI * 2), w: rnd(0.45, 0.85) * (Math.random() < 0.5 ? -1 : 1) * (1 + i * 0.12),
+        rx: rnd(290, 380) * sc, ry: rnd(70, 150) * sc, tilt: rnd(-28, 28) * Math.PI / 180, ph: rnd(0, 6.28), base: m.w,
+      };
+    });
+    let raf = 0, ant = performance.now();
+    const laco = (agora: number) => {
+      raf = requestAnimationFrame(laco);
+      const dt = Math.min(0.05, (agora - ant) / 1000);
+      ant = agora;
+      for (const k of o) {
+        k.t += k.w * dt;
+        const u = k.no.offsetWidth / k.base;
+        if (!u) continue;
+        const wob = 1 + 0.06 * Math.sin(agora / 1900 + k.ph);
+        const ex = Math.cos(k.t) * k.rx * wob, ey = Math.sin(k.t) * k.ry * wob;
+        const px = cx + ex * Math.cos(k.tilt) - ey * Math.sin(k.tilt);
+        const py = cy + ex * Math.sin(k.tilt) + ey * Math.cos(k.tilt);
+        const prof = Math.sin(k.t); // >0: na frente
+        const esc = 0.82 + 0.28 * prof;
+        const mh = k.no.offsetHeight / u;
+        const dx = (px - (k.m.x + k.m.w / 2)) * u, dy = (py - (k.m.y + mh / 2)) * u;
+        k.img.style.transform = `translate3d(${dx.toFixed(1)}px,${dy.toFixed(1)}px,0) scale(${esc.toFixed(3)})`;
+        k.no.style.zIndex = prof > 0 ? "6" : "2";
+      }
+    };
+    raf = requestAnimationFrame(laco);
+    return () => cancelAnimationFrame(raf);
+  }, [P]);
+
   // eslint-disable-next-line @next/next/no-img-element
   const Img = (n: string) => <img src={`${IMG}${n}.webp`} alt="" draggable={false} />;
   // camadas: nome, animação de entrada, atraso (s), z
@@ -236,9 +279,9 @@ function Hero({ desk }: { desk: boolean }) {
           {el("caveira", "fade", 0.1, 1, desk ? "" : "")}
           {/* brilho vermelho atrás da esfera e feixe sobre o pedestal */}
           <div className="hx-feixe z2" style={{ "--x": P.pedestal!.x + P.pedestal!.w * 0.18, "--y": P.pedestal!.y - P.pedestal!.w * 0.04, "--w": P.pedestal!.w * 0.64, "--h": P.pedestal!.w * 0.16 } as CSSProperties} aria-hidden="true" />
-          {el("mini-1", "pop", 0.9, 3, "hx-mini", undefined, { "--md": "-1s", "--md-t": "6.5s" } as CSSProperties)}
-          {el("mini-2", "pop", 1.0, 3, "hx-mini", undefined, { "--md": "-3.5s", "--md-t": "8s" } as CSSProperties)}
-          {el("mini-3", "pop", 1.1, 3, "hx-mini", undefined, { "--md": "-5.5s", "--md-t": "7.2s" } as CSSProperties)}
+          {el("mini-1", "pop", 0.9, 3, "hx-orbita")}
+          {el("mini-2", "pop", 1.0, 3, "hx-orbita")}
+          {el("mini-3", "pop", 1.1, 3, "hx-orbita")}
           {el("pedestal", "up", 0.35, 3, "hx-ped")}
           {/* esfera: botão da conversa por voz */}
           {el("esfera", "pop", 0.25, 4, "", (
