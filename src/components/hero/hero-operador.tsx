@@ -16,7 +16,7 @@ import "./hero-esfera.css";
  * Celular: arte 941x1672. Desktop (≥1000px): arte 1672x941.
  */
 const IMG = "/hero/n/";
-const PRE = ["placa", "caveira", "esfera", "aneis-tras", "aneis-frente", "pedestal", "pilula", "titulo-3", "logo-nome"];
+const PRE = ["placa", "caveira", "esfera", "pedestal", "pilula", "titulo-3", "logo-nome"];
 
 const CARDS: { clip: string; from: string; ir: string; l: [number, number, number, number]; nome: string }[] = [
   { clip: "0 0,941 0,941 568,525 695,0 575", from: "-7%,0", ir: "/concursos", l: [45, 478, 307, 67], nome: "Concursos: acessar agora" },
@@ -236,7 +236,6 @@ function Hero({ desk }: { desk: boolean }) {
           {el("caveira", "fade", 0.1, 1, desk ? "" : "")}
           {/* brilho vermelho atrás da esfera e feixe sobre o pedestal */}
           <div className="hx-feixe z2" style={{ "--x": P.pedestal!.x + P.pedestal!.w * 0.18, "--y": P.pedestal!.y - P.pedestal!.w * 0.04, "--w": P.pedestal!.w * 0.64, "--h": P.pedestal!.w * 0.16 } as CSSProperties} aria-hidden="true" />
-          {el("aneis", "fade", 0.55, 2, "hx-aneis t", Img("aneis-tras"))}
           {el("mini-1", "pop", 0.9, 3, "hx-mini", undefined, { "--md": "-1s", "--md-t": "6.5s" } as CSSProperties)}
           {el("mini-2", "pop", 1.0, 3, "hx-mini", undefined, { "--md": "-3.5s", "--md-t": "8s" } as CSSProperties)}
           {el("mini-3", "pop", 1.1, 3, "hx-mini", undefined, { "--md": "-5.5s", "--md-t": "7.2s" } as CSSProperties)}
@@ -245,17 +244,12 @@ function Hero({ desk }: { desk: boolean }) {
           {el("esfera", "pop", 0.25, 4, "", (
             <button type="button" className="hx-bt" style={{ borderRadius: "50%" }} aria-pressed={aoVivo} disabled={conectando} onClick={alternar} aria-label={nomeVoz}>
               <span className="hx-esfera-w">
-                <i className="hx-halo" />
+                
                 <i className="hx-onda" /><i className="hx-onda o2" />
-                {Img("esfera")}
-                <i className="hx-gl" style={{ "--gx": "22.8%", "--gy": "9.5%", "--gd": "0s" } as CSSProperties} />
-                <i className="hx-gl" style={{ "--gx": "96%", "--gy": "54%", "--gd": "1.6s" } as CSSProperties} />
-                <i className="hx-gl" style={{ "--gx": "69%", "--gy": "87%", "--gd": "3s" } as CSSProperties} />
-                <i className="hx-gl" style={{ "--gx": "21%", "--gy": "86%", "--gd": "4.1s" } as CSSProperties} />
+                {Img("esfera")}<i className="hx-neon" style={{ "--m": `url(${IMG}esfera.webp)` } as CSSProperties} />
               </span>
             </button>
           ))}
-          {el("aneis", "fade", 0.7, 5, "hx-aneis f", Img("aneis-frente"))}
           {/* textos */}
           {el("logo-simbolo", "drop", 0.2, 6, "hx-shine", undefined, mask("logo-simbolo", 3))}
           <i className="hx-fio pret v z6" style={{ "--x": fio.dv.x, "--y": fio.dv.y, "--w": 2.4, "--h": fio.dv.h, "--d": "0.5s" } as CSSProperties} aria-hidden="true" />
@@ -263,7 +257,7 @@ function Hero({ desk }: { desk: boolean }) {
           <i className="hx-fio verm z6" style={{ "--x": fio.vl.x, "--y": fio.vl.y, "--w": fio.vl.w, "--d": "0.6s" } as CSSProperties} aria-hidden="true" />
           {el("titulo-1", "wipe", 0.7, 6)}
           {el("titulo-2", "wipe", 0.9, 6)}
-          {el("titulo-3", "up", 1.15, 6, "hx-shine", undefined, mask("titulo-3", 4.4))}
+          {el("titulo-3", "up", 1.15, 6, "hx-shine hx-aqui", undefined, mask("titulo-3", 3.2))}
           {el("slogan-1", "lt", 1.45, 6)}
           {el("slogan-2", "lt", 1.6, 6)}
           <i className="hx-fio verm z6" style={{ "--x": fio.vb.x, "--y": fio.vb.y, "--w": fio.vb.w, "--d": "1.8s" } as CSSProperties} aria-hidden="true" />
