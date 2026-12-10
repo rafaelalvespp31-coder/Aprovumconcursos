@@ -98,7 +98,9 @@ html[data-menu-app] .ma-barra:has(~ .ma-a:hover) .ma-halo { opacity: 0.85; }
 
 
 /* Cartão de aviso da esfera (Mentor): vidro também */
-html[data-menu-app] .mentor-flut .mentor-aviso:not(.mentor-aviso-conc) { background: rgb(255 255 255 / 0.82); border: 1px solid rgb(255 255 255 / 0.9); color: #0d0e12; text-shadow: none; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); box-shadow: 0 6px 16px -10px rgb(0 0 0 / 0.35) !important; }
+html[data-menu-app] .mentor-flut .mentor-aviso:not(.mentor-aviso-conc):not(.mentor-aviso-equipe) { background: rgb(255 255 255 / 0.82); border: 1px solid rgb(255 255 255 / 0.9); color: #0d0e12; text-shadow: none; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); box-shadow: 0 6px 16px -10px rgb(0 0 0 / 0.35) !important; }
+/* Aviso "Fale com a nossa Equipe": fundo escuro com texto claro (no vidro branco o texto sumia) */
+html[data-menu-app] .mentor-flut .mentor-aviso.mentor-aviso-equipe { background: #0b0b0d; border: 2px solid #e10600; color: #fff; -webkit-backdrop-filter: none; backdrop-filter: none; }
 .ma-halo, .ma-flare { display: none; } /* sem neon vermelho no botão central */
 
 /* Lente (zoom leve + desfoque) onde o navegador aceita filtro SVG no backdrop-filter (Chromium); nos demais fica o desfoque comum */
