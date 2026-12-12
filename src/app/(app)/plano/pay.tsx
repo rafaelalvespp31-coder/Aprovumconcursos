@@ -269,7 +269,7 @@ export function PayBox({ offer, curso, publicKey, email, refCupom, onClose, onPa
       </section>
 
       <section id="ck-pn-cartao" role="tabpanel" aria-labelledby="ck-tab-cartao" hidden={tab !== "cartao"} className="ck-painel">
-        {parc && <p className="ck-valor">{curso ? <>Em até <b>{parc.count}x de {parc.value}</b> · à vista {priceTxt}</> : <>Em até <b>12x de {money(Math.round(cents / 12))}</b> · total {priceTxt}</>}</p>}
+        {parc && <p className="ck-valor">{curso ? <>Em até <b>{parc.count}x de {parc.value}</b> · à vista {priceTxt}</> : <>Em até <b>12x de {applied ? money(Math.round(cents / 12)) : parc.value}</b> · à vista {priceTxt}</>}</p>}
         {!parc && <p className="ck-valor">Valor: <b>{priceTxt}</b></p>}
         <p className="ck-bandeiras" aria-label="Bandeiras aceitas">VISA · MASTERCARD · ELO · AMEX · HIPERCARD</p>
         {cardOpened && !ready && <p className="ck-s">Carregando pagamento seguro…</p>}
