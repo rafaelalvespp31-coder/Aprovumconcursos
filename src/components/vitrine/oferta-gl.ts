@@ -7,7 +7,9 @@ import type { Mesh, ShaderMaterial, Points } from "three";
  */
 const CROP = { x: 58, y: 190, w: 845, h: 520, iw: 941, ih: 1672 }; // recorte do cartão dentro de oferta.webp (px)
 
-export async function iniciarOfertaGL(wrap: HTMLElement, quando: { pronto: () => void }): Promise<() => void> {
+export type CenaGL = { parar: () => void; rolar: (progresso: number, velocidade: number) => void };
+
+export async function iniciarOfertaGL(wrap: HTMLElement, quando: { pronto: () => void }): Promise<CenaGL> {
   const THREE = await import("three");
   const canvas = document.createElement("canvas");
   canvas.className = "of-gl";
@@ -87,6 +89,8 @@ export async function iniciarOfertaGL(wrap: HTMLElement, quando: { pronto: () =>
 
   const alvo = { rx: 0, ry: 0, px: 0.5, py: 0.5, g: 0 };
   const atual = { rx: 0, ry: 0, px: 0.5, py: 0.5, g: 0 };
+  const rolagem = { p: 0, v: 0, sp: 0, sv: 0, tt: 0 }; // progresso e velocidade da página (suavizados)
+  const lim = (x: number) => Math.max(-1, Math.min(1, x));
   const t0 = performance.now();
   let W = 1, H = 1, ativo = true, visivel = true, raf = 0, ultimo = t0;
 
@@ -111,10 +115,13 @@ export async function iniciarOfertaGL(wrap: HTMLElement, quando: { pronto: () =>
     const dt = Math.min(0.05, (agora - ultimo) / 1000); ultimo = agora;
     const k = 1 - Math.pow(0.0008, dt); // suavização independente da taxa de quadros
     for (const c of ["rx", "ry", "px", "py", "g"] as const) atual[c] += (alvo[c] - atual[c]) * k;
-    card.rotation.set(atual.rx, atual.ry, 0);
+    rolagem.sp += (rolagem.p - rolagem.sp) * k; rolagem.sv += (rolagem.v - rolagem.sv) * k;
+    rolagem.tt += dt * (1 + Math.min(4, Math.abs(rolagem.sv) / 900));
+    // O cartão "acompanha" a página: gira devagar com o progresso e se inclina com a velocidade do scroll.
+    card.rotation.set(atual.rx + lim(rolagem.sv / 3000) * 0.2, atual.ry + Math.sin(rolagem.sp * Math.PI * 3) * 0.24, lim(rolagem.sv / 6000) * -0.05);
     mat.uniforms.uPtr!.value.set(atual.px, 1 - atual.py);
     mat.uniforms.uGlow!.value = atual.g;
-    const s = (agora - t0) / 1000;
+    const s = rolagem.tt + (agora - t0) / 4000;
     mat.uniforms.uSweep!.value = -0.35 + ((s * 0.22) % 2.6) * 0.9; // varredura periódica
     pm.uniforms.uTime!.value = s;
     renderer.render(scene, cam);
@@ -142,7 +149,7 @@ export async function iniciarOfertaGL(wrap: HTMLElement, quando: { pronto: () =>
   canvas.dataset.pronto = "1";
   quando.pronto();
 
-  return () => {
+  const parar = () => {
     ativo = false; if (raf) cancelAnimationFrame(raf);
     window.removeEventListener("pointermove", mover);
     document.removeEventListener("visibilitychange", vis);
@@ -151,4 +158,5 @@ export async function iniciarOfertaGL(wrap: HTMLElement, quando: { pronto: () =>
     renderer.dispose(); renderer.forceContextLoss();
     canvas.remove();
   };
+  return { parar, rolar: (p, v) => { if (reduz) return; rolagem.p = p; rolagem.v = v; iniciar(); } };
 }

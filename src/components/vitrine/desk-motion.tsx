@@ -3,7 +3,7 @@
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { gsap, ScrollTrigger, SplitText } from "@/motion/gsap";
-import { iniciarOfertaGL } from "./oferta-gl";
+import { iniciarOfertaGL, type CenaGL } from "./oferta-gl";
 
 /**
  * Camada de movimento da home no desktop (>= 1024px): entrada coreografada, contagem do preço, revelação dos cards por scroll,
@@ -18,6 +18,7 @@ export function DeskMotion() {
     const mm = gsap.matchMedia();
     const limpezas: Array<() => void> = [];
     let vivo = true;
+    let cena: CenaGL | null = null;
 
     mm.add({ desk: "(min-width: 1024px)", calmo: "(prefers-reduced-motion: reduce)" }, (ctx) => {
       const { desk, calmo } = ctx.conditions as { desk: boolean; calmo: boolean };
@@ -29,7 +30,7 @@ export function DeskMotion() {
       const temGL = (() => { try { const c = document.createElement("canvas"); return !!(c.getContext("webgl2") || c.getContext("webgl")); } catch { return false; } })();
       if (wrap && temGL) {
         iniciarOfertaGL(wrap, { pronto: () => wrap.classList.add("gl-on") })
-          .then((f) => { if (vivo) limpezas.push(f); else f(); })
+          .then((c) => { if (vivo) { cena = c; limpezas.push(c.parar); } else c.parar(); })
           .catch(() => undefined); // mantém o cartão em HTML
       }
 
@@ -55,8 +56,17 @@ export function DeskMotion() {
         tl.to(o, { v: alvoN, duration: 1.4, ease: "power3.out", onUpdate: () => { num.textContent = String(Math.round(o.v)); } }, 0.7);
       }
 
-      // Parallax do cartão com o scroll
-      gsap.to(".of-dwrap", { yPercent: -7, ease: "none", scrollTrigger: { trigger: ".of-desk", start: "top top", end: "bottom top", scrub: 0.6 } });
+      // O cartão fica fixo na coluna e acompanha toda a página: legenda por seção, espinha de progresso e cena reagindo ao scroll
+      const cap = raiz.querySelector<HTMLElement>(".of-cap");
+      const secoes: Array<[string, string]> = [[".of-dtxt", "PCMG · Oferta"], [".dp-cards", "PCMG · O que vem no curso"], [".dd", "PCMG · Seu dia de estudo"]];
+      secoes.forEach(([sel, txt]) => {
+        ScrollTrigger.create({ trigger: sel, start: "top 55%", end: "bottom 55%", onToggle: (st) => {
+          if (!st.isActive || !cap || cap.textContent === txt) return;
+          gsap.timeline().to(cap, { autoAlpha: 0, y: 6, duration: 0.18, ease: "power2.in" }).add(() => { cap.textContent = txt; }).to(cap, { autoAlpha: 1, y: 0, duration: 0.35, ease: "power3.out" });
+        } });
+      });
+      gsap.fromTo(".of-spine", { "--sp": 0 }, { "--sp": 1, ease: "none", scrollTrigger: { trigger: ".of-dtxt", endTrigger: ".dd", start: "top 60%", end: "bottom 60%", scrub: 0.4 } });
+      ScrollTrigger.create({ trigger: raiz, start: "top top", end: "bottom bottom", onUpdate: (st) => cena?.rolar(st.progress, st.getVelocity()) });
 
       // Cards: entrada em lote ao rolar
       ScrollTrigger.batch(".dp-card", {
