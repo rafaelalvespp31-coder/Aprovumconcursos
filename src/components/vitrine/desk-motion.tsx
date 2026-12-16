@@ -19,6 +19,7 @@ export function DeskMotion() {
     const limpezas: Array<() => void> = [];
     let vivo = true;
     let cena: CenaGL | null = null;
+    const pose = { ry: 0, rx: 0 }; // direção do olhar do cartão (animada pelo GSAP, lida pela cena)
 
     mm.add({ desk: "(min-width: 1024px)", calmo: "(prefers-reduced-motion: reduce)" }, (ctx) => {
       const { desk, calmo } = ctx.conditions as { desk: boolean; calmo: boolean };
@@ -29,7 +30,7 @@ export function DeskMotion() {
       const wrap = raiz.querySelector<HTMLElement>(".of-dwrap");
       const temGL = (() => { try { const c = document.createElement("canvas"); return !!(c.getContext("webgl2") || c.getContext("webgl")); } catch { return false; } })();
       if (wrap && temGL) {
-        iniciarOfertaGL(wrap, { pronto: () => wrap.classList.add("gl-on") })
+        iniciarOfertaGL(wrap, { pronto: () => wrap.classList.add("gl-on") }, pose)
           .then((c) => { if (vivo) { cena = c; limpezas.push(c.parar); } else c.parar(); })
           .catch(() => undefined); // mantém o cartão em HTML
       }
@@ -56,16 +57,41 @@ export function DeskMotion() {
         tl.to(o, { v: alvoN, duration: 1.4, ease: "power3.out", onUpdate: () => { num.textContent = String(Math.round(o.v)); } }, 0.7);
       }
 
-      // O cartão fica fixo na coluna e acompanha toda a página: legenda por seção, espinha de progresso e cena reagindo ao scroll
+      // O cartão vira personagem: sai do fluxo e voa por cima da página, apresentando cada seção
+      const rail = raiz.querySelector<HTMLElement>(".of-rail");
       const cap = raiz.querySelector<HTMLElement>(".of-cap");
-      const secoes: Array<[string, string]> = [[".of-dtxt", "PCMG · Oferta"], [".dp-cards", "PCMG · O que vem no curso"], [".dd", "PCMG · Seu dia de estudo"]];
-      secoes.forEach(([sel, txt]) => {
-        ScrollTrigger.create({ trigger: sel, start: "top 55%", end: "bottom 55%", onToggle: (st) => {
-          if (!st.isActive || !cap || cap.textContent === txt) return;
-          gsap.timeline().to(cap, { autoAlpha: 0, y: 6, duration: 0.18, ease: "power2.in" }).add(() => { cap.textContent = txt; }).to(cap, { autoAlpha: 1, y: 0, duration: 0.35, ease: "power3.out" });
-        } });
-      });
-      gsap.fromTo(".of-spine", { "--sp": 0 }, { "--sp": 1, ease: "none", scrollTrigger: { trigger: ".of-dtxt", endTrigger: ".dd", start: "top 60%", end: "bottom 60%", scrub: 0.4 } });
+      if (wrap && rail) {
+        raiz.classList.add("of-fly");
+        const vw = () => window.innerWidth, vh = () => window.innerHeight;
+        const heroX = () => { const r = rail.getBoundingClientRect(); return r.left + window.scrollX + r.width / 2 - vw() / 2; };
+        const heroY = () => { const r = rail.getBoundingClientRect(); return r.top + window.scrollY + r.height / 2 - vh() / 2; };
+        const larg = () => { wrap.style.width = `${rail.clientWidth}px`; };
+        larg();
+        gsap.set(wrap, { xPercent: -50, yPercent: -50, x: heroX, y: heroY, scale: 1, transformOrigin: "50% 50%" });
+        const gatilho = (trigger: string, start: string, end: string) => ({ trigger, start, end, scrub: 0.9, invalidateOnRefresh: true, onRefreshInit: larg });
+        const de = (x: () => number, y: () => number, s: number) => ({ x, y, scale: s });
+        // 1) hero -> direita, ao chegar nos cards
+        gsap.fromTo(wrap, de(heroX, heroY, 1), { ...de(() => vw() * 0.28, () => 0, 0.6), ease: "none", immediateRender: false, scrollTrigger: gatilho(".dp-cards", "top 92%", "top 22%") });
+        // 2) direita -> esquerda, ao chegar no dia de estudo
+        gsap.fromTo(wrap, de(() => vw() * 0.28, () => 0, 0.6), { ...de(() => -vw() * 0.28, () => 0, 0.58), ease: "none", immediateRender: false, scrollTrigger: gatilho(".dd", "top 92%", "top 22%") });
+        // 3) sai de cena no rodapé
+        gsap.fromTo(wrap, { autoAlpha: 1 }, { autoAlpha: 0, ease: "none", immediateRender: false, scrollTrigger: { trigger: ".of-fim", start: "top 96%", end: "top 62%", scrub: 0.6 } });
+        // O cartão "olha" para o conteúdo: gira em direção ao texto de cada seção (pose lida pela cena WebGL)
+        const olhar = (trigger: string, de: { ry: number; rx: number }, para: { ry: number; rx: number }, start: string, end: string) =>
+          gsap.fromTo(pose, de, { ...para, ease: "none", immediateRender: false, scrollTrigger: { trigger, start, end, scrub: 0.9 } });
+        olhar(".dp-cards", { ry: 0, rx: 0 }, { ry: -0.34, rx: 0.04 }, "top 92%", "top 22%");
+        olhar(".dd", { ry: -0.34, rx: 0.04 }, { ry: 0.34, rx: -0.04 }, "top 92%", "top 22%");
+        // Flutuação contínua leve
+        gsap.to(wrap.querySelector(".of-gl, .of-dcard"), { y: -9, duration: 2.6, ease: "sine.inOut", yoyo: true, repeat: -1 });
+        // Legenda por seção
+        const secoes: Array<[string, string]> = [[".of-dtxt", "PCMG · Oferta"], [".dp-cards", "PCMG · O que vem no curso"], [".dd", "PCMG · Seu dia de estudo"]];
+        secoes.forEach(([sel, txt]) => {
+          ScrollTrigger.create({ trigger: sel, start: "top 55%", end: "bottom 55%", onToggle: (st) => {
+            if (!st.isActive || !cap || cap.textContent === txt) return;
+            gsap.timeline().to(cap, { autoAlpha: 0, duration: 0.18, ease: "power2.in" }).add(() => { cap.textContent = txt; }).to(cap, { autoAlpha: 1, duration: 0.35, ease: "power3.out" });
+          } });
+        });
+      }
       ScrollTrigger.create({ trigger: raiz, start: "top top", end: "bottom bottom", onUpdate: (st) => cena?.rolar(st.progress, st.getVelocity()) });
 
       // Cards: entrada em lote ao rolar
@@ -99,7 +125,7 @@ export function DeskMotion() {
         limpezas.push(() => window.removeEventListener("pointermove", mov));
       }
 
-      return () => { split?.revert(); };
+      return () => { split?.revert(); raiz.classList.remove("of-fly"); wrap?.style.removeProperty("width"); };
     });
 
     // Cortina de transição ao ir para /entrar (Ctrl/Cmd+clique abre em nova aba normalmente)

@@ -7,9 +7,9 @@ import type { Mesh, ShaderMaterial, Points } from "three";
  */
 const CROP = { x: 58, y: 190, w: 845, h: 520, iw: 941, ih: 1672 }; // recorte do cartão dentro de oferta.webp (px)
 
-export type CenaGL = { parar: () => void; rolar: (progresso: number, velocidade: number) => void };
+export type CenaGL = { parar: () => void; rolar: (progresso: number, velocidade: number) => void; pose: { ry: number; rx: number } };
 
-export async function iniciarOfertaGL(wrap: HTMLElement, quando: { pronto: () => void }): Promise<CenaGL> {
+export async function iniciarOfertaGL(wrap: HTMLElement, quando: { pronto: () => void }, pose: { ry: number; rx: number } = { ry: 0, rx: 0 }): Promise<CenaGL> {
   const THREE = await import("three");
   const canvas = document.createElement("canvas");
   canvas.className = "of-gl";
@@ -118,7 +118,7 @@ export async function iniciarOfertaGL(wrap: HTMLElement, quando: { pronto: () =>
     rolagem.sp += (rolagem.p - rolagem.sp) * k; rolagem.sv += (rolagem.v - rolagem.sv) * k;
     rolagem.tt += dt * (1 + Math.min(4, Math.abs(rolagem.sv) / 900));
     // O cartão "acompanha" a página: gira devagar com o progresso e se inclina com a velocidade do scroll.
-    card.rotation.set(atual.rx + lim(rolagem.sv / 3000) * 0.2, atual.ry + Math.sin(rolagem.sp * Math.PI * 3) * 0.24, lim(rolagem.sv / 6000) * -0.05);
+    card.rotation.set(atual.rx + pose.rx + lim(rolagem.sv / 3000) * 0.2, atual.ry + pose.ry, lim(rolagem.sv / 6000) * -0.05);
     mat.uniforms.uPtr!.value.set(atual.px, 1 - atual.py);
     mat.uniforms.uGlow!.value = atual.g;
     const s = rolagem.tt + (agora - t0) / 4000;
@@ -158,5 +158,5 @@ export async function iniciarOfertaGL(wrap: HTMLElement, quando: { pronto: () =>
     renderer.dispose(); renderer.forceContextLoss();
     canvas.remove();
   };
-  return { parar, rolar: (p, v) => { if (reduz) return; rolagem.p = p; rolagem.v = v; iniciar(); } };
+  return { parar, pose, rolar: (p, v) => { if (reduz) return; rolagem.p = p; rolagem.v = v; iniciar(); } };
 }
