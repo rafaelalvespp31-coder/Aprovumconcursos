@@ -21,9 +21,8 @@ export function DeskMotion() {
     let cena: CenaGL | null = null;
     const pose = { ry: 0, rx: 0, m: 0 }; // direção do olhar do cartão (animada pelo GSAP, lida pela cena)
 
-    mm.add({ desk: "(min-width: 1024px)", calmo: "(prefers-reduced-motion: reduce)" }, (ctx) => {
-      const { desk, calmo } = ctx.conditions as { desk: boolean; calmo: boolean };
-      if (!desk) return;
+    mm.add({ desk: "(min-width: 1024px)", mob: "(max-width: 1023px)", calmo: "(prefers-reduced-motion: reduce)" }, (ctx) => {
+      const { mob, calmo } = ctx.conditions as { desk: boolean; mob: boolean; calmo: boolean };
       const mostrar = () => gsap.set(raiz.querySelectorAll("[data-g], .of-dcta"), { autoAlpha: 1, clearProps: "transform,filter" });
 
       // WebGL (só com movimento permitido ou, parado, uma pose estática)
@@ -70,6 +69,18 @@ export function DeskMotion() {
         gsap.set(wrap, { xPercent: -50, yPercent: -50, x: heroX, y: heroY, scale: 1, transformOrigin: "50% 50%" });
         const gatilho = (trigger: string, start: string, end: string) => ({ trigger, start, end, scrub: 0.9, invalidateOnRefresh: true, onRefreshInit: larg });
         const de = (x: () => number, y: () => number, s: number) => ({ x, y, scale: s });
+        if (mob) {
+          // Celular: o cartão desce com o hero e, ao rolar, encolhe e se prende no canto superior direito como um selo
+          const S = 0.3;
+          const cantoX = () => vw() / 2 - 14 - (wrap.offsetWidth * S) / 2;
+          const faixa = () => document.querySelector<HTMLElement>(".of-faixa")?.offsetHeight ?? 0;
+          const cantoY = () => -vh() / 2 + faixa() + 42;
+          raiz.style.setProperty("--faixa", `${faixa()}px`);
+          // barra translúcida atrás do selo: o conteúdo passa por baixo dela, nunca por baixo do cartão solto
+          const desk = raiz.querySelector<HTMLElement>(".of-desk");
+          ScrollTrigger.create({ start: 0, end: "max", onUpdate: () => { if (desk) raiz.classList.toggle("of-barra", window.scrollY > desk.offsetTop + desk.offsetHeight - vh() * 0.72); } });
+          gsap.fromTo(wrap, de(heroX, heroY, 1), { ...de(cantoX, cantoY, S), ease: "none", immediateRender: false, scrollTrigger: { trigger: ".of-desk", start: "top top", end: "bottom 55%", scrub: 0.9, invalidateOnRefresh: true, onRefreshInit: larg } });
+        } else {
         // 1) hero -> direita, ao chegar nos cards
         gsap.fromTo(wrap, de(heroX, heroY, 1), { ...de(() => vw() * 0.28, () => 0, 0.6), ease: "none", immediateRender: false, scrollTrigger: gatilho(".dp-cards", "top 92%", "top 22%") });
         // 2) direita -> esquerda, ao chegar no dia de estudo
@@ -79,6 +90,7 @@ export function DeskMotion() {
           gsap.fromTo(pose, de, { ...para, ease: "none", immediateRender: false, scrollTrigger: { trigger, start, end, scrub: 0.9 } });
         olhar(".dp-cards", { ry: 0, rx: 0 }, { ry: -0.34, rx: 0.04 }, "top 92%", "top 22%");
         olhar(".dd", { ry: -0.34, rx: 0.04 }, { ry: 0.12, rx: 0 }, "top 92%", "top 22%");
+        }
         // Ao descer para a seção do meio, o card PCMG se transforma na esfera da Aprovum
         gsap.fromTo(pose, { m: 0 }, { m: 1, ease: "none", immediateRender: false, scrollTrigger: { trigger: ".dp-cards", start: "top 75%", end: "top 25%", scrub: 0.9 } });
         // Flutuação contínua leve
