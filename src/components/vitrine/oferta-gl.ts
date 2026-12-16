@@ -5,11 +5,12 @@ import type { Mesh, ShaderMaterial, Points } from "three";
  * varredura de luz e, ao descer para a seção do meio, se desfaz em movimento (blur + anéis de luz) e vira a esfera da Aprovum.
  * O HTML (imagem) continua por baixo como fallback; se algo falhar, nada muda para o visitante.
  */
-export type Pose = { ry: number; rx: number; m: number }; // m: 0 = card PCMG, 1 = esfera Aprovum
+export type Pose = { ry: number; rx: number; m: number; b: number }; // m: 0 = card PCMG, 1 = esfera Aprovum; b: 0 = esfera, 1 = livro (esfera se estilhaça)
+const ORB_AR = 1213 / 831; // proporção dos quadros da esfera/livro
 export type CenaGL = { parar: () => void; rolar: (progresso: number, velocidade: number) => void };
 export const CARD_AR = 1500 / 782; // proporção do PNG do card
 
-export async function iniciarOfertaGL(wrap: HTMLElement, quando: { pronto: () => void }, pose: Pose = { ry: 0, rx: 0, m: 0 }): Promise<CenaGL> {
+export async function iniciarOfertaGL(wrap: HTMLElement, quando: { pronto: () => void }, pose: Pose = { ry: 0, rx: 0, m: 0, b: 0 }): Promise<CenaGL> {
   const THREE = await import("three");
   const canvas = document.createElement("canvas");
   canvas.className = "of-gl";
@@ -25,8 +26,10 @@ export async function iniciarOfertaGL(wrap: HTMLElement, quando: { pronto: () =>
   scene.add(grp);
 
   const loader = new THREE.TextureLoader();
-  const [texCard, texOrb] = await Promise.all([loader.loadAsync("/vitrine/pcmg-card.webp"), loader.loadAsync("/vitrine/aprovum-orb.webp")]);
-  for (const t of [texCard, texOrb]) { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; }
+  const NQ = 9;
+  const [texCard, ...quadros] = await Promise.all([loader.loadAsync("/vitrine/pcmg-card.webp"), ...Array.from({ length: NQ }, (_, i) => loader.loadAsync(`/vitrine/orb-${i}.webp`))]);
+  for (const t of [texCard, ...quadros]) { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; }
+  const texOrb = quadros[0]!;
 
   // CARD: textura com alfa próprio; blur direcional (5 amostras) cresce no meio da transformação; varredura de luz e reflexo do ponteiro.
   const matCard: ShaderMaterial = new THREE.ShaderMaterial({
@@ -59,9 +62,9 @@ export async function iniciarOfertaGL(wrap: HTMLElement, quando: { pronto: () =>
   // ESFERA da Aprovum (quadrada, mesma altura do card)
   const matOrb: ShaderMaterial = new THREE.ShaderMaterial({
     transparent: true, depthWrite: false,
-    uniforms: { uTex: { value: texOrb }, uA: { value: 0 } },
+    uniforms: { uTex: { value: quadros[0] }, uTex2: { value: quadros[0] }, uMix: { value: 0 }, uA: { value: 0 } },
     vertexShader: "varying vec2 vUv; void main(){ vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }",
-    fragmentShader: "uniform sampler2D uTex; uniform float uA; varying vec2 vUv; void main(){ vec4 c=texture2D(uTex,vUv); gl_FragColor=vec4(c.rgb,c.a*uA); }",
+    fragmentShader: "uniform sampler2D uTex; uniform sampler2D uTex2; uniform float uMix; uniform float uA; varying vec2 vUv; void main(){ vec4 a=texture2D(uTex,vUv); vec4 b=texture2D(uTex2,vUv); float al=mix(a.a,b.a,uMix); vec3 c=mix(a.rgb*a.a,b.rgb*b.a,uMix); c=al>0.001?c/al:vec3(0.0); gl_FragColor=vec4(c,al*uA); }",
   });
   const geoOrb = new THREE.PlaneGeometry(1, 1);
   const orb: Mesh = new THREE.Mesh(geoOrb, matOrb);
@@ -140,8 +143,8 @@ export async function iniciarOfertaGL(wrap: HTMLElement, quando: { pronto: () =>
     cam.position.set(0, 0, ch / 2 / Math.tan(fov / 2));
     cam.updateProjectionMatrix();
     card.scale.set(W, H, 1);
-    const S = H * 1.12;
-    orb.scale.set(S, S, 1);
+    const S = H * 1.5;
+    orb.scale.set(S * ORB_AR, S, 1);
     aneis.forEach((a) => a.mesh.scale.set(S, S, 1));
     pm.uniforms.uBox!.value.set(cw, ch);
   };
@@ -160,7 +163,7 @@ export async function iniciarOfertaGL(wrap: HTMLElement, quando: { pronto: () =>
     // Transformação card -> esfera: o card se desfaz em blur e giro; a esfera nasce girando e assenta; anéis de luz no meio.
     const cardA = 1 - sm(0.12, 0.5, m);
     const orbA = sm(0.38, 0.72, m);
-    const meio = Math.sin(Math.PI * m);
+    const meio = Math.sin(Math.PI * m) * (1 - Math.min(1, pose.b * 6));
     matCard.uniforms.uA!.value = cardA;
     matCard.uniforms.uBlur!.value = sm(0.0, 0.42, m) * (1 - sm(0.42, 0.55, m)) * 1.6;
     card.scale.set(W * (1 - 0.25 * sm(0.1, 0.5, m)), H * (1 - 0.25 * sm(0.1, 0.5, m)), 1);
@@ -168,8 +171,14 @@ export async function iniciarOfertaGL(wrap: HTMLElement, quando: { pronto: () =>
     card.visible = cardA > 0.002;
     matOrb.uniforms.uA!.value = orbA;
     const esc = 0.55 + 0.45 * (1 - Math.pow(1 - sm(0.38, 1, m), 3));
-    orb.scale.set(H * 1.5 * esc, H * 1.5 * esc, 1);
-    orb.rotation.z = (1 - sm(0.38, 1, m)) * 2.4;
+    orb.scale.set(H * 1.5 * esc * ORB_AR, H * 1.5 * esc, 1);
+    orb.rotation.z = (1 - sm(0.38, 1, m)) * 2.4 * (pose.b > 0 ? 0 : 1);
+    // esfera -> livro: percorre os quadros da animação (esfera, estilhaços, livro) conforme a rolagem
+    const fq = Math.max(0, Math.min(1, pose.b)) * (NQ - 1);
+    const i0 = Math.min(NQ - 1, Math.floor(fq));
+    matOrb.uniforms.uTex!.value = quadros[i0];
+    matOrb.uniforms.uTex2!.value = quadros[Math.min(NQ - 1, i0 + 1)];
+    matOrb.uniforms.uMix!.value = fq - i0;
     orb.visible = orbA > 0.002;
     aneis.forEach((a, i) => {
       a.m.uniforms.uA!.value = meio * 1.1;
@@ -215,7 +224,7 @@ export async function iniciarOfertaGL(wrap: HTMLElement, quando: { pronto: () =>
     io.disconnect(); ro.disconnect();
     geoCard.dispose(); geoOrb.dispose(); matCard.dispose(); matOrb.dispose(); pg.dispose(); pm.dispose();
     aneis.forEach((a) => { a.g.dispose(); a.m.dispose(); });
-    texCard.dispose(); texOrb.dispose();
+    texCard.dispose(); quadros.forEach((t) => t.dispose());
     renderer.dispose(); renderer.forceContextLoss();
     canvas.remove();
   };

@@ -19,7 +19,7 @@ export function DeskMotion() {
     const limpezas: Array<() => void> = [];
     let vivo = true;
     let cena: CenaGL | null = null;
-    const pose = { ry: 0, rx: 0, m: 0 }; // direção do olhar do cartão (animada pelo GSAP, lida pela cena)
+    const pose = { ry: 0, rx: 0, m: 0, b: 0 }; // direção do olhar do cartão (animada pelo GSAP, lida pela cena)
 
     mm.add({ desk: "(min-width: 1024px)", calmo: "(prefers-reduced-motion: reduce)" }, (ctx) => {
       const { desk, calmo } = ctx.conditions as { desk: boolean; calmo: boolean };
@@ -74,19 +74,20 @@ export function DeskMotion() {
         gsap.fromTo(wrap, de(heroX, heroY, 1), { ...de(() => vw() * 0.28, () => 0, 0.6), ease: "none", immediateRender: false, scrollTrigger: gatilho(".dp-cards", "top 92%", "top 22%") });
         // 2) direita -> esquerda, ao chegar no dia de estudo
         gsap.fromTo(wrap, de(() => vw() * 0.28, () => 0, 0.6), { ...de(() => -vw() * 0.28, () => 0, 0.58), ease: "none", immediateRender: false, scrollTrigger: gatilho(".dd", "top 92%", "top 22%") });
-        // 3) sai de cena no rodapé
-        gsap.fromTo(wrap, { autoAlpha: 1 }, { autoAlpha: 0, ease: "none", immediateRender: false, scrollTrigger: { trigger: ".of-fim", start: "top 96%", end: "top 62%", scrub: 0.6 } });
+        // 3) última página: a esfera se estilhaça e vira o livro da Aprovum (quadros da animação, sem sair de cena)
+        gsap.fromTo(pose, { b: 0 }, { b: 1, ease: "none", immediateRender: false, scrollTrigger: { trigger: ".of-fim", start: "top 92%", end: "top 30%", scrub: 0.9 } });
+        gsap.fromTo(wrap, { scale: 0.58 }, { scale: 0.72, ease: "none", immediateRender: false, scrollTrigger: { trigger: ".of-fim", start: "top 92%", end: "top 30%", scrub: 0.9 } });
         // O cartão "olha" para o conteúdo: gira em direção ao texto de cada seção (pose lida pela cena WebGL)
         const olhar = (trigger: string, de: { ry: number; rx: number }, para: { ry: number; rx: number }, start: string, end: string) =>
           gsap.fromTo(pose, de, { ...para, ease: "none", immediateRender: false, scrollTrigger: { trigger, start, end, scrub: 0.9 } });
         olhar(".dp-cards", { ry: 0, rx: 0 }, { ry: -0.34, rx: 0.04 }, "top 92%", "top 22%");
-        olhar(".dd", { ry: -0.34, rx: 0.04 }, { ry: 0.34, rx: -0.04 }, "top 92%", "top 22%");
+        olhar(".dd", { ry: -0.34, rx: 0.04 }, { ry: 0.12, rx: 0 }, "top 92%", "top 22%");
         // Ao descer para a seção do meio, o card PCMG se transforma na esfera da Aprovum
         gsap.fromTo(pose, { m: 0 }, { m: 1, ease: "none", immediateRender: false, scrollTrigger: { trigger: ".dp-cards", start: "top 75%", end: "top 25%", scrub: 0.9 } });
         // Flutuação contínua leve
         gsap.to(wrap.querySelector(".of-gl, .of-dcard"), { y: -9, duration: 2.6, ease: "sine.inOut", yoyo: true, repeat: -1 });
         // Legenda por seção
-        const secoes: Array<[string, string]> = [[".of-dtxt", "PCMG · Oferta"], [".dp-cards", "APROVUM · O que vem no curso"], [".dd", "APROVUM · Seu dia de estudo"]];
+        const secoes: Array<[string, string]> = [[".of-dtxt", "PCMG · Oferta"], [".dp-cards", "PCMG · O que vem no curso"], [".dd", "APROVUM · Seu dia de estudo"], [".of-fim", ""]];
         secoes.forEach(([sel, txt]) => {
           ScrollTrigger.create({ trigger: sel, start: "top 55%", end: "bottom 55%", onToggle: (st) => {
             if (!st.isActive || !cap || cap.textContent === txt) return;

@@ -370,3 +370,32 @@ html:has(.of),body:has(.of){background:#08080a}
 }
 
 @media(min-width:1024px){.of-dwrap .of-dcard,.of-dcard img{filter:none!important}.of-rail::before,.of-rail::after,.of-dwrap::before,.of-dwrap::after{display:none!important}}
+
+/* === Um dia de estudo (desktop v5): tudo cabe numa tela, lista + anel lado a lado === */
+@media(min-width:1024px){
+.dd{padding:clamp(24px,6vh,80px) 0}
+.dd-in>*,.dd-in>.dd-h{max-width:min(56%,660px)}
+.dd-k{margin-bottom:clamp(6px,1.4vh,12px);font-size:clamp(11px,1.6vh,13px)}
+.dd h2{font-size:clamp(34px,min(5vw,9vh),72px)}
+.dd-s{margin-top:clamp(8px,1.6vh,16px);font-size:clamp(14px,2.1vh,17px)}
+.dd-grid{grid-template-columns:minmax(0,1fr) auto;gap:clamp(20px,2.4vw,40px);margin-top:clamp(14px,3vh,36px);align-items:center}
+.dd-l{gap:clamp(6px,1.2vh,12px)}
+.dd-b{min-height:clamp(48px,8.4vh,72px);padding:clamp(6px,1.2vh,12px) clamp(12px,1.2vw,18px);gap:clamp(10px,1vw,16px)}
+.dd-tx b{font-size:clamp(18px,min(2.2vw,3.6vh),28px)}
+.dd-ck{width:clamp(24px,3.6vh,32px);height:clamp(24px,3.6vh,32px)}
+.dd-r{--rs:clamp(104px,min(15vw,22vh),168px);width:var(--rs);padding:0;gap:clamp(6px,1.2vh,10px)}
+.dd-r svg{width:var(--rs);height:var(--rs)}
+.dd-n{top:0;left:0;right:0;height:var(--rs);align-content:center}
+.dd-n b{font-size:clamp(28px,min(3.2vw,5.4vh),48px)}
+.dd-n span{font-size:clamp(10px,1.5vh,13px);margin-top:2px}
+.dd-f{margin:0;min-height:0;width:calc(var(--rs) + 24px);margin-inline:-12px;font-size:clamp(11px,1.7vh,14px)}
+.dd-a{margin-top:clamp(14px,3vh,28px);display:flex;align-items:center;gap:clamp(14px,1.6vw,24px);flex-wrap:wrap;justify-items:initial}
+.dd-cta{min-height:clamp(46px,7vh,56px);padding:0 clamp(22px,2.2vw,32px);font-size:clamp(15px,2.2vh,17px)}
+.dd-nota{max-width:26ch;line-height:1.35}
+}
+
+/* última página (desktop): o livro fica à esquerda, o conteúdo à direita, tudo numa tela */
+@media(min-width:1024px){
+.of-fim{box-sizing:border-box;min-height:100dvh;display:grid;grid-template-columns:1fr min(56%,660px);grid-auto-rows:max-content;align-content:center;justify-items:center;row-gap:clamp(8px,2vh,18px);width:min(1240px,100% - 96px);margin-inline:auto;padding:clamp(24px,6vh,80px) 0}
+.of-fim>*{grid-column:2;margin:0}
+}
