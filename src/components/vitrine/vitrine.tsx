@@ -3,6 +3,7 @@ import Link from "next/link";
 import { OFFERS, PROMO_ATE, installmentOf, promoAtiva } from "@/domain/plans/offers";
 import { Contagem } from "./contagem";
 import { AssinarProvider, BotaoAssinar } from "./assinar";
+import { DeskFx } from "./desk-fx";
 import { DiaDeEstudo } from "./dia-de-estudo";
 import "./vitrine.css";
 
@@ -40,6 +41,7 @@ export function Vitrine({ publicKey = null, refCupom = null }: { publicKey?: str
           <div className="of-b fim" style={{ "--d": "0s" } as CSSProperties} aria-hidden="true" />
           <BotaoAssinar className="of-cta"><span className="sr-only">Assinar agora</span></BotaoAssinar>
         </div>
+        <DeskFx />
         <section className="of-desk" aria-label="Oferta Aprovum Concursos">
           <div className="of-dcard" aria-hidden="true">{/* eslint-disable-next-line @next/next/no-img-element */}<img src="/vitrine/oferta.webp" alt="" width={941} height={1672} decoding="async" /></div>
           <div className="of-dtxt">
