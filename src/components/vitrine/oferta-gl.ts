@@ -48,7 +48,7 @@ export async function iniciarOfertaGL(wrap: HTMLElement, quando: { pronto: () =>
         float band = vUv.x*0.85+vUv.y*0.25;
         float sw = smoothstep(0.09,0.0,abs(band-uSweep));
         float g = exp(-pow(length((vUv-uPtr)*vec2(1.6,1.0))*2.4,2.0));
-        rgb += vec3(1.0,0.95,0.92)*(sw*0.2 + g*0.14*uGlow)*c.a;
+        rgb += vec3(1.0,0.95,0.92)*(sw*0.0 + g*0.0*uGlow)*c.a;
         gl_FragColor = vec4(rgb, c.a*uA);
       }`,
   });
@@ -119,6 +119,7 @@ export async function iniciarOfertaGL(wrap: HTMLElement, quando: { pronto: () =>
   });
   const pts: Points = new THREE.Points(pg, pm);
   pts.renderOrder = -1;
+  pts.visible = false; // sem brasas: o card da primeira tela fica limpo
   scene.add(pts);
 
   const alvo = { rx: 0, ry: 0, px: 0.5, py: 0.5, g: 0 };

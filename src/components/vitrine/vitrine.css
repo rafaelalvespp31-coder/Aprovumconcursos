@@ -366,5 +366,7 @@ html:has(.of),body:has(.of){background:#08080a}
 .of-dcard img{position:static;width:100%;height:auto;max-width:none;filter:drop-shadow(0 30px 40px rgba(0,0,0,.55))}
 .of-rail{max-width:min(100%,calc((100dvh - 150px)*1500/782));aspect-ratio:1500/782}
 .of-dwrap{max-width:none}
-.of-gl{left:-15%;top:-25%;width:130%;height:150%;filter:drop-shadow(0 34px 46px rgba(229,9,24,.25))}
+.of-gl{left:-15%;top:-25%;width:130%;height:150%;filter:none}
 }
+
+@media(min-width:1024px){.of-dwrap .of-dcard,.of-dcard img{filter:none!important}.of-rail::before,.of-rail::after,.of-dwrap::before,.of-dwrap::after{display:none!important}}

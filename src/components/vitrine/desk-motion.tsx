@@ -82,7 +82,7 @@ export function DeskMotion() {
         olhar(".dp-cards", { ry: 0, rx: 0 }, { ry: -0.34, rx: 0.04 }, "top 92%", "top 22%");
         olhar(".dd", { ry: -0.34, rx: 0.04 }, { ry: 0.34, rx: -0.04 }, "top 92%", "top 22%");
         // Ao descer para a seção do meio, o card PCMG se transforma na esfera da Aprovum
-        gsap.fromTo(pose, { m: 0 }, { m: 1, ease: "none", immediateRender: false, scrollTrigger: { trigger: ".dp-cards", start: "top 92%", end: "top 30%", scrub: 0.9 } });
+        gsap.fromTo(pose, { m: 0 }, { m: 1, ease: "none", immediateRender: false, scrollTrigger: { trigger: ".dp-cards", start: "top 75%", end: "top 25%", scrub: 0.9 } });
         // Flutuação contínua leve
         gsap.to(wrap.querySelector(".of-gl, .of-dcard"), { y: -9, duration: 2.6, ease: "sine.inOut", yoyo: true, repeat: -1 });
         // Legenda por seção
