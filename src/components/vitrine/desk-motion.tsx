@@ -1,0 +1,118 @@
+"use client";
+
+import { useEffect } from "react";
+import { useRouter } from "next/navigation";
+import { gsap, ScrollTrigger, SplitText } from "@/motion/gsap";
+import { iniciarOfertaGL } from "./oferta-gl";
+
+/**
+ * Camada de movimento da home no desktop (>= 1024px): entrada coreografada, contagem do preço, revelação dos cards por scroll,
+ * botão magnético, brilho dos cards no ponteiro, cortina de transição ao ir para "Entrar" e o cartão em WebGL.
+ * Sem JS, sem WebGL ou com "reduzir movimento", o HTML aparece completo e parado.
+ */
+export function DeskMotion() {
+  const router = useRouter();
+  useEffect(() => {
+    const raiz = document.querySelector<HTMLElement>("main.of");
+    if (!raiz) return;
+    const mm = gsap.matchMedia();
+    const limpezas: Array<() => void> = [];
+    let vivo = true;
+
+    mm.add({ desk: "(min-width: 1024px)", calmo: "(prefers-reduced-motion: reduce)" }, (ctx) => {
+      const { desk, calmo } = ctx.conditions as { desk: boolean; calmo: boolean };
+      if (!desk) return;
+      const mostrar = () => gsap.set(raiz.querySelectorAll("[data-g], .of-dcta"), { autoAlpha: 1, clearProps: "transform,filter" });
+
+      // WebGL (só com movimento permitido ou, parado, uma pose estática)
+      const wrap = raiz.querySelector<HTMLElement>(".of-dwrap");
+      const temGL = (() => { try { const c = document.createElement("canvas"); return !!(c.getContext("webgl2") || c.getContext("webgl")); } catch { return false; } })();
+      if (wrap && temGL) {
+        iniciarOfertaGL(wrap, { pronto: () => wrap.classList.add("gl-on") })
+          .then((f) => { if (vivo) limpezas.push(f); else f(); })
+          .catch(() => undefined); // mantém o cartão em HTML
+      }
+
+      if (calmo) { mostrar(); return; }
+
+      // Entrada
+      const dh = raiz.querySelector<HTMLElement>(".of-dh");
+      let split: SplitText | null = null;
+      if (dh) { split = SplitText.create(dh, { type: "lines", mask: "lines", autoSplit: true }); }
+      const tl = gsap.timeline({ defaults: { ease: "expo.out" } });
+      tl.fromTo(".of-dwrap", { autoAlpha: 0, scale: 1.08 }, { autoAlpha: 1, scale: 1, duration: 1.5 }, 0)
+        .fromTo(".of-dk", { autoAlpha: 0, x: -24 }, { autoAlpha: 1, x: 0, duration: 0.9 }, 0.15);
+      if (split) tl.fromTo(split.lines, { yPercent: 110 }, { yPercent: 0, duration: 1.1, stagger: 0.12 }, 0.25).set(dh, { autoAlpha: 1 }, 0.25);
+      else tl.fromTo(".of-dh", { autoAlpha: 0, y: 28 }, { autoAlpha: 1, y: 0, duration: 1 }, 0.25);
+      tl.fromTo([".of-dl", ".of-dp", ".of-dou", ".of-dav"], { autoAlpha: 0, y: 26, filter: "blur(6px)" }, { autoAlpha: 1, y: 0, filter: "blur(0px)", duration: 0.9, stagger: 0.09 }, 0.55)
+        .fromTo(".of-dcta", { autoAlpha: 0, y: 30, scale: 0.94 }, { autoAlpha: 1, y: 0, scale: 1, duration: 0.9, ease: "back.out(1.4)" }, 1.0)
+        .fromTo(".of-dg li", { autoAlpha: 0, y: 16 }, { autoAlpha: 1, y: 0, duration: 0.7, stagger: 0.08 }, 1.2);
+      const num = raiz.querySelector<HTMLElement>(".of-num");
+      if (num) {
+        const alvoN = Number(num.dataset.n ?? "0");
+        const o = { v: 0 };
+        num.textContent = "0";
+        tl.to(o, { v: alvoN, duration: 1.4, ease: "power3.out", onUpdate: () => { num.textContent = String(Math.round(o.v)); } }, 0.7);
+      }
+
+      // Parallax do cartão com o scroll
+      gsap.to(".of-dwrap", { yPercent: -7, ease: "none", scrollTrigger: { trigger: ".of-desk", start: "top top", end: "bottom top", scrub: 0.6 } });
+
+      // Cards: entrada em lote ao rolar
+      ScrollTrigger.batch(".dp-card", {
+        start: "top 88%", once: true,
+        onEnter: (els) => gsap.fromTo(els, { autoAlpha: 0, y: 64, rotateX: -8 }, { autoAlpha: 1, y: 0, rotateX: 0, duration: 1, ease: "power3.out", stagger: 0.12, clearProps: "rotateX" }),
+      });
+      gsap.fromTo(".dp-h > *", { autoAlpha: 0, y: 30 }, { autoAlpha: 1, y: 0, duration: 0.9, ease: "power3.out", stagger: 0.1, scrollTrigger: { trigger: ".dp-cards", start: "top 85%", once: true } });
+
+      // Brilho que segue o ponteiro em cada card
+      const cards = Array.from(raiz.querySelectorAll<HTMLElement>(".dp-card"));
+      const brilho = (el: HTMLElement) => (e: PointerEvent) => {
+        const r = el.getBoundingClientRect();
+        el.style.setProperty("--mx", `${e.clientX - r.left}px`);
+        el.style.setProperty("--my", `${e.clientY - r.top}px`);
+      };
+      cards.forEach((el) => { const f = brilho(el); el.addEventListener("pointermove", f, { passive: true }); limpezas.push(() => el.removeEventListener("pointermove", f)); });
+
+      // Botão magnético (só ponteiro fino)
+      const cta = raiz.querySelector<HTMLElement>(".of-dcta");
+      if (cta && window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+        const xTo = gsap.quickTo(cta, "x", { duration: 0.6, ease: "elastic.out(1, 0.5)" });
+        const yTo = gsap.quickTo(cta, "y", { duration: 0.6, ease: "elastic.out(1, 0.5)" });
+        const mov = (e: PointerEvent) => {
+          const r = cta.getBoundingClientRect();
+          const dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2);
+          const perto = Math.abs(dx) < r.width / 2 + 60 && Math.abs(dy) < r.height / 2 + 60;
+          xTo(perto ? dx * 0.12 : 0); yTo(perto ? dy * 0.22 : 0);
+        };
+        window.addEventListener("pointermove", mov, { passive: true });
+        limpezas.push(() => window.removeEventListener("pointermove", mov));
+      }
+
+      return () => { split?.revert(); };
+    });
+
+    // Cortina de transição ao ir para /entrar (Ctrl/Cmd+clique abre em nova aba normalmente)
+    const link = raiz.querySelector<HTMLAnchorElement>('.of-rodape a[href="/entrar"]');
+    if (link) {
+      const pre = () => router.prefetch("/entrar");
+      const clique = (e: MouseEvent) => {
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+        if (!window.matchMedia("(min-width: 1024px) and (prefers-reduced-motion: no-preference)").matches) return;
+        e.preventDefault();
+        const cortina = document.createElement("div");
+        cortina.className = "dp-cortina";
+        cortina.setAttribute("aria-hidden", "true");
+        document.body.appendChild(cortina);
+        gsap.fromTo(cortina, { yPercent: 100 }, { yPercent: 0, duration: 0.55, ease: "power3.inOut", onComplete: () => router.push("/entrar") });
+      };
+      link.addEventListener("pointerenter", pre); link.addEventListener("focus", pre); link.addEventListener("click", clique);
+      limpezas.push(() => { link.removeEventListener("pointerenter", pre); link.removeEventListener("focus", pre); link.removeEventListener("click", clique); });
+    }
+
+    // Rede de segurança: se algo travar, nada fica escondido
+    const seguro = window.setTimeout(() => gsap.set(raiz.querySelectorAll("[data-g], .of-dcta"), { autoAlpha: 1 }), 5000);
+    return () => { vivo = false; window.clearTimeout(seguro); mm.revert(); limpezas.forEach((f) => f()); document.querySelector(".dp-cortina")?.remove(); };
+  }, [router]);
+  return null;
+}

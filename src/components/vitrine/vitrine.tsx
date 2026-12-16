@@ -3,7 +3,7 @@ import Link from "next/link";
 import { OFFERS, PROMO_ATE, installmentOf, promoAtiva } from "@/domain/plans/offers";
 import { Contagem } from "./contagem";
 import { AssinarProvider, BotaoAssinar } from "./assinar";
-import { DeskFx } from "./desk-fx";
+import { DeskMotion } from "./desk-motion";
 import { DiaDeEstudo } from "./dia-de-estudo";
 import "./vitrine.css";
 
@@ -41,24 +41,53 @@ export function Vitrine({ publicKey = null, refCupom = null }: { publicKey?: str
           <div className="of-b fim" style={{ "--d": "0s" } as CSSProperties} aria-hidden="true" />
           <BotaoAssinar className="of-cta"><span className="sr-only">Assinar agora</span></BotaoAssinar>
         </div>
-        <DeskFx />
+        <DeskMotion />
         <section className="of-desk" aria-label="Oferta Aprovum Concursos">
-          <div className="of-dcard" aria-hidden="true">{/* eslint-disable-next-line @next/next/no-img-element */}<img src="/vitrine/oferta.webp" alt="" width={941} height={1672} decoding="async" /></div>
+          <div className="of-dwrap" data-g><div className="of-dcard" aria-hidden="true">{/* eslint-disable-next-line @next/next/no-img-element */}<img src="/vitrine/oferta.webp" alt="" width={941} height={1672} decoding="async" /></div></div>
           <div className="of-dtxt">
-            <p className="of-dk"><span />Assine agora e garanta</p>
-            <p className="of-dh">Curso completo</p>
-            <p className="of-dl"><b>+</b> Mentoria <i /> <b>+</b> Plano de estudo <i /> <b>+</b> Raio X</p>
-            <div className="of-dp">
-              <div className="of-dpv"><small>Apenas</small><span><em>R$</em>{inst ? inst.value.replace("R$ ", "").split(",")[0] : o.price}<sup>,{inst ? inst.value.split(",")[1] : "00"}</sup></span></div>
+            <p data-g className="of-dk"><span />Assine agora e garanta</p>
+            <p data-g className="of-dh">Curso completo</p>
+            <p data-g className="of-dl"><b>+</b> Mentoria <i /> <b>+</b> Plano de estudo <i /> <b>+</b> Raio X</p>
+            <div data-g className="of-dp">
+              <div className="of-dpv"><small>Apenas</small><span><em>R$</em><i className="of-num" data-n={inst ? inst.value.replace("R$ ", "").split(",")[0] : "0"}>{inst ? inst.value.replace("R$ ", "").split(",")[0] : o.price}</i><sup>,{inst ? inst.value.split(",")[1] : "00"}</sup></span></div>
               {inst && <div className="of-dx"><small>Em até</small><b>{inst.count}x</b></div>}
             </div>
-            <p className="of-dou"><span>ou</span></p>
-            <p className="of-dav"><em>R$</em> <b>{o.price.replace("R$ ", "").split(",")[0]}<sup>,{o.price.split(",")[1]}</sup></b> <small>à vista</small></p>
+            <p data-g className="of-dou"><span>ou</span></p>
+            <p data-g className="of-dav"><em>R$</em> <b>{o.price.replace("R$ ", "").split(",")[0]}<sup>,{o.price.split(",")[1]}</sup></b> <small>à vista</small></p>
             <BotaoAssinar className="of-dcta"><span>Assinar agora</span><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="m9 5 7 7-7 7" /></svg></BotaoAssinar>
             <ul className="of-dg">
-              <li><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true" fill="none" stroke="#e50918" strokeWidth="1.8" strokeLinejoin="round"><path d="M12 3 4.5 6v5.5c0 4.5 3 8 7.5 9.5 4.5-1.5 7.5-5 7.5-9.5V6L12 3Z" /><path d="m8.8 12 2.4 2.4 4-4.800" strokeLinecap="round" /></svg>Compra<br />segura</li>
-              <li><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true" fill="none" stroke="#e50918" strokeWidth="1.8" strokeLinejoin="round"><path d="M13.5 2.5 5 13.5h6l-1 8 8.500-11h-6l1-8Z" /></svg>Acesso<br />imediato</li>
-              <li><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true" fill="none" stroke="#e50918" strokeWidth="1.8" strokeLinejoin="round"><path d="M7 4h10v5a5 5 0 0 1-10 0V4Z" /><path d="M7 6H4v1.500A3.5 3.5 0 0 0 7.5 11M17 6h3v1.500a3.5 3.5 0 0 1-3.5 3.5M12 14v4M8.500 20h7" strokeLinecap="round" /></svg>Sua aprovação em<br />primeiro lugar</li>
+              <li data-g><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true" fill="none" stroke="#e50918" strokeWidth="1.8" strokeLinejoin="round"><path d="M12 3 4.5 6v5.5c0 4.5 3 8 7.5 9.5 4.5-1.5 7.5-5 7.5-9.5V6L12 3Z" /><path d="m8.8 12 2.4 2.4 4-4.800" strokeLinecap="round" /></svg>Compra<br />segura</li>
+              <li data-g><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true" fill="none" stroke="#e50918" strokeWidth="1.8" strokeLinejoin="round"><path d="M13.5 2.5 5 13.5h6l-1 8 8.500-11h-6l1-8Z" /></svg>Acesso<br />imediato</li>
+              <li data-g><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true" fill="none" stroke="#e50918" strokeWidth="1.8" strokeLinejoin="round"><path d="M7 4h10v5a5 5 0 0 1-10 0V4Z" /><path d="M7 6H4v1.500A3.5 3.5 0 0 0 7.5 11M17 6h3v1.500a3.5 3.5 0 0 1-3.5 3.5M12 14v4M8.500 20h7" strokeLinecap="round" /></svg>Sua aprovação em<br />primeiro lugar</li>
+            </ul>
+          </div>
+        </section>
+        <section className="dp-cards" aria-labelledby="dp-t">
+          <div className="dp-in">
+            <header className="dp-h">
+              <p className="dp-k">O que vem no curso</p>
+              <h2 id="dp-t">Três ferramentas. Um só plano.</h2>
+              <p className="dp-s">Do edital da PCMG ao seu dia de estudo: o que cair, o que fazer hoje e quem responde suas dúvidas.</p>
+            </header>
+            <ul className="dp-grid">
+              <li className="dp-card">
+                <span className="dp-n" aria-hidden="true">01</span>
+                <svg viewBox="0 0 48 48" width="44" height="44" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><circle cx="24" cy="24" r="16" /><path d="M16 24h16M24 16v16" opacity=".35" /><circle cx="24" cy="24" r="5" fill="currentColor" stroke="none" /></svg>
+                <h3>Mentoria</h3>
+                <p>O Mentor IA responde suas dúvidas e diz o que estudar hoje, a qualquer hora.</p>
+              </li>
+              <li className="dp-card">
+                <span className="dp-n" aria-hidden="true">02</span>
+                <svg viewBox="0 0 48 48" width="44" height="44" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><rect x="8" y="9" width="32" height="30" rx="5" /><path d="M8 18h32M16 5v8M32 5v8" /><path d="m17 28 5 5 9-10" /></svg>
+                <h3>Plano de estudo</h3>
+                <p>Blocos diários de aula, questões, revisão e simulado, montados para você.</p>
+              </li>
+              <li className="dp-card">
+                <span className="dp-n" aria-hidden="true">03</span>
+                <svg viewBox="0 0 48 48" width="44" height="44" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M6 40h36" /><rect x="10" y="24" width="7" height="16" rx="1.5" /><rect x="21" y="14" width="7" height="26" rx="1.5" /><rect x="32" y="6" width="7" height="34" rx="1.5" /></svg>
+                <h3>Raio X do edital</h3>
+                <p>Mostra os assuntos que mais caem e onde focar primeiro.</p>
+              </li>
             </ul>
           </div>
         </section>
