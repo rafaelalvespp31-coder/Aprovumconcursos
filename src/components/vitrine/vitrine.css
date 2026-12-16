@@ -359,3 +359,12 @@ html:has(.of),body:has(.of){background:#08080a}
 @media(hover:hover){.dd-b:hover{border-color:rgba(255,255,255,.4)}}
 .dp-cortina{position:fixed;inset:0;z-index:9999;background:linear-gradient(180deg,#b30400,#08080a 70%);pointer-events:all}
 }
+
+/* card novo (PNG recortado, proporção 1500x782): sem recorte por clip, o fallback mostra o PNG inteiro */
+@media(min-width:1024px){
+.of-dcard{aspect-ratio:1500/782;border-radius:0;overflow:visible;filter:none}
+.of-dcard img{position:static;width:100%;height:auto;max-width:none;filter:drop-shadow(0 30px 40px rgba(0,0,0,.55))}
+.of-rail{max-width:min(100%,calc((100dvh - 150px)*1500/782));aspect-ratio:1500/782}
+.of-dwrap{max-width:none}
+.of-gl{left:-15%;top:-25%;width:130%;height:150%;filter:drop-shadow(0 34px 46px rgba(229,9,24,.25))}
+}

@@ -19,7 +19,7 @@ export function DeskMotion() {
     const limpezas: Array<() => void> = [];
     let vivo = true;
     let cena: CenaGL | null = null;
-    const pose = { ry: 0, rx: 0 }; // direção do olhar do cartão (animada pelo GSAP, lida pela cena)
+    const pose = { ry: 0, rx: 0, m: 0 }; // direção do olhar do cartão (animada pelo GSAP, lida pela cena)
 
     mm.add({ desk: "(min-width: 1024px)", calmo: "(prefers-reduced-motion: reduce)" }, (ctx) => {
       const { desk, calmo } = ctx.conditions as { desk: boolean; calmo: boolean };
@@ -81,10 +81,12 @@ export function DeskMotion() {
           gsap.fromTo(pose, de, { ...para, ease: "none", immediateRender: false, scrollTrigger: { trigger, start, end, scrub: 0.9 } });
         olhar(".dp-cards", { ry: 0, rx: 0 }, { ry: -0.34, rx: 0.04 }, "top 92%", "top 22%");
         olhar(".dd", { ry: -0.34, rx: 0.04 }, { ry: 0.34, rx: -0.04 }, "top 92%", "top 22%");
+        // Ao descer para a seção do meio, o card PCMG se transforma na esfera da Aprovum
+        gsap.fromTo(pose, { m: 0 }, { m: 1, ease: "none", immediateRender: false, scrollTrigger: { trigger: ".dp-cards", start: "top 92%", end: "top 30%", scrub: 0.9 } });
         // Flutuação contínua leve
         gsap.to(wrap.querySelector(".of-gl, .of-dcard"), { y: -9, duration: 2.6, ease: "sine.inOut", yoyo: true, repeat: -1 });
         // Legenda por seção
-        const secoes: Array<[string, string]> = [[".of-dtxt", "PCMG · Oferta"], [".dp-cards", "PCMG · O que vem no curso"], [".dd", "PCMG · Seu dia de estudo"]];
+        const secoes: Array<[string, string]> = [[".of-dtxt", "PCMG · Oferta"], [".dp-cards", "APROVUM · O que vem no curso"], [".dd", "APROVUM · Seu dia de estudo"]];
         secoes.forEach(([sel, txt]) => {
           ScrollTrigger.create({ trigger: sel, start: "top 55%", end: "bottom 55%", onToggle: (st) => {
             if (!st.isActive || !cap || cap.textContent === txt) return;

@@ -1,15 +1,15 @@
 import type { Mesh, ShaderMaterial, Points } from "three";
 
 /**
- * Cena WebGL do cartão da oferta (desktop): a arte oficial vira um plano com inclinação por ponteiro,
- * brilho especular que varre a superfície, cantos arredondados e brasas vermelhas ao fundo.
- * O HTML (imagem + texto) continua por baixo como fallback; se algo falhar, nada muda para o visitante.
+ * Cena WebGL do "personagem" da home (desktop): o card oficial da PCMG (PNG recortado) inclina com o ponteiro, recebe uma
+ * varredura de luz e, ao descer para a seção do meio, se desfaz em movimento (blur + anéis de luz) e vira a esfera da Aprovum.
+ * O HTML (imagem) continua por baixo como fallback; se algo falhar, nada muda para o visitante.
  */
-const CROP = { x: 58, y: 190, w: 845, h: 520, iw: 941, ih: 1672 }; // recorte do cartão dentro de oferta.webp (px)
+export type Pose = { ry: number; rx: number; m: number }; // m: 0 = card PCMG, 1 = esfera Aprovum
+export type CenaGL = { parar: () => void; rolar: (progresso: number, velocidade: number) => void };
+export const CARD_AR = 1500 / 782; // proporção do PNG do card
 
-export type CenaGL = { parar: () => void; rolar: (progresso: number, velocidade: number) => void; pose: { ry: number; rx: number } };
-
-export async function iniciarOfertaGL(wrap: HTMLElement, quando: { pronto: () => void }, pose: { ry: number; rx: number } = { ry: 0, rx: 0 }): Promise<CenaGL> {
+export async function iniciarOfertaGL(wrap: HTMLElement, quando: { pronto: () => void }, pose: Pose = { ry: 0, rx: 0, m: 0 }): Promise<CenaGL> {
   const THREE = await import("three");
   const canvas = document.createElement("canvas");
   canvas.className = "of-gl";
@@ -21,42 +21,76 @@ export async function iniciarOfertaGL(wrap: HTMLElement, quando: { pronto: () =>
   renderer.setClearColor(0x000000, 0);
   const scene = new THREE.Scene();
   const cam = new THREE.PerspectiveCamera(30, 1, 1, 6000);
+  const grp = new THREE.Group();
+  scene.add(grp);
 
-  const tex = await new THREE.TextureLoader().loadAsync("/vitrine/oferta.webp");
-  tex.colorSpace = THREE.SRGBColorSpace;
-  tex.anisotropy = 4;
+  const loader = new THREE.TextureLoader();
+  const [texCard, texOrb] = await Promise.all([loader.loadAsync("/vitrine/pcmg-card.webp"), loader.loadAsync("/vitrine/aprovum-orb.webp")]);
+  for (const t of [texCard, texOrb]) { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; }
 
-  const mat: ShaderMaterial = new THREE.ShaderMaterial({
-    transparent: true,
-    uniforms: {
-      uTex: { value: tex }, uSize: { value: new THREE.Vector2(1, 1) }, uPtr: { value: new THREE.Vector2(0.5, 0.5) },
-      uSweep: { value: -0.4 }, uGlow: { value: 0 },
-      uCrop: { value: new THREE.Vector4(CROP.x / CROP.iw, (CROP.x + CROP.w) / CROP.iw, 1 - (CROP.y + CROP.h) / CROP.ih, 1 - CROP.y / CROP.ih) },
-    },
-    // Plano texturizado com recorte do cartão.
+  // CARD: textura com alfa próprio; blur direcional (5 amostras) cresce no meio da transformação; varredura de luz e reflexo do ponteiro.
+  const matCard: ShaderMaterial = new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false,
+    uniforms: { uTex: { value: texCard }, uPtr: { value: new THREE.Vector2(0.5, 0.5) }, uSweep: { value: -0.4 }, uGlow: { value: 0 }, uBlur: { value: 0 }, uA: { value: 1 } },
     vertexShader: "varying vec2 vUv; void main(){ vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }",
-    // Cantos arredondados (SDF), varredura diagonal de luz e reflexo que segue o ponteiro.
     fragmentShader: `
-      uniform sampler2D uTex; uniform vec2 uSize; uniform vec2 uPtr; uniform float uSweep; uniform float uGlow; uniform vec4 uCrop;
+      uniform sampler2D uTex; uniform vec2 uPtr; uniform float uSweep; uniform float uGlow; uniform float uBlur; uniform float uA;
       varying vec2 vUv;
       void main(){
-        vec2 uv = vec2(mix(uCrop.x,uCrop.y,vUv.x), mix(uCrop.z,uCrop.w,vUv.y));
-        vec4 c = texture2D(uTex, uv);
-        vec2 p = (vUv-0.5)*uSize; float r = 26.0;
-        float d = length(max(abs(p)-uSize*0.5+r,0.0))-r;
-        float a = 1.0-smoothstep(-1.0,1.0,d);
+        vec4 c = vec4(0.0); float ws = 0.0;
+        for(int i=-4;i<=4;i++){
+          float w = 1.0 - abs(float(i))/5.0;
+          vec4 s = texture2D(uTex, vec2(vUv.x + float(i)*uBlur*0.018, vUv.y));
+          c += vec4(s.rgb*s.a, s.a)*w; ws += w;
+        }
+        c /= ws;
+        vec3 rgb = c.a > 0.001 ? c.rgb/c.a : vec3(0.0);
         float band = vUv.x*0.85+vUv.y*0.25;
         float sw = smoothstep(0.09,0.0,abs(band-uSweep));
         float g = exp(-pow(length((vUv-uPtr)*vec2(1.6,1.0))*2.4,2.0));
-        c.rgb += vec3(1.0,0.95,0.92)*(sw*0.2 + g*0.14*uGlow);
-        gl_FragColor = vec4(c.rgb, c.a*a);
+        rgb += vec3(1.0,0.95,0.92)*(sw*0.2 + g*0.14*uGlow)*c.a;
+        gl_FragColor = vec4(rgb, c.a*uA);
       }`,
   });
-  const geo = new THREE.PlaneGeometry(1, 1);
-  const card: Mesh = new THREE.Mesh(geo, mat);
-  scene.add(card);
+  const geoCard = new THREE.PlaneGeometry(1, 1);
+  const card: Mesh = new THREE.Mesh(geoCard, matCard);
+  grp.add(card);
 
-  // Brasas: pontos vermelhos/brancos que sobem devagar (movimento calculado no vertex shader).
+  // ESFERA da Aprovum (quadrada, mesma altura do card)
+  const matOrb: ShaderMaterial = new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false,
+    uniforms: { uTex: { value: texOrb }, uA: { value: 0 } },
+    vertexShader: "varying vec2 vUv; void main(){ vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }",
+    fragmentShader: "uniform sampler2D uTex; uniform float uA; varying vec2 vUv; void main(){ vec4 c=texture2D(uTex,vUv); gl_FragColor=vec4(c.rgb,c.a*uA); }",
+  });
+  const geoOrb = new THREE.PlaneGeometry(1, 1);
+  const orb: Mesh = new THREE.Mesh(geoOrb, matOrb);
+  grp.add(orb);
+
+  // ANÉIS de luz que giram em volta durante a transformação (assinatura da animação de referência)
+  const mkAnel = (raio: number, esp: number, fase: number) => {
+    const g = new THREE.RingGeometry(raio - esp, raio, 160, 1);
+    const m: ShaderMaterial = new THREE.ShaderMaterial({
+      transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending,
+      uniforms: { uA: { value: 0 }, uT: { value: 0 }, uF: { value: fase } },
+      vertexShader: "varying vec2 vP; void main(){ vP=position.xy; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }",
+      fragmentShader: `
+        uniform float uA; uniform float uT; uniform float uF; varying vec2 vP;
+        void main(){
+          float ang = atan(vP.y, vP.x);
+          float head = 0.5+0.5*sin(ang*1.0 - uT*3.0 + uF);
+          float a = pow(head, 3.0) * uA;
+          vec3 col = mix(vec3(1.0,0.12,0.08), vec3(1.0,0.9,0.85), pow(head, 8.0));
+          gl_FragColor = vec4(col, a);
+        }`,
+    });
+    const mesh = new THREE.Mesh(g, m);
+    grp.add(mesh);
+    return { mesh, m, g };
+  };
+  const aneis = [mkAnel(0.62, 0.012, 0), mkAnel(0.72, 0.008, 2.1), mkAnel(0.55, 0.016, 4.2)];
+
+  // Brasas ao fundo (pontos que sobem devagar; movimento no vertex shader)
   const N = 110;
   const pos = new Float32Array(N * 3), seed = new Float32Array(N * 2);
   for (let i = 0; i < N; i++) { pos[i * 3] = Math.random() - 0.5; pos[i * 3 + 1] = Math.random(); pos[i * 3 + 2] = Math.random() - 0.5; seed[i * 2] = Math.random(); seed[i * 2 + 1] = Math.random(); }
@@ -89,22 +123,25 @@ export async function iniciarOfertaGL(wrap: HTMLElement, quando: { pronto: () =>
 
   const alvo = { rx: 0, ry: 0, px: 0.5, py: 0.5, g: 0 };
   const atual = { rx: 0, ry: 0, px: 0.5, py: 0.5, g: 0 };
-  const rolagem = { p: 0, v: 0, sp: 0, sv: 0, tt: 0 }; // progresso e velocidade da página (suavizados)
+  const rolagem = { p: 0, v: 0, sp: 0, sv: 0, tt: 0 };
   const lim = (x: number) => Math.max(-1, Math.min(1, x));
+  const sm = (a: number, b: number, x: number) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
   const t0 = performance.now();
   let W = 1, H = 1, ativo = true, visivel = true, raf = 0, ultimo = t0;
 
   const medir = () => {
     const r = wrap.getBoundingClientRect();
     W = r.width; H = r.height;
-    const cw = W * 1.24, ch = H * 1.36;
+    const cw = W * 1.3, ch = H * 1.5;
     renderer.setSize(cw, ch, false);
     cam.aspect = cw / ch;
     const fov = (cam.fov * Math.PI) / 180;
     cam.position.set(0, 0, ch / 2 / Math.tan(fov / 2));
     cam.updateProjectionMatrix();
     card.scale.set(W, H, 1);
-    mat.uniforms.uSize!.value.set(W, H);
+    const S = H * 1.12;
+    orb.scale.set(S, S, 1);
+    aneis.forEach((a) => a.mesh.scale.set(S, S, 1));
     pm.uniforms.uBox!.value.set(cw, ch);
   };
   medir();
@@ -113,16 +150,37 @@ export async function iniciarOfertaGL(wrap: HTMLElement, quando: { pronto: () =>
 
   const quadro = (agora: number) => {
     const dt = Math.min(0.05, (agora - ultimo) / 1000); ultimo = agora;
-    const k = 1 - Math.pow(0.0008, dt); // suavização independente da taxa de quadros
+    const k = 1 - Math.pow(0.0008, dt);
     for (const c of ["rx", "ry", "px", "py", "g"] as const) atual[c] += (alvo[c] - atual[c]) * k;
     rolagem.sp += (rolagem.p - rolagem.sp) * k; rolagem.sv += (rolagem.v - rolagem.sv) * k;
     rolagem.tt += dt * (1 + Math.min(4, Math.abs(rolagem.sv) / 900));
-    // O cartão "acompanha" a página: gira devagar com o progresso e se inclina com a velocidade do scroll.
-    card.rotation.set(atual.rx + pose.rx + lim(rolagem.sv / 3000) * 0.2, atual.ry + pose.ry, lim(rolagem.sv / 6000) * -0.05);
-    mat.uniforms.uPtr!.value.set(atual.px, 1 - atual.py);
-    mat.uniforms.uGlow!.value = atual.g;
+    const m = Math.max(0, Math.min(1, pose.m));
     const s = rolagem.tt + (agora - t0) / 4000;
-    mat.uniforms.uSweep!.value = -0.35 + ((s * 0.22) % 2.6) * 0.9; // varredura periódica
+    // Transformação card -> esfera: o card se desfaz em blur e giro; a esfera nasce girando e assenta; anéis de luz no meio.
+    const cardA = 1 - sm(0.12, 0.5, m);
+    const orbA = sm(0.38, 0.72, m);
+    const meio = Math.sin(Math.PI * m);
+    matCard.uniforms.uA!.value = cardA;
+    matCard.uniforms.uBlur!.value = sm(0.0, 0.42, m) * (1 - sm(0.42, 0.55, m)) * 1.6;
+    card.scale.set(W * (1 - 0.25 * sm(0.1, 0.5, m)), H * (1 - 0.25 * sm(0.1, 0.5, m)), 1);
+    card.rotation.z = -0.5 * sm(0.1, 0.5, m);
+    card.visible = cardA > 0.002;
+    matOrb.uniforms.uA!.value = orbA;
+    const esc = 0.55 + 0.45 * (1 - Math.pow(1 - sm(0.38, 1, m), 3));
+    orb.scale.set(H * 1.5 * esc, H * 1.5 * esc, 1);
+    orb.rotation.z = (1 - sm(0.38, 1, m)) * 2.4;
+    orb.visible = orbA > 0.002;
+    aneis.forEach((a, i) => {
+      a.m.uniforms.uA!.value = meio * 1.1;
+      a.m.uniforms.uT!.value = s * (1 + i * 0.4);
+      a.mesh.visible = meio > 0.01;
+      a.mesh.rotation.set(1.15 - i * 0.35 + meio * 0.2, (i - 1) * 0.5, s * (0.6 + i * 0.3) * (i % 2 ? -1 : 1));
+      a.mesh.scale.setScalar(H * 1.5 * (0.9 + 0.35 * meio));
+    });
+    grp.rotation.set(atual.rx + pose.rx + lim(rolagem.sv / 3000) * 0.2, atual.ry + pose.ry, lim(rolagem.sv / 6000) * -0.05);
+    matCard.uniforms.uPtr!.value.set(atual.px, 1 - atual.py);
+    matCard.uniforms.uGlow!.value = atual.g;
+    matCard.uniforms.uSweep!.value = -0.35 + ((s * 0.22) % 2.6) * 0.9;
     pm.uniforms.uTime!.value = s;
     renderer.render(scene, cam);
     if (ativo && visivel && !reduz) raf = requestAnimationFrame(quadro);
@@ -154,9 +212,11 @@ export async function iniciarOfertaGL(wrap: HTMLElement, quando: { pronto: () =>
     window.removeEventListener("pointermove", mover);
     document.removeEventListener("visibilitychange", vis);
     io.disconnect(); ro.disconnect();
-    geo.dispose(); mat.dispose(); pg.dispose(); pm.dispose(); tex.dispose();
+    geoCard.dispose(); geoOrb.dispose(); matCard.dispose(); matOrb.dispose(); pg.dispose(); pm.dispose();
+    aneis.forEach((a) => { a.g.dispose(); a.m.dispose(); });
+    texCard.dispose(); texOrb.dispose();
     renderer.dispose(); renderer.forceContextLoss();
     canvas.remove();
   };
-  return { parar, pose, rolar: (p, v) => { if (reduz) return; rolagem.p = p; rolagem.v = v; iniciar(); } };
+  return { parar, rolar: (p, v) => { if (reduz) return; rolagem.p = p; rolagem.v = v; iniciar(); } };
 }

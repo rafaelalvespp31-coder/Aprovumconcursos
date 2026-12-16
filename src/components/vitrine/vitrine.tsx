@@ -45,7 +45,7 @@ export function Vitrine({ publicKey = null, refCupom = null }: { publicKey?: str
         </div>
         <DeskMotion />
         <section className="of-desk" aria-label="Oferta Aprovum Concursos">
-          <div className="of-rail"><div className="of-dwrap" data-g><div className="of-dcard" aria-hidden="true">{/* eslint-disable-next-line @next/next/no-img-element */}<img src="/vitrine/oferta.webp" alt="" width={941} height={1672} decoding="async" /></div><span className="of-cap" aria-hidden="true">PCMG · Oferta</span></div></div>
+          <div className="of-rail"><div className="of-dwrap" data-g><div className="of-dcard" aria-hidden="true">{/* eslint-disable-next-line @next/next/no-img-element */}<img src="/vitrine/pcmg-card.webp" alt="" width={1500} height={782} decoding="async" /></div><span className="of-cap" aria-hidden="true">PCMG · Oferta</span></div></div>
           <div className="of-dtxt">
             <p data-g className="of-dk"><span />Assine agora e garanta</p>
             <p data-g className="of-dh">Curso completo</p>
