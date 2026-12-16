@@ -71,7 +71,7 @@ export async function iniciarOfertaGL(wrap: HTMLElement, quando: { pronto: () =>
   const mkAnel = (raio: number, esp: number, fase: number) => {
     const g = new THREE.RingGeometry(raio - esp, raio, 160, 1);
     const m: ShaderMaterial = new THREE.ShaderMaterial({
-      transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending,
+      transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.NormalBlending,
       uniforms: { uA: { value: 0 }, uT: { value: 0 }, uF: { value: fase } },
       vertexShader: "varying vec2 vP; void main(){ vP=position.xy; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }",
       fragmentShader: `
