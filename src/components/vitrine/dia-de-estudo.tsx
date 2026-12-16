@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { BotaoAssinar } from "./assinar";
 
 /** Exemplo ilustrativo de um dia do Plano de estudo (mesmos tipos de bloco do app). Nada aqui é dado de aluno. */
@@ -14,7 +14,7 @@ const TOTAL = BLOCOS.reduce((s, b) => s + b.m, 0);
 const R = 54;
 const C = 2 * Math.PI * R;
 
-export function DiaDeEstudo() {
+export function DiaDeEstudo({ rodape }: { rodape?: ReactNode }) {
   const [feitos, setFeitos] = useState<boolean[]>([false, false, false, false]);
   const n = feitos.filter(Boolean).length;
   const min = BLOCOS.reduce((s, b, i) => s + (feitos[i] ? b.m : 0), 0);
@@ -55,6 +55,7 @@ export function DiaDeEstudo() {
           <BotaoAssinar className="dd-cta"><span>Quero o meu plano</span></BotaoAssinar>
           <p className="dd-nota">Exemplo ilustrativo do Plano de estudo da plataforma.</p>
         </div>
+        {rodape ? <div className="dd-fim">{rodape}</div> : null}
       </div>
     </section>
   );
