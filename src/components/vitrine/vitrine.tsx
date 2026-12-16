@@ -5,6 +5,8 @@ import { Contagem } from "./contagem";
 import { AssinarProvider, BotaoAssinar } from "./assinar";
 import { DeskMotion } from "./desk-motion";
 import { DiaDeEstudo } from "./dia-de-estudo";
+import "@fontsource-variable/big-shoulders-display";
+import "@fontsource-variable/inter-tight";
 import "./vitrine.css";
 
 /**
@@ -49,11 +51,11 @@ export function Vitrine({ publicKey = null, refCupom = null }: { publicKey?: str
             <p data-g className="of-dh">Curso completo</p>
             <p data-g className="of-dl"><b>+</b> Mentoria <i /> <b>+</b> Plano de estudo <i /> <b>+</b> Raio X</p>
             <div data-g className="of-dp">
-              <div className="of-dpv"><small>Apenas</small><span><em>R$</em><i className="of-num" data-n={inst ? inst.value.replace("R$ ", "").split(",")[0] : "0"}>{inst ? inst.value.replace("R$ ", "").split(",")[0] : o.price}</i><sup>,{inst ? inst.value.split(",")[1] : "00"}</sup></span></div>
-              {inst && <div className="of-dx"><small>Em até</small><b>{inst.count}x</b></div>}
+              <p className="of-dpv"><small>Apenas</small><em>R$</em><i className="of-num" data-n={inst ? inst.value.replace("R$ ", "").split(",")[0] : "0"}>{inst ? inst.value.replace("R$ ", "").split(",")[0] : o.price}</i><sup>,{inst ? inst.value.split(",")[1] : "00"}</sup></p>
+              {inst && <p className="of-dx"><small>Em até</small><b>{inst.count}x</b></p>}
             </div>
             <p data-g className="of-dou"><span>ou</span></p>
-            <p data-g className="of-dav"><em>R$</em> <b>{o.price.replace("R$ ", "").split(",")[0]}<sup>,{o.price.split(",")[1]}</sup></b> <small>à vista</small></p>
+            <p data-g className="of-dav"><em>R$</em><b>{o.price.replace("R$ ", "").split(",")[0]}<sup>,{o.price.split(",")[1]}</sup></b><small>à vista</small></p>
             <BotaoAssinar className="of-dcta"><span>Assinar agora</span><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="m9 5 7 7-7 7" /></svg></BotaoAssinar>
             <ul className="of-dg">
               <li data-g><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true" fill="none" stroke="#e50918" strokeWidth="1.8" strokeLinejoin="round"><path d="M12 3 4.5 6v5.5c0 4.5 3 8 7.5 9.5 4.5-1.5 7.5-5 7.5-9.5V6L12 3Z" /><path d="m8.8 12 2.4 2.4 4-4.800" strokeLinecap="round" /></svg>Compra<br />segura</li>
