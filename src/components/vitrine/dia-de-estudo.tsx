@@ -53,7 +53,7 @@ export function DiaDeEstudo({ rodape }: { rodape?: ReactNode }) {
           </div>
         </div>
         <div className="dd-a">
-          <BotaoAssinar className="dd-cta"><i className="dd-knob" aria-hidden="true" /><span>Quero o meu plano</span><b className="dd-chev" aria-hidden="true">›››</b></BotaoAssinar>
+          <BotaoAssinar className="dd-cta"><span className="dd-surf"><i className="dd-knob" aria-hidden="true" /><span>Quero o meu plano</span><b className="dd-chev" aria-hidden="true">›››</b></span></BotaoAssinar>
           <p className="dd-nota">Exemplo ilustrativo do Plano de estudo da plataforma.</p>
         </div>
         {rodape ? <div className="dd-fim">{rodape}</div> : null}

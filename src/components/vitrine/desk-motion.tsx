@@ -98,7 +98,8 @@ export function DeskMotion() {
           limpezas.push(() => raiz.classList.remove("of-knob"));
           const arr = { x: 0 };
           let acoplada = false, arrastando = false, x0 = 0, maxArr = 1, dicaT = 0, quando = 0;
-          const prog = () => cta?.style.setProperty("--dd-p", String(Math.max(0, Math.min(1, arr.x / maxArr)).toFixed(3)));
+          let skAtual = 0, xAnt = 0;
+          const prog = () => { cta?.style.setProperty("--dd-p", String(Math.max(0, Math.min(1, arr.x / maxArr)).toFixed(3))); cta?.style.setProperty("--dd-x", `${arr.x.toFixed(1)}px`); };
           const volta = () => gsap.to(arr, { x: 0, duration: 0.7, ease: "elastic.out(1,0.55)", onUpdate: prog, overwrite: true });
           const aoApertar = (e: PointerEvent) => {
             if (!acoplada) return;
@@ -144,7 +145,7 @@ export function DeskMotion() {
             acoplada = false;
             if (cta && knob && p >= 1) {
               const kr = knob.getBoundingClientRect(), cr = cta.getBoundingClientRect();
-              const kcx = kr.left + kr.width / 2, kcy = kr.top + kr.height / 2;
+              const kcx0 = kr.left + kr.width / 2 - arr.x, kcy = kr.top + kr.height / 2;
               const noFim = kcy - (document.documentElement.scrollHeight - V - window.scrollY);
               const d1 = V * 0.1, yL2 = Math.max(V * 0.6, noFim + 2);
               const q = lim((d1 - s2) / Math.max(d1 + (kcy - s2) - yL2, 1));
@@ -153,7 +154,7 @@ export function DeskMotion() {
                 descendo = q < 1;
                 const e2 = ease(q);
                 y = q < 1 ? d1 + (yL2 - d1) * e2 : kcy;
-                xOff = x + (kcx - W / 2 - x) * e2;
+                xOff = x + (kcx0 - W / 2 - x) * e2;
                 fAtual = f + (fK - f) * e2;
                 if (q >= 1) {
                   acoplada = true; maxArr = Math.max(cr.right - cr.left - kr.width - 16, 1);
@@ -164,6 +165,7 @@ export function DeskMotion() {
               }
             }
             if (!acoplada) dicaT = 0;
+            { const alvo = Math.max(-8, Math.min(8, (arr.x - xAnt) * 0.45)); xAnt = arr.x; skAtual += (alvo - skAtual) * 0.3; cta?.style.setProperty("--dd-sk", `${skAtual.toFixed(2)}deg`); }
             wrap.style.pointerEvents = acoplada ? "auto" : "";
             wrap.classList.toggle("of-docada", acoplada);
             // pouso com mola curta
