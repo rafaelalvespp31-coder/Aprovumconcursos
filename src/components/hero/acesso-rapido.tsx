@@ -27,6 +27,8 @@ export function AcessoRapido() {
   const raiz = useRef<HTMLElement>(null);
   const router = useRouter();
   const [indo, setIndo] = useState<number | null>(null);
+  const [foco, setFoco] = useState(0);
+  const grade = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const el = raiz.current;
@@ -40,6 +42,22 @@ export function AcessoRapido() {
     return () => io.disconnect();
   }, []);
 
+  // celular: descobre qual cartão está no centro do carrossel (os outros recuam) e alimenta os pontos
+  useEffect(() => {
+    const g = grade.current;
+    if (!g) return;
+    const cs = Array.from(g.querySelectorAll<HTMLElement>(".ar-card"));
+    const io = new IntersectionObserver((es) => {
+      for (const e of es) if (e.isIntersecting && e.intersectionRatio > 0.6) setFoco(cs.indexOf(e.target as HTMLElement));
+    }, { root: g, threshold: [0.6, 0.8] });
+    cs.forEach((c) => io.observe(c));
+    return () => io.disconnect();
+  }, []);
+  const ir = (i: number) => {
+    const c = grade.current?.querySelectorAll<HTMLElement>(".ar-card")[i];
+    c?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", inline: "center", block: "nearest" });
+  };
+
   // Elo com o topo da página: um fio de luz desce do fim da capa até o título e acende o nó quando chega (progresso preso à rolagem)
   useEffect(() => {
     const el = raiz.current;
@@ -47,9 +65,15 @@ export function AcessoRapido() {
     const mm = gsap.matchMedia();
     mm.add("(prefers-reduced-motion: no-preference)", () => {
       const fio = el.querySelector(".ar-elo-fio"), cab = el.querySelector(".ar-cab"), grade = el.querySelector(".ar-grade");
-      if (fio) gsap.fromTo(fio, { scaleY: 0 }, { scaleY: 1, ease: "none", scrollTrigger: { trigger: el, start: "top 96%", end: "top 52%", scrub: 0.6, onUpdate: (s) => el.toggleAttribute("data-lig", s.progress > 0.97) } });
-      if (cab) gsap.fromTo(cab, { y: 34, autoAlpha: 0, filter: "blur(8px)" }, { y: 0, autoAlpha: 1, filter: "blur(0px)", ease: "none", scrollTrigger: { trigger: el, start: "top 70%", end: "top 38%", scrub: 0.6 } });
-      if (grade) gsap.fromTo(grade, { y: 90 }, { y: 0, ease: "none", scrollTrigger: { trigger: grade, start: "top 108%", end: "top 62%", scrub: 0.8 } });
+      el.setAttribute("data-iris", "");
+      // 1) o fio desce do fim da capa e acende o nó
+      if (fio) gsap.fromTo(fio, { scaleY: 0 }, { scaleY: 1, ease: "none", scrollTrigger: { trigger: el, start: "top 100%", end: "top 70%", scrub: 0.5, onUpdate: (s) => el.toggleAttribute("data-lig", s.progress > 0.97) } });
+      // 2) do nó nasce um círculo escuro que abre e vira o palco da página seguinte (íris presa à rolagem)
+      gsap.fromTo(el, { "--r": 0 }, { "--r": 1, ease: "power2.in", scrollTrigger: { trigger: el, start: "top 70%", end: "top 12%", scrub: 0.6 } });
+      // 3) título e cartões chegam já dentro do escuro
+      if (cab) gsap.fromTo(cab, { y: 30, autoAlpha: 0, filter: "blur(8px)" }, { y: 0, autoAlpha: 1, filter: "blur(0px)", ease: "none", scrollTrigger: { trigger: el, start: "top 52%", end: "top 24%", scrub: 0.6 } });
+      if (grade) gsap.fromTo(grade, { y: 80 }, { y: 0, ease: "none", scrollTrigger: { trigger: grade, start: "top 104%", end: "top 66%", scrub: 0.8 } });
+      return () => el.removeAttribute("data-iris");
     });
     return () => mm.revert();
   }, []);
@@ -81,15 +105,18 @@ export function AcessoRapido() {
 
   return (
     <section ref={raiz} className="ar" aria-labelledby="ar-t" data-indo={indo !== null ? "" : undefined}>
+      <div className="ar-bg" aria-hidden="true"><i className="ar-bg-luz" /><i className="ar-bg-grade" /><i className="ar-bg-grao" /></div>
       <div className="ar-elo" aria-hidden="true"><i className="ar-elo-fio" /><i className="ar-elo-no" /></div>
       <header className="ar-cab">
         <span className="ar-eye"><i aria-hidden="true" />Acesso rápido</span>
         <h2 id="ar-t">Por onde você quer começar?</h2>
       </header>
-      <div className="ar-grade">
+      <div className="ar-grade" ref={grade}>
         {CARTOES.map((c, i) => (
-          <Link key={c.href} href={c.href} className="ar-card" data-ar data-go={indo === i ? "" : undefined} aria-label={c.nome}
+          <Link key={c.href} href={c.href} className="ar-card" data-ar data-foco={foco === i ? "" : undefined} data-go={indo === i ? "" : undefined} aria-label={c.nome}
             style={{ "--i": i } as CSSProperties} onClick={(e) => abrir(e, i, c.href)} onPointerMove={mover} onPointerLeave={sair}>
+            <span className="ar-grao" aria-hidden="true" />
+            <span className="ar-cantos" aria-hidden="true" />
             <span className="ar-brilho" aria-hidden="true" />
             <span className="ar-onda" aria-hidden="true" />
             <span className="ar-topo">
@@ -104,6 +131,9 @@ export function AcessoRapido() {
             <span className="ar-cta"><span>Acessar agora</span><span className="ar-bola"><ArrowUpRight strokeWidth={2.2} aria-hidden="true" /></span></span>
           </Link>
         ))}
+      </div>
+      <div className="ar-pontos" role="group" aria-label="Escolher cartão">
+        {CARTOES.map((c, i) => <button key={c.href} type="button" className="ar-ponto" aria-label={`Ver ${c.titulo}`} aria-current={foco === i ? "true" : undefined} onClick={() => ir(i)} />)}
       </div>
     </section>
   );
