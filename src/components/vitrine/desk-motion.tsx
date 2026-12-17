@@ -77,26 +77,27 @@ export function DeskMotion() {
           const yTo = gsap.quickSetter(wrap, "y", "px");
           const sx = gsap.quickSetter(wrap, "scaleX");
           const sy = gsap.quickSetter(wrap, "scaleY");
-          let fade = false;
-          const op = gsap.quickSetter(wrap, "opacity");
+          const xTo = gsap.quickSetter(wrap, "x", "px");
           const ease = (t: number) => t * t * (3 - 2 * t);
           const lim = (t: number) => Math.max(0, Math.min(1, t));
           const cen = (el: HTMLElement) => { const r = el.getBoundingClientRect(); return r.top + r.height / 2; };
           const tick = () => {
-            const V = vh();
+            const V = vh(), W = vw();
             const hero = cen(rail);
             const s1 = slots[0] ? cen(slots[0]) : hero;
             const s2 = slots[1] ? cen(slots[1]) : s1;
+            // hero -> espaço da 1ª seção (acima do título, centralizado)
             const t1 = ease(lim((V - s1) / (V * 0.55)));
-            let y = hero + (s1 - hero) * t1;
-            // passagem para a segunda seção: o cartão some pelo topo com a primeira e reaparece sobre o título da segunda
-            const t2 = lim((V * 1.1 - s2) / (V * 0.3));
-            if (t2 > 0 || fade) { y = t2 < 0.5 ? y : s2; op(Math.abs(1 - 2 * t2)); fade = t2 > 0 && t2 < 1; if (!fade) op(1); }
+            const baseY = hero + (s1 - hero) * t1;
+            // da 2ª para a 3ª seção: a esfera segue a rolagem, encolhe e vai para a lateral direita (estaciona no alto, sem cobrir o texto)
+            const park = 92;
+            const y = Math.max(baseY, Math.min(park, s2));
+            const lat = Math.max(ease(lim((V * 0.5 - s1) / (V * 0.3))), ease(lim((V * 1.1 - s2) / (V * 0.3))));
+            xTo(lat * (W / 2 - 20 - 34));
             yTo(y - V / 2);
-            const k = 1 + (S - 1) * t1;
+            const k = (1 + (S - 1) * t1) * (1 - 0.36 * lat);
             sx(k); sy(k);
           };
-          gsap.set(wrap, { x: 0 });
           gsap.ticker.add(tick);
           limpezas.push(() => gsap.ticker.remove(tick));
           window.addEventListener("resize", larg);
