@@ -78,6 +78,8 @@ export function DeskMotion() {
           const sx = gsap.quickSetter(wrap, "scaleX");
           const sy = gsap.quickSetter(wrap, "scaleY");
           const xTo = gsap.quickSetter(wrap, "x", "px");
+          const rot = gsap.quickSetter(wrap, "rotation", "deg");
+          const chegada = gsap.parseEase("back.out(1.3)");
           const ease = (t: number) => t * t * (3 - 2 * t);
           const lim = (t: number) => Math.max(0, Math.min(1, t));
           const cen = (el: HTMLElement) => { const r = el.getBoundingClientRect(); return r.top + r.height / 2; };
@@ -89,13 +91,15 @@ export function DeskMotion() {
             // hero -> espaço da 1ª seção (acima do título, centralizado)
             const t1 = ease(lim((V - s1) / (V * 0.55)));
             const baseY = hero + (s1 - hero) * t1;
-            // da 2ª para a 3ª seção: a esfera segue a rolagem, encolhe e vai para a lateral direita (estaciona no alto, sem cobrir o texto)
-            const park = 92;
-            const y = Math.max(baseY, Math.min(park, s2));
-            const lat = Math.max(ease(lim((V * 0.5 - s1) / (V * 0.3))), ease(lim((V * 1.1 - s2) / (V * 0.3))));
-            xTo(lat * (W / 2 - 20 - 34));
+            // 3ª seção: só quando ela chega, a esfera desce do alto da tela (girando) e pousa na lateral direita, acima do título
+            const pd = lim((V * 0.9 - s2) / (V * 0.38));
+            const e = chegada(pd);
+            const y = pd > 0 ? -90 + (s2 + 90) * e : baseY;
+            const lat = ease(pd);
+            xTo(lat * (W / 2 - 20 - 44));
             yTo(y - V / 2);
-            const k = (1 + (S - 1) * t1) * (1 - 0.36 * lat);
+            rot((1 - ease(pd)) * -220 * (pd > 0 ? 1 : 0));
+            const k = (1 + (S - 1) * t1) * (1 - 0.14 * lat);
             sx(k); sy(k);
           };
           gsap.ticker.add(tick);
