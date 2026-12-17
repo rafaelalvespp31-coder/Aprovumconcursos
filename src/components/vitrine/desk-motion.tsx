@@ -4,7 +4,6 @@ import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { gsap, ScrollTrigger, SplitText } from "@/motion/gsap";
 import { iniciarOfertaGL, type CenaGL } from "./oferta-gl";
-import { iniciarDerretimento, montarCaminho, type Derretimento } from "./melt-gl";
 
 /**
  * Camada de movimento da home no desktop (>= 1024px): entrada coreografada, contagem do preço, revelação dos cards por scroll,
@@ -83,11 +82,16 @@ export function DeskMotion() {
           const ease = (t: number) => t * t * (3 - 2 * t);
           const lim = (t: number) => Math.max(0, Math.min(1, t));
           const cen = (el: HTMLElement) => { const r = el.getBoundingClientRect(); return r.top + r.height / 2; };
-          // Derretimento (WebGL próprio, fixo sobre a página): só existe com WebGL e movimento permitido
-          let melt: Derretimento | null = null;
-          if (temGL) iniciarDerretimento().then((d) => { if (vivo) { melt = d; limpezas.push(d.parar); } else d.parar(); }).catch(() => undefined);
-          let escondido = false;
-          const opac = gsap.quickSetter(wrap, "opacity");
+          // Rastro de luz (movimento) e luz de contorno nos cards: o personagem "deixa marca" na página ao passar
+          const rastro = document.createElement("div");
+          rastro.className = "of-trail";
+          rastro.setAttribute("aria-hidden", "true");
+          document.body.appendChild(rastro);
+          limpezas.push(() => rastro.remove());
+          const opacidade = gsap.quickSetter(wrap, "opacity");
+          const cards = Array.from(document.querySelectorAll<HTMLElement>(".dp-card"));
+          limpezas.push(() => cards.forEach((c) => c.style.removeProperty("--lit")));
+          let ultY = window.scrollY, vel = 0, tChegada = -1, sentido = 0;
           const tick = () => {
             const V = vh(), W = vw();
             const hero = cen(rail);
@@ -96,28 +100,47 @@ export function DeskMotion() {
             // hero -> espaço da 1ª seção (acima do título, centralizado)
             const t1 = ease(lim((V - s1) / (V * 0.55)));
             const baseY = hero + (s1 - hero) * t1;
-            // progresso do escorrimento: a cabeça da gota fica a 55% da altura da tela e desce pelo documento na velocidade da rolagem
+            // Entre a 1ª e a 2ª seção o personagem "acosta" a 42% da altura da tela e acompanha a rolagem pela margem direita,
+            // chegando exatamente ao espaço da 3ª seção (p = 1 quando o espaço dela alcança essa altura)
             const hy = V * 0.42;
-            const D = Math.max(s2 - s1, 1);
-            const p = lim((hy - s1) / D);
-            const fim = p >= 1;
-            const latX = W / 2 - 20 - 44;
-            const H0 = wrap.offsetHeight;
-            const Q1 = 1.5 * H0 * S, Q2 = Q1 * 0.86;
-            const emMeio = p > 0 && p < 1;
-            // caminho do líquido: contorna as bordas dos cards (retângulos lidos a cada quadro, então acompanha a rolagem)
-            const cardR: [number, number, number, number][] = emMeio ? Array.from(document.querySelectorAll(".dp-card")).slice(0, 3).map((c) => { const r = c.getBoundingClientRect(); return [r.top, r.bottom, r.left, r.right] as [number, number, number, number]; }) : [];
-            if (melt) melt.atualizar(emMeio ? { p, s1: [W / 2, s1], s2: [W / 2 + latX, s2], caminho: montarCaminho([W / 2, s1], [W / 2 + latX, s2], cardR, 0.3715 * Q1), R: 0.3715 * Q1, R2: 0.3715 * Q2, Q1, Q2 } : null);
-            // sem WebGL de derretimento: troca simples, com um fade curto, entre as duas esferas
-            const semMelt = !melt;
-            const oculto = melt ? emMeio : false;
-            if (oculto !== escondido) { escondido = oculto; opac(oculto ? 0 : 1); }
-            const y = semMelt ? (p < 0.5 ? baseY : s2) : fim ? s2 : baseY;
-            xTo(fim || (semMelt && p >= 0.5) ? latX : 0);
-            yTo(y - V / 2);
-            rot(0);
-            const k = (1 + (S - 1) * t1) * (fim || (semMelt && p >= 0.5) ? 0.86 : 1);
-            sx(k); sy(k);
+            const p = lim((hy - s1) / Math.max(s2 - s1, 1));
+            const latX = W / 2 - 20 - 44, dockX = W / 2 - 34;
+            const sy0 = window.scrollY;
+            vel += ((sy0 - ultY) - vel) * 0.25; ultY = sy0;
+            const entra = ease(lim(p / 0.1)), pousa = ease(lim((p - 0.86) / 0.14));
+            const x = p >= 1 ? latX : dockX * entra + (latX - dockX * entra) * pousa;
+            const f = p >= 1 ? 0.86 : (1 - 0.38 * entra) + (0.86 - (1 - 0.38 * entra)) * pousa;
+            // hero -> 1ª seção: em vez de voar por cima do texto, o cartão se dissolve no hero e a esfera surge no espaço da 1ª seção
+            const troca = t1 >= 0.5;
+            pose.m = troca ? 1 : 0;
+            opacidade(p > 0 ? 1 : Math.pow(Math.abs(1 - 2 * t1), 1.3));
+            let y = p <= 0 ? (troca ? s1 : hero) : p < 1 ? hy : s2;
+            // pouso com mola curta
+            const agora = performance.now() / 1000;
+            if (p >= 1 && sentido <= 0) { tChegada = agora; }
+            if (p < 1) tChegada = -1;
+            sentido = p >= 1 ? 1 : 0;
+            if (tChegada > 0) { const t = agora - tChegada; y += Math.sin(t * 15) * Math.exp(-t * 6.5) * 7; }
+            const esticar = Math.min(Math.abs(vel) * 0.006, 0.14);
+            const k = (troca ? S : 1) * f;
+            xTo(x); yTo(y - V / 2); rot(0);
+            sx(k * (1 - esticar * 0.5)); sy(k * (1 + esticar));
+            wrap.classList.toggle("of-dock", p > 0 && p < 1);
+            // rastro: vem de cima quando se desce, de baixo quando se sobe
+            const rd = 0.3715 * 1.5 * wrap.offsetHeight * S * k / S;
+            const h = Math.min(Math.abs(vel) * 9, 180) * (p > 0 && p < 1 ? 1 : 0);
+            rastro.style.opacity = String(Math.min(Math.abs(vel) / 22, 1) * (h > 1 ? 0.9 : 0));
+            rastro.style.height = `${h}px`;
+            rastro.style.transform = `translate(${W / 2 + x}px, ${vel >= 0 ? y - h - rd * 0.3 : y + rd * 0.3}px)`;
+            rastro.dataset.dir = vel >= 0 ? "d" : "u";
+            // luz de contorno nos cards, conforme o personagem passa por eles
+            const ativo = p > 0 && p < 1;
+            cards.forEach((c) => {
+              const r = c.getBoundingClientRect();
+              const dist = (r.top + r.height / 2 - y) / 120;
+              const lit = ativo ? Math.exp(-dist * dist) : 0;
+              c.style.setProperty("--lit", lit.toFixed(2));
+            });
           };
           gsap.ticker.add(tick);
           limpezas.push(() => gsap.ticker.remove(tick));
@@ -136,7 +159,9 @@ export function DeskMotion() {
         olhar(".dd", { ry: -0.34, rx: 0.04 }, { ry: 0.12, rx: 0 }, "top 92%", "top 22%");
         }
         // Ao descer para a seção do meio, o card PCMG se transforma na esfera da Aprovum
+        if (!mob) {
         gsap.fromTo(pose, { m: 0 }, { m: 1, ease: "none", immediateRender: false, scrollTrigger: { trigger: ".dp-cards", start: mob ? "top 92%" : "top 75%", end: mob ? "top 55%" : "top 25%", scrub: 0.9 } });
+        }
         // Flutuação contínua leve
         gsap.to(wrap.querySelector(".of-gl, .of-dcard"), { y: -9, duration: 2.6, ease: "sine.inOut", yoyo: true, repeat: -1 });
         // Legenda por seção

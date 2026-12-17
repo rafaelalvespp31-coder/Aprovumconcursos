@@ -49,7 +49,7 @@ export function Vitrine({ publicKey = null, refCupom = null }: { publicKey?: str
           <div className="of-dtxt">
             <p data-g className="of-dk"><span />Assine agora e garanta</p>
             <p data-g className="of-dh">Curso completo</p>
-            <p data-g className="of-dl"><b>+</b> Mentoria <i /> <b>+</b> Plano de estudo <i /> <b>+</b> Raio X</p>
+            <p data-g className="of-dl"><span><b>+</b> Mentoria</span> <i /> <span><b>+</b> Plano de estudo</span> <i /> <span><b>+</b> Raio X</span></p>
             <div data-g className="of-dp">
               <p className="of-dpv"><small>Apenas</small><em>R$</em><i className="of-num" data-n={inst ? inst.value.replace("R$ ", "").split(",")[0] : "0"}>{inst ? inst.value.replace("R$ ", "").split(",")[0] : o.price}</i><sup>,{inst ? inst.value.split(",")[1] : "00"}</sup></p>
               {inst && <p className="of-dx"><small>Em até</small><b>{inst.count}x</b></p>}

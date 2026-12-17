@@ -489,3 +489,23 @@ html:has(.of),body:has(.of){background:#fff}
 .of-slot{display:none}
 @media(max-width:1023px){.of-slot{display:block;height:clamp(96px,30vw,128px);margin-bottom:6px}}
 
+
+/* transição 2→3 (celular): personagem acostado, rastro de luz, sombra de contato e luz de contorno nos cards */
+@media(max-width:1023px){
+  .of-dwrap.of-dock{filter:drop-shadow(0 18px 16px rgba(120,0,10,.32)) drop-shadow(0 2px 3px rgba(11,11,13,.25))}
+  .of-trail{position:fixed;left:0;top:0;width:12px;margin-left:-6px;height:0;border-radius:999px;opacity:0;pointer-events:none;z-index:38;filter:blur(6px);background:linear-gradient(to bottom,rgba(229,9,24,0),rgba(229,9,24,.7));will-change:transform,opacity}
+  .of-trail[data-dir="u"]{background:linear-gradient(to top,rgba(229,9,24,0),rgba(229,9,24,.7))}
+  .dp-card{--lit:0;transition:none;border-color:color-mix(in srgb,#e50918 calc(var(--lit)*65%),#e4e4e8);translate:0 calc(var(--lit)*-3px);box-shadow:0 24px 50px -30px rgba(11,11,13,.35),0 1px 0 #fff inset,0 0 calc(var(--lit)*26px) rgba(229,9,24,calc(var(--lit)*.28))}
+  .dp-card::before{opacity:var(--lit)}
+}
+@media(prefers-reduced-motion:reduce){.of-trail{display:none}}
+
+.of-dl span{white-space:nowrap}
+@media(max-width:1023px){.of-dl i{display:none}.of-dl{gap:6px 18px;font-size:clamp(12px,3.4vw,14px)}}
+
+/* botão final: mesmo acabamento do botão principal (vermelho em degradê, brilho interno), sem anel que vaza da coluna */
+.dd-cta{background:linear-gradient(180deg,#ff3a2d 0%,#d10f12 58%,#a60408 100%);color:#fff;border:0;box-shadow:0 18px 34px -14px rgba(229,9,24,.65),inset 0 1px 0 rgba(255,255,255,.35),inset 0 -2px 0 rgba(0,0,0,.16);letter-spacing:.01em;transition:transform .2s cubic-bezier(.2,.8,.2,1),box-shadow .2s}
+.dd-cta:active{transform:scale(.97)}
+.dd-cta:focus-visible{outline:3px solid #0b0b0d;outline-offset:4px}
+@media(max-width:1023px){.dd-cta{width:100%}}
+@media(hover:hover){.dd-cta:hover{box-shadow:0 22px 40px -14px rgba(229,9,24,.75),inset 0 1px 0 rgba(255,255,255,.4),inset 0 -2px 0 rgba(0,0,0,.16)}}
