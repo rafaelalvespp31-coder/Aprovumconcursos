@@ -3,7 +3,8 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowUpRight, BookOpenText, CirclePlay, Crosshair, type LucideIcon } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
+import { ArteAulas, ArteConcursos, ArteMaterias } from "./card-arte";
 import "@fontsource-variable/big-shoulders-display";
 import "@fontsource-variable/inter-tight";
 import "./acesso-rapido.css";
@@ -12,10 +13,10 @@ import "./acesso-rapido.css";
  * Acesso rápido da home: três cartões de vidro claro (Concursos, Matérias, Minhas aulas) com os mesmos destinos de sempre.
  * Entrada em sequência ao rolar, brilho de metal que acompanha o ponteiro (desktop), resposta ao toque e transição curta antes de navegar.
  */
-const CARTOES: { href: string; n: string; titulo: string; texto: string; icone: LucideIcon; nome: string }[] = [
-  { href: "/concursos", n: "01", titulo: "Concursos", texto: "Editais, oportunidades e acompanhamento do que importa para a sua aprovação.", icone: Crosshair, nome: "Concursos: acessar agora" },
-  { href: "/materias", n: "02", titulo: "Matérias", texto: "Aulas completas e conteúdo aprofundado, da base ao detalhe que cai na prova.", icone: BookOpenText, nome: "Matérias: acessar agora" },
-  { href: "/trilhas", n: "03", titulo: "Minhas aulas", texto: "Suas aulas organizadas e de fácil acesso, para retomar de onde parou.", icone: CirclePlay, nome: "Minhas aulas: acessar agora" },
+const CARTOES: { href: string; n: string; rotulo: string; titulo: string; texto: string; arte: () => React.JSX.Element; nome: string }[] = [
+  { href: "/concursos", n: "01", rotulo: "Editais", titulo: "Concursos", texto: "Editais, oportunidades e acompanhamento do que importa para a sua aprovação.", arte: ArteConcursos, nome: "Concursos: acessar agora" },
+  { href: "/materias", n: "02", rotulo: "Conteúdo", titulo: "Matérias", texto: "Aulas completas e conteúdo aprofundado, da base ao detalhe que cai na prova.", arte: ArteMaterias, nome: "Matérias: acessar agora" },
+  { href: "/trilhas", n: "03", rotulo: "Progresso", titulo: "Minhas aulas", texto: "Suas aulas organizadas e de fácil acesso, para retomar de onde parou.", arte: ArteAulas, nome: "Minhas aulas: acessar agora" },
 ];
 
 export function AcessoRapido() {
@@ -72,16 +73,16 @@ export function AcessoRapido() {
             style={{ "--i": i } as CSSProperties} onClick={(e) => abrir(e, i, c.href)} onPointerMove={mover} onPointerLeave={sair}>
             <span className="ar-brilho" aria-hidden="true" />
             <span className="ar-onda" aria-hidden="true" />
-            <c.icone className="ar-fundo" strokeWidth={1} aria-hidden="true" />
             <span className="ar-topo">
-              <span className="ar-ico"><c.icone strokeWidth={1.7} aria-hidden="true" /></span>
-              <span className="ar-n" aria-hidden="true">{c.n}</span>
+              <span className="ar-n" aria-hidden="true"><b>{c.n}</b><i />{c.rotulo}</span>
+              <span className="ar-seta" aria-hidden="true"><ArrowUpRight strokeWidth={1.8} /></span>
             </span>
+            <span className="ar-palco" aria-hidden="true"><c.arte /></span>
             <span className="ar-corpo">
               <b className="ar-tit">{c.titulo}</b>
               <span className="ar-txt">{c.texto}</span>
             </span>
-            <span className="ar-cta"><span>Acessar agora</span><ArrowUpRight strokeWidth={2.2} aria-hidden="true" /></span>
+            <span className="ar-cta"><span>Acessar agora</span><span className="ar-bola"><ArrowUpRight strokeWidth={2.2} aria-hidden="true" /></span></span>
           </Link>
         ))}
       </div>
