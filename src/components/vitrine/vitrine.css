@@ -581,3 +581,17 @@ main.of .of-rodape a{color:var(--ink-2);text-underline-offset:3px}
 }
 @media(prefers-reduced-motion:reduce){main.of .of-dcta::after{display:none}}
 @media(max-width:1023px){main.of .of-dg{gap:10px}main.of .of-dg li{font-size:10.5px;letter-spacing:.07em;gap:8px}main.of .of-dg li+li{padding-left:10px}main.of .of-dg svg{width:16px;height:16px;padding:6px}main.of .dp-card::after{transform:scaleX(calc(.45 + var(--lit,0)*.55))}}
+
+/* botão "Quero o meu plano" como trilho: a esfera encaixa à esquerda e é o puxador (arraste para a direita) */
+.dd-knob,.dd-chev{display:none}
+@media(max-width:1023px){
+  .of-knob .dd-cta{position:relative;display:flex;align-items:center;justify-content:center;gap:12px;min-height:72px;padding:0 22px 0 78px;overflow:hidden;isolation:isolate;touch-action:pan-y}
+  .of-knob .dd-cta::before{content:"";position:absolute;inset:0 auto 0 0;z-index:-1;width:calc(68px + var(--dd-p,0)*(100% - 68px));background:linear-gradient(90deg,rgba(0,0,0,.28),rgba(0,0,0,.08));border-radius:inherit;pointer-events:none}
+  .of-knob .dd-knob{display:block;position:absolute;left:10px;top:50%;width:52px;height:52px;margin-top:-26px;border-radius:50%;background:rgba(60,0,4,.45);box-shadow:inset 0 3px 8px rgba(0,0,0,.55),0 1px 0 rgba(255,255,255,.28)}
+  .of-knob .dd-chev{display:inline-block;letter-spacing:-.12em;font-weight:900;animation:dd-chev 1.5s ease-in-out infinite;opacity:calc(1 - var(--dd-p,0)*1.4)}
+  .of-dwrap.of-docada{cursor:grab;touch-action:none;filter:drop-shadow(0 6px 10px rgba(80,0,6,.45))}
+  .of-dwrap.of-grab{cursor:grabbing;filter:drop-shadow(0 10px 14px rgba(80,0,6,.55))}
+}
+@keyframes dd-chev{0%,100%{transform:translateX(0);opacity:.35}50%{transform:translateX(7px);opacity:1}}
+@media(prefers-reduced-motion:reduce){.dd-chev{animation:none!important}}
+.of-dwrap,.of-dwrap *{-webkit-user-drag:none;user-select:none;-webkit-touch-callout:none}

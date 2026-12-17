@@ -91,6 +91,33 @@ export function DeskMotion() {
           const cards = Array.from(document.querySelectorAll<HTMLElement>(".dp-card"));
           limpezas.push(() => cards.forEach((c) => c.style.removeProperty("--lit")));
           let ultY = window.scrollY, vel = 0, tChegada = -1, sentido = 0;
+          // Botão "Quero o meu plano": a esfera desce até o encaixe do botão e vira o puxador dele (arraste para a direita)
+          const cta = document.querySelector<HTMLElement>(".dd-cta");
+          const knob = cta?.querySelector<HTMLElement>(".dd-knob") ?? null;
+          if (cta && knob) raiz.classList.add("of-knob");
+          limpezas.push(() => raiz.classList.remove("of-knob"));
+          const arr = { x: 0 };
+          let acoplada = false, arrastando = false, x0 = 0, maxArr = 1, dicaT = 0, quando = 0;
+          const prog = () => cta?.style.setProperty("--dd-p", String(Math.max(0, Math.min(1, arr.x / maxArr)).toFixed(3)));
+          const volta = () => gsap.to(arr, { x: 0, duration: 0.7, ease: "elastic.out(1,0.55)", onUpdate: prog, overwrite: true });
+          const aoApertar = (e: PointerEvent) => {
+            if (!acoplada) return;
+            arrastando = true; x0 = e.clientX - arr.x; gsap.killTweensOf(arr);
+            wrap.setPointerCapture(e.pointerId); wrap.classList.add("of-grab");
+          };
+          const aoMover = (e: PointerEvent) => { if (!arrastando) return; arr.x = Math.max(0, Math.min(maxArr, e.clientX - x0)); prog(); };
+          const aoSoltar = () => {
+            if (!arrastando) return;
+            arrastando = false; wrap.classList.remove("of-grab");
+            const f = arr.x / maxArr;
+            if (f > 0.8 || arr.x < 6) {
+              gsap.to(arr, { x: maxArr, duration: 0.14, ease: "power2.out", onUpdate: prog, overwrite: true, onComplete: () => { cta?.click(); gsap.delayedCall(0.5, volta); } });
+            } else volta();
+          };
+          const semArrasto = (e: Event) => e.preventDefault();
+          wrap.addEventListener("dragstart", semArrasto); wrap.addEventListener("pointerdown", aoApertar); wrap.addEventListener("pointermove", aoMover);
+          wrap.addEventListener("pointerup", aoSoltar); wrap.addEventListener("pointercancel", aoSoltar);
+          limpezas.push(() => { wrap.removeEventListener("dragstart", semArrasto); wrap.removeEventListener("pointerdown", aoApertar); wrap.removeEventListener("pointermove", aoMover); wrap.removeEventListener("pointerup", aoSoltar); wrap.removeEventListener("pointercancel", aoSoltar); wrap.style.pointerEvents = ""; });
           const tick = () => {
             const V = vh(), W = vw();
             const hero = cen(rail);
@@ -112,6 +139,33 @@ export function DeskMotion() {
             const x = p >= 1 ? latX : dockX * entra + (latX - dockX * entra) * pousa;
             const f = p >= 1 ? 0.86 : (1 - 0.38 * entra) + (0.86 - (1 - 0.38 * entra)) * pousa;
             let y = p <= 0 ? baseY : p < 1 ? d0 + (yL - d0) * ease(p) : s2;
+            // 2ª descida: com o topo da 3ª seção fechando, a esfera se solta e desce até o encaixe do botão, acompanhando a rolagem
+            let xOff = x, fAtual = f, descendo = false;
+            acoplada = false;
+            if (cta && knob && p >= 1) {
+              const kr = knob.getBoundingClientRect(), cr = cta.getBoundingClientRect();
+              const kcx = kr.left + kr.width / 2, kcy = kr.top + kr.height / 2;
+              const noFim = kcy - (document.documentElement.scrollHeight - V - window.scrollY);
+              const d1 = V * 0.1, yL2 = Math.max(V * 0.6, noFim + 2);
+              const q = lim((d1 - s2) / Math.max(d1 + (kcy - s2) - yL2, 1));
+              const fK = (kr.width * 1.12) / (1.1145 * wrap.offsetHeight * S);
+              if (q > 0) {
+                descendo = q < 1;
+                const e2 = ease(q);
+                y = q < 1 ? d1 + (yL2 - d1) * e2 : kcy;
+                xOff = x + (kcx - W / 2 - x) * e2;
+                fAtual = f + (fK - f) * e2;
+                if (q >= 1) {
+                  acoplada = true; maxArr = Math.max(cr.right - cr.left - kr.width - 16, 1);
+                  xOff += arr.x;
+                  if (!arrastando && !dicaT) dicaT = performance.now();
+                  if (!arrastando && performance.now() - dicaT > 1500 && performance.now() - quando > 4200 && arr.x === 0) { quando = performance.now(); gsap.fromTo(arr, { x: 0 }, { x: 18, duration: 0.32, yoyo: true, repeat: 1, ease: "power2.out", onUpdate: prog }); }
+                }
+              }
+            }
+            if (!acoplada) dicaT = 0;
+            wrap.style.pointerEvents = acoplada ? "auto" : "";
+            wrap.classList.toggle("of-docada", acoplada);
             // pouso com mola curta
             const agora = performance.now() / 1000;
             if (p >= 1 && sentido <= 0) { tChegada = agora; }
@@ -119,13 +173,13 @@ export function DeskMotion() {
             sentido = p >= 1 ? 1 : 0;
             if (tChegada > 0) { const t = agora - tChegada; y += Math.sin(t * 15) * Math.exp(-t * 6.5) * 7; }
             const esticar = Math.min(Math.abs(vel) * 0.006, 0.14);
-            const k = (1 + (S - 1) * t1) * f;
-            xTo(x); yTo(y - V / 2); rot(0);
+            const k = (1 + (S - 1) * t1) * fAtual;
+            xTo(xOff); yTo(y - V / 2); rot(0);
             sx(k * (1 - esticar * 0.5)); sy(k * (1 + esticar));
-            wrap.classList.toggle("of-dock", p > 0 && p < 1);
+            wrap.classList.toggle("of-dock", (p > 0 && p < 1) || descendo);
             // rastro: vem de cima quando se desce, de baixo quando se sobe
             const rd = 0.3715 * 1.5 * wrap.offsetHeight * S * k / S;
-            const h = Math.min(Math.abs(vel) * 9, 180) * (p > 0 && p < 1 ? 1 : 0);
+            const h = Math.min(Math.abs(vel) * 9, 180) * ((p > 0 && p < 1) || descendo ? 1 : 0);
             rastro.style.opacity = String(Math.min(Math.abs(vel) / 22, 1) * (h > 1 ? 0.9 : 0));
             rastro.style.height = `${h}px`;
             rastro.style.transform = `translate(${W / 2 + x}px, ${vel >= 0 ? y - h - rd * 0.3 : y + rd * 0.3}px)`;
