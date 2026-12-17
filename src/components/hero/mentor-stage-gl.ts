@@ -123,7 +123,7 @@ export function criarPalcoGL(o: PalcoOpcoes): PalcoGL | null {
   // ---- esfera: fundo escuro (metade de trás) + logo 3D por dentro + casca de vidro aditiva por cima ----
   const texCasca = guardar(new THREE.TextureLoader().load(o.casca, () => acordar()));
   texCasca.colorSpace = THREE.SRGBColorSpace; texCasca.anisotropy = 4;
-  const matCasca = guardar(new THREE.MeshPhysicalMaterial({ color: 0x000000, metalness: 0.6, roughness: 0.04, clearcoat: 1, clearcoatRoughness: 0.02, envMapIntensity: 0.5, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
+  const matCasca = guardar(new THREE.MeshPhysicalMaterial({ color: 0x000000, metalness: 0, roughness: 0.5, clearcoat: 0.15, clearcoatRoughness: 0.4, envMapIntensity: 0.06, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
   matCasca.onBeforeCompile = (sh) => {
     sh.uniforms.uT = un.t; sh.uniforms.uNv = un.nv; sh.uniforms.uPulse = un.pulse; sh.uniforms.uCasca = { value: texCasca };
     sh.fragmentShader = sh.fragmentShader
@@ -133,7 +133,7 @@ export function criarPalcoGL(o: PalcoOpcoes): PalcoGL | null {
         vec3 oc=texture2D(uCasca,vec2(.5+normal.x*.5,.5+normal.y*.5)).rgb*smoothstep(.74,.95,length(normal.xy));
         float fe=1.-nd;
         float vivo=1.+.12*sin(uT*1.6)+uNv*.9+uPulse*1.1;
-        totalEmissiveRadiance+=oc*1.15*vivo;
+        totalEmissiveRadiance+=oc*1.0*vivo;
         totalEmissiveRadiance+=vec3(1.,.07,.05)*pow(fe,9.)*(.45+uNv*.6+uPulse*.9); }`);
   };
   const geoEsfera = guardar(new THREE.SphereGeometry(r, o.leve ? 64 : 128, o.leve ? 40 : 80));
@@ -143,7 +143,7 @@ export function criarPalcoGL(o: PalcoOpcoes): PalcoGL | null {
   const casca = new THREE.Mesh(geoEsfera, matCasca); casca.renderOrder = 6;
   grpEsfera.add(miolo, casca);
   cena.add(grpEsfera);
-  const key = new THREE.DirectionalLight(0xffffff, 2.2); key.position.set(-500, 700, 1000); cena.add(key);
+  const key = new THREE.DirectionalLight(0xffffff, 0.5); key.position.set(-500, 700, 1000); cena.add(key);
   const rimL = new THREE.DirectionalLight(0xff3a2a, 1.1); rimL.position.set(700, -200, 600); cena.add(rimL);
 
   // logo em 3D: o "A" cromado e o check vermelho, extrudados (com chanfro) a partir do contorno da logo original.
@@ -257,7 +257,7 @@ export function criarPalcoGL(o: PalcoOpcoes): PalcoGL | null {
     const flut = Math.sin(t * 0.9) * r * 0.03 + Math.sin(t * 0.37) * r * 0.012;
     grpEsfera.position.y = flut;
     tiltX += (tx - tiltX) * Math.min(1, dt * 4); tiltY += (ty - tiltY) * Math.min(1, dt * 4);
-    logo.rotation.y = Math.sin(t * 0.55) * 0.3 + tiltX * 0.38;
+    logo.rotation.y = Math.sin(t * 0.55) * 0.1 + tiltX * 0.16;
     logo.rotation.x = baseRotX + Math.sin(t * 0.4 + 1) * 0.07 - tiltY * 0.2;
     logo.scale.setScalar(1 + e * 0.07);
     matCheck.emissiveIntensity = 1 + nvS * 2.2 + e * 2.5;
