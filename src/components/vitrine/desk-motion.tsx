@@ -19,7 +19,7 @@ export function DeskMotion() {
     const limpezas: Array<() => void> = [];
     let vivo = true;
     let cena: CenaGL | null = null;
-    const pose = { ry: 0, rx: 0, m: 0 }; // direção do olhar do cartão (animada pelo GSAP, lida pela cena)
+    const pose = { ry: 0, rx: 0, m: 0, d: 0 }; // direção do olhar do cartão (animada pelo GSAP, lida pela cena)
 
     mm.add({ desk: "(min-width: 1024px)", mob: "(max-width: 1023px)", calmo: "(prefers-reduced-motion: reduce)" }, (ctx) => {
       const { mob, calmo } = ctx.conditions as { desk: boolean; mob: boolean; calmo: boolean };
@@ -98,7 +98,8 @@ export function DeskMotion() {
             const lat = ease(pd);
             xTo(lat * (W / 2 - 20 - 44));
             yTo(y - V / 2);
-            rot((1 - ease(pd)) * -220 * (pd > 0 ? 1 : 0));
+            rot(0);
+            pose.d = pd > 0 && pd < 1 ? Math.pow(1 - pd, 1.2) : 0;
             const k = (1 + (S - 1) * t1) * (1 - 0.14 * lat);
             sx(k); sy(k);
           };

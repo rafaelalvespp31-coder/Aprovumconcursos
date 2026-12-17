@@ -488,3 +488,5 @@ html:has(.of),body:has(.of){background:#fff}
 
 .of-slot{display:none}
 @media(max-width:1023px){.of-slot{display:block;height:clamp(96px,30vw,128px);margin-bottom:6px}}
+
+@media(max-width:1023px){.of-gl{left:-15%;top:-160%;width:130%;height:420%}}
