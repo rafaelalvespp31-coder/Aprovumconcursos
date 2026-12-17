@@ -105,7 +105,16 @@ export function DeskMotion() {
             const H0 = wrap.offsetHeight;
             const Q1 = 1.5 * H0 * S, Q2 = Q1 * 0.86;
             const emMeio = p > 0 && p < 1;
-            if (melt) melt.atualizar(emMeio ? { p, s1: [W / 2, s1], s2: [W / 2 + latX, s2], cabeca: [W / 2 + latX, hy], R: 0.3715 * Q1, R2: 0.3715 * Q2, Q1, Q2, rolagem: window.scrollY } : null);
+            // retângulos dos cards na tela: o fio os contorna (mesma regra do shader)
+            const cardR: [number, number, number][] = emMeio ? Array.from(document.querySelectorAll(".dp-card")).slice(0, 3).map((c) => { const r = c.getBoundingClientRect(); return [r.top, r.bottom, r.right] as [number, number, number]; }) : [];
+            let headX = W / 2 + latX;
+            if (cardR.length) {
+              const sm = (a: number, b: number, v: number) => { const t = lim((v - a) / (b - a)); return t * t * (3 - 2 * t); };
+              let x = cardR[0]![2] - 24;
+              for (const c of cardR) { x += (c[2] - 24 - x) * sm(c[0] - 50, c[0] + 10, hy); x += (c[2] + 5 - x) * sm(c[1] - 26, c[1] + 4, hy); }
+              headX = x + (W / 2 + latX - x) * sm(0.8, 1, p);
+            }
+            if (melt) melt.atualizar(emMeio ? { p, s1: [W / 2, s1], s2: [W / 2 + latX, s2], cabeca: [headX, hy], R: 0.3715 * Q1, R2: 0.3715 * Q2, Q1, Q2, rolagem: window.scrollY, cards: cardR } : null);
             // sem WebGL de derretimento: troca simples, com um fade curto, entre as duas esferas
             const semMelt = !melt;
             const oculto = melt ? emMeio : false;

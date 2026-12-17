@@ -14,6 +14,7 @@ export type EstadoDerretimento = {
   Q1: number;                // lado do quadro da textura na origem
   Q2: number;                // lado do quadro da textura no destino
   rolagem: number;           // scrollY, para a ondulação do fio ficar presa à página
+  cards: [number, number, number][]; // [topo, base, borda direita] de cada card na tela (px)
 };
 export type Derretimento = { atualizar: (e: EstadoDerretimento | null) => void; parar: () => void };
 
@@ -35,21 +36,31 @@ export async function iniciarDerretimento(): Promise<Derretimento> {
     transparent: true, depthTest: false, depthWrite: false,
     uniforms: {
       uRes: { value: new THREE.Vector2(1, 1) }, uDpr: { value: 1 }, uP: { value: 0 }, uR: { value: 40 }, uR2: { value: 34 },
-      uQ1: { value: 109 }, uQ2: { value: 94 }, uSy: { value: 0 },
+      uQ1: { value: 109 }, uQ2: { value: 94 }, uSy: { value: 0 }, uNC: { value: 0 }, uCd: { value: [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()] },
       uS1: { value: new THREE.Vector2() }, uS2: { value: new THREE.Vector2() }, uH: { value: new THREE.Vector2() }, uTex: { value: tex },
     },
     vertexShader: "void main(){ gl_Position = vec4(position.xy, 0.0, 1.0); }",
     fragmentShader: `
       precision highp float;
-      uniform vec2 uRes; uniform float uDpr, uP, uR, uR2, uQ1, uQ2, uSy;
+      uniform vec2 uRes; uniform float uDpr, uP, uR, uR2, uQ1, uQ2, uSy, uNC; uniform vec3 uCd[3];
       uniform vec2 uS1, uS2, uH; uniform sampler2D uTex;
       float smin(float a, float b, float k){ float h = max(k - abs(a - b), 0.0) / k; return min(a, b) - h * h * k * 0.25; }
       float circ(vec2 p, vec2 c, float r){ return length(p - c) - r; }
       // eixo do fio: sai do centro da esfera e se acomoda na lateral; ondulação presa ao documento (acompanha a rolagem)
       float xc(float y){
+        float tx = uNC > 0.5 ? uCd[0].z - 24.0 : uH.x;
         float u = clamp((y - uS1.y) / (uR * 3.2), 0.0, 1.0); u = u * u * (3.0 - 2.0 * u);
         float w = sin((y + uSy) * 0.021 + 1.3) * 2.4 + sin((y + uSy) * 0.053) * 1.3;
-        return mix(uS1.x, uH.x, u) + w * u;
+        float x = mix(uS1.x, tx, u) + w * u;
+        // contorno dos cards: escorre pela face, dobra na quina e fica pendurado na borda entre um card e o seguinte
+        for (int i = 0; i < 3; i++) {
+          if (float(i) < uNC) {
+            vec3 c = uCd[i];
+            x = mix(x, c.z - 24.0 + w * 0.5, smoothstep(c.x - 50.0, c.x + 10.0, y));
+            x = mix(x, c.z + 5.0, smoothstep(c.y - 26.0, c.y + 4.0, y));
+          }
+        }
+        return mix(x, uH.x, smoothstep(0.8, 1.0, uP));
       }
       float map(vec2 P){
         float p = uP, R = uR;
@@ -64,6 +75,10 @@ export async function iniciarDerretimento(): Promise<Derretimento> {
         float tt = clamp((P.y - uS1.y) / len, 0.0, 1.0);
         float w = R * mix(0.5, 0.1, smoothstep(0.0, 0.3, tt)) + R * 0.12 * smoothstep(0.75, 1.0, tt);
         w *= (1.0 + 0.28 * sin((P.y + uSy) * 0.045) * smoothstep(0.1, 0.4, tt)) * strand * sag;
+        // o líquido empoça na quina de cada card antes de descer
+        for (int i = 0; i < 3; i++) {
+          if (float(i) < uNC) { float q = (P.y - (uCd[i].y + 2.0)) / 9.0; w += R * 0.14 * exp(-q * q) * strand * sag; }
+        }
         float ds = abs(P.x - xc(P.y)) - w;
         ds = max(ds, max(uS1.y - P.y, P.y - uH.y));
         d = smin(d, ds, R * 0.45);
@@ -147,6 +162,8 @@ export async function iniciarDerretimento(): Promise<Derretimento> {
       if (!visivel) { canvas.style.display = "block"; visivel = true; }
       const u = mat.uniforms;
       u.uP!.value = e.p; u.uR!.value = e.R; u.uR2!.value = e.R2; u.uQ1!.value = e.Q1; u.uQ2!.value = e.Q2; u.uSy!.value = e.rolagem;
+      const cs = e.cards.slice(0, 3); u.uNC!.value = cs.length;
+      cs.forEach((c, i) => u.uCd!.value[i].set(c[0], c[1], c[2]));
       u.uS1!.value.set(e.s1[0], e.s1[1]); u.uS2!.value.set(e.s2[0], e.s2[1]); u.uH!.value.set(e.cabeca[0], e.cabeca[1]);
       renderer.render(scene, cam);
     },
