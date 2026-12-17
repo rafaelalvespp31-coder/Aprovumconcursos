@@ -1,0 +1,160 @@
+/**
+ * Derretimento da esfera (celular): um líquido preto vítreo, desenhado por campo de distância (SDF) em um canvas fixo sobre a página.
+ * A esfera da 2ª seção escorre pela lateral direita por cima dos cards, em sincronia com a rolagem (a cabeça da gota fica a meia altura
+ * da tela e desce pelo documento na mesma velocidade da rolagem), com um fio que afina, gotas que deslizam e se fundem, e termina
+ * se recompondo na esfera da 3ª seção. Só renderiza quando o progresso está entre 0 e 1; fora disso o canvas fica escondido.
+ */
+export type EstadoDerretimento = {
+  p: number;                 // 0..1, progresso do escorrimento (função da rolagem)
+  s1: [number, number];      // centro da esfera de origem (px de CSS, na tela)
+  s2: [number, number];      // centro da esfera de destino
+  cabeca: [number, number];  // posição da cabeça da gota (px)
+  R: number;                 // raio visível da esfera de origem
+  R2: number;                // raio visível da esfera de destino
+  Q1: number;                // lado do quadro da textura na origem
+  Q2: number;                // lado do quadro da textura no destino
+  rolagem: number;           // scrollY, para a ondulação do fio ficar presa à página
+};
+export type Derretimento = { atualizar: (e: EstadoDerretimento | null) => void; parar: () => void };
+
+export async function iniciarDerretimento(): Promise<Derretimento> {
+  const THREE = await import("three");
+  const canvas = document.createElement("canvas");
+  canvas.className = "of-melt";
+  canvas.setAttribute("aria-hidden", "true");
+  canvas.style.cssText = "position:fixed;left:0;top:0;width:100vw;height:100dvh;z-index:39;pointer-events:none;display:none";
+  document.body.appendChild(canvas);
+  const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: false, premultipliedAlpha: false, powerPreference: "high-performance" });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.6));
+  renderer.setClearColor(0x000000, 0);
+  const tex = await new THREE.TextureLoader().loadAsync("/vitrine/aprovum-orb.webp");
+  tex.colorSpace = THREE.SRGBColorSpace;
+  const scene = new THREE.Scene();
+  const cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+  const mat = new THREE.ShaderMaterial({
+    transparent: true, depthTest: false, depthWrite: false,
+    uniforms: {
+      uRes: { value: new THREE.Vector2(1, 1) }, uDpr: { value: 1 }, uP: { value: 0 }, uR: { value: 40 }, uR2: { value: 34 },
+      uQ1: { value: 109 }, uQ2: { value: 94 }, uSy: { value: 0 },
+      uS1: { value: new THREE.Vector2() }, uS2: { value: new THREE.Vector2() }, uH: { value: new THREE.Vector2() }, uTex: { value: tex },
+    },
+    vertexShader: "void main(){ gl_Position = vec4(position.xy, 0.0, 1.0); }",
+    fragmentShader: `
+      precision highp float;
+      uniform vec2 uRes; uniform float uDpr, uP, uR, uR2, uQ1, uQ2, uSy;
+      uniform vec2 uS1, uS2, uH; uniform sampler2D uTex;
+      float smin(float a, float b, float k){ float h = max(k - abs(a - b), 0.0) / k; return min(a, b) - h * h * k * 0.25; }
+      float circ(vec2 p, vec2 c, float r){ return length(p - c) - r; }
+      // eixo do fio: sai do centro da esfera e se acomoda na lateral; ondulação presa ao documento (acompanha a rolagem)
+      float xc(float y){
+        float u = clamp((y - uS1.y) / (uR * 3.2), 0.0, 1.0); u = u * u * (3.0 - 2.0 * u);
+        float w = sin((y + uSy) * 0.021 + 1.3) * 2.4 + sin((y + uSy) * 0.053) * 1.3;
+        return mix(uS1.x, uH.x, u) + w * u;
+      }
+      float map(vec2 P){
+        float p = uP, R = uR;
+        float len = max(uH.y - uS1.y, 1.0);
+        float sag = smoothstep(0.0, 0.16, p);
+        float strand = 1.0 - smoothstep(0.9, 1.0, p);
+        // origem: a esfera cede e esvazia à medida que a massa escorre
+        float r1 = R * mix(1.0, 0.3, smoothstep(0.0, 1.0, p));
+        float d = circ(P, uS1, r1 * 0.97);
+        d = smin(d, circ(P, uS1 + vec2(0.0, r1 * 0.85 * sag), r1 * (0.9 - 0.15 * sag)), R * 0.5);
+        // fio: grosso na saída, afina no meio, engorda perto da cabeça; espessura varia como líquido viscoso
+        float tt = clamp((P.y - uS1.y) / len, 0.0, 1.0);
+        float w = R * mix(0.5, 0.1, smoothstep(0.0, 0.3, tt)) + R * 0.12 * smoothstep(0.75, 1.0, tt);
+        w *= (1.0 + 0.28 * sin((P.y + uSy) * 0.045) * smoothstep(0.1, 0.4, tt)) * strand * sag;
+        float ds = abs(P.x - xc(P.y)) - w;
+        ds = max(ds, max(uS1.y - P.y, P.y - uH.y));
+        d = smin(d, ds, R * 0.45);
+        // gotas que deslizam pelo fio mais rápido que a cabeça: nascem na origem e se fundem na cabeça
+        for (int i = 0; i < 6; i++) {
+          float fi = float(i);
+          float sd = fract(fi * 0.37 + 0.11);
+          float tb = fract(sd + p * (1.4 + 0.35 * fi));
+          float yb = uS1.y + len * tb;
+          float rb = R * (0.15 + 0.07 * fract(sd * 7.3)) * smoothstep(0.0, 0.15, tb) * (1.0 - smoothstep(0.9, 1.0, tb)) * strand * sag;
+          d = smin(d, circ(P, vec2(xc(yb), yb), rb), R * 0.3);
+        }
+        // cabeça em gota; ao final vira a esfera de destino
+        float rh = mix(R * 0.4, uR2, smoothstep(0.55, 1.0, p));
+        float hs = sag;
+        d = smin(d, circ(P, uH, rh * hs), R * 0.5);
+        d = smin(d, circ(P, uH - vec2(0.0, rh * 1.05), rh * 0.62 * (1.0 - smoothstep(0.85, 1.0, p)) * hs), R * 0.45);
+        return d;
+      }
+      void main(){
+        vec2 P = vec2(gl_FragCoord.x, uRes.y * uDpr - gl_FragCoord.y) / uDpr;
+        float top = uS1.y - uR * 3.0, bot = uH.y + uR * 3.0;
+        if (P.y < top || P.y > bot) discard;
+        float d = map(P);
+        float alpha = smoothstep(1.1, -1.1, d);
+        // sombra suave projetada sobre os cards
+        float dsh = map(P - vec2(5.0, 10.0));
+        float sh = smoothstep(18.0, -4.0, dsh) * 0.2 * (1.0 - alpha);
+        if (alpha <= 0.002 && sh <= 0.002) discard;
+        vec3 col = vec3(0.0);
+        if (alpha > 0.002) {
+          float e = 1.1;
+          vec2 g = vec2(map(P + vec2(e, 0.0)) - map(P - vec2(e, 0.0)), map(P + vec2(0.0, e)) - map(P - vec2(0.0, e)));
+          g = g / max(length(g), 1e-4);
+          float inner = clamp(-d / (uR * 0.3), 0.0, 1.0);
+          vec3 n = normalize(vec3(g * (1.0 - inner) * 1.15, 0.22 + inner * 0.95));
+          vec3 V = vec3(0.0, 0.0, 1.0);
+          vec3 r = reflect(-V, n);
+          vec3 L1 = normalize(vec3(-0.45, -0.75, 0.5));
+          vec3 L2 = normalize(vec3(0.7, 0.55, 0.35));
+          float s1 = pow(max(dot(r, L1), 0.0), 80.0) * 1.7;
+          float s1b = pow(max(dot(r, L1), 0.0), 9.0) * 0.1;
+          float s2 = pow(max(dot(r, L2), 0.0), 45.0) * 0.55;
+          float fr = pow(1.0 - clamp(n.z, 0.0, 1.0), 2.4);
+          col = vec3(0.012, 0.012, 0.016) + vec3(0.9, 0.05, 0.035) * fr * 0.85 + vec3(1.0) * (s1 + s1b) + vec3(1.0, 0.9, 0.84) * s2;
+          col += vec3(0.05, 0.05, 0.06) * smoothstep(-0.2, 0.9, -r.y) * 0.5;
+        }
+        // logotipo nas duas pontas, no mesmo quadro da esfera da página: a troca com a esfera comum é invisível
+        float w1 = 1.0 - smoothstep(0.0, 0.12, uP);
+        float w2 = smoothstep(0.9, 1.0, uP);
+        float la = 0.0;
+        vec3 lc = col;
+        vec2 u1 = vec2((P.x - uS1.x) / uQ1 + 0.5, 0.5 - (P.y - uS1.y) / uQ1);
+        if (w1 > 0.0 && u1.x > 0.0 && u1.x < 1.0 && u1.y > 0.0 && u1.y < 1.0) { vec4 c = texture2D(uTex, u1); lc = mix(lc, c.rgb, c.a); la = max(la, c.a * w1); }
+        vec2 u2 = vec2((P.x - uH.x) / uQ2 + 0.5, 0.5 - (P.y - uH.y) / uQ2);
+        if (w2 > 0.0 && u2.x > 0.0 && u2.x < 1.0 && u2.y > 0.0 && u2.y < 1.0) { vec4 c = texture2D(uTex, u2); lc = mix(lc, c.rgb, c.a); la = max(la, c.a * w2); }
+        float a = max(alpha, la);
+        col = mix(col, lc, step(0.001, la));
+        if (alpha <= 0.002 && la <= 0.002) { gl_FragColor = vec4(0.0, 0.0, 0.0, sh); return; }
+        gl_FragColor = vec4(col, a);
+      }`,
+  });
+  const geo = new THREE.PlaneGeometry(2, 2);
+  scene.add(new THREE.Mesh(geo, mat));
+  let visivel = false;
+  const ajustar = () => {
+    const w = window.innerWidth, h = window.innerHeight;
+    renderer.setSize(w, h, false);
+    mat.uniforms.uRes!.value.set(w, h);
+    mat.uniforms.uDpr!.value = renderer.getPixelRatio();
+  };
+  ajustar();
+  window.addEventListener("resize", ajustar);
+
+  return {
+    atualizar(e) {
+      if (!e || e.p <= 0 || e.p >= 1) {
+        if (visivel) { canvas.style.display = "none"; visivel = false; }
+        return;
+      }
+      if (!visivel) { canvas.style.display = "block"; visivel = true; }
+      const u = mat.uniforms;
+      u.uP!.value = e.p; u.uR!.value = e.R; u.uR2!.value = e.R2; u.uQ1!.value = e.Q1; u.uQ2!.value = e.Q2; u.uSy!.value = e.rolagem;
+      u.uS1!.value.set(e.s1[0], e.s1[1]); u.uS2!.value.set(e.s2[0], e.s2[1]); u.uH!.value.set(e.cabeca[0], e.cabeca[1]);
+      renderer.render(scene, cam);
+    },
+    parar() {
+      window.removeEventListener("resize", ajustar);
+      geo.dispose(); mat.dispose(); tex.dispose();
+      renderer.dispose(); renderer.forceContextLoss();
+      canvas.remove();
+    },
+  };
+}

@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { gsap, ScrollTrigger, SplitText } from "@/motion/gsap";
 import { iniciarOfertaGL, type CenaGL } from "./oferta-gl";
+import { iniciarDerretimento, type Derretimento } from "./melt-gl";
 
 /**
  * Camada de movimento da home no desktop (>= 1024px): entrada coreografada, contagem do preço, revelação dos cards por scroll,
@@ -19,7 +20,7 @@ export function DeskMotion() {
     const limpezas: Array<() => void> = [];
     let vivo = true;
     let cena: CenaGL | null = null;
-    const pose = { ry: 0, rx: 0, m: 0, d: 0 }; // direção do olhar do cartão (animada pelo GSAP, lida pela cena)
+    const pose = { ry: 0, rx: 0, m: 0 }; // direção do olhar do cartão (animada pelo GSAP, lida pela cena)
 
     mm.add({ desk: "(min-width: 1024px)", mob: "(max-width: 1023px)", calmo: "(prefers-reduced-motion: reduce)" }, (ctx) => {
       const { mob, calmo } = ctx.conditions as { desk: boolean; mob: boolean; calmo: boolean };
@@ -79,10 +80,14 @@ export function DeskMotion() {
           const sy = gsap.quickSetter(wrap, "scaleY");
           const xTo = gsap.quickSetter(wrap, "x", "px");
           const rot = gsap.quickSetter(wrap, "rotation", "deg");
-          const chegada = gsap.parseEase("back.out(1.3)");
           const ease = (t: number) => t * t * (3 - 2 * t);
           const lim = (t: number) => Math.max(0, Math.min(1, t));
           const cen = (el: HTMLElement) => { const r = el.getBoundingClientRect(); return r.top + r.height / 2; };
+          // Derretimento (WebGL próprio, fixo sobre a página): só existe com WebGL e movimento permitido
+          let melt: Derretimento | null = null;
+          if (temGL) iniciarDerretimento().then((d) => { if (vivo) { melt = d; limpezas.push(d.parar); } else d.parar(); }).catch(() => undefined);
+          let escondido = false;
+          const opac = gsap.quickSetter(wrap, "opacity");
           const tick = () => {
             const V = vh(), W = vw();
             const hero = cen(rail);
@@ -91,16 +96,25 @@ export function DeskMotion() {
             // hero -> espaço da 1ª seção (acima do título, centralizado)
             const t1 = ease(lim((V - s1) / (V * 0.55)));
             const baseY = hero + (s1 - hero) * t1;
-            // 3ª seção: só quando ela chega, a esfera desce do alto da tela (girando) e pousa na lateral direita, acima do título
-            const pd = lim((V * 0.9 - s2) / (V * 0.38));
-            const e = chegada(pd);
-            const y = pd > 0 ? -90 + (s2 + 90) * e : baseY;
-            const lat = ease(pd);
-            xTo(lat * (W / 2 - 20 - 44));
+            // progresso do escorrimento: a cabeça da gota fica a 55% da altura da tela e desce pelo documento na velocidade da rolagem
+            const hy = V * 0.42;
+            const D = Math.max(s2 - s1, 1);
+            const p = lim((hy - s1) / D);
+            const fim = p >= 1;
+            const latX = W / 2 - 20 - 44;
+            const H0 = wrap.offsetHeight;
+            const Q1 = 1.5 * H0 * S, Q2 = Q1 * 0.86;
+            const emMeio = p > 0 && p < 1;
+            if (melt) melt.atualizar(emMeio ? { p, s1: [W / 2, s1], s2: [W / 2 + latX, s2], cabeca: [W / 2 + latX, hy], R: 0.3715 * Q1, R2: 0.3715 * Q2, Q1, Q2, rolagem: window.scrollY } : null);
+            // sem WebGL de derretimento: troca simples, com um fade curto, entre as duas esferas
+            const semMelt = !melt;
+            const oculto = melt ? emMeio : false;
+            if (oculto !== escondido) { escondido = oculto; opac(oculto ? 0 : 1); }
+            const y = semMelt ? (p < 0.5 ? baseY : s2) : fim ? s2 : baseY;
+            xTo(fim || (semMelt && p >= 0.5) ? latX : 0);
             yTo(y - V / 2);
             rot(0);
-            pose.d = pd > 0 && pd < 1 ? Math.pow(1 - pd, 1.2) : 0;
-            const k = (1 + (S - 1) * t1) * (1 - 0.14 * lat);
+            const k = (1 + (S - 1) * t1) * (fim || (semMelt && p >= 0.5) ? 0.86 : 1);
             sx(k); sy(k);
           };
           gsap.ticker.add(tick);
@@ -120,7 +134,7 @@ export function DeskMotion() {
         olhar(".dd", { ry: -0.34, rx: 0.04 }, { ry: 0.12, rx: 0 }, "top 92%", "top 22%");
         }
         // Ao descer para a seção do meio, o card PCMG se transforma na esfera da Aprovum
-        gsap.fromTo(pose, { m: 0 }, { m: 1, ease: "none", immediateRender: false, scrollTrigger: { trigger: ".dp-cards", start: "top 75%", end: "top 25%", scrub: 0.9 } });
+        gsap.fromTo(pose, { m: 0 }, { m: 1, ease: "none", immediateRender: false, scrollTrigger: { trigger: ".dp-cards", start: mob ? "top 92%" : "top 75%", end: mob ? "top 55%" : "top 25%", scrub: 0.9 } });
         // Flutuação contínua leve
         gsap.to(wrap.querySelector(".of-gl, .of-dcard"), { y: -9, duration: 2.6, ease: "sine.inOut", yoyo: true, repeat: -1 });
         // Legenda por seção

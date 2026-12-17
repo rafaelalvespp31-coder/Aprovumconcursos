@@ -5,7 +5,7 @@ import type { Mesh, ShaderMaterial, Points } from "three";
  * varredura de luz e, ao descer para a seção do meio, se desfaz em movimento (blur + anéis de luz) e vira a esfera da Aprovum.
  * O HTML (imagem) continua por baixo como fallback; se algo falhar, nada muda para o visitante.
  */
-export type Pose = { ry: number; rx: number; m: number; d?: number }; // m: 0 = card PCMG, 1 = esfera Aprovum; d: 0..1 derretimento da esfera (escorre por cima do conteúdo, com a câmera acompanhando)
+export type Pose = { ry: number; rx: number; m: number }; // m: 0 = card PCMG, 1 = esfera Aprovum
 export type CenaGL = { parar: () => void; rolar: (progresso: number, velocidade: number) => void };
 export const CARD_AR = 1500 / 782; // proporção do PNG do card
 
@@ -59,22 +59,9 @@ export async function iniciarOfertaGL(wrap: HTMLElement, quando: { pronto: () =>
   // ESFERA da Aprovum (quadrada, mesma altura do card)
   const matOrb: ShaderMaterial = new THREE.ShaderMaterial({
     transparent: true, depthWrite: false,
-    uniforms: { uTex: { value: texOrb }, uA: { value: 0 }, uMelt: { value: 0 }, uF: { value: 1 }, uT: { value: 0 } },
+    uniforms: { uTex: { value: texOrb }, uA: { value: 0 } },
     vertexShader: "varying vec2 vUv; void main(){ vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }",
-    // Derretimento: o plano cresce para baixo (uF) e cada coluna da esfera escorre uma quantidade diferente (gotas), ancorada no topo.
-    fragmentShader: `
-      uniform sampler2D uTex; uniform float uA; uniform float uMelt; uniform float uF; uniform float uT; varying vec2 vUv;
-      void main(){
-        float ty = 1.0 - (1.0 - vUv.y) * uF;
-        float y0 = 0.9;
-        float u = vUv.x;
-        float s = 0.25 + 1.1*abs(sin(u*7.0+1.3)) + 0.55*(0.5+0.5*sin(u*23.0 - uT*2.4)) + 0.35*(0.5+0.5*sin(u*41.0 + uT*1.7));
-        float k = 1.0 + s*uMelt*2.2;
-        float sy = ty < y0 ? y0 - (y0 - ty)/k : ty;
-        float sx = u + sin(ty*18.0 - uT*3.0)*0.012*uMelt;
-        vec4 c = (sy < 0.0 || sy > 1.0) ? vec4(0.0) : texture2D(uTex, vec2(sx, sy));
-        gl_FragColor = vec4(c.rgb, c.a*uA);
-      }`,
+    fragmentShader: "uniform sampler2D uTex; uniform float uA; varying vec2 vUv; void main(){ vec4 c=texture2D(uTex,vUv); gl_FragColor=vec4(c.rgb,c.a*uA); }",
   });
   const geoOrb = new THREE.PlaneGeometry(1, 1);
   const orb: Mesh = new THREE.Mesh(geoOrb, matOrb);
@@ -143,17 +130,14 @@ export async function iniciarOfertaGL(wrap: HTMLElement, quando: { pronto: () =>
   const t0 = performance.now();
   let W = 1, H = 1, ativo = true, visivel = true, raf = 0, ultimo = t0;
 
-  const movel = window.matchMedia("(max-width: 1023px)").matches;
-  let zBase = 1;
   const medir = () => {
     const r = wrap.getBoundingClientRect();
     W = r.width; H = r.height;
-    const cw = W * 1.3, ch = H * (movel ? 4.2 : 1.5);
+    const cw = W * 1.3, ch = H * 1.5;
     renderer.setSize(cw, ch, false);
     cam.aspect = cw / ch;
     const fov = (cam.fov * Math.PI) / 180;
-    zBase = ch / 2 / Math.tan(fov / 2);
-    cam.position.set(0, 0, zBase);
+    cam.position.set(0, 0, ch / 2 / Math.tan(fov / 2));
     cam.updateProjectionMatrix();
     card.scale.set(W, H, 1);
     const S = H * 1.12;
@@ -186,15 +170,6 @@ export async function iniciarOfertaGL(wrap: HTMLElement, quando: { pronto: () =>
     const esc = 0.55 + 0.45 * (1 - Math.pow(1 - sm(0.38, 1, m), 3));
     orb.scale.set(H * 1.5 * esc, H * 1.5 * esc, 1);
     orb.rotation.z = (1 - sm(0.38, 1, m)) * 2.4;
-    const d = Math.max(0, Math.min(1, pose.d ?? 0));
-    const Fm = 1 + 1.3 * d;
-    matOrb.uniforms.uMelt!.value = d; matOrb.uniforms.uF!.value = Fm; matOrb.uniforms.uT!.value = s;
-    orb.scale.y = orb.scale.y * Fm;
-    orb.position.y = -(Fm - 1) * (H * 1.5 * esc) / 2 + (d > 0 ? H * 0.0 : 0);
-    // câmera acompanha o escorrimento: aproxima, desce olhando de cima e balança de leve
-    cam.position.set(Math.sin(s * 1.1) * W * 0.18 * d, H * 0.9 * d, zBase * (1 - 0.22 * d));
-    cam.lookAt(0, -H * 0.55 * d, 0);
-    cam.rotateZ(Math.sin(s * 0.9) * 0.1 * d);
     orb.visible = orbA > 0.002;
     aneis.forEach((a, i) => {
       a.m.uniforms.uA!.value = meio * 1.1;
