@@ -140,8 +140,8 @@ html[data-leve] .hx-rastro>img,html[data-leve] .hx-halo,html[data-leve] .hx-shin
 .hx-stage{position:absolute;left:calc(var(--u)*var(--x));top:calc(var(--u)*var(--y));width:calc(var(--u)*var(--w));height:calc(var(--u)*var(--h));pointer-events:none;opacity:0;transition:opacity .8s ease}
 .hx-stage canvas{display:block;width:100%;height:100%}
 .ho-hero[data-stage] .hx-stage{opacity:1}
-.ho-hero[data-stage] .hx-ped,.ho-hero[data-stage] .hx-orbita,.ho-hero[data-stage] .hx-feixe,.ho-hero[data-stage] .hx-esfera-w>img,.ho-hero[data-stage] .hx-neon,.ho-hero[data-stage] .hx-polido,.ho-hero[data-stage] .hx-logos{visibility:hidden}
-.ho-hero[data-stage] .hx-esfera-w{animation:none}
+.ho-hero[data-gl] .hx-ped,.ho-hero[data-gl] .hx-orbita,.ho-hero[data-gl] .hx-feixe,.ho-hero[data-gl] .hx-esfera-w>img,.ho-hero[data-gl] .hx-neon,.ho-hero[data-gl] .hx-polido,.ho-hero[data-gl] .hx-logos,.ho-hero[data-stage] .hx-ped,.ho-hero[data-stage] .hx-orbita,.ho-hero[data-stage] .hx-feixe,.ho-hero[data-stage] .hx-esfera-w>img,.ho-hero[data-stage] .hx-neon,.ho-hero[data-stage] .hx-polido,.ho-hero[data-stage] .hx-logos{visibility:hidden}
+.ho-hero[data-gl] .hx-esfera-w,.ho-hero[data-stage] .hx-esfera-w{animation:none}
 
 
 /* ===== tipografia do hero (texto real; medidas em unidades de arte) ===== */
@@ -167,3 +167,27 @@ html[data-leve] .hx-rastro>img,html[data-leve] .hx-halo,html[data-leve] .hx-shin
 .hx-fale{width:calc(var(--u)*var(--w));text-align:center;font-family:"Inter Tight Variable","Inter",system-ui,sans-serif;font-weight:700;font-size:calc(var(--u)*23*var(--s));letter-spacing:.34em;text-transform:uppercase;white-space:nowrap;color:#16161a;opacity:0}
 .ho-hero[data-ok] .hx-fale{animation:hx-fade 1s ease 2s both}
 @media(prefers-reduced-motion:reduce){.hx-ln b{transform:none!important;animation:none!important}.hx-slg>*,.hx-fale{opacity:1!important;animation:none!important}.hx-aq{animation:none!important}}
+
+/* cápsula Mentor IA: texto e estado reais (antes era arte raster fixa "Online") */
+.hx-pil .hx-bt{aspect-ratio:1060/240;display:flex;align-items:center;gap:calc(var(--u)*9);padding:0 calc(var(--u)*16) 0 calc(var(--u)*9);border-radius:999px!important;color:#fff;font-family:"Inter Tight Variable","Inter Tight",system-ui,sans-serif;text-align:left;
+background:radial-gradient(120% 140% at 12% 0%,rgba(255,255,255,.16),transparent 55%),linear-gradient(180deg,#26272b,#08080a 60%,#101114);
+box-shadow:inset 0 0 0 calc(var(--u)*1.2) rgba(255,255,255,.22),inset 0 calc(var(--u)*1.5) 0 rgba(255,255,255,.28),0 calc(var(--u)*10) calc(var(--u)*24) rgba(10,10,14,.35)}
+.hx-pil .hx-bt:focus-visible{outline:calc(var(--u)*2.5) solid #ff2a2a;outline-offset:calc(var(--u)*3)}
+.hx-pl-eq{flex:none;display:flex;align-items:center;justify-content:center;gap:calc(var(--u)*2.6);height:calc(var(--u)*44);aspect-ratio:1.5/1;border-radius:999px;background:radial-gradient(closest-side,rgba(120,0,8,.55),rgba(0,0,0,.2));box-shadow:inset 0 0 0 calc(var(--u)*1) rgba(255,60,50,.4)}
+.hx-pl-eq i{display:block;width:calc(var(--u)*2.6);border-radius:3px;background:#ff3b30;box-shadow:0 0 calc(var(--u)*7) rgba(255,40,30,.9);height:calc(var(--u)*10);transform-origin:center;animation:hx-eq 1.5s ease-in-out infinite}
+.hx-pl-eq i:nth-child(1),.hx-pl-eq i:nth-child(7){--a:.35}.hx-pl-eq i:nth-child(2),.hx-pl-eq i:nth-child(6){--a:.6}.hx-pl-eq i:nth-child(3),.hx-pl-eq i:nth-child(5){--a:.85}.hx-pl-eq i:nth-child(4){--a:1}
+.hx-pl-eq i:nth-child(odd){animation-delay:-.4s}.hx-pl-eq i:nth-child(3n){animation-delay:-.9s}
+@keyframes hx-eq{0%,100%{transform:scaleY(calc(.5 + var(--a,1)*.4))}50%{transform:scaleY(calc(1.1 + var(--a,1)*1.9))}}
+.hx-pl-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:calc(var(--u)*3);line-height:1}
+.hx-pl-tx b{font-weight:700;font-size:calc(var(--u)*21);letter-spacing:.01em;white-space:nowrap}
+.hx-pl-tx span{display:flex;align-items:center;gap:calc(var(--u)*7);font-size:calc(var(--u)*15.5);font-weight:500;letter-spacing:.06em;text-transform:uppercase;color:rgba(255,255,255,.82);white-space:nowrap}
+.hx-pl-tx em{flex:none;width:calc(var(--u)*8);height:calc(var(--u)*8);border-radius:50%;background:#35e07a;box-shadow:0 0 calc(var(--u)*8) #35e07a;animation:hx-on 2.4s ease-in-out infinite}
+@keyframes hx-on{0%,100%{opacity:.55}50%{opacity:1}}
+.hx-pl-eq2{background:none;box-shadow:none;aspect-ratio:auto;height:calc(var(--u)*34);opacity:.9}.hx-pl-eq2 i{background:#fff;box-shadow:none;opacity:.8;animation-play-state:paused}
+.hx-pil .hx-bt[data-estado="conectando"] .hx-pl-tx em{background:#ffb020;box-shadow:0 0 calc(var(--u)*8) #ffb020;animation-duration:.7s}
+.hx-pil .hx-bt[data-estado="ouve"] .hx-pl-tx em,.hx-pil .hx-bt[data-estado="fala"] .hx-pl-tx em{background:#ff3b30;box-shadow:0 0 calc(var(--u)*9) #ff3b30;animation-duration:1s}
+.hx-pil .hx-bt[data-estado="fala"] .hx-pl-eq i,.hx-pil .hx-bt[data-estado="fala"] .hx-pl-eq2 i{animation-duration:.55s;animation-play-state:running}
+.hx-pil .hx-bt[data-estado="parado"] .hx-pl-eq i{animation-duration:2.4s}
+.hx-pil .hx-bt[data-off] .hx-pl-tx em{background:#9a9aa3;box-shadow:none;animation:none}
+.hx-pil .hx-bt[data-off] .hx-pl-eq i{animation:none;transform:scaleY(.6);background:#8a8a93;box-shadow:none}
+@media (prefers-reduced-motion:reduce){.hx-pl-eq i,.hx-pl-tx em{animation:none!important}}

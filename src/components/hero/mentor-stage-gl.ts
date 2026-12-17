@@ -178,7 +178,7 @@ export function criarPalcoGL(o: PalcoOpcoes): PalcoGL | null {
   const geoMini = guardar(new THREE.SphereGeometry(1, 48, 32));
   const minis = [0.07, 0.052, 0.04].map((k, i) => {
     const m = new THREE.Mesh(geoMini, matCromo); m.scale.setScalar(r * k); grpEsfera.add(m);
-    return { m, a: i * 2.1 + 0.6, w: (i % 2 ? -1 : 1) * (0.3 + i * 0.07), rx: r * (1.42 + i * 0.1), ry: r * (0.3 + i * 0.07), tilt: (i - 1) * 0.35 };
+    return { m, k, a: i * 2.1 + 0.6, w: (i % 2 ? -1 : 1) * (0.3 + i * 0.07), rx: r * (1.42 + i * 0.1), ry: r * (0.3 + i * 0.07), tilt: (i - 1) * 0.35 };
   });
 
   // partículas
@@ -268,7 +268,12 @@ export function criarPalcoGL(o: PalcoOpcoes): PalcoGL | null {
     for (const k of minis) {
       const a = k.a + t * k.w;
       const x = Math.cos(a) * k.rx, y = Math.sin(a) * k.ry, z = Math.sin(a) * r * 0.9;
-      k.m.position.set(x * Math.cos(k.tilt) - y * Math.sin(k.tilt), x * Math.sin(k.tilt) + y * Math.cos(k.tilt) + r * 0.05, z);
+      const px = x * Math.cos(k.tilt) - y * Math.sin(k.tilt), py = x * Math.sin(k.tilt) + y * Math.cos(k.tilt) + r * 0.05;
+      k.m.position.set(px, py, z);
+      // atrás da esfera grande: escorrega para dentro da borda e some (o vidro da frente não deixa vê-la através)
+      const rm = r * k.k, dist = Math.hypot(px, py), fora = Math.min(1, Math.max(0, (dist - (r - rm)) / (rm * 2)));
+      k.m.scale.setScalar(rm * (z < 0 ? fora : 1));
+      k.m.visible = z >= 0 || fora > 0.01;
     }
     marcas.rotation.z = -t * 0.12;
     matNeon.color.setRGB(2.4 + Math.sin(t * 1.5) * 0.5 + nvS * 2 + e * 3, 0.18 + e * 0.5, 0.12 + e * 0.4);

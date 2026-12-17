@@ -76,18 +76,25 @@ function Hero({ desk }: { desk: boolean }) {
     const cv = orbCv.current, caixa = wrap.current;
     if (!cv || !caixa) return;
     let morto = false;
+    // a esfera de imagem some desde já (senão aparecem duas esferas durante o carregamento); se o 3D falhar, ela volta
+    const tem = !!document.createElement("canvas").getContext("webgl2");
+    const volta = () => caixa.removeAttribute("data-gl");
+    if (tem) caixa.setAttribute("data-gl", "");
+    const limite = window.setTimeout(() => { if (!caixa.hasAttribute("data-stage")) volta(); }, 9000);
     void import("./mentor-stage-gl").then(({ criarPalcoGL }) => {
       if (morto) return;
+      if (!tem) return;
       orb.current = criarPalcoGL({
         canvas: cv, palco: palcoGeo, casca: `${IMG}esfera-casca.webp`,
         nivel: () => parseFloat(wrap.current?.style.getPropertyValue("--nv") || "0") || 0,
         leve: document.documentElement.hasAttribute("data-leve"),
         reduz: matchMedia("(prefers-reduced-motion: reduce)").matches,
         aoPronto: () => caixa.setAttribute("data-stage", ""),
-        aoPerder: () => caixa.removeAttribute("data-stage"),
+        aoPerder: () => { caixa.removeAttribute("data-stage"); volta(); },
       });
-    });
-    return () => { morto = true; orb.current?.destruir(); orb.current = null; caixa.removeAttribute("data-stage"); };
+      if (!orb.current) volta();
+    }, volta);
+    return () => { morto = true; clearTimeout(limite); caixa.removeAttribute("data-gl"); orb.current?.destruir(); orb.current = null; caixa.removeAttribute("data-stage"); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   useEffect(() => {
@@ -149,6 +156,9 @@ function Hero({ desk }: { desk: boolean }) {
 
   const descer = () => document.querySelector(".hc3")?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
   const nomeVoz = aoVivo ? "Encerrar conversa com o Mentor IA" : conectando ? "Conectando ao Mentor IA" : "Falar com o Mentor IA";
+  // estado real do Mentor: o texto da cápsula acompanha a conversa de voz (ou o motivo de ela não abrir)
+  const faseOff = !falando && (est?.fase === "plano" || est?.fase === "esgotado" || est?.fase === "indisponivel" || est?.fase === "erro") ? est.fase : null;
+  const statusMentor = aoVivo ? (mentorFala ? "Falando" : "Ouvindo") : conectando ? "Conectando" : faseOff === "plano" ? "Plano Premium" : faseOff === "esgotado" ? "Saldo esgotado" : faseOff ? "Indisponível" : "Online";
   const estadoVoz = aoVivo ? (mentorFala ? "fala" : "ouve") : conectando ? "conectando" : "parado";
   // mini esferas em órbita (aleatória) ao redor da esfera grande: passam por trás (z baixo) e pela frente (z alto)
   useEffect(() => {
@@ -256,8 +266,10 @@ function Hero({ desk }: { desk: boolean }) {
           <i className="hx-fio verm z6" style={{ "--x": fio.vb.x, "--y": fio.vb.y, "--w": fio.vb.w, "--d": "1.8s" } as CSSProperties} aria-hidden="true" />
           {/* cápsula Mentor IA: também abre a conversa */}
           {el("pilula", "rt", 0.5, 7, "hx-pil", (
-            <button type="button" className="hx-bt" style={{ borderRadius: 999 }} aria-pressed={aoVivo} disabled={conectando} onClick={alternar} aria-label={nomeVoz} data-estado={estadoVoz}>
-              {Img("pilula")}
+            <button type="button" className="hx-bt" style={{ borderRadius: 999 }} aria-pressed={aoVivo} disabled={conectando} onClick={alternar} aria-label={nomeVoz} data-estado={estadoVoz} data-off={faseOff ?? undefined}>
+              <span className="hx-pl-eq" aria-hidden="true"><i /><i /><i /><i /><i /><i /><i /></span>
+              <span className="hx-pl-tx"><b>Mentor IA</b><span role="status" aria-live="polite"><em aria-hidden="true" />{statusMentor}</span></span>
+              <span className="hx-pl-eq hx-pl-eq2" aria-hidden="true"><i /><i /><i /><i /><i /><i /><i /></span>
             </button>
           ))}
           {/* chamada + seta */}
