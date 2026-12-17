@@ -99,17 +99,19 @@ export function DeskMotion() {
             // hero -> espaço da 1ª seção (acima do título, centralizado)
             const t1 = ease(lim((V - s1) / (V * 0.55)));
             const baseY = hero + (s1 - hero) * t1;
-            // Entre a 1ª e a 2ª seção o personagem "acosta" a 42% da altura da tela e acompanha a rolagem pela margem direita,
-            // chegando exatamente ao espaço da 3ª seção (p = 1 quando o espaço dela alcança essa altura)
-            const hy = V * 0.42;
-            const p = lim((hy - s1) / Math.max(s2 - s1, 1));
+            // A esfera fica presa ao espaço da 2ª seção (sobe junto com a página) e ESPERA. Só quando o topo da seção já está
+            // fechando (espaço a 12% da altura) ela se solta e DESCE pela tela, acompanhando a rolagem, até pousar no espaço da
+            // 3ª seção, no instante em que ele alcança 42% da altura (p = 0 preso, p = 1 pousado)
+            const d0 = V * 0.12, yL = V * 0.42;
+            const D = Math.max(s2 - s1, 1);
+            const p = lim((d0 - s1) / Math.max(d0 + D - yL, 1));
             const latX = W / 2 - 20 - 44, dockX = W / 2 - 34;
             const sy0 = window.scrollY;
             vel += ((sy0 - ultY) - vel) * 0.25; ultY = sy0;
             const entra = ease(lim(p / 0.1)), pousa = ease(lim((p - 0.86) / 0.14));
             const x = p >= 1 ? latX : dockX * entra + (latX - dockX * entra) * pousa;
             const f = p >= 1 ? 0.86 : (1 - 0.38 * entra) + (0.86 - (1 - 0.38 * entra)) * pousa;
-            let y = p <= 0 ? baseY : p < 1 ? hy : s2;
+            let y = p <= 0 ? baseY : p < 1 ? d0 + (yL - d0) * ease(p) : s2;
             // pouso com mola curta
             const agora = performance.now() / 1000;
             if (p >= 1 && sentido <= 0) { tChegada = agora; }
