@@ -79,7 +79,7 @@ function Hero({ desk }: { desk: boolean }) {
     void import("./mentor-stage-gl").then(({ criarPalcoGL }) => {
       if (morto) return;
       orb.current = criarPalcoGL({
-        canvas: cv, palco: palcoGeo,
+        canvas: cv, palco: palcoGeo, casca: `${IMG}esfera-casca.webp`,
         nivel: () => parseFloat(wrap.current?.style.getPropertyValue("--nv") || "0") || 0,
         leve: document.documentElement.hasAttribute("data-leve"),
         reduz: matchMedia("(prefers-reduced-motion: reduce)").matches,

@@ -12,6 +12,7 @@ import { LOGO_A, LOGO_ASPECT, LOGO_CHECK } from "./logo-3d-shapes";
 export type PalcoOpcoes = {
   canvas: HTMLCanvasElement;
   palco: Palco;
+  casca: string;
   nivel: () => number;
   leve: boolean;
   reduz: boolean;
@@ -119,29 +120,35 @@ export function criarPalcoGL(o: PalcoOpcoes): PalcoGL | null {
   const lixo: Array<{ dispose: () => void }> = [envRT];
   const guardar = <T extends { dispose: () => void }>(x: T) => { lixo.push(x); return x; };
 
-  // ---- esfera (vidro preto + cromo) ----
-  const matEsfera = guardar(new THREE.MeshPhysicalMaterial({ color: 0x040405, metalness: 0.6, roughness: 0.04, clearcoat: 1, clearcoatRoughness: 0.02, envMapIntensity: 1.35 }));
-  matEsfera.onBeforeCompile = (sh) => {
-    sh.uniforms.uT = un.t; sh.uniforms.uNv = un.nv; sh.uniforms.uPulse = un.pulse;
+  // ---- esfera: fundo escuro (metade de trás) + logo 3D por dentro + casca de vidro aditiva por cima ----
+  const texCasca = guardar(new THREE.TextureLoader().load(o.casca, () => acordar()));
+  texCasca.colorSpace = THREE.SRGBColorSpace; texCasca.anisotropy = 4;
+  const matCasca = guardar(new THREE.MeshPhysicalMaterial({ color: 0x000000, metalness: 0.6, roughness: 0.04, clearcoat: 1, clearcoatRoughness: 0.02, envMapIntensity: 0.5, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
+  matCasca.onBeforeCompile = (sh) => {
+    sh.uniforms.uT = un.t; sh.uniforms.uNv = un.nv; sh.uniforms.uPulse = un.pulse; sh.uniforms.uCasca = { value: texCasca };
     sh.fragmentShader = sh.fragmentShader
-      .replace("#include <common>", "#include <common>\nuniform float uT,uNv,uPulse;")
+      .replace("#include <common>", "#include <common>\nuniform float uT,uNv,uPulse;uniform sampler2D uCasca;")
       .replace("#include <emissivemap_fragment>", `#include <emissivemap_fragment>
       { vec3 Vv=normalize(vViewPosition); float nd=clamp(dot(normal,Vv),0.,1.);
-        float core=pow(nd,3.)*(.004+.002*sin(uT*1.5)+uNv*.2+uPulse*.12);
-        float fe=1.-nd;float rim=pow(fe,2.8)*(.16+.05*sin(uT*1.5+1.)+uNv*.25+uPulse*.2)+pow(fe,10.)*(1.1+.3*sin(uT*2.1)+uNv*.8+uPulse*1.2);
-        totalEmissiveRadiance+=vec3(1.,.07,.05)*(core+rim); }`);
+        vec3 oc=texture2D(uCasca,vec2(.5+normal.x*.5,.5+normal.y*.5)).rgb;
+        float fe=1.-nd;
+        float vivo=1.+.12*sin(uT*1.6)+uNv*.9+uPulse*1.1;
+        totalEmissiveRadiance+=oc*1.15*vivo;
+        totalEmissiveRadiance+=vec3(1.,.07,.05)*pow(fe,9.)*(.45+uNv*.6+uPulse*.9); }`);
   };
   const geoEsfera = guardar(new THREE.SphereGeometry(r, o.leve ? 64 : 128, o.leve ? 40 : 80));
+  const matFundo = guardar(new THREE.MeshStandardMaterial({ color: 0x030304, roughness: 0.55, metalness: 0.2, envMapIntensity: 0.35, side: THREE.BackSide }));
   const grpEsfera = new THREE.Group();
-  const esfera = new THREE.Mesh(geoEsfera, matEsfera);
-  grpEsfera.add(esfera);
+  const miolo = new THREE.Mesh(geoEsfera, matFundo); miolo.scale.setScalar(0.985);
+  const casca = new THREE.Mesh(geoEsfera, matCasca); casca.renderOrder = 6;
+  grpEsfera.add(miolo, casca);
   cena.add(grpEsfera);
   const key = new THREE.DirectionalLight(0xffffff, 2.2); key.position.set(-500, 700, 1000); cena.add(key);
   const rimL = new THREE.DirectionalLight(0xff3a2a, 1.1); rimL.position.set(700, -200, 600); cena.add(rimL);
 
   // logo em 3D: o "A" cromado e o check vermelho, extrudados (com chanfro) a partir do contorno da logo original.
   // Gira de leve (balanço lento + resposta ao ponteiro) para a luz do estúdio correr pelas faces.
-  const lw = r * 1.26, lh = lw / LOGO_ASPECT;
+  const lw = r * 1.52, lh = lw / LOGO_ASPECT;
   const formas = (polys: number[][][]) => polys.map((pl) => {
     const s = new THREE.Shape();
     pl.forEach((pt, i) => { const x = pt[0] ?? 0, y = pt[1] ?? 0; const X = (x - 0.5) * lw, Y = (0.5 - y) * lh; if (i) s.lineTo(X, Y); else s.moveTo(X, Y); });
@@ -158,9 +165,9 @@ export function criarPalcoGL(o: PalcoOpcoes): PalcoGL | null {
   // brilho vermelho atrás da logo: dá volume e a separa do vidro
   const texAura = guardar(radial([[0, "rgba(255,40,28,.2)"], [0.5, "rgba(255,30,22,.07)"], [1, "rgba(255,20,14,0)"]]));
   const aura = new THREE.Mesh(guardar(new THREE.PlaneGeometry(r * 1.9, r * 1.9)), guardar(new THREE.MeshBasicMaterial({ map: texAura, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false })));
-  aura.position.set(r * 0.12, r * 0.1, r * 0.985); aura.rotation.x = -ELEV;
+  aura.position.set(r * 0.1, -r * 0.03, r * 0.05); aura.rotation.x = -ELEV;
   grpEsfera.add(aura);
-  logo.position.set(r * 0.122, r * 0.101, r * 1.015);
+  logo.position.set(r * 0.115, -r * 0.04, r * 0.2);
   const baseRotX = -ELEV;
   logo.rotation.x = baseRotX;
   grpEsfera.add(logo);
@@ -169,7 +176,7 @@ export function criarPalcoGL(o: PalcoOpcoes): PalcoGL | null {
   // mini esferas cromadas em órbita (passam por trás e pela frente)
   const matCromo = guardar(new THREE.MeshStandardMaterial({ color: 0xdfe3ea, metalness: 1, roughness: 0.07, envMapIntensity: 1.5 }));
   const geoMini = guardar(new THREE.SphereGeometry(1, 48, 32));
-  const minis = [0.1, 0.072, 0.056].map((k, i) => {
+  const minis = [0.07, 0.052, 0.04].map((k, i) => {
     const m = new THREE.Mesh(geoMini, matCromo); m.scale.setScalar(r * k); grpEsfera.add(m);
     return { m, a: i * 2.1 + 0.6, w: (i % 2 ? -1 : 1) * (0.3 + i * 0.07), rx: r * (1.42 + i * 0.1), ry: r * (0.3 + i * 0.07), tilt: (i - 1) * 0.35 };
   });
@@ -223,8 +230,8 @@ export function criarPalcoGL(o: PalcoOpcoes): PalcoGL | null {
   const onda = new THREE.Mesh(guardar(new THREE.RingGeometry(0.97, 1, 160)), matOnda); onda.rotation.x = -Math.PI / 2; onda.position.y = rp * 0.01; onda.renderOrder = 4; plat.add(onda);
 
   // reflexo da esfera no vidro (cópia espelhada abaixo do topo)
-  const espelho = o.leve ? null : new THREE.Mesh(geoEsfera, matEsfera);
-  if (espelho) { espelho.scale.y = -1; cena.add(espelho); }
+  const espelho = o.leve ? null : new THREE.Group();
+  if (espelho) { const f2 = new THREE.Mesh(geoEsfera, matFundo); f2.scale.setScalar(0.985); const c2 = new THREE.Mesh(geoEsfera, matCasca); c2.renderOrder = 6; espelho.add(f2, c2); cena.add(espelho); }
 
   let raf = 0, vivo = true, visivel = true, ant = performance.now(), t = 0, nvS = 0, pul = 0, pronto = false, w = 0, h = 0;
   const ajustar = () => {
