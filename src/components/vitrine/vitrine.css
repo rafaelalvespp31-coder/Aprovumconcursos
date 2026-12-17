@@ -509,3 +509,75 @@ html:has(.of),body:has(.of){background:#fff}
 .dd-cta:focus-visible{outline:3px solid #0b0b0d;outline-offset:4px}
 @media(max-width:1023px){.dd-cta{width:100%}}
 @media(hover:hover){.dd-cta:hover{box-shadow:0 22px 40px -14px rgba(229,9,24,.75),inset 0 1px 0 rgba(255,255,255,.4),inset 0 -2px 0 rgba(0,0,0,.16)}}
+
+/* ============================================================
+   v7 — direção de arte premium
+   Conceito: "precisão que aprova". Tensão: tipografia condensada pesada × muito ar; superfície fosca de papel × único objeto
+   brilhante (a esfera de vidro). Um só acento (vermelho). Linhas finas, sombras em camadas, luz vinda de cima.
+   ============================================================ */
+main.of{
+  --ink:#0b0b0d;--ink-2:#4b4b53;--ink-3:#8a8a92;--hair:rgba(11,11,13,.09);--red:#e50918;--red-2:#b30610;
+  --ease:cubic-bezier(.22,1,.36,1);
+  --sh-1:0 1px 0 #fff inset,0 1px 2px rgba(11,11,13,.05),0 14px 28px -16px rgba(11,11,13,.16),0 44px 64px -44px rgba(11,11,13,.28);
+  background:radial-gradient(1100px 560px at 88% -8%,rgba(229,9,24,.07),transparent 62%),radial-gradient(900px 500px at -10% 38%,rgba(11,11,13,.035),transparent 60%),linear-gradient(#fdfdfe,#f5f5f7);
+}
+/* tipografia */
+main.of .of-dk,main.of .dp-k,main.of .dd-k{font-family:var(--f-t);font-weight:700;font-size:clamp(10.5px,1.5vh + 4px,12.5px);letter-spacing:.28em;text-transform:uppercase;color:var(--red);display:flex;align-items:center;gap:12px}
+main.of .of-dk span{width:34px;height:1.5px;background:var(--red);flex:none}
+main.of .dp-k::before,main.of .dd-k::before{content:"";width:28px;height:1.5px;background:var(--red);flex:none}
+main.of .of-dh,main.of .dp-cards h2,main.of .dd h2{font-weight:800;line-height:.9;letter-spacing:-.012em;text-wrap:balance;font-feature-settings:"kern","liga";color:var(--ink)}
+main.of .of-dh{letter-spacing:-.005em}
+main.of .dp-s,main.of .dd-s{font-family:var(--f-t);font-size:clamp(15px,1.1vw + 9px,18px);line-height:1.6;color:var(--ink-2);max-width:46ch;text-wrap:pretty;letter-spacing:-.003em}
+main.of .of-dpv span,main.of .of-dav b,main.of .of-dpv sup,main.of .of-dav sup{font-variant-numeric:lining-nums tabular-nums;font-feature-settings:"lnum","tnum"}
+main.of .of-dpv span{letter-spacing:-.05em;background:linear-gradient(180deg,#0b0b0d 30%,#2c2c33);-webkit-background-clip:text;background-clip:text;color:transparent}
+main.of .of-dl{font-weight:600;letter-spacing:.14em;color:var(--ink-2)}
+main.of .of-dl b{color:var(--red)}
+/* selo 12x */
+main.of .of-dx{border-radius:12px;background:linear-gradient(180deg,#f12a22,#a30610);box-shadow:inset 0 1px 0 rgba(255,255,255,.4),inset 0 -2px 0 rgba(0,0,0,.18),0 14px 26px -12px rgba(229,9,24,.65)}
+main.of .of-dx small{letter-spacing:.16em;font-weight:700;font-size:.6em}
+main.of .of-dou span{letter-spacing:.2em;font-weight:700;background:#0b0b0d;color:#fff}
+/* botão principal */
+main.of .of-dcta{position:relative;overflow:hidden;isolation:isolate;background:linear-gradient(180deg,#ff3d30 0%,#e3141c 50%,#ae0610 100%);color:#fff;letter-spacing:.08em;box-shadow:inset 0 1px 0 rgba(255,255,255,.5),inset 0 -3px 0 rgba(0,0,0,.2),0 1px 2px rgba(110,0,8,.45),0 20px 34px -14px rgba(229,9,24,.7);animation:of-in .7s var(--ease) .75s both}
+main.of .of-dcta::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.38) 50%,transparent 65%);transform:translateX(-130%);transition:transform .8s var(--ease)}
+main.of .of-dcta svg{color:#fff;transition:transform .35s var(--ease)}
+@media(hover:hover){main.of .of-dcta:hover{box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -3px 0 rgba(0,0,0,.2),0 1px 2px rgba(110,0,8,.45),0 26px 42px -14px rgba(229,9,24,.8)}main.of .of-dcta:hover::after{transform:translateX(130%)}main.of .of-dcta:hover svg{transform:translateX(6px)}}
+main.of .of-dcta:active{scale:.975;transition:scale .12s}
+/* selos de confiança */
+main.of .of-dg li{font-family:var(--f-t);font-weight:700;font-size:11.5px;letter-spacing:.1em;color:var(--ink-2)}
+main.of .of-dg li+li{border-left:1px solid var(--hair)}
+main.of .of-dg svg{flex:none;padding:7px;box-sizing:content-box;border-radius:50%;background:rgba(229,9,24,.07);box-shadow:inset 0 0 0 1px rgba(229,9,24,.16);width:22px;height:22px}
+/* cards */
+main.of .dp-card{border-radius:22px;border:1px solid var(--hair);background:linear-gradient(180deg,#fff,#fbfbfc);box-shadow:var(--sh-1);color:var(--ink)}
+main.of .dp-card::after{content:"";position:absolute;left:28px;top:0;width:44px;height:2px;border-radius:0 0 2px 2px;background:var(--red);transform:scaleX(calc(.3 + var(--lit,0)*.7));transform-origin:left}
+main.of .dp-card svg{box-sizing:border-box;width:52px;height:52px;padding:12px;border-radius:15px;color:var(--red);background:linear-gradient(160deg,rgba(229,9,24,.12),rgba(229,9,24,.03));box-shadow:inset 0 0 0 1px rgba(229,9,24,.14),0 1px 0 #fff inset}
+main.of .dp-card h3{font-weight:800;letter-spacing:.005em;color:var(--ink)}
+main.of .dp-card p{font-size:clamp(14.5px,.5vw + 12.5px,16.5px);line-height:1.55;color:var(--ink-2);letter-spacing:-.003em}
+main.of .dp-n{font-family:var(--f-d);font-weight:900;color:transparent;-webkit-text-stroke:1px rgba(11,11,13,.13);letter-spacing:0}
+@media(hover:hover) and (min-width:1024px){
+  main.of .dp-card{transition:translate .45s var(--ease),box-shadow .45s var(--ease),border-color .3s}
+  main.of .dp-card:hover{translate:0 -5px;border-color:rgba(229,9,24,.28);box-shadow:0 1px 0 #fff inset,0 2px 4px rgba(11,11,13,.05),0 24px 40px -18px rgba(11,11,13,.22),0 60px 80px -50px rgba(229,9,24,.3)}
+  main.of .dp-card:hover::after{transform:scaleX(1)}
+}
+/* dia de estudo */
+main.of .dd-b{border-radius:18px;border:1px solid var(--hair);background:linear-gradient(180deg,#fff,#fbfbfc);box-shadow:var(--sh-1);transition:transform .3s var(--ease),box-shadow .3s var(--ease),border-color .25s,background .25s}
+main.of .dd-b:active{transform:scale(.985)}
+main.of .dd-b[aria-pressed=true]{border-color:rgba(229,9,24,.55);background:linear-gradient(180deg,#fff,#fff6f6)}
+@media(hover:hover){main.of .dd-b:hover{border-color:rgba(11,11,13,.2);transform:translateY(-2px)}main.of .dd-b[aria-pressed=true]:hover{border-color:var(--red)}}
+main.of .dd-ck{border:1.5px solid #cfcfd5;background:#fff;box-shadow:inset 0 1px 2px rgba(11,11,13,.06)}
+main.of .dd-b[aria-pressed=true] .dd-ck{background:linear-gradient(180deg,#ff3a2d,#c40d14);border-color:transparent;box-shadow:0 6px 12px -4px rgba(229,9,24,.6)}
+main.of .dd-l small,main.of .dd-tx small{font-family:var(--f-t);font-weight:700;letter-spacing:.2em;font-size:.62em;color:var(--ink-3);text-transform:uppercase}
+main.of .dd-m{font-family:var(--f-t);font-weight:700;color:var(--ink-2);padding:5px 10px;border-radius:999px;background:rgba(11,11,13,.045);font-size:12.5px}
+main.of .dd-arc{stroke-linecap:round}
+main.of .dd-nota{font-family:var(--f-t);color:var(--ink-3);font-size:12.5px;letter-spacing:.01em}
+/* botão final e botão de WhatsApp */
+main.of .dd-cta{font-family:var(--f-d);font-weight:900;text-transform:uppercase;letter-spacing:.08em;font-size:clamp(20px,5.4vw,24px);min-height:60px}
+main.of .of-zap{font-family:var(--f-t);font-weight:700;letter-spacing:.01em;background:linear-gradient(180deg,#17171b,#0b0b0d);box-shadow:inset 0 0 0 1px rgba(37,211,102,.45),inset 0 1px 0 rgba(255,255,255,.08),0 14px 26px -14px rgba(11,11,13,.6);animation:none}
+main.of .of-rodape{font-family:var(--f-t);color:var(--ink-3);letter-spacing:.01em}
+main.of .of-rodape a{color:var(--ink-2);text-underline-offset:3px}
+@media(max-width:1023px){
+  main.of .of-dh{font-size:clamp(40px,12.4vw,56px)}
+  main.of .dp-cards h2,main.of .dd h2{font-size:clamp(38px,11.6vw,54px)}
+  main.of .dp-card svg{width:48px;height:48px;padding:11px}
+}
+@media(prefers-reduced-motion:reduce){main.of .of-dcta::after{display:none}}
+@media(max-width:1023px){main.of .of-dg{gap:10px}main.of .of-dg li{font-size:10.5px;letter-spacing:.07em;gap:8px}main.of .of-dg li+li{padding-left:10px}main.of .of-dg svg{width:16px;height:16px;padding:6px}main.of .dp-card::after{transform:scaleX(calc(.45 + var(--lit,0)*.55))}}

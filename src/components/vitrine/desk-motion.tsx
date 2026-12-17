@@ -88,7 +88,6 @@ export function DeskMotion() {
           rastro.setAttribute("aria-hidden", "true");
           document.body.appendChild(rastro);
           limpezas.push(() => rastro.remove());
-          const opacidade = gsap.quickSetter(wrap, "opacity");
           const cards = Array.from(document.querySelectorAll<HTMLElement>(".dp-card"));
           limpezas.push(() => cards.forEach((c) => c.style.removeProperty("--lit")));
           let ultY = window.scrollY, vel = 0, tChegada = -1, sentido = 0;
@@ -110,11 +109,7 @@ export function DeskMotion() {
             const entra = ease(lim(p / 0.1)), pousa = ease(lim((p - 0.86) / 0.14));
             const x = p >= 1 ? latX : dockX * entra + (latX - dockX * entra) * pousa;
             const f = p >= 1 ? 0.86 : (1 - 0.38 * entra) + (0.86 - (1 - 0.38 * entra)) * pousa;
-            // hero -> 1ª seção: em vez de voar por cima do texto, o cartão se dissolve no hero e a esfera surge no espaço da 1ª seção
-            const troca = t1 >= 0.5;
-            pose.m = troca ? 1 : 0;
-            opacidade(p > 0 ? 1 : Math.pow(Math.abs(1 - 2 * t1), 1.3));
-            let y = p <= 0 ? (troca ? s1 : hero) : p < 1 ? hy : s2;
+            let y = p <= 0 ? baseY : p < 1 ? hy : s2;
             // pouso com mola curta
             const agora = performance.now() / 1000;
             if (p >= 1 && sentido <= 0) { tChegada = agora; }
@@ -122,7 +117,7 @@ export function DeskMotion() {
             sentido = p >= 1 ? 1 : 0;
             if (tChegada > 0) { const t = agora - tChegada; y += Math.sin(t * 15) * Math.exp(-t * 6.5) * 7; }
             const esticar = Math.min(Math.abs(vel) * 0.006, 0.14);
-            const k = (troca ? S : 1) * f;
+            const k = (1 + (S - 1) * t1) * f;
             xTo(x); yTo(y - V / 2); rot(0);
             sx(k * (1 - esticar * 0.5)); sy(k * (1 + esticar));
             wrap.classList.toggle("of-dock", p > 0 && p < 1);
@@ -159,9 +154,7 @@ export function DeskMotion() {
         olhar(".dd", { ry: -0.34, rx: 0.04 }, { ry: 0.12, rx: 0 }, "top 92%", "top 22%");
         }
         // Ao descer para a seção do meio, o card PCMG se transforma na esfera da Aprovum
-        if (!mob) {
-        gsap.fromTo(pose, { m: 0 }, { m: 1, ease: "none", immediateRender: false, scrollTrigger: { trigger: ".dp-cards", start: mob ? "top 92%" : "top 75%", end: mob ? "top 55%" : "top 25%", scrub: 0.9 } });
-        }
+        gsap.fromTo(pose, { m: 0 }, { m: 1, ease: "none", immediateRender: false, scrollTrigger: { trigger: ".dp-cards", start: mob ? "top 88%" : "top 75%", end: mob ? "top 36%" : "top 25%", scrub: 0.9 } });
         // Flutuação contínua leve
         gsap.to(wrap.querySelector(".of-gl, .of-dcard"), { y: -9, duration: 2.6, ease: "sine.inOut", yoyo: true, repeat: -1 });
         // Legenda por seção
