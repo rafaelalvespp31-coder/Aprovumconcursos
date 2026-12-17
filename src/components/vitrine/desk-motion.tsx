@@ -70,16 +70,38 @@ export function DeskMotion() {
         const gatilho = (trigger: string, start: string, end: string) => ({ trigger, start, end, scrub: 0.9, invalidateOnRefresh: true, onRefreshInit: larg });
         const de = (x: () => number, y: () => number, s: number) => ({ x, y, scale: s });
         if (mob) {
-          // Celular: o cartão desce com o hero e, ao rolar, encolhe e se prende no canto superior direito como um selo
-          const S = 0.3;
-          const cantoX = () => vw() / 2 - 14 - (wrap.offsetWidth * S) / 2;
-          const faixa = () => document.querySelector<HTMLElement>(".of-faixa")?.offsetHeight ?? 0;
-          const cantoY = () => -vh() / 2 + faixa() + 42;
-          raiz.style.setProperty("--faixa", `${faixa()}px`);
-          // barra translúcida atrás do selo: o conteúdo passa por baixo dela, nunca por baixo do cartão solto
-          const desk = raiz.querySelector<HTMLElement>(".of-desk");
-          ScrollTrigger.create({ start: 0, end: "max", onUpdate: () => { if (desk) raiz.classList.toggle("of-barra", window.scrollY > desk.offsetTop + desk.offsetHeight - vh() * 0.72); } });
-          gsap.fromTo(wrap, de(heroX, heroY, 1), { ...de(cantoX, cantoY, S), ease: "none", immediateRender: false, scrollTrigger: { trigger: ".of-desk", start: "top top", end: "bottom 55%", scrub: 0.9, invalidateOnRefresh: true, onRefreshInit: larg } });
+          // Celular: o cartão acompanha a página. Desce do hero e pousa, pequeno, ACIMA do título de cada seção
+          // (espaços .of-slot), rolando junto com ela; ao chegar à segunda seção, assume o espaço dela.
+          const S = 0.4;
+          const slots = Array.from(raiz.querySelectorAll<HTMLElement>(".of-slot"));
+          const yTo = gsap.quickSetter(wrap, "y", "px");
+          const sx = gsap.quickSetter(wrap, "scaleX");
+          const sy = gsap.quickSetter(wrap, "scaleY");
+          let fade = false;
+          const op = gsap.quickSetter(wrap, "opacity");
+          const ease = (t: number) => t * t * (3 - 2 * t);
+          const lim = (t: number) => Math.max(0, Math.min(1, t));
+          const cen = (el: HTMLElement) => { const r = el.getBoundingClientRect(); return r.top + r.height / 2; };
+          const tick = () => {
+            const V = vh();
+            const hero = cen(rail);
+            const s1 = slots[0] ? cen(slots[0]) : hero;
+            const s2 = slots[1] ? cen(slots[1]) : s1;
+            const t1 = ease(lim((V - s1) / (V * 0.55)));
+            let y = hero + (s1 - hero) * t1;
+            // passagem para a segunda seção: o cartão some pelo topo com a primeira e reaparece sobre o título da segunda
+            const t2 = lim((V * 1.1 - s2) / (V * 0.3));
+            if (t2 > 0 || fade) { y = t2 < 0.5 ? y : s2; op(Math.abs(1 - 2 * t2)); fade = t2 > 0 && t2 < 1; if (!fade) op(1); }
+            yTo(y - V / 2);
+            const k = 1 + (S - 1) * t1;
+            sx(k); sy(k);
+          };
+          gsap.set(wrap, { x: 0 });
+          gsap.ticker.add(tick);
+          limpezas.push(() => gsap.ticker.remove(tick));
+          window.addEventListener("resize", larg);
+          limpezas.push(() => window.removeEventListener("resize", larg));
+          tick();
         } else {
         // 1) hero -> direita, ao chegar nos cards
         gsap.fromTo(wrap, de(heroX, heroY, 1), { ...de(() => vw() * 0.28, () => 0, 0.6), ease: "none", immediateRender: false, scrollTrigger: gatilho(".dp-cards", "top 92%", "top 22%") });

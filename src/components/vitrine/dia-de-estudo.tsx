@@ -23,6 +23,7 @@ export function DiaDeEstudo({ rodape }: { rodape?: ReactNode }) {
   return (
     <section className="dd" aria-labelledby="dd-t">
       <div className="dd-in">
+        <div className="of-slot" aria-hidden="true" />
         <header className="dd-h">
           <p className="dd-k">Plano de estudo</p>
           <h2 id="dd-t">Um dia de estudo, já montado.</h2>

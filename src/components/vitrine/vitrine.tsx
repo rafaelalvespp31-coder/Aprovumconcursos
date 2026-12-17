@@ -66,6 +66,7 @@ export function Vitrine({ publicKey = null, refCupom = null }: { publicKey?: str
         </section>
         <section className="dp-cards" aria-labelledby="dp-t">
           <div className="dp-in">
+            <div className="of-slot" aria-hidden="true" />
             <header className="dp-h">
               <p className="dp-k">O que vem no curso</p>
               <h2 id="dp-t">Três ferramentas. Um só plano.</h2>
