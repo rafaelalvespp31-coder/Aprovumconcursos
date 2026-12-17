@@ -1,12 +1,11 @@
 "use client";
 
-import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
 import { MentorVoz, type EstadoVoz } from "@/components/mentor/mentor-voz";
 import type { Bands } from "@/components/mentor/skull-orb-fx";
-import { criarCartoesGL, type CartoesGL } from "./cards-gl";
-import type { OrbGL } from "./mentor-orb-gl";
+import type { PalcoGL } from "./mentor-stage-gl";
+import { palco as calcPalco } from "./stage-geom";
+import { AcessoRapido } from "./acesso-rapido";
 import { ART, LAY } from "./hero-layout";
 import "./hero-operador.css";
 import "./hero-esfera.css";
@@ -18,100 +17,6 @@ import "./hero-esfera.css";
  */
 const IMG = "/hero/n/";
 const PRE = ["placa", "caveira", "esfera-base", "esfera-logo", "pedestal", "pilula", "titulo-3", "logo-nome"];
-
-const CARDS: { clip: string; from: string; ir: string; l: [number, number, number, number]; nome: string }[] = [
-  { clip: "0 0,941 0,941 568,525 695,0 575", from: "-7%,0", ir: "/concursos", l: [45, 478, 307, 67], nome: "Concursos: acessar agora" },
-  { clip: "0 569,525 689,941 562,941 1243,860 1243,0 1055", from: "7%,0", ir: "/materias", l: [60, 976, 292, 67], nome: "Matérias: acessar agora" },
-  { clip: "0 1049,860 1237,941 1237,941 1550,0 1550", from: "0,6%", ir: "/trilhas", l: [63, 1458, 286, 67], nome: "Minhas aulas: acessar agora" },
-];
-
-const clipDe = (c: string, w: number, h: number) => `polygon(${c.split(",").map((p) => { const [x = "0", y = "0"] = p.trim().split(" "); return `${(+x / w * 100).toFixed(3)}% ${(+y / h * 100).toFixed(3)}%`; }).join(",")})`;
-
-const CARDS_D: typeof CARDS = [
-  { clip: "0 0,1672 0,1672 332,940 432,545 430,0 368", from: "0,-6%", ir: "/concursos", l: [237, 276, 280, 62], nome: "Concursos: acessar agora" },
-  { clip: "0 355,545 418,940 420,880 810,0 810", from: "-6%,0", ir: "/materias", l: [97, 657, 259, 61], nome: "Matérias: acessar agora" },
-  { clip: "970 410,1672 312,1672 810,872 810", from: "6%,0", ir: "/trilhas", l: [1013, 682, 228, 54], nome: "Minhas aulas: acessar agora" },
-];
-
-function Cards({ desk }: { desk: boolean }) {
-  const L = desk ? CARDS_D : CARDS;
-  const [AW, AH] = desk ? [1672, 810] : [941, 1550];
-  const root = useRef<HTMLElement>(null);
-  const cvs = useRef<HTMLCanvasElement>(null);
-  const gl = useRef<CartoesGL | null>(null);
-  const router = useRouter();
-  const [press, setPress] = useState<number | null>(null);
-  const [indo, setIndo] = useState<number | null>(null);
-  const abrir = (e: React.MouseEvent<HTMLAnchorElement>, i: number, href: string) => {
-    if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
-    e.preventDefault();
-    if (indo !== null) return;
-    const r = e.currentTarget.getBoundingClientRect();
-    const card = root.current?.querySelectorAll<HTMLElement>(".hc3-card")[i];
-    card?.style.setProperty("--rx", `${((e.clientX - r.left) / r.width * 100).toFixed(1)}%`);
-    card?.style.setProperty("--ry", `${((e.clientY - r.top) / r.height * 100).toFixed(1)}%`);
-    gl.current?.ir(i, (e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height);
-    setPress(null); setIndo(i);
-    router.prefetch(href);
-    setTimeout(() => router.push(href), matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 420);
-  };
-  useEffect(() => {
-    const el = root.current;
-    if (!el) return;
-    const nodes = Array.from(el.querySelectorAll<HTMLElement>("[data-card]"));
-    if (!("IntersectionObserver" in window)) { nodes.forEach((n) => n.classList.add("on")); return; }
-    const io = new IntersectionObserver((es) => {
-      for (const e of es) if (e.isIntersecting) {
-        const alvo = e.target as HTMLElement, im = alvo.querySelector("img");
-        const abrir = () => { alvo.classList.add("on"); gl.current?.revelar(nodes.indexOf(alvo)); };
-        if (!im || (im.complete && im.naturalWidth)) abrir(); else { im.addEventListener("load", abrir, { once: true }); im.addEventListener("error", abrir, { once: true }); }
-        io.unobserve(e.target);
-      }
-    }, { threshold: 0.18, rootMargin: "0px 0px -8% 0px" });
-    nodes.forEach((n) => io.observe(n));
-    return () => io.disconnect();
-  }, []);
-  useEffect(() => {
-    const sec = root.current, canvas = cvs.current, box = sec?.querySelector<HTMLElement>(".hc3-box");
-    if (!sec || !canvas || !box) return;
-    const [aw, ah] = desk ? [1672, 810] : [941, 1550];
-    const ctl = criarCartoesGL({
-      canvas, box, src: desk ? "/hero/d-cards.jpg" : "/hero/cards.jpg", W: aw, H: ah, cards: L.map((c) => ({ clip: c.clip, from: c.from, btn: c.l })),
-      leve: document.documentElement.hasAttribute("data-leve"), reduz: matchMedia("(prefers-reduced-motion: reduce)").matches,
-      aoPronto: () => sec.setAttribute("data-gl", ""), aoPerder: () => sec.removeAttribute("data-gl"),
-    });
-    gl.current = ctl;
-    return () => { ctl?.destruir(); gl.current = null; sec.removeAttribute("data-gl"); };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [desk]);
-  return (
-    <section ref={root} className="hc3" data-m={desk ? "d" : "m"} aria-label="Acesso rápido">
-      <div className={`hc3-box${indo !== null ? " going" : ""}`}>
-        <canvas ref={cvs} className="hc3-gl" aria-hidden="true" />
-        {L.map((c, i) => (
-          <div key={i} data-card className="hc3-card" data-press={press === i ? "" : undefined} data-go={indo === i ? "" : undefined} style={{ clipPath: clipDe(c.clip, AW, AH), ["--fx" as string]: c.from.split(",")[0], ["--fy" as string]: c.from.split(",")[1] }}>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={desk ? "/hero/d-cards.jpg" : "/hero/cards.jpg"} alt="" draggable={false} decoding="async" />
-            <i className="hc3-glint" aria-hidden="true" />
-            <i className="hc3-rip" aria-hidden="true" />
-            {i === 0 && (
-              <>
-                <i className="hc3-seam" aria-hidden="true" />
-                <span className="sir" aria-hidden="true"><i className="sir-wr" /><i className="sir-wb" /><i className="sir-r1" /><i className="sir-r2" /><i className="sir-b" /></span>
-              </>
-            )}
-          </div>
-        ))}
-        {L.map((c, i) => (
-          <Link key={i} href={c.ir} className="hc3-a" aria-label={c.nome} style={{ clipPath: clipDe(c.clip, AW, AH) }}
-            onClick={(e) => abrir(e, i, c.ir)} onPointerDown={() => { setPress(i); gl.current?.apertar(i); }} onPointerUp={() => { setPress(null); gl.current?.apertar(null); }}
-            onPointerMove={(e) => { const r = e.currentTarget.getBoundingClientRect(); gl.current?.ponteiro(i, (e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height); }}
-            onPointerLeave={() => { setPress(null); gl.current?.apertar(null); gl.current?.ponteiro(null, .5, .5); }} onPointerCancel={() => { setPress(null); gl.current?.apertar(null); }} />
-        ))}
-      </div>
-    </section>
-  );
-}
 
 const AVISO: Partial<Record<EstadoVoz["fase"], string>> = {
   plano: "Mentor por voz: planos pagos",
@@ -147,7 +52,8 @@ function Hero({ desk }: { desk: boolean }) {
   };
   // esfera 3D: carregada sob demanda; se o WebGL falhar, a imagem original da esfera continua
   const orbCv = useRef<HTMLCanvasElement>(null);
-  const orb = useRef<OrbGL | null>(null);
+  const orb = useRef<PalcoGL | null>(null);
+  const palcoGeo = useMemo(() => calcPalco(P.esfera!, P.pedestal!), [P]);
   const toque = () => {
     orb.current?.pulsar();
     try { navigator.vibrate?.(12); } catch { /* sem feedback tátil: a interação segue igual */ }
@@ -161,21 +67,22 @@ function Hero({ desk }: { desk: boolean }) {
   const flags = useRef({ aoVivo: false, fala: false });
   useEffect(() => { flags.current = { aoVivo, fala: mentorFala }; }, [aoVivo, mentorFala]);
   useEffect(() => {
-    const cv = orbCv.current, caixa = cv?.parentElement;
+    const cv = orbCv.current, caixa = wrap.current;
     if (!cv || !caixa) return;
     let morto = false;
-    void import("./mentor-orb-gl").then(({ criarOrbGL }) => {
+    void import("./mentor-stage-gl").then(({ criarPalcoGL }) => {
       if (morto) return;
-      orb.current = criarOrbGL({
-        canvas: cv,
+      orb.current = criarPalcoGL({
+        canvas: cv, palco: palcoGeo, logo: `${IMG}esfera-logo.webp`,
         nivel: () => parseFloat(wrap.current?.style.getPropertyValue("--nv") || "0") || 0,
         leve: document.documentElement.hasAttribute("data-leve"),
         reduz: matchMedia("(prefers-reduced-motion: reduce)").matches,
-        aoPronto: () => caixa.setAttribute("data-gl", ""),
-        aoPerder: () => caixa.removeAttribute("data-gl"),
+        aoPronto: () => caixa.setAttribute("data-stage", ""),
+        aoPerder: () => caixa.removeAttribute("data-stage"),
       });
     });
-    return () => { morto = true; orb.current?.destruir(); orb.current = null; caixa.removeAttribute("data-gl"); };
+    return () => { morto = true; orb.current?.destruir(); orb.current = null; caixa.removeAttribute("data-stage"); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   useEffect(() => {
     const el = wrap.current;
@@ -302,6 +209,8 @@ function Hero({ desk }: { desk: boolean }) {
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img className="hx-placa" src={`${IMG}placa.webp`} alt="" draggable={false} />
           {el("caveira", "fade", 0.1, 1, desk ? "" : "")}
+          {/* palco 3D: esfera, plataforma e órbitas (a arte em camadas abaixo é o fallback sem WebGL) */}
+          <div className="hx-stage z3" style={{ "--x": palcoGeo.reg.x, "--y": palcoGeo.reg.y, "--w": palcoGeo.reg.w, "--h": palcoGeo.reg.h } as CSSProperties} aria-hidden="true"><canvas ref={orbCv} /></div>
           {/* brilho vermelho atrás da esfera e feixe sobre o pedestal */}
           <div className="hx-feixe z2" style={{ "--x": P.pedestal!.x + P.pedestal!.w * 0.18, "--y": P.pedestal!.y - P.pedestal!.w * 0.04, "--w": P.pedestal!.w * 0.64, "--h": P.pedestal!.w * 0.16 } as CSSProperties} aria-hidden="true" />
           {el("mini-1", "pop", 0.9, 3, "hx-orbita")}
@@ -313,7 +222,6 @@ function Hero({ desk }: { desk: boolean }) {
             <button type="button" className="hx-bt" style={{ borderRadius: "50%" }} aria-pressed={aoVivo} disabled={conectando} onClick={alternar} onPointerDown={toque} aria-label={nomeVoz}>
               <span className="hx-esfera-w">
                 
-                <canvas ref={orbCv} className="hx-orb3d" aria-hidden="true" />
                 <i className="hx-onda" /><i className="hx-onda o2" />
                 {Img("esfera-base")}
                 <i className="hx-neon" style={{ "--m": `url(${IMG}esfera.webp)` } as CSSProperties} />
@@ -359,7 +267,7 @@ function Hero({ desk }: { desk: boolean }) {
         <div className="ho-dim" aria-hidden="true" />
         <div className="ho-veil" aria-hidden="true" />
       </div>
-      <Cards desk={desk} />
+      <AcessoRapido />
     </main>
   );
 }

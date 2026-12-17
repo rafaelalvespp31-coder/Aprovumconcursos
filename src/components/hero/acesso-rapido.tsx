@@ -1,0 +1,90 @@
+"use client";
+
+import { useEffect, useRef, useState, type CSSProperties } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { ArrowUpRight, BookOpenText, CirclePlay, Crosshair, type LucideIcon } from "lucide-react";
+import "@fontsource-variable/big-shoulders-display";
+import "@fontsource-variable/inter-tight";
+import "./acesso-rapido.css";
+
+/**
+ * Acesso rápido da home: três cartões de vidro claro (Concursos, Matérias, Minhas aulas) com os mesmos destinos de sempre.
+ * Entrada em sequência ao rolar, brilho de metal que acompanha o ponteiro (desktop), resposta ao toque e transição curta antes de navegar.
+ */
+const CARTOES: { href: string; n: string; titulo: string; texto: string; icone: LucideIcon; nome: string }[] = [
+  { href: "/concursos", n: "01", titulo: "Concursos", texto: "Editais, oportunidades e acompanhamento do que importa para a sua aprovação.", icone: Crosshair, nome: "Concursos: acessar agora" },
+  { href: "/materias", n: "02", titulo: "Matérias", texto: "Aulas completas e conteúdo aprofundado, da base ao detalhe que cai na prova.", icone: BookOpenText, nome: "Matérias: acessar agora" },
+  { href: "/trilhas", n: "03", titulo: "Minhas aulas", texto: "Suas aulas organizadas e de fácil acesso, para retomar de onde parou.", icone: CirclePlay, nome: "Minhas aulas: acessar agora" },
+];
+
+export function AcessoRapido() {
+  const raiz = useRef<HTMLElement>(null);
+  const router = useRouter();
+  const [indo, setIndo] = useState<number | null>(null);
+
+  useEffect(() => {
+    const el = raiz.current;
+    if (!el) return;
+    const nos = Array.from(el.querySelectorAll<HTMLElement>("[data-ar]"));
+    if (!("IntersectionObserver" in window)) { nos.forEach((n) => n.setAttribute("data-on", "")); return; }
+    const io = new IntersectionObserver((es) => {
+      for (const e of es) if (e.isIntersecting) { (e.target as HTMLElement).setAttribute("data-on", ""); io.unobserve(e.target); }
+    }, { threshold: 0.2, rootMargin: "0px 0px -6% 0px" });
+    nos.forEach((n) => io.observe(n));
+    return () => io.disconnect();
+  }, []);
+
+  const mover = (e: React.PointerEvent<HTMLAnchorElement>) => {
+    if (e.pointerType !== "mouse") return;
+    const r = e.currentTarget.getBoundingClientRect();
+    const x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+    e.currentTarget.style.setProperty("--mx", `${(x * 100).toFixed(1)}%`);
+    e.currentTarget.style.setProperty("--my", `${(y * 100).toFixed(1)}%`);
+    e.currentTarget.style.setProperty("--rx", `${((0.5 - y) * 3.2).toFixed(2)}deg`);
+    e.currentTarget.style.setProperty("--ry", `${((x - 0.5) * 4.4).toFixed(2)}deg`);
+  };
+  const sair = (e: React.PointerEvent<HTMLAnchorElement>) => {
+    e.currentTarget.style.setProperty("--rx", "0deg"); e.currentTarget.style.setProperty("--ry", "0deg");
+  };
+  const abrir = (e: React.MouseEvent<HTMLAnchorElement>, i: number, href: string) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+    e.preventDefault();
+    if (indo !== null) return;
+    const r = e.currentTarget.getBoundingClientRect();
+    e.currentTarget.style.setProperty("--cx", `${(((e.clientX || r.left + r.width / 2) - r.left) / r.width * 100).toFixed(1)}%`);
+    e.currentTarget.style.setProperty("--cy", `${(((e.clientY || r.top + r.height / 2) - r.top) / r.height * 100).toFixed(1)}%`);
+    setIndo(i);
+    router.prefetch(href);
+    try { navigator.vibrate?.(10); } catch { /* sem feedback tátil */ }
+    setTimeout(() => router.push(href), matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 320);
+  };
+
+  return (
+    <section ref={raiz} className="ar" aria-labelledby="ar-t" data-indo={indo !== null ? "" : undefined}>
+      <header className="ar-cab" data-ar>
+        <span className="ar-eye"><i aria-hidden="true" />Acesso rápido</span>
+        <h2 id="ar-t">Por onde você quer começar?</h2>
+      </header>
+      <div className="ar-grade">
+        {CARTOES.map((c, i) => (
+          <Link key={c.href} href={c.href} className="ar-card" data-ar data-go={indo === i ? "" : undefined} aria-label={c.nome}
+            style={{ "--i": i } as CSSProperties} onClick={(e) => abrir(e, i, c.href)} onPointerMove={mover} onPointerLeave={sair}>
+            <span className="ar-brilho" aria-hidden="true" />
+            <span className="ar-onda" aria-hidden="true" />
+            <c.icone className="ar-fundo" strokeWidth={1} aria-hidden="true" />
+            <span className="ar-topo">
+              <span className="ar-ico"><c.icone strokeWidth={1.7} aria-hidden="true" /></span>
+              <span className="ar-n" aria-hidden="true">{c.n}</span>
+            </span>
+            <span className="ar-corpo">
+              <b className="ar-tit">{c.titulo}</b>
+              <span className="ar-txt">{c.texto}</span>
+            </span>
+            <span className="ar-cta"><span>Acessar agora</span><ArrowUpRight strokeWidth={2.2} aria-hidden="true" /></span>
+          </Link>
+        ))}
+      </div>
+    </section>
+  );
+}

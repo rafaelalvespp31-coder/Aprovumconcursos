@@ -1,4 +1,4 @@
-.ho{position:relative;background:#000;min-height:100svh;display:flex;justify-content:center;align-items:flex-start;overflow-x:hidden}
+.ho{position:relative;background:#f4f4f5;min-height:100svh;display:flex;justify-content:center;align-items:flex-start;overflow-x:hidden}
 
 /* ===== cartões (Concursos / Matérias / Minhas aulas) ===== */
 .ho{flex-direction:column;align-items:center}
@@ -66,3 +66,9 @@ html[data-leve] .sir-wr,html[data-leve] .sir-wb{display:none}
 .hc3[data-gl] .hc3-card img,.hc3[data-gl] .hc3-glint,.hc3[data-gl] .hc3-seam{opacity:0;display:none}
 @media(prefers-reduced-motion:reduce){.hc3[data-gl] .hc3-card{transition:none}}
 
+
+
+/* a capa clara termina direto no acesso rápido (sem escurecer a página) */
+.ho .ho-dim{display:none}
+.ho .hx-base{background:linear-gradient(180deg,rgba(244,244,245,0),#f4f4f5)}
+.ho .hx-base::before{display:none}
