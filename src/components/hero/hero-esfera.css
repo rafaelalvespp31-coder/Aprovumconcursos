@@ -134,3 +134,11 @@ html[data-leve] .hx-rastro>img,html[data-leve] .hx-halo,html[data-leve] .hx-shin
 .hx-logos{position:absolute;inset:0;pointer-events:none;display:block}
 /* logo parada e centralizada na esfera (mesma posição da arte original) */
 .hx-esfera-w .hx-lg{position:absolute;left:24.55%;top:27.29%;width:63.06%;height:auto;filter:drop-shadow(0 0 calc(var(--u)*5) rgba(255,40,30,.55))}
+
+
+/* esfera 3D (three.js): a tela é maior que a esfera (margem das partículas); a imagem original só some quando o WebGL está pronto */
+.hx-orb3d{position:absolute;left:-15%;top:-15%;width:130%;height:130%;pointer-events:none;opacity:0;transition:opacity .6s ease;z-index:1}
+.hx-esfera-w[data-gl] .hx-orb3d{opacity:1}
+.hx-esfera-w>img,.hx-neon,.hx-polido{transition:opacity .6s ease}
+.hx-esfera-w[data-gl]>img,.hx-esfera-w[data-gl] .hx-neon,.hx-esfera-w[data-gl] .hx-polido{opacity:0}
+.hx-esfera-w .hx-logos{z-index:2}

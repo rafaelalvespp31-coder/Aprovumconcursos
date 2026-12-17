@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { MentorVoz, type EstadoVoz } from "@/components/mentor/mentor-voz";
 import type { Bands } from "@/components/mentor/skull-orb-fx";
 import { criarCartoesGL, type CartoesGL } from "./cards-gl";
+import type { OrbGL } from "./mentor-orb-gl";
 import { ART, LAY } from "./hero-layout";
 import "./hero-operador.css";
 import "./hero-esfera.css";
@@ -144,6 +145,13 @@ function Hero({ desk }: { desk: boolean }) {
       queueMicrotask(() => setFalando(false));
     }
   };
+  // esfera 3D: carregada sob demanda; se o WebGL falhar, a imagem original da esfera continua
+  const orbCv = useRef<HTMLCanvasElement>(null);
+  const orb = useRef<OrbGL | null>(null);
+  const toque = () => {
+    orb.current?.pulsar();
+    try { navigator.vibrate?.(12); } catch { /* sem feedback tátil: a interação segue igual */ }
+  };
   const alternar = () => {
     if (conectando) return;
     if (falando) { setFalando(false); setEst(null); return; }
@@ -152,6 +160,23 @@ function Hero({ desk }: { desk: boolean }) {
   // a energia real do áudio (voz do Mentor / microfone) vira --nv (0..1): a esfera pulsa com a voz
   const flags = useRef({ aoVivo: false, fala: false });
   useEffect(() => { flags.current = { aoVivo, fala: mentorFala }; }, [aoVivo, mentorFala]);
+  useEffect(() => {
+    const cv = orbCv.current, caixa = cv?.parentElement;
+    if (!cv || !caixa) return;
+    let morto = false;
+    void import("./mentor-orb-gl").then(({ criarOrbGL }) => {
+      if (morto) return;
+      orb.current = criarOrbGL({
+        canvas: cv,
+        nivel: () => parseFloat(wrap.current?.style.getPropertyValue("--nv") || "0") || 0,
+        leve: document.documentElement.hasAttribute("data-leve"),
+        reduz: matchMedia("(prefers-reduced-motion: reduce)").matches,
+        aoPronto: () => caixa.setAttribute("data-gl", ""),
+        aoPerder: () => caixa.removeAttribute("data-gl"),
+      });
+    });
+    return () => { morto = true; orb.current?.destruir(); orb.current = null; caixa.removeAttribute("data-gl"); };
+  }, []);
   useEffect(() => {
     const el = wrap.current;
     if (!el) return;
@@ -285,9 +310,10 @@ function Hero({ desk }: { desk: boolean }) {
           {el("pedestal", "up", 0.35, 3, "hx-ped")}
           {/* esfera: botão da conversa por voz */}
           {el("esfera", "pop", 0.25, 4, "", (
-            <button type="button" className="hx-bt" style={{ borderRadius: "50%" }} aria-pressed={aoVivo} disabled={conectando} onClick={alternar} aria-label={nomeVoz}>
+            <button type="button" className="hx-bt" style={{ borderRadius: "50%" }} aria-pressed={aoVivo} disabled={conectando} onClick={alternar} onPointerDown={toque} aria-label={nomeVoz}>
               <span className="hx-esfera-w">
                 
+                <canvas ref={orbCv} className="hx-orb3d" aria-hidden="true" />
                 <i className="hx-onda" /><i className="hx-onda o2" />
                 {Img("esfera-base")}
                 <i className="hx-neon" style={{ "--m": `url(${IMG}esfera.webp)` } as CSSProperties} />
