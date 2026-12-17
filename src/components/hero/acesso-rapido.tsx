@@ -4,6 +4,8 @@ import { useEffect, useRef, useState, type CSSProperties } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowUpRight } from "lucide-react";
+import { gsap } from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ArteAulas, ArteConcursos, ArteMaterias } from "./card-arte";
 import "@fontsource-variable/big-shoulders-display";
 import "@fontsource-variable/inter-tight";
@@ -18,6 +20,8 @@ const CARTOES: { href: string; n: string; rotulo: string; titulo: string; texto:
   { href: "/materias", n: "02", rotulo: "Conteúdo", titulo: "Matérias", texto: "Aulas completas e conteúdo aprofundado, da base ao detalhe que cai na prova.", arte: ArteMaterias, nome: "Matérias: acessar agora" },
   { href: "/trilhas", n: "03", rotulo: "Progresso", titulo: "Minhas aulas", texto: "Suas aulas organizadas e de fácil acesso, para retomar de onde parou.", arte: ArteAulas, nome: "Minhas aulas: acessar agora" },
 ];
+
+gsap.registerPlugin(ScrollTrigger);
 
 export function AcessoRapido() {
   const raiz = useRef<HTMLElement>(null);
@@ -34,6 +38,20 @@ export function AcessoRapido() {
     }, { threshold: 0.2, rootMargin: "0px 0px -6% 0px" });
     nos.forEach((n) => io.observe(n));
     return () => io.disconnect();
+  }, []);
+
+  // Elo com o topo da página: um fio de luz desce do fim da capa até o título e acende o nó quando chega (progresso preso à rolagem)
+  useEffect(() => {
+    const el = raiz.current;
+    if (!el) return;
+    const mm = gsap.matchMedia();
+    mm.add("(prefers-reduced-motion: no-preference)", () => {
+      const fio = el.querySelector(".ar-elo-fio"), cab = el.querySelector(".ar-cab"), grade = el.querySelector(".ar-grade");
+      if (fio) gsap.fromTo(fio, { scaleY: 0 }, { scaleY: 1, ease: "none", scrollTrigger: { trigger: el, start: "top 96%", end: "top 52%", scrub: 0.6, onUpdate: (s) => el.toggleAttribute("data-lig", s.progress > 0.97) } });
+      if (cab) gsap.fromTo(cab, { y: 34, autoAlpha: 0, filter: "blur(8px)" }, { y: 0, autoAlpha: 1, filter: "blur(0px)", ease: "none", scrollTrigger: { trigger: el, start: "top 70%", end: "top 38%", scrub: 0.6 } });
+      if (grade) gsap.fromTo(grade, { y: 90 }, { y: 0, ease: "none", scrollTrigger: { trigger: grade, start: "top 108%", end: "top 62%", scrub: 0.8 } });
+    });
+    return () => mm.revert();
   }, []);
 
   const mover = (e: React.PointerEvent<HTMLAnchorElement>) => {
@@ -63,7 +81,8 @@ export function AcessoRapido() {
 
   return (
     <section ref={raiz} className="ar" aria-labelledby="ar-t" data-indo={indo !== null ? "" : undefined}>
-      <header className="ar-cab" data-ar>
+      <div className="ar-elo" aria-hidden="true"><i className="ar-elo-fio" /><i className="ar-elo-no" /></div>
+      <header className="ar-cab">
         <span className="ar-eye"><i aria-hidden="true" />Acesso rápido</span>
         <h2 id="ar-t">Por onde você quer começar?</h2>
       </header>

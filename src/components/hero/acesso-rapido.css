@@ -1,6 +1,6 @@
 /* ===== Acesso rápido: vidro claro, metal e vermelho em pontos de destaque ===== */
 .ar{--ar-ink:#0d0e11;--ar-mute:#575b64;--ar-red:#e50918;--ar-line:rgba(13,14,17,.09);
- position:relative;width:100%;padding:clamp(40px,7vw,72px) 18px calc(120px + env(safe-area-inset-bottom));
+ position:relative;width:100%;padding:clamp(120px,22vw,168px) 18px calc(120px + env(safe-area-inset-bottom));
  background:linear-gradient(180deg,#f4f4f5 0,#fafafb 40%,#fff 100%);font-family:"Inter Tight Variable","Inter",system-ui,sans-serif;-webkit-font-smoothing:antialiased;color:var(--ar-ink)}
 .ar::before{content:"";position:absolute;left:0;right:0;top:0;height:1px;background:linear-gradient(90deg,transparent,rgba(13,14,17,.14) 20%,rgba(13,14,17,.14) 80%,transparent)}
 .ar-cab{max-width:1120px;margin:0 auto 26px}
@@ -86,3 +86,20 @@
  .ar-sweep,.ar-alvo circle,.ar-cam,.ar-bars rect,.ar-prog,.ar-play{animation:none!important}
  .ar-card,.ar-arte,.ar-seta,.ar-bola,.ar-cta{transition:none}
 }
+
+/* ===== elo entre a capa e esta página: fio de luz, nó que acende, horizonte vermelho e título centralizado ===== */
+.ar::before{height:90px;background:radial-gradient(60% 100% at 50% 0,rgba(229,9,24,.13),transparent 72%)}
+.ar::after{content:"";position:absolute;left:50%;top:0;width:min(520px,84%);height:1px;transform:translateX(-50%);background:linear-gradient(90deg,transparent,rgba(229,9,24,.55) 30%,#fff 50%,rgba(229,9,24,.55) 70%,transparent);opacity:.9}
+.ar-elo{position:absolute;left:50%;top:-26px;height:calc(clamp(120px,22vw,168px) + 26px - 38px);width:2px;transform:translateX(-50%);pointer-events:none;z-index:2}
+.ar-elo-fio{position:absolute;inset:0;transform-origin:top;border-radius:2px;background:linear-gradient(180deg,rgba(229,9,24,0),#ff3b30 35%,#ff3b30 78%,#ffd0cb);box-shadow:0 0 10px rgba(255,50,40,.7)}
+.ar-elo-no{position:absolute;left:50%;bottom:-7px;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:#fff;box-shadow:inset 0 0 0 3px #d9d9de,0 0 0 1px rgba(13,14,17,.12);transition:background .45s,box-shadow .45s,transform .6s cubic-bezier(.34,1.56,.64,1)}
+.ar[data-lig] .ar-elo-no{background:#ff3b30;transform:scale(1.25);box-shadow:inset 0 0 0 3px #ff8a82,0 0 0 5px rgba(229,9,24,.18),0 0 22px rgba(255,50,40,.9)}
+.ar-cab{text-align:center;display:flex;flex-direction:column;align-items:center;margin-top:0}
+.ar-eye i{display:none}
+.ar-eye::before,.ar-eye::after{content:"";width:22px;height:1px;background:linear-gradient(90deg,transparent,#e50918)}
+.ar-eye::after{transform:scaleX(-1)}
+.ar-cab h2{text-wrap:balance}
+@media(prefers-reduced-motion:reduce){.ar-elo-fio{transform:none}.ar-elo-no{transition:none;background:#ff3b30}}
+/* no computador a capa ancora a seta a 57,7% da largura: o fio e o título descem pelo mesmo eixo */
+.ar{container-type:inline-size}
+@media(min-width:1000px){.ar-elo{left:57.7%}.ar-cab{translate:7.7cqw 0}}

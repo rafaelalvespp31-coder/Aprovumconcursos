@@ -154,7 +154,7 @@ function Hero({ desk }: { desk: boolean }) {
     return () => { document.removeEventListener("scroll", on, true); window.removeEventListener("resize", on); cancelAnimationFrame(raf); };
   }, []);
 
-  const descer = () => document.querySelector(".hc3")?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+  const descer = () => document.querySelector(".ar")?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
   const nomeVoz = aoVivo ? "Encerrar conversa com o Mentor IA" : conectando ? "Conectando ao Mentor IA" : "Falar com o Mentor IA";
   // estado real do Mentor: o texto da cápsula acompanha a conversa de voz (ou o motivo de ela não abrir)
   const faseOff = !falando && (est?.fase === "plano" || est?.fase === "esgotado" || est?.fase === "indisponivel" || est?.fase === "erro") ? est.fase : null;

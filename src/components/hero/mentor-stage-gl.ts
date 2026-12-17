@@ -130,7 +130,7 @@ export function criarPalcoGL(o: PalcoOpcoes): PalcoGL | null {
       .replace("#include <common>", "#include <common>\nuniform float uT,uNv,uPulse;uniform sampler2D uCasca;")
       .replace("#include <emissivemap_fragment>", `#include <emissivemap_fragment>
       { vec3 Vv=normalize(vViewPosition); float nd=clamp(dot(normal,Vv),0.,1.);
-        vec3 oc=texture2D(uCasca,vec2(.5+normal.x*.5,.5+normal.y*.5)).rgb;
+        vec3 oc=texture2D(uCasca,vec2(.5+normal.x*.5,.5+normal.y*.5)).rgb*smoothstep(.74,.95,length(normal.xy));
         float fe=1.-nd;
         float vivo=1.+.12*sin(uT*1.6)+uNv*.9+uPulse*1.1;
         totalEmissiveRadiance+=oc*1.15*vivo;
@@ -229,9 +229,8 @@ export function criarPalcoGL(o: PalcoOpcoes): PalcoGL | null {
   const matOnda = guardar(new THREE.MeshBasicMaterial({ color: new THREE.Color().setRGB(3, 0.25, 0.18), transparent: true, opacity: 0, depthWrite: false, toneMapped: false, blending: THREE.AdditiveBlending }));
   const onda = new THREE.Mesh(guardar(new THREE.RingGeometry(0.97, 1, 160)), matOnda); onda.rotation.x = -Math.PI / 2; onda.position.y = rp * 0.01; onda.renderOrder = 4; plat.add(onda);
 
-  // reflexo da esfera no vidro (cópia espelhada abaixo do topo)
-  const espelho = o.leve ? null : new THREE.Group();
-  if (espelho) { const f2 = new THREE.Mesh(geoEsfera, matFundo); f2.scale.setScalar(0.985); const c2 = new THREE.Mesh(geoEsfera, matCasca); c2.renderOrder = 6; espelho.add(f2, c2); cena.add(espelho); }
+  // (sem cópia espelhada: o reflexo no vidro da plataforma virava uma segunda esfera cortada)
+  const espelho = null as THREE.Group | null;
 
   let raf = 0, vivo = true, visivel = true, ant = performance.now(), t = 0, nvS = 0, pul = 0, pronto = false, w = 0, h = 0;
   const ajustar = () => {
