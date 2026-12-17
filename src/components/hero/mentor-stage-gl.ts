@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { ELEV, type Palco } from "./stage-geom";
+import { LOGO_A, LOGO_ASPECT, LOGO_CHECK } from "./logo-3d-shapes";
 
 /**
  * Palco do Mentor em three.js (câmera ortográfica inclinada, alinhada à arte HTML):
@@ -11,14 +12,13 @@ import { ELEV, type Palco } from "./stage-geom";
 export type PalcoOpcoes = {
   canvas: HTMLCanvasElement;
   palco: Palco;
-  logo: string;
   nivel: () => number;
   leve: boolean;
   reduz: boolean;
   aoPronto: () => void;
   aoPerder: () => void;
 };
-export type PalcoGL = { pulsar: () => void; destruir: () => void };
+export type PalcoGL = { pulsar: () => void; inclinar: (x: number, y: number) => void; destruir: () => void };
 
 const sat = (v: number) => Math.min(1, Math.max(0, v));
 
@@ -52,6 +52,8 @@ function criarEnv(r: THREE.WebGLRenderer) {
   painel(0, 7, -24, 30, 3.4, [4, 4, 4.2]);         // contraluz
   painel(16, -9, 12, 14, 1.4, [6, 0.35, 0.22]);      // faixa vermelha baixa
   painel(-19, -7, 10, 7, 0.9, [3, 0.2, 0.12]);      // fio vermelho à esquerda
+  painel(-8, 11, 26, 38, 18, [2.7, 2.7, 2.8]);     // luz frontal suave (faces planas da logo)
+  painel(14, 2, 24, 14, 10, [1.6, 0.35, 0.3]);      // reflexo quente à direita
   painel(0, -26, 0, 36, 36, [0.3, 0.3, 0.32]);     // rebatida do piso
   const pm = new THREE.PMREMGenerator(r);
   const rt = pm.fromScene(s, 0.02);
@@ -93,16 +95,6 @@ const PF = `precision mediump float;varying float vA;varying float vM;
 void main(){float d=length(gl_PointCoord-.5);float a=smoothstep(.5,.05,d)*vA;
  vec3 c=mix(vec3(.95,.96,1.),vec3(1.,.2,.14),vM);gl_FragColor=vec4(c*a,a);}`;
 
-const LV = `varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`;
-const LF = `precision highp float;varying vec2 vUv;uniform sampler2D map;uniform float t,pulse;
-void main(){vec4 c=texture2D(map,vUv);
- float f=vUv.x*.8+vUv.y*.35;float pos=fract(t/7.)*2.4-.7;
- float band=exp(-pow((f-pos)/.07,2.));
- vec3 col=c.rgb*(1.+pulse*.35)+band*c.a*vec3(.6)*(1.+pulse);
- gl_FragColor=vec4(col,c.a);
- #include <colorspace_fragment>
-}`;
-
 export function criarPalcoGL(o: PalcoOpcoes): PalcoGL | null {
   let renderer: THREE.WebGLRenderer;
   try {
@@ -136,7 +128,7 @@ export function criarPalcoGL(o: PalcoOpcoes): PalcoGL | null {
       .replace("#include <emissivemap_fragment>", `#include <emissivemap_fragment>
       { vec3 Vv=normalize(vViewPosition); float nd=clamp(dot(normal,Vv),0.,1.);
         float core=pow(nd,3.)*(.004+.002*sin(uT*1.5)+uNv*.2+uPulse*.12);
-        float rim=pow(1.-nd,4.)*(.05+.02*sin(uT*1.5+1.)+uNv*.25+uPulse*.2);
+        float fe=1.-nd;float rim=pow(fe,2.8)*(.16+.05*sin(uT*1.5+1.)+uNv*.25+uPulse*.2)+pow(fe,10.)*(1.1+.3*sin(uT*2.1)+uNv*.8+uPulse*1.2);
         totalEmissiveRadiance+=vec3(1.,.07,.05)*(core+rim); }`);
   };
   const geoEsfera = guardar(new THREE.SphereGeometry(r, o.leve ? 64 : 128, o.leve ? 40 : 80));
@@ -144,18 +136,35 @@ export function criarPalcoGL(o: PalcoOpcoes): PalcoGL | null {
   const esfera = new THREE.Mesh(geoEsfera, matEsfera);
   grpEsfera.add(esfera);
   cena.add(grpEsfera);
+  const key = new THREE.DirectionalLight(0xffffff, 2.2); key.position.set(-500, 700, 1000); cena.add(key);
+  const rimL = new THREE.DirectionalLight(0xff3a2a, 1.1); rimL.position.set(700, -200, 600); cena.add(rimL);
 
-  // logo original (plano diante da esfera, voltado para a câmera) com brilho que passa devagar
-  const texLogo = guardar(new THREE.TextureLoader().load(o.logo));
-  texLogo.colorSpace = THREE.SRGBColorSpace; texLogo.anisotropy = 4;
-  const lw = r * 1.26, lh = lw * 153 / 280;
-  const logo = new THREE.Mesh(
-    guardar(new THREE.PlaneGeometry(lw, lh)),
-    guardar(new THREE.ShaderMaterial({ vertexShader: LV, fragmentShader: LF, uniforms: { map: { value: texLogo }, t: un.t, pulse: un.pulse }, transparent: true, depthWrite: false, toneMapped: false })),
-  );
-  logo.position.set(r * 0.122, r * 0.101, r * 1.02);
-  logo.rotation.x = -ELEV; logo.renderOrder = 5;
+  // logo em 3D: o "A" cromado e o check vermelho, extrudados (com chanfro) a partir do contorno da logo original.
+  // Gira de leve (balanço lento + resposta ao ponteiro) para a luz do estúdio correr pelas faces.
+  const lw = r * 1.26, lh = lw / LOGO_ASPECT;
+  const formas = (polys: number[][][]) => polys.map((pl) => {
+    const s = new THREE.Shape();
+    pl.forEach((pt, i) => { const x = pt[0] ?? 0, y = pt[1] ?? 0; const X = (x - 0.5) * lw, Y = (0.5 - y) * lh; if (i) s.lineTo(X, Y); else s.moveTo(X, Y); });
+    s.closePath(); return s;
+  });
+  const extr = (polys: number[][][], prof: number) => guardar(new THREE.ExtrudeGeometry(formas(polys), { depth: prof, bevelEnabled: true, bevelThickness: r * 0.014, bevelSize: r * 0.011, bevelSegments: 5, curveSegments: 1 }));
+  const matA = guardar(new THREE.MeshPhysicalMaterial({ color: 0xf1f3f7, metalness: 0.82, roughness: 0.16, clearcoat: 0.6, clearcoatRoughness: 0.08, envMapIntensity: 2.3 }));
+  const matCheck = guardar(new THREE.MeshPhysicalMaterial({ color: 0xee0a1c, metalness: 0.1, roughness: 0.2, clearcoat: 1, clearcoatRoughness: 0.04, emissive: 0x7a0008, emissiveIntensity: 1, envMapIntensity: 1.5 }));
+  const logo = new THREE.Group();
+  const meshA = new THREE.Mesh(extr(LOGO_A, r * 0.07), matA);
+  const meshCk = new THREE.Mesh(extr(LOGO_CHECK, r * 0.085), matCheck);
+  meshCk.position.z = r * 0.05;
+  logo.add(meshA, meshCk);
+  // brilho vermelho atrás da logo: dá volume e a separa do vidro
+  const texAura = guardar(radial([[0, "rgba(255,40,28,.2)"], [0.5, "rgba(255,30,22,.07)"], [1, "rgba(255,20,14,0)"]]));
+  const aura = new THREE.Mesh(guardar(new THREE.PlaneGeometry(r * 1.9, r * 1.9)), guardar(new THREE.MeshBasicMaterial({ map: texAura, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false })));
+  aura.position.set(r * 0.12, r * 0.1, r * 0.985); aura.rotation.x = -ELEV;
+  grpEsfera.add(aura);
+  logo.position.set(r * 0.122, r * 0.101, r * 1.015);
+  const baseRotX = -ELEV;
+  logo.rotation.x = baseRotX;
   grpEsfera.add(logo);
+  let tiltX = 0, tiltY = 0, tx = 0, ty = 0;
 
   // mini esferas cromadas em órbita (passam por trás e pela frente)
   const matCromo = guardar(new THREE.MeshStandardMaterial({ color: 0xdfe3ea, metalness: 1, roughness: 0.07, envMapIntensity: 1.5 }));
@@ -241,6 +250,11 @@ export function criarPalcoGL(o: PalcoOpcoes): PalcoGL | null {
     cena.environmentIntensity = 1 + e * 0.35;
     const flut = Math.sin(t * 0.9) * r * 0.03 + Math.sin(t * 0.37) * r * 0.012;
     grpEsfera.position.y = flut;
+    tiltX += (tx - tiltX) * Math.min(1, dt * 4); tiltY += (ty - tiltY) * Math.min(1, dt * 4);
+    logo.rotation.y = Math.sin(t * 0.55) * 0.3 + tiltX * 0.38;
+    logo.rotation.x = baseRotX + Math.sin(t * 0.4 + 1) * 0.07 - tiltY * 0.2;
+    logo.scale.setScalar(1 + e * 0.07);
+    matCheck.emissiveIntensity = 1 + nvS * 2.2 + e * 2.5;
     const sc = 1 + e * 0.05 + nvS * 0.02;
     grpEsfera.scale.setScalar(sc);
     if (espelho) { espelho.position.y = 2 * topoY - flut * 1; espelho.scale.set(sc, -sc, sc); }
@@ -271,6 +285,7 @@ export function criarPalcoGL(o: PalcoOpcoes): PalcoGL | null {
   acordar();
   return {
     pulsar: () => { pul = 1; acordar(); },
+    inclinar: (x, y) => { tx = Math.max(-1, Math.min(1, x)); ty = Math.max(-1, Math.min(1, y)); acordar(); },
     destruir: () => {
       vivo = false; cancelAnimationFrame(raf); io.disconnect(); ro.disconnect();
       document.removeEventListener("visibilitychange", vis);

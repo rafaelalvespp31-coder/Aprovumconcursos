@@ -16,7 +16,7 @@ import "./hero-esfera.css";
  * Celular: arte 941x1672. Desktop (≥1000px): arte 1672x941.
  */
 const IMG = "/hero/n/";
-const PRE = ["placa", "caveira", "esfera-base", "esfera-logo", "pedestal", "pilula", "titulo-3", "logo-nome"];
+const PRE = ["placa", "caveira", "esfera-base", "esfera-logo", "pedestal", "pilula", "logo-nome"];
 
 const AVISO: Partial<Record<EstadoVoz["fase"], string>> = {
   plano: "Mentor por voz: planos pagos",
@@ -54,6 +54,12 @@ function Hero({ desk }: { desk: boolean }) {
   const orbCv = useRef<HTMLCanvasElement>(null);
   const orb = useRef<PalcoGL | null>(null);
   const palcoGeo = useMemo(() => calcPalco(P.esfera!, P.pedestal!), [P]);
+  useEffect(() => {
+    // a logo 3D responde ao ponteiro (só com mouse/dedo sobre a página; sem custo quando parado)
+    const mv = (e: PointerEvent) => orb.current?.inclinar((e.clientX / window.innerWidth - 0.5) * 2, (e.clientY / window.innerHeight - 0.5) * 2);
+    window.addEventListener("pointermove", mv, { passive: true });
+    return () => window.removeEventListener("pointermove", mv);
+  }, []);
   const toque = () => {
     orb.current?.pulsar();
     try { navigator.vibrate?.(12); } catch { /* sem feedback tátil: a interação segue igual */ }
@@ -73,7 +79,7 @@ function Hero({ desk }: { desk: boolean }) {
     void import("./mentor-stage-gl").then(({ criarPalcoGL }) => {
       if (morto) return;
       orb.current = criarPalcoGL({
-        canvas: cv, palco: palcoGeo, logo: `${IMG}esfera-logo.webp`,
+        canvas: cv, palco: palcoGeo,
         nivel: () => parseFloat(wrap.current?.style.getPropertyValue("--nv") || "0") || 0,
         leve: document.documentElement.hasAttribute("data-leve"),
         reduz: matchMedia("(prefers-reduced-motion: reduce)").matches,
@@ -238,11 +244,15 @@ function Hero({ desk }: { desk: boolean }) {
           <i className="hx-fio pret v z6" style={{ "--x": fio.dv.x, "--y": fio.dv.y, "--w": 2.4, "--h": fio.dv.h, "--d": "0.5s" } as CSSProperties} aria-hidden="true" />
           {el("logo-nome", "lt", 0.4, 6, "hx-shine", undefined, mask("logo-nome", 3.6))}
           <i className="hx-fio verm z6" style={{ "--x": fio.vl.x, "--y": fio.vl.y, "--w": fio.vl.w, "--d": "0.6s" } as CSSProperties} aria-hidden="true" />
-          {el("titulo-1", "wipe", 0.7, 6)}
-          {el("titulo-2", "wipe", 0.9, 6)}
-          {el("titulo-3", "up", 1.15, 6, "hx-shine hx-aqui", undefined, mask("titulo-3", 3.2))}
-          {el("slogan-1", "lt", 1.45, 6)}
-          {el("slogan-2", "lt", 1.6, 6)}
+          {/* tipografia real (antes eram imagens): título em Big Shoulders, slogan em Inter Tight */}
+          <div className="hx-bloco z6" style={{ "--x": P["titulo-1"]!.x, "--y": P["titulo-1"]!.y, "--s": P["titulo-1"]!.w / 402 } as CSSProperties} aria-hidden="true">
+            <p className="hx-tit">
+              <span className="hx-ln"><b style={{ "--l": 0 } as CSSProperties}>Seu futuro</b></span>
+              <span className="hx-ln"><b style={{ "--l": 1 } as CSSProperties}>começa</b></span>
+              <span className="hx-ln hx-aq"><b style={{ "--l": 2 } as CSSProperties}>aqui.</b></span>
+            </p>
+            <p className="hx-slg"><span>Estude. Evolua.</span><strong>Conquiste.</strong></p>
+          </div>
           <i className="hx-fio verm z6" style={{ "--x": fio.vb.x, "--y": fio.vb.y, "--w": fio.vb.w, "--d": "1.8s" } as CSSProperties} aria-hidden="true" />
           {/* cápsula Mentor IA: também abre a conversa */}
           {el("pilula", "rt", 0.5, 7, "hx-pil", (
@@ -252,7 +262,7 @@ function Hero({ desk }: { desk: boolean }) {
           ))}
           {/* chamada + seta */}
           <i className="hx-fio pret z6" style={{ "--x": fio.ll.x, "--y": fio.ll.y, "--w": fio.ll.w, "--o": "100%", "--d": "1.9s" } as CSSProperties} aria-hidden="true" />
-          {el("fale-texto", "fade", 2.0, 6)}
+          <p className="hx-fale z6" aria-hidden="true" style={{ "--x": P["fale-texto"]!.x, "--y": P["fale-texto"]!.y, "--w": P["fale-texto"]!.w, "--s": P["titulo-1"]!.w / 402 } as CSSProperties}>Fale com seu Mentor</p>
           <i className="hx-fio pret z6" style={{ "--x": fio.lr.x, "--y": fio.lr.y, "--w": fio.lr.w, "--d": "1.9s" } as CSSProperties} aria-hidden="true" />
           {el("seta", "up", 2.2, 7, "hx-seta", (
             <button type="button" className="hx-bt" style={{ borderRadius: "50%" }} onClick={descer} aria-label="Ver os cartões">
