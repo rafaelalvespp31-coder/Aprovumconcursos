@@ -106,12 +106,19 @@ export function DeskMotion() {
             const Q1 = 1.5 * H0 * S, Q2 = Q1 * 0.86;
             const emMeio = p > 0 && p < 1;
             // retângulos dos cards na tela: o fio os contorna (mesma regra do shader)
-            const cardR: [number, number, number][] = emMeio ? Array.from(document.querySelectorAll(".dp-card")).slice(0, 3).map((c) => { const r = c.getBoundingClientRect(); return [r.top, r.bottom, r.right] as [number, number, number]; }) : [];
+            const cardR: [number, number, number, number][] = emMeio ? Array.from(document.querySelectorAll(".dp-card")).slice(0, 3).map((c) => { const r = c.getBoundingClientRect(); return [r.top, r.bottom, r.left, r.right] as [number, number, number, number]; }) : [];
             let headX = W / 2 + latX;
             if (cardR.length) {
               const sm = (a: number, b: number, v: number) => { const t = lim((v - a) / (b - a)); return t * t * (3 - 2 * t); };
-              let x = cardR[0]![2] - 24;
-              for (const c of cardR) { x += (c[2] - 24 - x) * sm(c[0] - 50, c[0] + 10, hy); x += (c[2] + 5 - x) * sm(c[1] - 26, c[1] + 4, hy); }
+              let x = cardR[0]![3] - 16;
+              cardR.forEach((c, i) => {
+                const par = i % 2;
+                const xa = par ? c[2] + 16 : c[3] - 16, xb = par ? c[3] - 16 : c[2] + 16, xo = par ? c[3] + 7 : c[2] - 7;
+                const s0 = sm(c[0] - 40, c[0] + 6, hy);
+                x += (xa - x) * s0;
+                x += (xb - x) * sm(c[0] + 10, c[1] - 14, hy) * s0;
+                x += (xo - x) * sm(c[1] - 16, c[1] + 6, hy);
+              });
               headX = x + (W / 2 + latX - x) * sm(0.8, 1, p);
             }
             if (melt) melt.atualizar(emMeio ? { p, s1: [W / 2, s1], s2: [W / 2 + latX, s2], cabeca: [headX, hy], R: 0.3715 * Q1, R2: 0.3715 * Q2, Q1, Q2, rolagem: window.scrollY, cards: cardR } : null);
