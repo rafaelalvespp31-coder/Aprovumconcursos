@@ -1,44 +1,27 @@
-/* Ponte entre a capa e o acesso rápido: cinza → branco, faixas que convergem, nó de luz e fio. */
-.pt { position: relative; width: 100%; align-self: stretch; margin-top: -1px; aspect-ratio: 1000 / 260; container-type: inline-size; background: linear-gradient(180deg, #f4f4f5 0%, #fafafa 55%, #fff 100%); pointer-events: none; }
-.pt-svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-.pt-traco, .pt-fluxo { fill: none; stroke-linecap: round; vector-effect: non-scaling-stroke; }
-.pt-traco { stroke-dasharray: 1; }
+/* Costura capa → acesso rápido: uma cena só (cinza dissolvendo em branco, faixas que desembocam num horizonte, halo que desce). */
+.pt { position: relative; width: 100%; align-self: stretch; margin-top: -1px; aspect-ratio: 1000 / 150; container-type: inline-size; background: #f4f4f5; pointer-events: none; z-index: 4; }
+.pt-svg { position: absolute; left: 0; top: 0; width: 100%; height: auto; aspect-ratio: 1000 / 260; overflow: visible; }
+.pt-traco { fill: none; stroke-linecap: round; vector-effect: non-scaling-stroke; stroke-dasharray: 1; }
 .pt-cinza { stroke: url(#pt-c); stroke-width: 4px; }
 .pt-verm { stroke: url(#pt-v); stroke-width: 2px; filter: drop-shadow(0 0 3px rgb(229 9 20 / 0.35)); }
 @media (min-width: 900px) { .pt-cinza { stroke-width: 6px; } .pt-verm { stroke-width: 3px; } }
 
-/* pacote de energia correndo pelas faixas até o nó (só depois de aceso) */
-.pt-fluxo { stroke: #fff; stroke-width: 3px; stroke-dasharray: 0.07 0.93; stroke-dashoffset: 0.07; opacity: 0; filter: drop-shadow(0 0 5px #ff3b30); }
-.pt[data-lig] .pt-fluxo { opacity: 1; animation: pt-corre 2.2s cubic-bezier(0.5, 0, 0.3, 1) infinite; }
-@keyframes pt-corre { from { stroke-dashoffset: 0.07; } to { stroke-dashoffset: -1; } }
+/* horizonte: linha de luz fina onde as faixas se encontram; um holofote percorre a linha com o mouse */
+.pt-hor { --mx: 50; position: absolute; left: 6%; right: 6%; top: calc(107.5 / 1000 * 100cqw); height: 1px; transform-origin: 50% 50%;
+  background:
+    radial-gradient(closest-side at calc(var(--mx) * 1%) 50%, #fff 0, rgb(255 90 80 / 0.95) 22%, transparent 100%) 0 0 / 100% 100% no-repeat,
+    linear-gradient(90deg, transparent, rgb(229 9 20 / 0.55) 30%, rgb(255 59 48 / 0.9) 50%, rgb(229 9 20 / 0.55) 70%, transparent);
+  box-shadow: 0 0 14px 1px rgb(255 50 40 / 0.35); }
+.pt-hor::after { content: ""; position: absolute; left: 50%; top: 50%; width: 7px; height: 7px; margin: -3.5px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 2px rgb(229 9 20 / 0.5), 0 0 18px 4px rgb(255 50 40 / 0.9); animation: pt-pulso 2.6s ease-in-out infinite; }
+@keyframes pt-pulso { 50% { box-shadow: 0 0 0 5px rgb(229 9 20 / 0.12), 0 0 26px 7px rgb(255 50 40 / 1); } }
 
-/* fio que desce do nó até o título */
-.pt-fio { position: absolute; left: 50%; top: calc(107.5 / 1000 * 100cqw); bottom: -34px; width: 2px; margin-left: -1px; transform-origin: top; background: linear-gradient(180deg, #ff3b30, #e50914 60%, rgb(229 9 20 / 0)); box-shadow: 0 0 8px rgb(255 50 40 / 0.55); border-radius: 2px; }
-.pt-fio b { position: absolute; left: -1px; top: 0; width: 4px; height: 26px; border-radius: 4px; background: linear-gradient(180deg, transparent, #fff 70%, transparent); opacity: 0; }
-.pt[data-lig] .pt-fio b { opacity: 1; animation: pt-gota 1.8s 0.4s cubic-bezier(0.55, 0, 0.3, 1) infinite; }
-@keyframes pt-gota { from { translate: 0 0; opacity: 0; } 15% { opacity: 1; } to { translate: 0 calc(152.5 / 1000 * 100cqw); opacity: 0; } }
+/* halo vermelho da esfera descendo até o cartão central (multiplica: só tinge o claro, quase não toca a arte escura) */
+.pt-luz { position: absolute; left: 50%; top: 0; width: min(120vw, 760px); aspect-ratio: 1; margin-left: calc(min(120vw, 760px) / -2); margin-top: calc(min(120vw, 760px) / -2); border-radius: 50%; mix-blend-mode: multiply; opacity: 0.9;
+  background: radial-gradient(closest-side, rgb(229 9 20 / 0.2), rgb(229 9 20 / 0.07) 55%, transparent); }
+.pt:not([data-anim]) .pt-luz { display: none; }
 
-/* nó de luz (botão) */
-.pt-no { position: absolute; left: 50%; top: calc(107.5 / 1000 * 100cqw); width: clamp(26px, 4.2cqw, 40px); height: clamp(26px, 4.2cqw, 40px); margin: calc(clamp(26px, 4.2cqw, 40px) / -2) 0 0 calc(clamp(26px, 4.2cqw, 40px) / -2); padding: 0; border: 0; border-radius: 50%; background: transparent; cursor: pointer; pointer-events: auto; -webkit-tap-highlight-color: transparent; }
-.pt-no::before { content: ""; position: absolute; inset: -12px; } /* área de toque ≥ 44 px */
-.pt-no-in { position: absolute; inset: 0; border-radius: 50%; background: #fff; box-shadow: inset 0 0 0 3px #d9d9de, 0 0 0 1px rgb(13 14 17 / 0.14), 0 0 0 6px rgb(244 244 245 / 0.9); transition: background 0.45s, box-shadow 0.45s, transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1); }
-.pt[data-lig] .pt-no-in { background: radial-gradient(circle at 38% 34%, #ffd9d6 0, #ff3b30 38%, #c30010 100%); box-shadow: inset 0 0 0 3px rgb(255 255 255 / 0.55), 0 0 0 5px rgb(229 9 24 / 0.16), 0 0 26px rgb(255 50 40 / 0.85); transform: scale(1.1); }
-.pt-no:hover .pt-no-in { transform: scale(1.2); }
-.pt-no:active .pt-no-in { transform: scale(0.94); }
-.pt-no:focus-visible { outline: 2px solid #e10600; outline-offset: 6px; }
-.pt[data-lig] .pt-no-in { animation: pt-bate 2.4s ease-in-out infinite; }
-@keyframes pt-bate { 50% { box-shadow: inset 0 0 0 3px rgb(255 255 255 / 0.55), 0 0 0 9px rgb(229 9 24 / 0.1), 0 0 38px rgb(255 50 40 / 1); } }
+/* sem emenda: o acesso rápido nasce no mesmo cinza da capa e clareia até o branco */
+.ho .cmod { background: linear-gradient(180deg, #f4f4f5 0, #fff 300px); }
 
-/* ondas de choque ao ligar o nó e ao tocar */
-.pt-onda { position: absolute; inset: 0; border-radius: 50%; border: 2px solid #ff3b30; opacity: 0; pointer-events: none; }
-.pt[data-lig] .pt-onda:not(.pt-onda2) { animation: pt-onda 1.1s cubic-bezier(0.2, 0.7, 0.2, 1) 1 both; }
-.pt[data-onda] .pt-onda { animation: pt-onda 1s cubic-bezier(0.2, 0.7, 0.2, 1) 1 both; }
-.pt[data-onda] .pt-onda2 { animation-delay: 0.14s; }
-@keyframes pt-onda { from { opacity: 0.9; scale: 0.8; } to { opacity: 0; scale: 9; } }
-
-/* sem movimento: ponte pronta e acesa, sem animar */
-@media (prefers-reduced-motion: reduce) {
-  .pt-fluxo, .pt-fio b, .pt-onda { display: none; }
-  .pt-no-in { animation: none !important; transition: none; }
-}
-html[data-leve] .pt-fluxo, html[data-leve] .pt-fio b { display: none; }
+@media (prefers-reduced-motion: reduce) { .pt-hor::after { animation: none; } }
+html[data-leve] .pt-luz { display: none; }
