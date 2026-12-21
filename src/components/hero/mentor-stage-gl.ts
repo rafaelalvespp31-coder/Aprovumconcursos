@@ -141,6 +141,15 @@ export function criarPalcoGL(o: PalcoOpcoes): PalcoGL | null {
   });
   const extr = (polys: number[][][], prof: number) => guardar(new THREE.ExtrudeGeometry(formas(polys), { depth: prof, bevelEnabled: true, bevelThickness: r * 0.014, bevelSize: r * 0.011, bevelSegments: 5, curveSegments: 1 }));
   const matA = guardar(new THREE.MeshPhysicalMaterial({ color: 0xf6f8fb, metalness: 0.78, roughness: 0.14, clearcoat: 0.7, clearcoatRoughness: 0.06, envMapIntensity: 3.4, emissive: 0x4a4e57, emissiveIntensity: 1 }));
+  // faixas de luz diagonais no "A": as faces planas viradas para a câmera ganham o brilho de cromo escovado da referência
+  matA.onBeforeCompile = (sh) => {
+    sh.uniforms.uT = un.t;
+    sh.fragmentShader = sh.fragmentShader
+      .replace("#include <common>", `#include <common>\nuniform float uT;`)
+      .replace("#include <emissivemap_fragment>", `#include <emissivemap_fragment>
+      { float gq = .5 + .5 * sin((vViewPosition.x * 1.0 - vViewPosition.y * 1.5) * ${(6 / r).toFixed(5)} + uT * .5);
+        totalEmissiveRadiance += vec3(.82, .85, .92) * pow(gq, 2.2) * .9 + vec3(.12); }`);
+  };
   const matCheck = guardar(new THREE.MeshPhysicalMaterial({ color: 0xee0a1c, metalness: 0.1, roughness: 0.2, clearcoat: 1, clearcoatRoughness: 0.04, emissive: 0x7a0008, emissiveIntensity: 1, envMapIntensity: 1.5 }));
   const logo = new THREE.Group();
   const meshA = new THREE.Mesh(extr(LOGO_A, r * 0.07), matA);

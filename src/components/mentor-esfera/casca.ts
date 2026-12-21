@@ -56,6 +56,10 @@ export function criarCorpo(renderer: THREE.WebGLRenderer, raio: number, q: Quali
   const aro = new THREE.Mesh(guardar(new THREE.RingGeometry(raio * 0.972, raio * 1.016, 192, 1)), matAro);
   // mapeamento UV do anel: usa a posição angular (RingGeometry já mapeia como disco, o gradiente cônico acompanha o ângulo)
   aro.rotation.x = -inclinacao; aro.renderOrder = 7;
+  // sombra interna fina logo abaixo do aro: dá espessura de vidro grosso
+  const matSomb = guardar(new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.55, depthWrite: false, toneMapped: false, side: THREE.DoubleSide }));
+  const somb = new THREE.Mesh(guardar(new THREE.RingGeometry(raio * 0.94, raio * 0.975, 192, 1)), matSomb);
+  somb.rotation.x = -inclinacao; somb.renderOrder = 7; aro.add(somb);
 
   return { miolo, vidro, halo, aro, matAro, matVidro, matHalo, liberar: () => lixo.forEach((x) => x.dispose()) };
 }

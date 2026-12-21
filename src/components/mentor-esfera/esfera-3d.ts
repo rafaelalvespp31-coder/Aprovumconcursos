@@ -40,7 +40,7 @@ export function criarEsfera(renderer: THREE.WebGLRenderer, raio: number, leve: b
       corpo.matHalo.opacity = Math.min(1, forca(controles.halo) * (0.5 + nv * 0.35 + pulso * 0.4));
       corpo.halo.visible = controles.halo.ligado;
       corpo.aro.visible = controles.borda.ligado; corpo.matAro.opacity = Math.min(1, forca(controles.borda));
-      fios.atualizar({ t, nv, pulso, fio: forca(controles.filamentos), neon: forca(controles.brilhoNeon), vel: controles.velocidade });
+      fios.atualizar({ t, nv, pulso, fio: forca(controles.filamentos), neon: forca(controles.brilhoNeon), fita: forca(controles.fitas), vel: controles.velocidade });
       fios.grupo.visible = controles.filamentos.ligado;
     },
     liberar: () => { corpo.liberar(); fios.liberar(); },

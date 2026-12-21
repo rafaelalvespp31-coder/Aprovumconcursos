@@ -43,7 +43,8 @@ void main(){
   vV = normalize(-mv.xyz);
   // quanto este ponto olha para a câmera: filamentos do lado de trás aparecem fracos, vistos através do vidro
   vec3 pc = normalize((modelViewMatrix * vec4(position, 1.)).xyz - (modelViewMatrix * vec4(0., 0., 0., 1.)).xyz);
-  vFrente = 0.28 + 0.72 * smoothstep(-0.25, 0.45, dot(pc, vec3(0., 0., 1.)));
+  vFrente = 0.1 + 0.9 * smoothstep(-0.25, 0.45, dot(pc, vec3(0., 0., 1.)));
+  vFrente *= 1. - 0.8 * smoothstep(0.45, 0.9, dot(pc, vec3(0., 0., 1.)));   // abre espaço para o símbolo
   gl_Position = projectionMatrix * mv;
 }`;
 
@@ -85,10 +86,51 @@ void main(){
   gl_FragColor = vec4(c * vB, 1.);
 }`;
 
+// fita: faixa larga e translúcida que acompanha a curva rente ao vidro (as "cortinas" de luz da referência)
+const VERT_FITA = /* glsl */ `
+attribute float aU; attribute float aV; varying float vU; varying float vV; varying float vFrente;
+void main(){
+  vU = aU; vV = aV;
+  vec3 pc = normalize((modelViewMatrix * vec4(position, 1.)).xyz - (modelViewMatrix * vec4(0., 0., 0., 1.)).xyz);
+  // some no centro da frente (onde fica o símbolo) e aparece rente à borda e atrás, como na referência
+  vFrente = 0.1 + 0.9 * smoothstep(0.08, 0.62, 1. - pc.z);
+  gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.);
+}`;
+const FRAG_FITA = /* glsl */ `
+precision highp float;
+uniform float uT, uForca, uNv, uPulso, uFase, uVel;
+varying float vU; varying float vV; varying float vFrente;
+void main(){
+  float borda = pow(abs(vV), 2.2);                                   // mais luz nas bordas da fita, miolo translúcido
+  float onda = .55 + .45 * sin(vU * 9. + vV * 2.2 - uT * uVel * .9 + uFase);
+  float pontas = smoothstep(0., .14, vU) * smoothstep(1., .86, vU);
+  float I = uForca * pontas * vFrente * (.2 + borda * .8) * onda * (.8 + uNv + uPulso);
+  vec3 cor = mix(vec3(.9, .02, .02), vec3(1., .6, .55), borda * .6);
+  gl_FragColor = vec4(cor * I, 1.);
+}`;
+
+function geoFita(curva: THREE.CatmullRomCurve3, larg: number, n: number): THREE.BufferGeometry {
+  const pos: number[] = [], u: number[] = [], v: number[] = [], idx: number[] = [];
+  for (let k = 0; k <= n; k++) {
+    const s = k / n, p = curva.getPointAt(s), T = curva.getTangentAt(s);
+    const rad = p.clone().normalize();
+    const B = new THREE.Vector3().crossVectors(T, rad).normalize();          // tangente à esfera, perpendicular ao fio
+    const w = larg * Math.pow(Math.sin(Math.PI * s), 0.8) * (0.65 + 0.35 * Math.sin(s * 9 + larg));
+    for (const lado of [-1, 1]) { const q = p.clone().addScaledVector(B, w * lado).setLength(p.length()); pos.push(q.x, q.y, q.z); u.push(s); v.push(lado); }
+    if (k < n) { const a = k * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute("aU", new THREE.Float32BufferAttribute(u, 1));
+  g.setAttribute("aV", new THREE.Float32BufferAttribute(v, 1));
+  g.setIndex(idx);
+  return g;
+}
+
 export interface FiosEsfera {
   grupo: THREE.Group;
   /** atualiza o tempo e as intensidades (0..1+) de uma vez */
-  atualizar: (d: { t: number; nv: number; pulso: number; fio: number; neon: number; vel: number }) => void;
+  atualizar: (d: { t: number; nv: number; pulso: number; fio: number; neon: number; fita: number; vel: number }) => void;
   liberar: () => void;
   /** pixels de tela por unidade de cena (os brilhos em estrela são desenhados em pixels) */
   definirEscala: (px: number) => void;
@@ -99,7 +141,7 @@ export function criarFilamentos(raio: number, q: QualidadeEsfera): FiosEsfera {
   const lixo: Array<{ dispose: () => void }> = [];
   const comuns = { uT: { value: 0 }, uNv: { value: 0 }, uPulso: { value: 0 }, uVel: { value: 1 } };
   const pontos = { uT: comuns.uT, uPx: { value: 1 }, uForca: { value: 1 } };
-  const mats: Array<{ fio: THREE.ShaderMaterial; neon: THREE.ShaderMaterial | null; filho: THREE.Group; w: number }> = [];
+  const mats: Array<{ fita: THREE.ShaderMaterial | null; fio: THREE.ShaderMaterial; neon: THREE.ShaderMaterial | null; filho: THREE.Group; w: number }> = [];
 
   const novoMat = (tubo: number, brilho: number, fase: number, nuc: number) => {
     const m = new THREE.ShaderMaterial({
@@ -135,6 +177,17 @@ export function criarFilamentos(raio: number, q: QualidadeEsfera): FiosEsfera {
       neon = novoMat(tubo * 4.2, 0.62, fase, 0);
       filho.add(new THREE.Mesh(geoN, neon));
     }
+    let fita: THREE.ShaderMaterial | null = null;
+    if (q.fitas && i % 3 === 0) {
+      const geoF = geoFita(curva, raio * (0.14 + rnd() * 0.12), 90);
+      fita = new THREE.ShaderMaterial({
+        vertexShader: VERT_FITA, fragmentShader: FRAG_FITA,
+        uniforms: { ...comuns, uForca: { value: 1 }, uFase: { value: fase } },
+        transparent: true, depthWrite: false, depthTest: true, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, toneMapped: false,
+      });
+      lixo.push(geoF, fita);
+      filho.add(new THREE.Mesh(geoF, fita));
+    }
     const nb = q.nivel === "leve" ? 2 : 3, pos = new Float32Array(nb * 3), af = new Float32Array(nb);
     for (let k = 0; k < nb; k++) { const pt = curva.getPointAt(0.18 + rnd() * 0.64); pos.set([pt.x, pt.y, pt.z], k * 3); af[k] = rnd(); }
     const geoP = new THREE.BufferGeometry();
@@ -144,7 +197,7 @@ export function criarFilamentos(raio: number, q: QualidadeEsfera): FiosEsfera {
     const estrelas = new THREE.Points(geoP, matP); estrelas.frustumCulled = false; filho.add(estrelas);
     filho.rotation.set(0, rnd() * 6.28, 0);
     grupo.add(filho);
-    mats.push({ fio, neon, filho, w: (rnd() < 0.5 ? -1 : 1) * (0.05 + rnd() * 0.1) });
+    mats.push({ fita, fio, neon, filho, w: (rnd() < 0.5 ? -1 : 1) * (0.05 + rnd() * 0.1) });
   }
 
   return {
@@ -154,6 +207,7 @@ export function criarFilamentos(raio: number, q: QualidadeEsfera): FiosEsfera {
       pontos.uForca.value = d.fio * (0.8 + d.nv * 0.8 + d.pulso);
       for (const m of mats) {
         m.fio.uniforms.uForca!.value = d.fio;
+        if (m.fita) m.fita.uniforms.uForca!.value = d.fita * d.fio;
         if (m.neon) m.neon.uniforms.uForca!.value = d.neon * d.fio;
       }
       grupo.children.forEach((c, i) => { const m = mats[i]; if (m) c.rotation.y = (i * 1.9) + d.t * m.w * d.vel; });
