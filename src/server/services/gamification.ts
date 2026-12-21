@@ -8,6 +8,7 @@ import { computeMentor } from "@/server/services/mentor";
 import { lessonPct } from "@/domain/mentor/engine";
 import { UserFacingError } from "@/server/services/trails";
 import type { GamificationState, PerformanceState } from "@/domain/gamification/home";
+import { carreiraOf } from "@/domain/concursos-busca";
 
 /**
  * Home gamificada. O id do aluno vem SEMPRE da sessão verificada no servidor (requireUser).
@@ -127,7 +128,7 @@ async function loadContinue(userId: string): Promise<ContinueLesson | null> {
 export async function loadAllContests(): Promise<Contest[]> {
   const { data, error } = await createAdminClient().from("contest_catalog").select("*").eq("active", true).order("featured", { ascending: false }).order("exam_date", { ascending: true, nullsFirst: false }).limit(1000);
   if (error) throw new Error(error.message);
-  return ((data ?? []) as ContestRow[]).map(toContest);
+  return ((data ?? []) as ContestRow[]).map(toContest).filter((c) => carreiraOf(c) !== "outras"); // só carreiras policiais
 }
 
 /** Favoritos e alertas do aluno (RLS: só o dono). */
@@ -160,12 +161,13 @@ export async function loadContests(today: string, limit = 3): Promise<Contest[]>
     .not("status", "in", "(prova_realizada,encerrado)")
     .order("exam_date", { ascending: true, nullsFirst: false })
     .order("updated_at", { ascending: false })
-    .limit(20);
+    .limit(80);
   if (error) throw new Error(error.message);
   return ((data ?? []) as ContestRow[])
     .filter((c) => !c.exam_date || c.exam_date >= today)
-    .slice(0, limit)
-    .map(toContest);
+    .map(toContest)
+    .filter((c) => carreiraOf(c) !== "outras") // só carreiras policiais
+    .slice(0, limit);
 }
 
 async function loadInsights(userId: string): Promise<Insight[]> {

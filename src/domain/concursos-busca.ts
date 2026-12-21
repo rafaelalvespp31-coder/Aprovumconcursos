@@ -18,6 +18,7 @@ export const CARREIRAS = [
   { id: "penal", label: "Polícia Penal" },
   { id: "gcm", label: "Guarda Municipal" },
   { id: "bombeiros", label: "Bombeiros" },
+  // "outras" só existe para classificar o que sobra; o app trabalha somente com carreiras policiais (ver soPoliciais)
   { id: "outras", label: "Outras carreiras" },
 ] as const;
 export type Carreira = (typeof CARREIRAS)[number]["id"];
@@ -125,7 +126,10 @@ export const orgOf = (c: Pick<Contest, "name" | "institution" | "orgao">) => org
 
 /** Vitrine de concursos atual: só Polícia Civil de MG e PRF. */
 export const VITRINE_ORGS: readonly string[] = ["pcmg", "prf"];
-export const naVitrine = <T extends Pick<Contest, "name" | "institution" | "orgao">>(list: T[]): T[] => list.filter((c) => VITRINE_ORGS.includes(orgOf(c)?.slug ?? ""));
+export const naVitrine = <T extends Pick<Contest, "name" | "institution" | "orgao" | "roleName">>(list: T[]): T[] => soPoliciais(list).filter((c) => VITRINE_ORGS.includes(orgOf(c)?.slug ?? ""));
+
+/** O Aprovum trabalha somente com carreiras policiais: tira da lista tudo o que não for policial. */
+export const soPoliciais = <T extends Pick<Contest, "name" | "institution" | "orgao" | "roleName">>(list: readonly T[]): T[] => list.filter((c) => carreiraOf(c) !== "outras");
 
 /** Texto pesquisável: órgão, concurso, cargo, estado (nome e sigla), banca e cidade. */
 function haystack(c: Contest): string {
@@ -230,7 +234,7 @@ export interface OpcoesFiltro {
 }
 
 export function opcoesDe(list: readonly Contest[], statusLabel: Record<string, string>): OpcoesFiltro {
-  const carr = contar(list, (c) => ({ value: carreiraOf(c), label: CARREIRA_LABEL[carreiraOf(c)] }));
+  const carr = contar(soPoliciais(list), (c) => ({ value: carreiraOf(c), label: CARREIRA_LABEL[carreiraOf(c)] }));
   carr.sort((a, b) => CARREIRAS.findIndex((x) => x.id === a.value) - CARREIRAS.findIndex((x) => x.id === b.value));
   const faixa = FAIXAS.map((r) => ({ value: r.id, label: r.label, n: list.filter((c) => { const s = salaryRange(c.salary); return !!s && s.max >= r.min && s.min <= r.max; }).length })).filter((o) => o.n > 0);
   const orgs = new Map<string, OpcoesFiltro["orgs"][number]>();
