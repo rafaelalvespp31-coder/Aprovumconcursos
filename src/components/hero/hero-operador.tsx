@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties }
 import { MentorVoz, type EstadoVoz } from "@/components/mentor/mentor-voz";
 import type { Bands } from "@/components/mentor/skull-orb-fx";
 import { CarrosselModulos } from "./carrossel/carrossel";
+import { PonteHero } from "./ponte-hero";
 import { ART, LAY } from "./hero-layout";
 import "./hero-operador.css";
 import "./hero-esfera.css";
@@ -246,6 +247,7 @@ function Hero({ desk }: { desk: boolean }) {
         <div className="ho-dim" aria-hidden="true" />
         <div className="ho-veil" aria-hidden="true" />
       </div>
+      <PonteHero />
       <CarrosselModulos />
     </main>
   );
