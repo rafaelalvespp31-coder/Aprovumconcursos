@@ -1,0 +1,16 @@
+APROVUM — PACOTE DE ASSETS DESMONTADOS
+
+Conteúdo:
+- 3 cards completos de referência (Concursos, Matérias, Meu Estudo)
+- recortes individuais de logo, isotipos, check, painéis, botões, widgets, arcos e frisos
+- 12 ícones em PNG RGBA
+- recortes das principais regiões internas de cada card
+- prancha original para referência de composição
+
+IMPORTANTE:
+A prancha foi gerada como uma composição única com padrão quadriculado ilustrativo de transparência.
+Os PNGs foram extraídos por segmentação automática e exportados em RGBA. Como se trata de uma imagem achatada,
+algumas bordas de vidro/reflexos e sobreposições podem exigir retoque manual antes de produção final.
+Os elementos não são modelos 3D nem arquivos vetoriais; são imagens 2D prontas para planos com transparência.
+Para Three.js: use cada PNG como textura em planos separados, com material transparente e depthWrite=false
+quando apropriado. Recomenda-se converter os elementos críticos para SVG/GLB se precisar de geometria real.

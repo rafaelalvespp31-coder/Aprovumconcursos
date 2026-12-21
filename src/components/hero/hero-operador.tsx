@@ -5,7 +5,7 @@ import { MentorVoz, type EstadoVoz } from "@/components/mentor/mentor-voz";
 import type { Bands } from "@/components/mentor/skull-orb-fx";
 import type { PalcoGL } from "./mentor-stage-gl";
 import { palco as calcPalco } from "./stage-geom";
-import { AcessoRapido } from "./acesso-rapido";
+import { CarrosselModulos } from "./carrossel/carrossel";
 import { ART, LAY } from "./hero-layout";
 import "./hero-operador.css";
 import "./hero-esfera.css";
@@ -154,7 +154,7 @@ function Hero({ desk }: { desk: boolean }) {
     return () => { document.removeEventListener("scroll", on, true); window.removeEventListener("resize", on); cancelAnimationFrame(raf); };
   }, []);
 
-  const descer = () => document.querySelector(".ar")?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+  const descer = () => document.querySelector(".cm")?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
   const nomeVoz = aoVivo ? "Encerrar conversa com o Mentor IA" : conectando ? "Conectando ao Mentor IA" : "Falar com o Mentor IA";
   // estado real do Mentor: o texto da cápsula acompanha a conversa de voz (ou o motivo de ela não abrir)
   const faseOff = !falando && (est?.fase === "plano" || est?.fase === "esgotado" || est?.fase === "indisponivel" || est?.fase === "erro") ? est.fase : null;
@@ -289,7 +289,7 @@ function Hero({ desk }: { desk: boolean }) {
         <div className="ho-dim" aria-hidden="true" />
         <div className="ho-veil" aria-hidden="true" />
       </div>
-      <AcessoRapido />
+      <CarrosselModulos />
     </main>
   );
 }
