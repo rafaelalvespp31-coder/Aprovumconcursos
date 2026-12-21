@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from "react";
 import { gsap } from "gsap";
-import { Fitas, MODULOS } from "./modulos";
+import { Face, MODULOS } from "./modulos";
 import "@fontsource-variable/inter-tight";
 import "./carrossel.css";
 
@@ -92,13 +92,13 @@ export function CarrosselModulos() {
       io.disconnect();
       const ctx = gsap.timeline({ onComplete: () => { s.pronto = true; } });
       ordem.forEach((i, k) => ctx.to(s.ent, { [i]: 1, duration: 1.05, ease: "expo.out", onUpdate: desenhar }, k * 0.13));
-      const cab = el.querySelectorAll(".cm-cab > *");
+      const cab = el.querySelectorAll(".cmod-cab > *");
       ctx.fromTo(cab, { y: 18, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.7, stagger: 0.08, ease: "power3.out" }, 0);
-      const dots = el.querySelectorAll(".cm-ponto");
+      const dots = el.querySelectorAll(".cmod-ponto");
       ctx.fromTo(dots, { scale: 0.4, autoAlpha: 0 }, { scale: 1, autoAlpha: 1, duration: 0.5, stagger: 0.06, ease: "back.out(2)" }, 0.5);
       tl = ctx;
     }, { threshold: 0.25 });
-    gsap.set(el.querySelectorAll(".cm-cab > *, .cm-ponto"), { autoAlpha: 0 });
+    gsap.set(el.querySelectorAll(".cmod-cab > *, .cmod-ponto"), { autoAlpha: 0 });
     io.observe(el);
     return () => { io.disconnect(); tl?.kill(); s.tween?.kill(); gsap.killTweensOf(s.ent); };
   }, [desenhar]);
@@ -169,14 +169,14 @@ export function CarrosselModulos() {
   };
 
   return (
-    <section ref={raiz} className="cm" aria-labelledby="cm-t">
-      <header className="cm-cab">
-        <span className="cm-eye"><i aria-hidden="true" />Acesso rápido</span>
-        <h2 id="cm-t">Por onde você quer começar?</h2>
+    <section ref={raiz} className="cmod" aria-labelledby="cmod-t">
+      <header className="cmod-cab">
+        <span className="cmod-eye"><i aria-hidden="true" />Acesso rápido</span>
+        <h2 id="cmod-t">Por onde você quer começar?</h2>
       </header>
       <div
         ref={palco}
-        className="cm-palco"
+        className="cmod-palco"
         role="group"
         aria-roledescription="carrossel"
         aria-label="Módulos da plataforma"
@@ -192,37 +192,30 @@ export function CarrosselModulos() {
         {MODULOS.map((m, i) => {
           const on = ativo === i;
           return (
-            <div key={m.id} className="cm-slot" ref={(el) => { slots.current[i] = el; }} data-ativo={on ? "" : undefined} style={{ "--i": i } as CSSProperties}>
+            <div key={m.id} className="cmod-slot" ref={(el) => { slots.current[i] = el; }} data-ativo={on ? "" : undefined} style={{ "--i": i, "--fw": m.w, "--fh": m.h } as CSSProperties}>
               <article
-                className="cm-card"
-                data-tema={m.tema}
+                className="cmod-card"
                 aria-roledescription="slide"
                 aria-label={`${i + 1} de ${N}: ${m.nome}`}
+                style={{ "--face": `url(${m.face})` } as CSSProperties}
                 onPointerMove={on ? inclinar : undefined}
                 onPointerLeave={on ? largar : undefined}
               >
-                <span className="cm-aro" aria-hidden="true" />
-                <div className="cm-placa">
-                  <Fitas tema={m.tema} />
-                  <i className="cm-vidro" aria-hidden="true" />
-                  <i className="cm-grao" aria-hidden="true" />
-                  <span className="cm-num" aria-hidden="true">{m.n}</span>
-                  <div className="cm-corpo" inert={!on}>{m.corpo}</div>
-                </div>
-                <i className="cm-dim" aria-hidden="true" />
-                {!on && <button type="button" className="cm-pega" aria-label={`Ver ${m.nome}`} onClick={() => ir(i)} />}
+                <div className="cmod-corpo" inert={!on}><Face m={m} /></div>
+                <i className="cmod-dim" aria-hidden="true" />
+                {!on && <button type="button" className="cmod-pega" aria-label={`Ver ${m.nome}`} onClick={() => ir(i)} />}
               </article>
-              <i className="cm-chao" aria-hidden="true" />
+              <i className="cmod-chao" aria-hidden="true" />
             </div>
           );
         })}
       </div>
-      <div className="cm-pontos" role="group" aria-label="Escolher módulo">
+      <div className="cmod-pontos" role="group" aria-label="Escolher módulo">
         {MODULOS.map((m, i) => (
-          <button key={m.id} type="button" className="cm-ponto" aria-label={`Ver ${m.nome}`} aria-current={ativo === i ? "true" : undefined} onClick={() => ir(i)} />
+          <button key={m.id} type="button" className="cmod-ponto" aria-label={`Ver ${m.nome}`} aria-current={ativo === i ? "true" : undefined} onClick={() => ir(i)} />
         ))}
       </div>
-      <p className="cm-sr" role="status" aria-live="polite">{MODULOS[ativo]!.nome}, {ativo + 1} de {N}</p>
+      <p className="cmod-sr" role="status" aria-live="polite">{MODULOS[ativo]!.nome}, {ativo + 1} de {N}</p>
     </section>
   );
 }
