@@ -191,3 +191,15 @@ box-shadow:inset 0 0 0 calc(var(--u)*1.2) rgba(255,255,255,.22),inset 0 calc(var
 .hx-pil .hx-bt[data-off] .hx-pl-tx em{background:#9a9aa3;box-shadow:none;animation:none}
 .hx-pil .hx-bt[data-off] .hx-pl-eq i{animation:none;transform:scaleY(.6);background:#8a8a93;box-shadow:none}
 @media (prefers-reduced-motion:reduce){.hx-pl-eq i,.hx-pl-tx em{animation:none!important}}
+
+/* esfera: a arte aprovada em alta resolução. A esfera ocupa 98% da largura da caixa e fica centrada como na arte antiga (proporção 444:436). */
+.hx-esfera-w{container-type:inline-size;aspect-ratio:444/436}
+.hx-esfera-w .hx-ref{position:absolute;inset:0;display:block;transform:scale(calc(1 + var(--nv,0)*.045));transform-origin:50% 49%;transition:transform .08s linear;pointer-events:none}
+.hx-esfera-w .hx-ref img{position:absolute;display:block;max-width:none;width:144.03%;height:auto;left:-18.82%;top:-17.7cqw;transform:none;pointer-events:none;-webkit-user-drag:none;user-select:none}
+.hx-esfera-w .hx-ref-luz{mix-blend-mode:screen;opacity:0}
+.hx-esfera-w .hx-ref-luz.n{opacity:calc(var(--nv,0)*.9)}
+.hx-esfera-w .hx-ref-luz.h{opacity:calc(var(--nv,0)*1)}
+.hx-esfera-w .hx-ref-luz.r{opacity:calc(var(--nv,0)*.35)}
+@media (prefers-reduced-motion:reduce){.hx-esfera-w .hx-ref{transition:none}}
+/* sem ondas de círculos ao redor da esfera enquanto o Mentor fala */
+.hx-onda{display:none!important}

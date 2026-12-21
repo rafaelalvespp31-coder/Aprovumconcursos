@@ -1,10 +1,8 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
 import { MentorVoz, type EstadoVoz } from "@/components/mentor/mentor-voz";
 import type { Bands } from "@/components/mentor/skull-orb-fx";
-import type { PalcoGL } from "./mentor-stage-gl";
-import { palco as calcPalco } from "./stage-geom";
 import { CarrosselModulos } from "./carrossel/carrossel";
 import { ART, LAY } from "./hero-layout";
 import "./hero-operador.css";
@@ -50,18 +48,8 @@ function Hero({ desk }: { desk: boolean }) {
       queueMicrotask(() => setFalando(false));
     }
   };
-  // esfera 3D: carregada sob demanda; se o WebGL falhar, a imagem original da esfera continua
-  const orbCv = useRef<HTMLCanvasElement>(null);
-  const orb = useRef<PalcoGL | null>(null);
-  const palcoGeo = useMemo(() => calcPalco(P.esfera!, P.pedestal!), [P]);
-  useEffect(() => {
-    // a logo 3D responde ao ponteiro (só com mouse/dedo sobre a página; sem custo quando parado)
-    const mv = (e: PointerEvent) => orb.current?.inclinar((e.clientX / window.innerWidth - 0.5) * 2, (e.clientY / window.innerHeight - 0.5) * 2);
-    window.addEventListener("pointermove", mv, { passive: true });
-    return () => window.removeEventListener("pointermove", mv);
-  }, []);
+  // a esfera é a arte aprovada (imagem em alta resolução); o toque só vibra e a voz acende o neon via --nv
   const toque = () => {
-    orb.current?.pulsar();
     try { navigator.vibrate?.(12); } catch { /* sem feedback tátil: a interação segue igual */ }
   };
   const alternar = () => {
@@ -72,31 +60,6 @@ function Hero({ desk }: { desk: boolean }) {
   // a energia real do áudio (voz do Mentor / microfone) vira --nv (0..1): a esfera pulsa com a voz
   const flags = useRef({ aoVivo: false, fala: false });
   useEffect(() => { flags.current = { aoVivo, fala: mentorFala }; }, [aoVivo, mentorFala]);
-  useEffect(() => {
-    const cv = orbCv.current, caixa = wrap.current;
-    if (!cv || !caixa) return;
-    let morto = false;
-    // a esfera de imagem some desde já (senão aparecem duas esferas durante o carregamento); se o 3D falhar, ela volta
-    const tem = !!document.createElement("canvas").getContext("webgl2");
-    const volta = () => caixa.removeAttribute("data-gl");
-    if (tem) caixa.setAttribute("data-gl", "");
-    const limite = window.setTimeout(() => { if (!caixa.hasAttribute("data-stage")) volta(); }, 9000);
-    void import("./mentor-stage-gl").then(({ criarPalcoGL }) => {
-      if (morto) return;
-      if (!tem) return;
-      orb.current = criarPalcoGL({
-        canvas: cv, palco: palcoGeo, casca: `${IMG}esfera-casca.webp`,
-        nivel: () => parseFloat(wrap.current?.style.getPropertyValue("--nv") || "0") || 0,
-        leve: document.documentElement.hasAttribute("data-leve"),
-        reduz: matchMedia("(prefers-reduced-motion: reduce)").matches,
-        aoPronto: () => caixa.setAttribute("data-stage", ""),
-        aoPerder: () => { caixa.removeAttribute("data-stage"); volta(); },
-      });
-      if (!orb.current) volta();
-    }, volta);
-    return () => { morto = true; clearTimeout(limite); caixa.removeAttribute("data-gl"); orb.current?.destruir(); orb.current = null; caixa.removeAttribute("data-stage"); };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
   useEffect(() => {
     const el = wrap.current;
     if (!el) return;
@@ -225,27 +188,21 @@ function Hero({ desk }: { desk: boolean }) {
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img className="hx-placa" src={`${IMG}placa.webp`} alt="" draggable={false} />
           {el("caveira", "fade", 0.1, 1, desk ? "" : "")}
-          {/* palco 3D: esfera, plataforma e órbitas (a arte em camadas abaixo é o fallback sem WebGL) */}
-          <div className="hx-stage z3" style={{ "--x": palcoGeo.reg.x, "--y": palcoGeo.reg.y, "--w": palcoGeo.reg.w, "--h": palcoGeo.reg.h } as CSSProperties} aria-hidden="true"><canvas ref={orbCv} /></div>
-          {/* brilho vermelho atrás da esfera e feixe sobre o pedestal */}
-          <div className="hx-feixe z2" style={{ "--x": P.pedestal!.x + P.pedestal!.w * 0.18, "--y": P.pedestal!.y - P.pedestal!.w * 0.04, "--w": P.pedestal!.w * 0.64, "--h": P.pedestal!.w * 0.16 } as CSSProperties} aria-hidden="true" />
-          {el("mini-1", "pop", 0.9, 3, "hx-orbita")}
-          {el("mini-2", "pop", 1.0, 3, "hx-orbita")}
-          {el("mini-3", "pop", 1.1, 3, "hx-orbita")}
-          {el("pedestal", "up", 0.35, 3, "hx-ped")}
           {/* esfera: botão da conversa por voz */}
           {el("esfera", "pop", 0.25, 4, "", (
             <button type="button" className="hx-bt" style={{ borderRadius: "50%" }} aria-pressed={aoVivo} disabled={conectando} onClick={alternar} onPointerDown={toque} aria-label={nomeVoz}>
               <span className="hx-esfera-w">
-                
-                <i className="hx-onda" /><i className="hx-onda o2" />
-                {Img("esfera-base")}
-                <i className="hx-neon" style={{ "--m": `url(${IMG}esfera.webp)` } as CSSProperties} />
-                <i className="hx-logos" aria-hidden="true">
+                <span className="hx-ref">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img className="hx-lg" src={`${IMG}esfera-logo.webp`} alt="" draggable={false} />
-                </i>
-                <i className="hx-polido" style={{ "--m": `url(${IMG}esfera.webp)` } as CSSProperties} />
+                  <img className="hx-ref-base" src="/mentor-esfera/esfera-recortada.webp" alt="" draggable={false} width={1214} height={1295} decoding="async" />
+                  {/* camadas extraídas da mesma arte: só acendem com a voz (opacidade 0 em repouso) */}
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img className="hx-ref-luz n" src="/mentor-esfera/neon-vermelho.webp" alt="" draggable={false} width={1214} height={1295} loading="lazy" />
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img className="hx-ref-luz h" src="/mentor-esfera/halo-neon-vermelho.webp" alt="" draggable={false} width={1214} height={1295} loading="lazy" />
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img className="hx-ref-luz r" src="/mentor-esfera/reflexos-brancos.webp" alt="" draggable={false} width={1214} height={1295} loading="lazy" />
+                </span>
               </span>
             </button>
           ))}
