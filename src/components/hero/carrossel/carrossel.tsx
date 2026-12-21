@@ -24,12 +24,17 @@ export function CarrosselModulos() {
   const palco = useRef<HTMLDivElement>(null);
   const slots = useRef<(HTMLDivElement | null)[]>([]);
   const [ativo, setAtivo] = useState(INICIO);
-  const e = useRef({ p: INICIO, ent: [0, 0, 0], step: 260, lado: false, ativo: INICIO, tween: null as gsap.core.Tween | null, pronto: false });
+  const e = useRef({ p: INICIO, ent: [0, 0, 0], step: 260, lado: false, ativo: INICIO, tween: null as gsap.core.Tween | null, pronto: false, vel: 0, lp: INICIO, lt: 0 });
   const arrasto = useRef<{ id: number; x0: number; y0: number; p0: number; ini: number; on: boolean; amostras: { t: number; p: number }[] } | null>(null);
   const arrastou = useRef(false);
 
   const desenhar = useCallback(() => {
     const s = e.current;
+    // velocidade suavizada (módulos/s): o cartão se inclina para dentro do movimento e as laterais desfocam um pouco
+    const agora = performance.now(), dt = Math.max(8, agora - s.lt);
+    s.vel = s.vel * 0.72 + ((s.p - s.lp) / dt) * 1000 * 0.28;
+    s.lp = s.p; s.lt = agora;
+    const v = Math.max(-3, Math.min(3, s.vel));
     for (let i = 0; i < N; i++) {
       const el = slots.current[i];
       if (!el) continue;
@@ -39,14 +44,17 @@ export function CarrosselModulos() {
       const lift = ad < 1 ? Math.sin(Math.PI * ad) : 0;
       const z = -Math.min(ad, 2) * 170 - (1 - en) * 260 + lift * 80;
       const y = (1 - en) * 64 - lift * 12;
-      const rot = Math.max(-26, Math.min(26, d * 17));
+      const rot = Math.max(-26, Math.min(26, d * 17)) + v * 5 * (1 - Math.min(ad, 1) * 0.4);
+      const roll = v * -0.9 * (1 - Math.min(ad, 1));
+      const foco = Math.min(1, ad) * 0.5 + Math.min(Math.abs(v), 2) * 0.35 * lift; // desfoque em px, só o suficiente para dar profundidade
       const esc = 1.04 - 0.16 * Math.min(ad, 1.4) + lift * 0.035;
-      el.style.transform = `translate3d(${x.toFixed(2)}px,${y.toFixed(2)}px,${z.toFixed(2)}px) rotateY(${(-rot).toFixed(2)}deg) scale(${esc.toFixed(4)})`;
+      el.style.transform = `translate3d(${x.toFixed(2)}px,${y.toFixed(2)}px,${z.toFixed(2)}px) rotateY(${(-rot).toFixed(2)}deg) rotateZ(${roll.toFixed(2)}deg) scale(${esc.toFixed(4)})`;
       el.style.opacity = String(Math.max(0, Math.min(1, en) * (1 - Math.max(0, ad - 1.5) * 2)));
       el.style.zIndex = String(100 - Math.round(ad * 10));
       el.style.setProperty("--dim", (c * 0.2).toFixed(3));
       el.style.setProperty("--prof", (1 - c).toFixed(3));
       el.style.setProperty("--lift", lift.toFixed(3));
+      el.style.setProperty("--foco", `${(Math.round(foco * 4) / 4).toFixed(2)}px`);
       el.style.setProperty("--sh", `${Math.max(0, Math.min(100, 50 + d * 50)).toFixed(1)}%`);
     }
     const a = Math.max(0, Math.min(N - 1, Math.round(s.p)));
@@ -60,12 +68,12 @@ export function CarrosselModulos() {
     }
   }, []);
 
-  const ir = useCallback((alvo: number, dur?: number, ease = "power3.inOut") => {
+  const ir = useCallback((alvo: number, dur?: number, ease = "back.inOut(0.55)") => {
     const s = e.current;
     const t = Math.max(0, Math.min(N - 1, alvo));
     s.tween?.kill();
     const d = reduzido() ? 0.01 : dur ?? 0.75 + Math.min(1, Math.abs(t - s.p)) * 0.35;
-    s.tween = gsap.to(s, { p: t, duration: d, ease, onUpdate: desenhar, onComplete: desenhar });
+    s.tween = gsap.to(s, { p: t, duration: d, ease, onUpdate: desenhar, onComplete: () => { s.p = t; s.vel = 0; desenhar(); } });
   }, [desenhar]);
 
   // medidas responsivas + primeiro desenho
