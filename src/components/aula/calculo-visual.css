@@ -1,6 +1,6 @@
 /* Cálculo no caderno (Matemática): folha pautada, tinta escura, vermelho Aprovum nos destaques, números grandes. */
 .cv { --v: #b3261e; --v2: #ff2a33; --tinta: #14161b; --escrita: "Bradley Hand", "Segoe Print", "Chalkboard SE", "Marker Felt", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-  margin: 18px 0; padding: 0; overflow: hidden; background: #fff; color: #0d0e11; border: 2px solid #0d0e11; border-radius: 16px; box-shadow: 4px 4px 0 var(--v); }
+  margin: 18px 0; padding: 0; overflow: hidden; background: var(--sup); color: #0d0e11; border: 2px solid #0d0e11; border-radius: 16px; box-shadow: 4px 4px 0 var(--v); }
 .cv-cab { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 10px 14px; color: #fff; background: #0d0e11; border-bottom: 3px solid var(--v2); }
 .cv-selo { padding: 3px 9px; font-size: 10.5px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; background: var(--v); border-radius: 999px; }
 .cv-titulo { font-size: 16px; font-weight: 800; letter-spacing: 0.01em; }
@@ -8,7 +8,7 @@
 .cv-folha { position: relative; padding: 18px 12px 14px 44px; overflow-x: auto; font-variant-numeric: tabular-nums; min-height: 150px;
   background: linear-gradient(90deg, transparent 33px, rgb(255 42 51 / 0.45) 33px, rgb(255 42 51 / 0.45) 35px, transparent 35px),
     repeating-linear-gradient(180deg, #fff 0, #fff 31px, #e3e7ee 31px, #e3e7ee 32px); }
-.cv-fala { display: flex; gap: 10px; align-items: flex-start; margin: 12px 14px 0; padding: 12px 14px; background: #f4f5f7; border: 2px solid #0d0e11; border-radius: 14px; }
+.cv-fala { display: flex; gap: 10px; align-items: flex-start; margin: 12px 14px 0; padding: 12px 14px; background: var(--sup-2); border: 2px solid #0d0e11; border-radius: 14px; }
 .cv-fala p { margin: 0; font-size: 16px; line-height: 1.5; font-weight: 600; color: #0d0e11; animation: cv-entra 0.3s ease both; }
 .cv-n { flex: none; display: grid; place-items: center; min-width: 26px; height: 26px; margin-top: 1px; padding: 0 6px; font-size: 12px; font-weight: 800; color: #fff; background: var(--v); border-radius: 999px; }
 .cv-todas { margin: 8px 14px 0; font-size: 13px; color: #5c616b; }
@@ -18,7 +18,7 @@
 .cv-resultado { display: flex; flex-direction: column; gap: 2px; margin: 10px 14px 0; padding: 12px 14px; font-size: 22px; font-weight: 900; line-height: 1.2; color: #fff; background: #0d0e11; border-left: 5px solid var(--v2); border-radius: 10px; animation: cv-entra 0.35s ease both; }
 .cv-resultado span { font-size: 10.5px; font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase; color: #ff8a80; }
 .cv-ctrl { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 12px 14px 14px; }
-.cv-bt { min-height: 44px; padding: 0 14px; font: inherit; font-size: 14px; font-weight: 700; color: #0d0e11; cursor: pointer; background: #fff; border: 2px solid #0d0e11; border-radius: 999px; transition: transform 0.15s ease, background 0.2s; }
+.cv-bt { min-height: 44px; padding: 0 14px; font: inherit; font-size: 14px; font-weight: 700; color: #0d0e11; cursor: pointer; background: var(--sup); border: 2px solid #0d0e11; border-radius: 999px; transition: transform 0.15s ease, background 0.2s; }
 .cv-bt:active:not(:disabled) { transform: scale(0.97); }
 .cv-bt:disabled { opacity: 0.4; cursor: default; }
 .cv-bt:focus-visible { outline: 3px solid var(--v2); outline-offset: 2px; }
@@ -59,7 +59,7 @@
 .cv-ln[data-novo] { animation: cv-escreve 0.45s ease both; }
 .cv-pt[data-dim] { color: #8a909b; }
 .cv-pt[data-dest] { color: var(--v); font-weight: 900; }
-.cv-pt[data-cel] { padding: 1px 12px; border: 2px solid var(--tinta); border-radius: 8px; background: #fff; }
+.cv-pt[data-cel] { padding: 1px 12px; border: 2px solid var(--tinta); border-radius: 8px; background: var(--sup); }
 .cv-pt[data-cel][data-dest] { border-color: var(--v); }
 .cv-fig { width: min(100%, 260px); margin: 0 auto 8px; display: block; }
 .cv-fig polygon, .cv-fig rect, .cv-fig circle, .cv-fig ellipse, .cv-fig path { fill: rgb(179 38 30 / 0.08); stroke: var(--tinta); stroke-width: 3; stroke-linejoin: round; }
@@ -84,10 +84,10 @@
 
 /* regra de três */
 .cv-r3 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 12px; width: min(100%, 360px); margin: 0 auto; text-align: center; }
-.cv-r3 b { padding: 10px 6px; font-size: 30px; font-weight: 900; background: #f4f5f7; border: 2px solid #0d0e11; border-radius: 12px; }
+.cv-r3 b { padding: 10px 6px; font-size: 30px; font-weight: 900; background: var(--sup-2); border: 2px solid #0d0e11; border-radius: 12px; }
 .cv-r3-h { font-size: 11px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: #5c616b; }
 .cv-r3-seta { font-size: 26px; font-weight: 900; line-height: 1; color: var(--v); }
-.cv-x { color: var(--v); border-color: var(--v) !important; background: #fff !important; }
+.cv-x { color: var(--v); border-color: var(--v) !important; background: var(--sup) !important; }
 .cv-x[data-fim] { color: #fff; background: var(--v) !important; animation: cv-entra 0.35s ease both; }
 
 /* potência */
@@ -97,7 +97,7 @@
 .cv-pot-exp sup { margin-left: 4px; font-size: 30px; font-weight: 900; color: var(--v); vertical-align: top; }
 .cv-pot-linha { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 8px; font-size: 26px; font-weight: 800; }
 .cv-pot-cadeia { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
-.cv-pot-cadeia span { padding: 6px 12px; font-size: 22px; font-weight: 800; background: #f4f5f7; border: 2px solid #0d0e11; border-radius: 10px; animation: cv-entra 0.3s ease both; }
+.cv-pot-cadeia span { padding: 6px 12px; font-size: 22px; font-weight: 800; background: var(--sup-2); border: 2px solid #0d0e11; border-radius: 10px; animation: cv-entra 0.3s ease both; }
 .cv-pot-cadeia span[data-ultimo] { color: #fff; background: var(--v); border-color: var(--v); }
 
 /* porcentagem */

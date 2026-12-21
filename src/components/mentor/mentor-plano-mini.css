@@ -9,8 +9,8 @@
 .mpm-nome{font-size:18px;font-weight:900;line-height:1.15;letter-spacing:-.015em;overflow-wrap:anywhere}
 .mpm-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:5px}
 .mpm-chip{display:inline-flex;align-items:center;gap:4px;border-radius:999px;background:rgba(0,0,0,.28);padding:3px 8px;font-size:11px;font-weight:700}
-.mpm-chip.is-prova{background:#fff;color:#b30500!important;-webkit-text-fill-color:#b30500!important}
-.mpm-go{grid-area:g;display:grid;place-items:center;width:40px;height:40px;border-radius:999px;background:#fff;color:#e10600;transition:transform .2s}
+.mpm-chip.is-prova{background:var(--sup);color:#b30500!important;-webkit-text-fill-color:#b30500!important}
+.mpm-go{grid-area:g;display:grid;place-items:center;width:40px;height:40px;border-radius:999px;background:var(--sup);color:#e10600;transition:transform .2s}
 .mpm:hover .mpm-go{transform:translateX(4px)}
 .mpm-cta{grid-area:x;text-align:center;border-radius:12px;background:rgba(0,0,0,.3);padding:9px;font-size:13px;font-weight:800;letter-spacing:.02em}
 @keyframes mpm-varre{0%,55%{transform:translateX(-120%)}100%{transform:translateX(120%)}}

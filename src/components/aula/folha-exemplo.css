@@ -1,4 +1,4 @@
-.fo{margin:16px 0;padding:14px 16px;background:#fff;color:#1b2430;border:1px solid #d9dee6;border-left:4px solid var(--tema,#2563eb);border-radius:10px;box-shadow:0 1px 2px rgba(15,23,42,.06);font-size:15px;line-height:1.5}
+.fo{margin:16px 0;padding:14px 16px;background:var(--sup);color:#1b2430;border:1px solid #d9dee6;border-left:4px solid var(--tema,#2563eb);border-radius:10px;box-shadow:0 1px 2px rgba(15,23,42,.06);font-size:15px;line-height:1.5}
 .fo-cab{font-size:11px;letter-spacing:.08em;font-weight:600;color:#475467;margin-bottom:10px}
 .fo-cab b{color:#1b2430;letter-spacing:0}
 .fo-rotulo{font-size:12px;font-weight:600;color:#475467;margin:10px 0 4px}

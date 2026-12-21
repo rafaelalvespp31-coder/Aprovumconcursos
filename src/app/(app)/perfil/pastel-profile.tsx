@@ -3,6 +3,7 @@
 import { Check, Crown, Flame, Lock, RotateCw, Target, Zap } from "lucide-react";
 import { useEffect, useRef, useState, type CSSProperties, type PointerEvent, type ReactNode } from "react";
 import { PastelCard } from "@/components/pastel/card";
+import { TemaSeletor } from "@/components/tema/tema-toggle";
 import { THEMES_PER_LEVEL, type Gamification } from "@/domain/progress/gamification";
 
 export interface ProfileData {
@@ -428,6 +429,11 @@ export function PastelProfile({ p, children }: { p: ProfileData; children?: Reac
       </div>
 
       <div className="space-y-6">
+        <PastelCard noTilt className="p-5 sm:p-6" testId="perfil-aparencia">
+          <h2 className="text-[13px] font-bold">Aparência</h2>
+          <p className="mt-1 mb-3 text-[12px] text-tinta-fraca">Vale para todas as páginas e fica salvo neste aparelho.</p>
+          <TemaSeletor />
+        </PastelCard>
         <PastelCard noTilt className="!border-[#3A0A0A] bg-gradient-to-br from-[#141414] to-[#2A0303] p-6 text-white" testId="metas">
           <h2 className="flex items-center gap-2 font-bold">
             {qGoal || lGoal ? <Zap className="h-4 w-4 text-[#FF2A2A]" aria-hidden /> : <Target className="h-4 w-4 text-[#FF2A2A]" aria-hidden />}

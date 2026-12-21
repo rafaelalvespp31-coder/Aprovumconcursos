@@ -1,5 +1,6 @@
 "use client";
 
+import { TemaToggle } from "@/components/tema/tema-toggle";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import "./topo-desktop.css";
@@ -72,6 +73,7 @@ export function TopoDesktop({ nome, pendentes = 0, basePath = "" }: { nome?: str
         </nav>
         <i className="tm-div tm-div-fim" aria-hidden="true" />
         <div className="tm-conta">
+          <TemaToggle className="tm-tema" />
           <Link href={`${basePath}/revisoes`} className="tm-sino" aria-label={pendentes > 0 ? `Revisões pendentes: ${pendentes}` : "Revisões"}>
             <Sino />
             {pendentes > 0 && <em><span>{pendentes > 99 ? "99+" : pendentes}</span></em>}

@@ -341,7 +341,7 @@ body:has(.an) { background: #000; }
 .ap-btn-tx { display: grid; gap: calc(var(--u) * 4); min-width: 0; flex: 1; }
 .ap-btn-tx b { font-size: calc(var(--u) * 33); font-weight: 800; line-height: 1.05; letter-spacing: -.015em; }
 .ap-btn-tx small { font-size: calc(var(--u) * 19); font-weight: 500; line-height: 1.2; color: rgb(255 255 255 / .66); }
-.ap-btn-seta { display: grid; place-items: center; flex: none; width: calc(var(--u) * 58); aspect-ratio: 1; border-radius: 50%; color: #0a0a0c; background: #fff; box-shadow: 0 0 calc(var(--u) * 20) rgb(255 255 255 / .35); animation: ap-seta 1.6s ease-in-out infinite; }
+.ap-btn-seta { display: grid; place-items: center; flex: none; width: calc(var(--u) * 58); aspect-ratio: 1; border-radius: 50%; color: #0a0a0c; background: var(--sup); box-shadow: 0 0 calc(var(--u) * 20) rgb(255 255 255 / .35); animation: ap-seta 1.6s ease-in-out infinite; }
 .ap-btn-seta svg { width: 52%; height: 52%; stroke-width: 2.6; }
 .ap-plano:active:not(:disabled) .ap-btn { transform: scale(.985); }
 .ap-btn { transition: transform .18s var(--ease, ease); }

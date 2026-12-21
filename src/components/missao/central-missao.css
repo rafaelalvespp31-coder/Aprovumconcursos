@@ -130,7 +130,7 @@
 .hm-card[data-card="redacao"] .hm-card-texto, .hm-card[data-card="questoes"] .hm-card-texto { top: 33%; }
 .hm-card[data-card="aulas"] .hm-card-texto { top: 34%; }
 .hm-card[data-card="jogo"] .hm-card-texto { top: 32%; }
-.hm-card-titulo { font-size: max(12px, calc(26 * var(--u))); line-height: 1.03; font-weight: 900; letter-spacing: -0.03em; color: #000; text-shadow: 0 1px 0 rgb(255 255 255 / 0.55); overflow-wrap: normal; hyphens: none; white-space: pre-line; }
+.hm-card-titulo { font-size: max(12px, calc(26 * var(--u))); line-height: 1.03; font-weight: 900; letter-spacing: -0.03em; color: var(--txt); text-shadow: 0 1px 0 rgb(255 255 255 / 0.55); overflow-wrap: normal; hyphens: none; white-space: pre-line; }
 .hm-card-titulo::after { content: ""; display: block; width: calc(34 * var(--u)); height: calc(4 * var(--u)); margin-top: calc(8 * var(--u)); border-radius: 2px; background: #e11d2a; box-shadow: 0 0 calc(8 * var(--u)) rgb(255 31 45 / 0.7); }
 .hm-card-desc { padding-right: calc(34 * var(--u)); font-size: max(10px, calc(17 * var(--u))); line-height: 1.2; font-weight: 700; color: #111114; text-shadow: 0 1px 0 rgb(255 255 255 / 0.5); }
 .hm-card-seta { position: absolute; z-index: 2; right: calc(14 * var(--u)); bottom: calc(12 * var(--u)); display: grid; place-items: center; width: max(24px, calc(40 * var(--u))); aspect-ratio: 1; border-radius: 50%; color: #fff; background: radial-gradient(circle at 35% 30%, #ff4650, #b30f19); box-shadow: 0 0 calc(12 * var(--u)) rgb(255 31 45 / 0.55); transition: transform 0.25s var(--hm-ease), background 0.25s; }
@@ -547,7 +547,7 @@ html[data-menu-inferior="recolhido"] .hm-col { padding-bottom: calc(40px + env(s
 .hm-card-texto { transition: transform 0.18s ease-out; transform: translate(calc(var(--px) * 5px), calc(var(--py) * 4px)); }
 .hm-card-ico { transition: transform 0.18s ease-out; transform: translate(calc(var(--px) * 9px), calc(var(--py) * 7px)); }
 .hm-card-seta { transition: transform 0.18s ease-out, background 0.2s; transform: translate(calc(var(--px) * 12px), calc(var(--py) * 9px)); }
-.hm-card[data-vivo] .hm-card-seta { background: #fff; color: #0a0a0c; }
+.hm-card[data-vivo] .hm-card-seta { background: var(--sup); color: #0a0a0c; }
 /* onda de energia a partir do ponto tocado */
 .hm-card-onda { position: absolute; z-index: 1; left: var(--mx); top: var(--my); width: 20px; aspect-ratio: 1; margin: -10px 0 0 -10px; border-radius: 50%; pointer-events: none; opacity: 0;
   background: radial-gradient(circle, rgb(255 255 255 / 0.7), rgb(var(--g1) / 0.5) 40%, transparent 70%); }

@@ -1,0 +1,111 @@
+/*
+ * Tema claro/escuro. O atributo html[data-tema] vem da escolha do usuário (src/components/tema/tema.ts).
+ * 1) Variáveis globais que o CSS do app usa no lugar de branco/preto fixos (--sup, --sup-2, --txt).
+ * 2) Tokens do Tailwind (@theme) sobrescritos no escuro.
+ * 3) Ajustes de classes utilitárias que carregam cor fixa (bg-white, text-black…).
+ * 4) Animação de "espalhar" (View Transitions) e controles do seletor.
+ */
+:root {
+  --sup: #ffffff;       /* superfície (cartões, painéis, campos) */
+  --sup-2: #f4f4f4;     /* superfície rebaixada (fundos suaves, faixas) */
+  --txt: #111111;       /* texto principal */
+  --tema-fundo: #ffffff;
+}
+
+html[data-tema="escuro"] {
+  color-scheme: dark;
+  --sup: #141417;
+  --sup-2: #1b1b20;
+  --txt: #f3f3f4;
+  --tema-fundo: #0c0c0e;
+
+  --color-papel: #0c0c0e;
+  --color-superficie: #141417;
+  --color-tinta: #f3f3f4;
+  --color-tinta-suave: #d2d2d6;
+  --color-tinta-fraca: #a4a4ad;
+  --color-linha: #2a2a31;
+  --color-linha-forte: #3b3b44;
+  --color-azul-escuro: #ff2a22;
+  --color-destaque: #ff5d54;
+  --color-nevoa: #1b1b20;
+  --color-planejado: #2a2a31;
+  --color-estudado: #6e6e78;
+  --color-dominado: #f3f3f4;
+  --color-dominado-fundo: #1b1b20;
+  --color-alerta: #d2d2d6;
+  --color-alerta-fundo: #1b1b20;
+  --color-erro: #ff6b63;
+  --color-erro-fundo: #2c1311;
+  --color-acerto: #4ade80;
+  --color-acerto-fundo: #0f2519;
+  --color-sangue: #ff6e64;
+}
+
+html[data-tema="escuro"] body { background-color: var(--tema-fundo); color: var(--txt); }
+
+/* ---- classes utilitárias com cor fixa ---- */
+html[data-tema="escuro"] [class~="bg-white"] { background-color: var(--sup); }
+html[data-tema="escuro"] [class*="bg-white/"] { background-color: rgb(30 30 36 / 0.82); }
+html[data-tema="escuro"] [class~="text-black"] { color: var(--txt); }
+html[data-tema="escuro"] [class*="text-black/"] { color: rgb(255 255 255 / 0.66); }
+html[data-tema="escuro"] [class*="border-black/"] { border-color: rgb(255 255 255 / 0.14); }
+html[data-tema="escuro"] [class*="bg-black/"]:not([class*="bg-black/[.9"]):not([class*="bg-black/9"]):not([class*="bg-black/8"]):not([class*="bg-black/7"]):not([class*="bg-black/6"]):not([class*="bg-black/5"]) { background-color: rgb(255 255 255 / 0.07); }
+/* botão "preto com texto branco" vira claro com texto escuro (inversão premium) */
+html[data-tema="escuro"] [class~="bg-tinta"],
+html[data-tema="escuro"] [class~="bg-dominado"] { color: #0a0a0a; }
+html[data-tema="escuro"] [class~="bg-tinta"] [class*="text-white"],
+html[data-tema="escuro"] [class~="bg-dominado"] [class*="text-white"] { color: #0a0a0a; }
+
+/* campos de formulário */
+html[data-tema="escuro"] input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+html[data-tema="escuro"] select,
+html[data-tema="escuro"] textarea { color-scheme: dark; }
+html[data-tema="escuro"] ::placeholder { color: rgb(255 255 255 / 0.45); }
+
+/* imagens de marca em PNG com fundo claro não devem "estourar" no escuro */
+html[data-tema="escuro"] img[data-sobre-claro] { filter: invert(1) hue-rotate(180deg); }
+
+/* ---- espalhar o tema (View Transitions) ---- */
+html[data-tema-transicao]::view-transition-old(root),
+html[data-tema-transicao]::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+html[data-tema-transicao]::view-transition-old(root) { z-index: 1; }
+html[data-tema-transicao]::view-transition-new(root) { z-index: 2; }
+
+/* ---- controles ---- */
+.tema-btn { position: relative; display: inline-grid; place-items: center; width: 40px; height: 40px; border-radius: 999px; border: 1px solid rgb(255 255 255 / 0.18); background: rgb(255 255 255 / 0.08); color: #fff; cursor: pointer; transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s; -webkit-tap-highlight-color: transparent; }
+.tema-btn:hover { background: rgb(255 255 255 / 0.16); }
+.tema-btn:active { transform: scale(0.94); }
+.tema-btn:focus-visible, .tema-linha:focus-visible, .tema-op:focus-visible { outline: 2px solid #ff4a42; outline-offset: 2px; }
+.tema-btn svg, .tema-linha-ico svg { grid-area: 1 / 1; width: 20px; height: 20px; transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s; }
+.tema-lua { opacity: 0; transform: rotate(-70deg) scale(0.5); }
+html[data-tema="escuro"] .tema-lua { opacity: 1; transform: none; }
+html[data-tema="escuro"] .tema-sol { opacity: 0; transform: rotate(70deg) scale(0.5); }
+
+.tema-linha { display: flex; width: 100%; align-items: center; gap: 12px; margin-top: 10px; padding: 12px 14px; border: 0; border-radius: 16px; background: var(--sup-2); color: var(--txt); font: inherit; font-weight: 600; text-align: left; cursor: pointer; }
+.tema-linha-ico { display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; background: var(--sup); }
+.tema-linha > span:nth-child(2) { flex: 1; }
+.tema-chave { position: relative; width: 44px; height: 26px; border-radius: 999px; background: #c9c9cf; transition: background-color 0.25s; }
+.tema-chave b { position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgb(0 0 0 / 0.3); transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1); }
+.tema-linha[aria-checked="true"] .tema-chave { background: #e10600; }
+.tema-linha[aria-checked="true"] .tema-chave b { transform: translateX(18px); }
+
+.tema-sel { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.tema-op { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 10px; border: 2px solid var(--color-linha); border-radius: 16px; background: var(--sup); color: var(--txt); font: inherit; text-align: left; cursor: pointer; transition: border-color 0.2s, transform 0.18s; }
+.tema-op:active { transform: scale(0.98); }
+.tema-op[aria-checked="true"] { border-color: #e10600; }
+.tema-op b { font-size: 14px; }
+.tema-op small { font-size: 12px; opacity: 0.7; }
+.tema-mini { display: grid; align-content: center; gap: 5px; width: 100%; height: 64px; padding: 10px; border-radius: 10px; }
+.tema-mini i { display: block; height: 7px; border-radius: 4px; }
+.tema-mini i:nth-child(1) { width: 55%; }
+.tema-mini i:nth-child(2) { width: 85%; }
+.tema-mini i:nth-child(3) { width: 40%; background: #e10600 !important; }
+.tema-op[data-tema-op="claro"] .tema-mini { background: #f4f4f4; }
+.tema-op[data-tema-op="claro"] .tema-mini i { background: #c9c9cf; }
+.tema-op[data-tema-op="escuro"] .tema-mini { background: #0c0c0e; }
+.tema-op[data-tema-op="escuro"] .tema-mini i { background: #34343b; }
+
+@media (prefers-reduced-motion: reduce) {
+  .tema-btn, .tema-btn svg, .tema-chave, .tema-chave b, .tema-op { transition: none; }
+}

@@ -4,6 +4,7 @@ import { ServiceWorkerRegistration } from "@/components/pwa";
 import { VisitaBeacon } from "@/components/visitas/visita-beacon";
 import { CookieNotice } from "@/components/legal/cookie-notice";
 import { PerfGuard } from "@/components/perf-guard";
+import { SCRIPT_TEMA } from "@/components/tema/tema";
 import "./globals.css";
 import "./perf-leve.css";
 
@@ -28,7 +29,11 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="pt-BR">
+    <html lang="pt-BR" suppressHydrationWarning>
+      <head>
+        {/* aplica o tema escolhido antes da primeira pintura (sem piscar) */}
+        <script dangerouslySetInnerHTML={{ __html: SCRIPT_TEMA }} />
+      </head>
       <body className="min-h-dvh antialiased">
         <a href="#conteudo" className="skip-link">Ir para o conteúdo</a>
         {children}

@@ -1,0 +1,22 @@
+/*
+ * Tema escuro das telas feitas com arte raster (a "placa" prateada, títulos e logo em tinta preta):
+ * a camada de arte é invertida (preto vira branco, prata vira grafite; o vermelho volta ao vermelho pelo hue-rotate)
+ * e o que já é escuro ou colorido (esfera 3D, caveira, minis, pedestal) é desinvertido.
+ */
+html[data-tema="escuro"] .hx { filter: invert(1) hue-rotate(180deg); }
+html[data-tema="escuro"] .hx .hx-stage,
+html[data-tema="escuro"] .hx .hx-orbita,
+html[data-tema="escuro"] .hx .hx-ped,
+html[data-tema="escuro"] .hx .hx-bt,
+html[data-tema="escuro"] .hx .hx-feixe,
+html[data-tema="escuro"] .hx .hx-pl { filter: invert(1) hue-rotate(180deg); }
+
+/* ---- home clara (mobile), cabeçalho claro e carrossel ---- */
+html[data-tema="escuro"] .hc { --ink: #f3f3f4; --ink2: #b4b4bc; --borda: #2a2a31; background: #0c0c0e; }
+html[data-tema="escuro"] .hc-sino[data-ligado]::after { box-shadow: 0 0 0 2px #0c0c0e; }
+html[data-tema="escuro"] .cl { background: linear-gradient(180deg, #141417, #0f0f12); border-bottom-color: #2a2a31; }
+html[data-tema="escuro"] .cl-selo { box-shadow: 0 0 0 2px #141417; }
+html[data-tema="escuro"] .cl-perfil { border-color: #3b3b44; }
+/* o carrossel dos módulos fica sobre branco chapado nos dois temas: a arte dos cards tem sombra e reflexo pensados para fundo branco */
+html[data-tema="escuro"] .mentor-aviso:not(.mentor-aviso-conc):not(.mentor-aviso-equipe) { background: #1b1b20 !important; border-color: #3b3b44 !important; color: #f3f3f4 !important; -webkit-text-fill-color: #f3f3f4 !important; }
+html[data-tema="escuro"] .mentor-aviso:not(.mentor-aviso-conc):not(.mentor-aviso-equipe) * { color: inherit; -webkit-text-fill-color: inherit; }

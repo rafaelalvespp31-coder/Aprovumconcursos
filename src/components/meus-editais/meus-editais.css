@@ -57,7 +57,7 @@
 .me-secao { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 6px 0 0; }
 .me-secao h2 { display: flex; align-items: center; gap: clamp(6px, 2vw, 12px); white-space: nowrap; font: 800 clamp(12.5px, 3.7vw, 25px)/1 Inter, sans-serif; letter-spacing: -.005em; color: var(--p); }
 .me-riscos { display: inline-flex; gap: 3px; transform: skewX(-24deg); } .me-riscos i { width: clamp(5px, 1.3vw, 8px); height: clamp(20px, 5vw, 30px); background: linear-gradient(180deg, #ff3b4e, #b5061a); box-shadow: 0 0 8px rgba(229, 9, 32, .5); }
-.me-detalhes { display: inline-flex; align-items: center; gap: 6px; flex: none; min-height: 36px; padding: 0 11px; font: 800 clamp(11px, 2.9vw, 14px)/1 Inter, sans-serif; letter-spacing: .01em; color: var(--p); background: #fff;
+.me-detalhes { display: inline-flex; align-items: center; gap: 6px; flex: none; min-height: 36px; padding: 0 11px; font: 800 clamp(11px, 2.9vw, 14px)/1 Inter, sans-serif; letter-spacing: .01em; color: var(--p); background: var(--sup);
   border: 2px solid var(--v); clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px); box-shadow: 0 0 12px rgba(229, 9, 32, .25); transition: background .2s, color .2s, transform .2s; border-radius: 0; }
 .me-detalhes svg { width: 16px; height: 16px; color: var(--v); stroke-width: 2.6; transition: transform .2s; }
 .me-detalhes:hover { background: var(--v); color: #fff; transform: translateY(-1px); } .me-detalhes:hover svg { color: #fff; transform: translateX(3px); }
@@ -152,12 +152,12 @@
 .me-btn:active { transform: scale(.98); }
 .me-btn-preto { background: linear-gradient(180deg, #26262c, var(--p)); color: #fff; box-shadow: 0 8px 16px rgba(11, 11, 14, .25), inset 0 1px 0 rgba(255, 255, 255, .12); }
 .me-btn-preto:hover { box-shadow: 0 0 0 1.5px var(--v), 0 0 16px rgba(229, 9, 32, .35), 0 10px 18px rgba(11, 11, 14, .25); }
-.me-btn-linha { background: #fff; color: var(--p); border: 1.5px solid #d6d8de; }
+.me-btn-linha { background: var(--sup); color: var(--p); border: 1.5px solid #d6d8de; }
 .me-btn-linha:hover { border-color: var(--v); color: var(--v); }
 .me-btn-raio { min-height: 38px; background: #fff1f2; color: #b0061a; border: 1px solid #f8c2c8; font-size: 13px; }
 .me-btn-raio:hover { background: var(--v); color: #fff; border-color: var(--v); }
 .me-btn-vermelho { background: linear-gradient(180deg, #ff2a3e, var(--v) 55%, #b5061a); color: #fff; box-shadow: 0 0 16px rgba(229, 9, 32, .45); min-height: 50px; padding: 0 26px; letter-spacing: .04em; }
-.me-btn-contorno { background: #fff; color: #b0061a; border: 1.5px solid var(--v); border-radius: 999px; padding: 0 8px 0 22px; gap: 12px; box-shadow: 0 6px 14px rgba(229, 9, 32, .12); }
+.me-btn-contorno { background: var(--sup); color: #b0061a; border: 1.5px solid var(--v); border-radius: 999px; padding: 0 8px 0 22px; gap: 12px; box-shadow: 0 6px 14px rgba(229, 9, 32, .12); }
 .me-btn-contorno span { width: 30px; height: 30px; display: grid; place-items: center; border-radius: 50%; border: 1.5px solid var(--v); }
 .me-btn-contorno:hover { background: var(--v); color: #fff; }
 .me-btn-contorno:hover span { border-color: #fff; }

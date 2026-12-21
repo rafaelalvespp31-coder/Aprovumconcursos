@@ -2769,7 +2769,7 @@
   font-weight: 800;
   letter-spacing: 0.18em;
   color: #7a0a12;
-  background: #fff;
+  background: var(--sup);
   border-radius: 2px;
 }
 .km-folders .km-folder > summary > em {

@@ -1,5 +1,5 @@
 /* barra de ferramentas da aula (acoplada ao cabeçalho fixo) e tempo de estudo, no layout aprovado */
-.at-ferr, .at-tempo { font-family: Inter, system-ui, sans-serif; color: #0a0a0a; }
+.at-ferr, .at-tempo { font-family: Inter, system-ui, sans-serif; color: var(--txt); }
 .at-ferr img, .at-tempo img { display: block; user-select: none; -webkit-user-drag: none; }
 .at-ferr button, .at-tempo a { -webkit-tap-highlight-color: transparent; }
 
@@ -8,13 +8,13 @@
 .at-ferr.is-solta { position: fixed; z-index: 55; top: 0; left: 8px; right: 8px; margin: 6px 0 0; max-width: none; }
 .at-ferr-t { display: flex; flex: none; align-items: center; gap: 8px; padding-left: 4px; }
 .at-chave { width: 38px; height: auto; mix-blend-mode: multiply; }
-.at-ferr-t h2 { margin: 0; font-size: 13px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: #111; }
+.at-ferr-t h2 { margin: 0; font-size: 13px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--txt); }
 .at-grade { flex: 1; min-width: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
-.at-cartao { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 3px; min-width: 0; height: 96px; padding: 0 4px 9px; font: inherit; color: #0a0a0a; cursor: pointer; border: 1px solid #e4e4e7; border-bottom: 0; border-radius: 16px; background: linear-gradient(180deg, #fff, #f1f1f3); box-shadow: inset 0 1px 0 #fff, 0 6px 10px -8px rgb(0 0 0 / 0.4); overflow: hidden; transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s; }
+.at-cartao { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 3px; min-width: 0; height: 96px; padding: 0 4px 9px; font: inherit; color: var(--txt); cursor: pointer; border: 1px solid #e4e4e7; border-bottom: 0; border-radius: 16px; background: linear-gradient(180deg, #fff, #f1f1f3); box-shadow: inset 0 1px 0 #fff, 0 6px 10px -8px rgb(0 0 0 / 0.4); overflow: hidden; transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s; }
 .at-cartao::after { content: ""; position: absolute; left: 4%; right: 4%; bottom: 0; height: 3px; background: linear-gradient(90deg, transparent, #e10600 25%, #e10600 75%, transparent); border-radius: 0 0 12px 12px; box-shadow: 0 0 8px rgb(225 6 0 / 0.55); }
 .at-cartao-arte { position: absolute; left: 50%; top: 8px; width: 38px; height: auto; transform: translateX(-50%); mix-blend-mode: multiply; transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1); }
 .at-cartao b { position: relative; z-index: 1; font-size: 12.5px; font-weight: 700; line-height: 1.1; text-align: center; letter-spacing: -0.01em; text-wrap: balance; }
-.at-seta { position: relative; z-index: 1; display: grid; place-items: center; width: 17px; height: 17px; padding: 0; color: #1a1a1a; background: linear-gradient(180deg, #fff, #ececef); border: 1.3px solid #a8a8ad; border-radius: 999px; }
+.at-seta { position: relative; z-index: 1; display: grid; place-items: center; width: 17px; height: 17px; padding: 0; color: var(--txt); background: linear-gradient(180deg, #fff, #ececef); border: 1.3px solid #a8a8ad; border-radius: 999px; }
 .at-seta svg { width: 55%; height: 55%; }
 .at-cartao:hover { transform: translateY(-2px); box-shadow: inset 0 1px 0 #fff, 0 10px 14px -8px rgb(225 6 0 / 0.45); }
 .at-cartao:hover .at-cartao-arte { transform: translateX(-50%) scale(1.08); }
@@ -58,7 +58,7 @@
 .at-relogio { min-width: 0; padding: 6px 0; }
 .at-rot { display: flex; align-items: center; gap: 6px; margin: 0; font-size: 11px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: #3a3a3e; }
 .at-rot svg { width: 15px; height: 15px; flex: none; }
-.at-hora { margin: 1px 0 5px; font-size: 32px; font-weight: 800; line-height: 1; letter-spacing: -0.025em; font-variant-numeric: tabular-nums; color: #0a0a0a; white-space: nowrap; }
+.at-hora { margin: 1px 0 5px; font-size: 32px; font-weight: 800; line-height: 1; letter-spacing: -0.025em; font-variant-numeric: tabular-nums; color: var(--txt); white-space: nowrap; }
 .at-barra { display: block; height: 4px; max-width: 220px; background: #dcdce0; border-radius: 99px; overflow: hidden; box-shadow: inset 0 1px 1px rgb(0 0 0 / 0.08); }
 .at-barra i { display: block; height: 100%; background: linear-gradient(90deg, #b50500, #ff2a1c); border-radius: 99px; box-shadow: 0 0 6px rgb(225 6 0 / 0.6); transition: width 1s linear; }
 .at-chip { display: inline-flex; align-items: center; gap: 6px; margin: 7px 0 0; padding: 3px 11px 3px 9px; font-size: 11.5px; font-weight: 500; color: #1d1d1f; background: #ebebee; border-radius: 99px; box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.08), 0 1px 0 #fff; }
@@ -167,7 +167,7 @@
 }
 
 /* ===== Minimalista: barra de ferramentas da aula (celular e desktop) ===== */
-.at-ferr { background: #fff; border: 1px solid #ececef; box-shadow: none; }
+.at-ferr { background: var(--sup); border: 1px solid #ececef; box-shadow: none; }
 .at-ferr-t h2 { color: #6b6d76; font-weight: 700; letter-spacing: 0.12em; }
 .at-chave { opacity: 0.55; }
 .at-cartao { background: transparent; border: 0; box-shadow: none; border-radius: 12px; overflow: visible; }

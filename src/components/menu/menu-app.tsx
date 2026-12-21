@@ -1,5 +1,6 @@
 "use client";
 
+import { TemaLinha } from "@/components/tema/tema-toggle";
 import Link from "next/link";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { gsap } from "gsap";
@@ -215,6 +216,7 @@ export function MenuApp({ basePath = "" }: { basePath?: string }) {
                 <li key={m.href}><Link href={`${basePath}${m.href}`} className="bv" onClick={() => setMais(false)}><span className="ma-mais-ico" aria-hidden><m.Icone /></span><span>{m.rotulo}</span><ChevronRight aria-hidden /></Link></li>
               ))}
             </ul>
+            <TemaLinha />
           </div>
         </div>
       )}

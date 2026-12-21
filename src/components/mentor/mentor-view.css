@@ -57,7 +57,7 @@
 .mtr-hero[data-vis="0"] *, .mtr-hero[data-vis="0"] *::before, .mtr-hero[data-vis="0"] *::after { animation-play-state: paused !important; }
 
 /* cartões */
-.mtr-card { position: relative; border-radius: clamp(18px, 1.8vw, 24px); background: #fff; border: 1px solid rgb(17 17 24 / 0.07); padding: clamp(16px, 2vw, 26px);
+.mtr-card { position: relative; border-radius: clamp(18px, 1.8vw, 24px); background: var(--sup); border: 1px solid rgb(17 17 24 / 0.07); padding: clamp(16px, 2vw, 26px);
   box-shadow: 0 1px 2px rgb(17 17 24 / 0.04), 0 14px 34px -18px rgb(17 17 24 / 0.22); animation: mtr-card-in 0.9s var(--ease) both; animation-delay: calc(0.5s + var(--i, 0) * 0.1s); }
 .mtr-card::before { content: ""; position: absolute; left: 24px; right: 24px; top: -1px; height: 2px; border-radius: 2px; background: linear-gradient(90deg, transparent, rgb(229 9 24 / 0.55), transparent); transform: scaleX(0); transform-origin: 50% 50%; animation: mtr-fio 1s calc(0.9s + var(--i, 0) * 0.1s) var(--ease) forwards; }
 .mtr-grade { display: grid; gap: clamp(16px, 2vw, 24px); grid-template-columns: 1fr; }

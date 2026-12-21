@@ -2,7 +2,7 @@
 
 /* trecho marcado no texto (CSS Custom Highlight API) */
 ::highlight(postit) { background-color: rgba(255, 226, 90, 0.55); color: inherit; }
-::highlight(postit-foco) { background-color: rgba(255, 196, 0, 0.9); color: #111; }
+::highlight(postit-foco) { background-color: rgba(255, 196, 0, 0.9); color: var(--txt); }
 
 /* botões junto da seleção */
 .sx-barra { position: fixed; z-index: 70; translate: -50% 0; display: flex; gap: 6px; animation: sx-in 160ms ease-out both; }
@@ -99,13 +99,13 @@
 @media (prefers-reduced-motion: reduce) { .pi-card, .pi-card.is-par { transform: none; transition: none; } }
 
 /* ---------------------------------------------------------------- painéis */
-.st-painel { position: fixed; z-index: 58; display: flex; flex-direction: column; overflow: hidden; background: #fff; color: #111; border-radius: 18px; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.4); border: 1px solid #e6e7eb; }
+.st-painel { position: fixed; z-index: 58; display: flex; flex-direction: column; overflow: hidden; background: var(--sup); color: var(--txt); border-radius: 18px; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.4); border: 1px solid #e6e7eb; }
 .st-painel-topo { display: flex; align-items: center; gap: 8px; padding: 10px 10px 10px 16px; background: #08090b; color: #fff; }
 .st-painel-topo h2 { flex: 1; min-width: 0; margin: 0; font-size: 14.5px; font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .st-fechar { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 10px; color: rgba(255, 255, 255, 0.85); }
 .st-fechar:hover { background: rgba(255, 255, 255, 0.14); }
 .st-fechar:focus-visible { outline: 2px solid #e50914; }
-.st-painel-corpo { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 12px; background: #fafafb; }
+.st-painel-corpo { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 12px; background: var(--sup-2); }
 .st-lista { display: flex; flex-direction: column; gap: 14px; margin: 0; padding: 0 2px 4px; list-style: none; }
 .st-vazio { margin: 6px 0; font-size: 13px; color: #64666d; }
 .st-pdf { display: flex; flex-direction: column; gap: 12px; }
@@ -117,7 +117,7 @@
 .st-cta:focus-visible { outline: 2px solid #111; outline-offset: 2px; }
 .st-sub { margin: 4px 0 0; font-size: 12px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: #64666d; }
 .st-versoes { display: flex; flex-direction: column; gap: 6px; margin: 0; padding: 0; list-style: none; }
-.st-versoes li { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; border-radius: 12px; background: #fff; border: 1px solid #e6e7eb; font-size: 13px; }
+.st-versoes li { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; border-radius: 12px; background: var(--sup); border: 1px solid #e6e7eb; font-size: 13px; }
 .st-baixar { display: inline-flex; align-items: center; gap: 5px; min-height: 36px; padding: 0 10px; border-radius: 9px; background: #08090b; color: #fff; font-size: 12.5px; font-weight: 700; white-space: nowrap; }
 .st-baixar:focus-visible { outline: 2px solid #e50914; outline-offset: 2px; }
 .st-painel.is-mentor { background: #0a0a0a; border-color: rgba(255, 255, 255, 0.08); }
@@ -155,7 +155,7 @@
 .vz-solo-aviso { position: absolute; right: calc(100% + 4px); top: 18px; width: max-content; max-width: 170px; margin: 0; padding: 6px 10px; border-radius: 10px; background: #111; color: #fff; font-size: 12px; font-weight: 600; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4); pointer-events: none; }
 
 .st-acoes { display: inline-flex; align-items: center; gap: 6px; flex: none; }
-.st-excluir { display: inline-flex; align-items: center; gap: 4px; min-height: 36px; min-width: 36px; justify-content: center; padding: 0 9px; border-radius: 9px; border: 1px solid rgba(0,0,0,0.18); background: #fff; color: #3a3c42; font-size: 12.5px; font-weight: 700; white-space: nowrap; }
+.st-excluir { display: inline-flex; align-items: center; gap: 4px; min-height: 36px; min-width: 36px; justify-content: center; padding: 0 9px; border-radius: 9px; border: 1px solid rgba(0,0,0,0.18); background: var(--sup); color: #3a3c42; font-size: 12.5px; font-weight: 700; white-space: nowrap; }
 .st-excluir:hover { border-color: #e50914; color: #e50914; }
 .st-excluir.is-conf { background: #e50914; border-color: #e50914; color: #fff; }
 .st-excluir:focus-visible { outline: 2px solid #e50914; outline-offset: 2px; }
@@ -272,7 +272,7 @@ body:has(.st-bar) .mentor-flut { display: none !important; }
 
 /* Lousas salvas do Mentor (aba Lousas nas Ferramentas) */
 .st-lousas { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
-.st-lousas button { width: 100%; display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 10px 12px; text-align: left; border: 1px solid rgba(0, 0, 0, 0.12); border-radius: 12px; background: #fff; color: #111; cursor: pointer; }
+.st-lousas button { width: 100%; display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 10px 12px; text-align: left; border: 1px solid rgba(0, 0, 0, 0.12); border-radius: 12px; background: var(--sup); color: var(--txt); cursor: pointer; }
 .st-lousas button:hover { border-color: #e50914; background: #fff5f5; }
 .st-lousas button:focus-visible { outline: 2px solid #e50914; outline-offset: 2px; }
 .st-lousas button svg:first-child { flex: none; color: #e50914; }
