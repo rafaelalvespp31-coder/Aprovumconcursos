@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { gsap } from "gsap";
 import { usePathname } from "next/navigation";
 import { BookOpenText, ChartNoAxesCombined, ChevronRight, Landmark, Gamepad2, Settings, X } from "lucide-react";
 import "@/components/ui/borda-viva.css";
@@ -54,6 +55,55 @@ export function MenuApp({ basePath = "" }: { basePath?: string }) {
   const ativo = rel === "/painel" || rel.startsWith("/painel/") ? "inicio" : rel.startsWith("/redacao") ? "redacao" : rel.startsWith("/questoes") ? "questoes" : null;
   const sel = mais ? "mais" : pend && pend.de === ativo ? pend.k : ativo;
   const cxSel = ABAS.find((a) => a.k === sel)?.cx;
+  const barra = useRef<HTMLDivElement>(null);
+  const antes = useRef<string | null | undefined>(undefined);
+  const [iconeBola, setIconeBola] = useState<string | null>(null);
+
+  // Bolinha da aba ativa: ao trocar de aba ela sai do encaixe, voa em arco e pousa na nova aba; o recorte do vidro fecha e abre junto.
+  useLayoutEffect(() => {
+    const el = barra.current;
+    if (!el) return;
+    const de = antes.current, para = sel;
+    if (de === para) return; // (modo estrito do React roda o efeito duas vezes)
+    antes.current = para;
+    const aba = (k: string | null | undefined) => ABAS.find((a) => a.k === k);
+    const reduz = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const bx = (k: string) => ((aba(k)?.cx ?? 0) / CW) * 100;
+    const nx = (k: string) => (((aba(k)?.cx ?? 0) - PECAS.vidro[0]) / PECAS.vidro[2]) * 100;
+    const icone = (k: string) => `${G}/icones/icone_${k === "inicio" ? "inicio" : k === "redacao" ? "redacao_ia" : k}.webp`;
+    gsap.killTweensOf(el);
+    const fim = () => { if (para) setIconeBola(icone(para)); };
+    if (!para) { // página sem aba: a bolinha sai e o vidro fecha o encaixe
+      if (reduz || !de) { gsap.set(el, { "--nr": 0, "--bo": 0 }); return; }
+      gsap.timeline().to(el, { "--by": -190, "--bo": 0, duration: 0.4, ease: "power2.in" }).to(el, { "--nr": 0, duration: 0.3, ease: "power2.in" }, 0);
+      return;
+    }
+    if (reduz) { gsap.set(el, { "--bx": bx(para), "--nx": nx(para), "--nr": 1, "--by": 0, "--bo": 1, "--bs": 1 }); fim(); return; }
+    if (!de) { // primeira aparição: cai do alto no encaixe
+      setIconeBola(icone(para));
+      gsap.set(el, { "--bx": bx(para), "--nx": nx(para), "--nr": 0, "--by": -230, "--bo": 0, "--bs": 0.6 });
+      gsap.timeline({ delay: 0.45 })
+        .to(el, { "--bo": 1, "--bs": 1, duration: 0.25, ease: "power1.out" }, 0)
+        .to(el, { "--by": 0, duration: 0.7, ease: "back.out(1.7)" }, 0)
+        .to(el, { "--nr": 1, duration: 0.55, ease: "back.out(1.4)" }, 0.28);
+      return;
+    }
+    // troca de aba: 1) a bolinha sobe e esvazia 2) voa em arco 3) cai, o encaixe abre e o novo ícone aparece
+    const cur = gsap.getProperty(el, "--bx") as number;
+    const tl = gsap.timeline();
+    tl.to(el, { "--bi": 0, "--bs": 0.92, "--by": -130, duration: 0.24, ease: "power2.out" }, 0)
+      .to(el, { "--nr": 0, duration: 0.22, ease: "power2.in" }, 0)
+      .set(el, { "--nx": nx(para) }, 0.24)
+      .to(el, { "--bx": bx(para), duration: 0.46, ease: "power2.inOut" }, 0.12)
+      .to(el, { "--by": -165, duration: 0.22, ease: "sine.out" }, 0.2)
+      .call(fim, undefined, 0.5)
+      .to(el, { "--by": 0, "--bs": 1, duration: 0.5, ease: "back.out(1.9)" }, 0.46)
+      .to(el, { "--nr": 1, duration: 0.5, ease: "back.out(1.5)" }, 0.5)
+      .to(el, { "--bi": 1, duration: 0.2, ease: "power1.out" }, 0.68)
+      .fromTo(el, { "--sq": 0 }, { "--sq": 1, duration: 0.12, ease: "power1.out", yoyo: true, repeat: 1 }, 0.58);
+    void cur;
+    return () => { tl.progress(1); };
+  }, [sel]);
 
   // O Mentor só se encaixa no A enquanto o menu está mesmo visível; fora disso ele volta a ser a bolha solta.
   useEffect(() => {
@@ -109,7 +159,7 @@ export function MenuApp({ basePath = "" }: { basePath?: string }) {
       <nav ref={raiz} className="ma" aria-label="Menu principal" data-testid="menu-inferior" onPointerDown={() => { try { navigator.vibrate?.(6); } catch { /* sem vibração neste aparelho */ } }}>
         {/* Lente do vidro (Chromium): o que passa por trás aumenta de leve e fica embaçado, como no menu do Instagram */}
         <svg width="0" height="0" style={{ position: "absolute" }} aria-hidden focusable="false"><filter id="ma-lente" x="0" y="0" width="1" height="1" colorInterpolationFilters="sRGB"><feImage href="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='100' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='r' x1='0' x2='1' y1='0' y2='0'%3E%3Cstop offset='0' stop-color='rgb(140,0,0)'/%3E%3Cstop offset='1' stop-color='rgb(116,0,0)'/%3E%3C/linearGradient%3E%3ClinearGradient id='g' x1='0' x2='0' y1='0' y2='1'%3E%3Cstop offset='0' stop-color='rgb(0,140,0)'/%3E%3Cstop offset='1' stop-color='rgb(0,116,0)'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='200' height='100' fill='black'/%3E%3Crect width='200' height='100' fill='url(%23r)'/%3E%3Crect width='200' height='100' fill='url(%23g)' style='mix-blend-mode:screen'/%3E%3C/svg%3E" preserveAspectRatio="none" result="m" /><feDisplacementMap in="SourceGraphic" in2="m" scale="90" xChannelSelector="R" yChannelSelector="G" /><feGaussianBlur stdDeviation="1.8" /></filter></svg>
-        <div className="ma-barra">
+        <div className="ma-barra" ref={barra}>
           {/* Vidro de verdade: só desfoca o que passa por trás; o formato (bordas que se dissolvem) vem da máscara das artes de vidro */}
           <i className="ma-vidro" style={box(PECAS.vidro)} aria-hidden />
           {SEPARADORES.map(([x, n]) => (
@@ -118,7 +168,12 @@ export function MenuApp({ basePath = "" }: { basePath?: string }) {
           ))}
           {/* Iluminação discreta atrás de Redação IA e Questões (Início e Mais ficam sem neon) */}
           {ABAS.filter((a) => a.luz).map((a) => <i key={a.k} className={"ma-lz" + (sel === a.k ? " on" : "")} style={box([a.cx - 150, 380, 300, 190])} aria-hidden />)}
-          <i className="ma-ponto" aria-hidden style={cxSel ? { left: `${((cxSel - 13) / CW) * 100}%`, opacity: 1 } : { left: "0%", opacity: 0 }} />
+          {/* aro do encaixe: acompanha a bolinha e desenha a borda curva do vidro ao redor dela */}
+          <span className="ma-encaixe" style={box(PECAS.vidro)} aria-hidden><i className="ma-aro" /></span>
+          <span className="ma-bola" aria-hidden>{iconeBola && (
+            // eslint-disable-next-line @next/next/no-img-element -- ícone recortado da arte
+            <img src={iconeBola} alt="" draggable={false} />
+          )}</span>
           {ABAS.map((a) => {
             const props = { className: "ma-i" + (sel === a.k ? " on" : ""), "data-aba": a.k, style: { left: `${(a.x0 / CW) * 100}%`, top: `${((TOQUE_Y - CY0) / CH) * 100}%`, width: `${(TOQUE_W / CW) * 100}%`, height: `${(TOQUE_H / CH) * 100}%` } };
             const filhos = (
