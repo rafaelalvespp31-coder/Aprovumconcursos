@@ -48,7 +48,7 @@ export function CardEdital({ tree, save, start, editing = false }: Props) {
 
   return (
     <div className="vc-wrap" data-testid="card-edital">
-      <article className="vc" aria-label={`Edital ${nomeOrgao}`} data-capa={org ? 1 : undefined} style={org ? { ["--capa" as string]: `url(${org.capa})`, ["--arte" as string]: `url(${org.card})` } : undefined}>
+      <article className="vc" data-tilt="3.5" aria-label={`Edital ${nomeOrgao}`} data-capa={org ? 1 : undefined} style={org ? { ["--capa" as string]: `url(${org.capa})`, ["--arte" as string]: `url(${org.card})` } : undefined}>
         <div className="vc-frame" aria-hidden />
         <div className="vc-glow" aria-hidden />
         <span className="vc-sr">Concurso público</span>

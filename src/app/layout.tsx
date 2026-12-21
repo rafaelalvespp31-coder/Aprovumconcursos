@@ -4,6 +4,7 @@ import { ServiceWorkerRegistration } from "@/components/pwa";
 import { VisitaBeacon } from "@/components/visitas/visita-beacon";
 import { CookieNotice } from "@/components/legal/cookie-notice";
 import { PerfGuard } from "@/components/perf-guard";
+import { TiltRoot } from "@/components/tilt/tilt-root";
 import { SCRIPT_TEMA } from "@/components/tema/tema";
 import "./globals.css";
 import "./perf-leve.css";
@@ -43,6 +44,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <CookieNotice />
         <ServiceWorkerRegistration />
         <PerfGuard />
+        <TiltRoot />
       </body>
     </html>
   );

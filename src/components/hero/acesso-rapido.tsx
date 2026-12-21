@@ -84,8 +84,8 @@ export function AcessoRapido() {
     const x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
     e.currentTarget.style.setProperty("--mx", `${(x * 100).toFixed(1)}%`);
     e.currentTarget.style.setProperty("--my", `${(y * 100).toFixed(1)}%`);
-    e.currentTarget.style.setProperty("--rx", `${((0.5 - y) * 3.2).toFixed(2)}deg`);
-    e.currentTarget.style.setProperty("--ry", `${((x - 0.5) * 4.4).toFixed(2)}deg`);
+    e.currentTarget.style.setProperty("--rx", `${((0.5 - y) * 9).toFixed(2)}deg`);
+    e.currentTarget.style.setProperty("--ry", `${((x - 0.5) * 12).toFixed(2)}deg`);
   };
   const sair = (e: React.PointerEvent<HTMLAnchorElement>) => {
     e.currentTarget.style.setProperty("--rx", "0deg"); e.currentTarget.style.setProperty("--ry", "0deg");

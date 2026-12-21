@@ -119,7 +119,7 @@ export function Card({ href, children, className = "" }: { href?: string; childr
   const cls = `block rounded-lg border border-linha bg-superficie p-4 sm:p-5 ${className}`;
   if (!href) return <section className={cls}>{children}</section>;
   return (
-    <Link href={href} className={`${cls} transition-colors hover:border-azul focus-visible:border-azul`}>
+    <Link href={href} data-tilt="5" className={`${cls} transition-colors hover:border-azul focus-visible:border-azul`}>
       {children}
     </Link>
   );

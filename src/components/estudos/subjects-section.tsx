@@ -95,7 +95,7 @@ export function StudySubjectsSection({ data, base = "" }: { data: StudiesHome; b
               const href = s.inProgress && data.current ? `${base}/aula/${data.current.lessonId}` : `${base}/trilhas/${s.id}`;
               return (
                 <li key={s.id} className="es-item">
-                  <Link href={href} className="es-card" data-andamento={s.inProgress ? "1" : "0"} aria-label={`${s.title}${s.inProgress ? " — em andamento, continuar" : ""}`}>
+                  <Link href={href} className="es-card" data-tilt data-andamento={s.inProgress ? "1" : "0"} aria-label={`${s.title}${s.inProgress ? " — em andamento, continuar" : ""}`}>
                     <span
                       className="es-card-arte"
                       aria-hidden

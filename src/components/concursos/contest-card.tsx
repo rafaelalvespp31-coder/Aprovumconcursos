@@ -114,7 +114,7 @@ function Rodape({ c }: { c: Contest }) {
 /** Card de edital com inscrições abertas: o cargo tem o mesmo peso visual do nome do concurso. */
 export function OpenCard({ c, today, fav, onFav, onOpen }: CardProps) {
   return (
-    <article className="cx-card" data-reveal data-testid="concurso" aria-labelledby={`cx-t-${c.id}`}>
+    <article className="cx-card" data-tilt data-reveal data-testid="concurso" aria-labelledby={`cx-t-${c.id}`}>
       <div className="cx-card-media">
         <Media c={c} />
         <span className="cx-chip cx-chip-red"><i aria-hidden />Inscrições abertas</span>
