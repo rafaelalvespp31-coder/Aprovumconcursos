@@ -319,6 +319,11 @@ export function PastelShell({
                 <span className="flex rounded-[12px] bg-black/55 backdrop-blur-md"><MenuButton menuRef={menuRef} dark /></span>
               </div>
             )}
+            {isPainel && (
+              <div className="fixed z-30 lg:hidden" style={{ left: 64, top: "calc(env(safe-area-inset-top, 0px) + 10px)" }}>
+                <span className="flex rounded-full bg-black/55 backdrop-blur-md"><TemaToggle className="tema-vidro" /></span>
+              </div>
+            )}
             <MobileMenu menuRef={menuRef} items={items} summary={summary} basePath={basePath} activeId={active?.id ?? null} />
             <ConnectivityBanner />
             <main
