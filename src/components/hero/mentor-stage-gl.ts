@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { ELEV, type Palco } from "./stage-geom";
 import { LOGO_A, LOGO_ASPECT, LOGO_CHECK } from "./logo-3d-shapes";
+import { criarEsfera, type ControlesEsfera } from "@/components/mentor-esfera/esfera-3d";
 
 /**
  * Palco do Mentor em three.js (câmera ortográfica inclinada, alinhada à arte HTML):
@@ -19,7 +20,7 @@ export type PalcoOpcoes = {
   aoPronto: () => void;
   aoPerder: () => void;
 };
-export type PalcoGL = { pulsar: () => void; inclinar: (x: number, y: number) => void; destruir: () => void };
+export type PalcoGL = { pulsar: () => void; inclinar: (x: number, y: number) => void; destruir: () => void; controles: ControlesEsfera };
 
 const sat = (v: number) => Math.min(1, Math.max(0, v));
 
@@ -120,54 +121,33 @@ export function criarPalcoGL(o: PalcoOpcoes): PalcoGL | null {
   const lixo: Array<{ dispose: () => void }> = [envRT];
   const guardar = <T extends { dispose: () => void }>(x: T) => { lixo.push(x); return x; };
 
-  // ---- esfera: fundo escuro (metade de trás) + logo 3D por dentro + casca de vidro aditiva por cima ----
-  const texCasca = guardar(new THREE.TextureLoader().load(o.casca, () => acordar()));
-  texCasca.colorSpace = THREE.SRGBColorSpace; texCasca.anisotropy = 4;
-  const matCasca = guardar(new THREE.MeshPhysicalMaterial({ color: 0x000000, metalness: 0, roughness: 0.5, clearcoat: 0.15, clearcoatRoughness: 0.4, envMapIntensity: 0.06, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
-  matCasca.onBeforeCompile = (sh) => {
-    sh.uniforms.uT = un.t; sh.uniforms.uNv = un.nv; sh.uniforms.uPulse = un.pulse; sh.uniforms.uCasca = { value: texCasca };
-    sh.fragmentShader = sh.fragmentShader
-      .replace("#include <common>", "#include <common>\nuniform float uT,uNv,uPulse;uniform sampler2D uCasca;")
-      .replace("#include <emissivemap_fragment>", `#include <emissivemap_fragment>
-      { vec3 Vv=normalize(vViewPosition); float nd=clamp(dot(normal,Vv),0.,1.);
-        vec3 oc=texture2D(uCasca,vec2(.5+normal.x*.5,.5+normal.y*.5)).rgb*smoothstep(.74,.95,length(normal.xy));
-        float fe=1.-nd;
-        float vivo=1.+.12*sin(uT*1.6)+uNv*.9+uPulse*1.1;
-        totalEmissiveRadiance+=oc*1.0*vivo;
-        totalEmissiveRadiance+=vec3(1.,.07,.05)*pow(fe,9.)*(.45+uNv*.6+uPulse*.9); }`);
-  };
-  const geoEsfera = guardar(new THREE.SphereGeometry(r, o.leve ? 64 : 128, o.leve ? 40 : 80));
-  const matFundo = guardar(new THREE.MeshStandardMaterial({ color: 0x030304, roughness: 0.55, metalness: 0.2, envMapIntensity: 0.35, side: THREE.BackSide }));
+  // ---- esfera: objeto 3D real (src/components/mentor-esfera): obsidiana + vidro + filamentos + halo, com controles por efeito ----
+  const esfera = criarEsfera(renderer, r, o.leve, ELEV);
+  lixo.push({ dispose: esfera.liberar });
   const grpEsfera = new THREE.Group();
-  const miolo = new THREE.Mesh(geoEsfera, matFundo); miolo.scale.setScalar(0.985);
-  const casca = new THREE.Mesh(geoEsfera, matCasca); casca.renderOrder = 6;
-  grpEsfera.add(miolo, casca);
+  grpEsfera.add(esfera.grupo);
   cena.add(grpEsfera);
+  cena.add(esfera.halo);
   const key = new THREE.DirectionalLight(0xffffff, 0.5); key.position.set(-500, 700, 1000); cena.add(key);
   const rimL = new THREE.DirectionalLight(0xff3a2a, 1.1); rimL.position.set(700, -200, 600); cena.add(rimL);
 
   // logo em 3D: o "A" cromado e o check vermelho, extrudados (com chanfro) a partir do contorno da logo original.
   // Gira de leve (balanço lento + resposta ao ponteiro) para a luz do estúdio correr pelas faces.
-  const lw = r * 1.52, lh = lw / LOGO_ASPECT;
+  const lw = r * 0.95, lh = lw / LOGO_ASPECT;
   const formas = (polys: number[][][]) => polys.map((pl) => {
     const s = new THREE.Shape();
     pl.forEach((pt, i) => { const x = pt[0] ?? 0, y = pt[1] ?? 0; const X = (x - 0.5) * lw, Y = (0.5 - y) * lh; if (i) s.lineTo(X, Y); else s.moveTo(X, Y); });
     s.closePath(); return s;
   });
   const extr = (polys: number[][][], prof: number) => guardar(new THREE.ExtrudeGeometry(formas(polys), { depth: prof, bevelEnabled: true, bevelThickness: r * 0.014, bevelSize: r * 0.011, bevelSegments: 5, curveSegments: 1 }));
-  const matA = guardar(new THREE.MeshPhysicalMaterial({ color: 0xf1f3f7, metalness: 0.82, roughness: 0.16, clearcoat: 0.6, clearcoatRoughness: 0.08, envMapIntensity: 2.3 }));
+  const matA = guardar(new THREE.MeshPhysicalMaterial({ color: 0xf6f8fb, metalness: 0.78, roughness: 0.14, clearcoat: 0.7, clearcoatRoughness: 0.06, envMapIntensity: 3.4, emissive: 0x4a4e57, emissiveIntensity: 1 }));
   const matCheck = guardar(new THREE.MeshPhysicalMaterial({ color: 0xee0a1c, metalness: 0.1, roughness: 0.2, clearcoat: 1, clearcoatRoughness: 0.04, emissive: 0x7a0008, emissiveIntensity: 1, envMapIntensity: 1.5 }));
   const logo = new THREE.Group();
   const meshA = new THREE.Mesh(extr(LOGO_A, r * 0.07), matA);
   const meshCk = new THREE.Mesh(extr(LOGO_CHECK, r * 0.085), matCheck);
   meshCk.position.z = r * 0.05;
   logo.add(meshA, meshCk);
-  // brilho vermelho atrás da logo: dá volume e a separa do vidro
-  const texAura = guardar(radial([[0, "rgba(255,40,28,.2)"], [0.5, "rgba(255,30,22,.07)"], [1, "rgba(255,20,14,0)"]]));
-  const aura = new THREE.Mesh(guardar(new THREE.PlaneGeometry(r * 1.9, r * 1.9)), guardar(new THREE.MeshBasicMaterial({ map: texAura, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false })));
-  aura.position.set(r * 0.1, -r * 0.03, r * 0.05); aura.rotation.x = -ELEV;
-  grpEsfera.add(aura);
-  logo.position.set(r * 0.115, -r * 0.04, r * 0.2);
+  logo.position.set(r * 0.04, -r * 0.04, r * 0.12);
   const baseRotX = -ELEV;
   logo.rotation.x = baseRotX;
   grpEsfera.add(logo);
@@ -232,6 +212,7 @@ export function criarPalcoGL(o: PalcoOpcoes): PalcoGL | null {
   // (sem cópia espelhada: o reflexo no vidro da plataforma virava uma segunda esfera cortada)
   const espelho = null as THREE.Group | null;
 
+  const flutHalo = () => grpEsfera.position.y;
   let raf = 0, vivo = true, visivel = true, ant = performance.now(), t = 0, nvS = 0, pul = 0, pronto = false, w = 0, h = 0;
   const ajustar = () => {
     const cw = o.canvas.clientWidth, ch = o.canvas.clientHeight;
@@ -239,7 +220,7 @@ export function criarPalcoGL(o: PalcoOpcoes): PalcoGL | null {
     w = cw; h = ch;
     const pr = Math.min(window.devicePixelRatio || 1, o.leve ? 1.25 : 1.75);
     renderer.setPixelRatio(pr); renderer.setSize(cw, ch, false);
-    pu.pr.value = pr; pu.sc.value = (cw / reg.w) * 3.4;
+    pu.pr.value = pr; pu.sc.value = (cw / reg.w) * 3.4; esfera.definirEscala(pr);
   };
   const quadro = (agora: number) => {
     raf = 0;
@@ -252,7 +233,9 @@ export function criarPalcoGL(o: PalcoOpcoes): PalcoGL | null {
     const alvo = sat(o.nivel());
     nvS += (alvo - nvS) * (alvo > nvS ? 0.35 : 0.08);
     un.t.value = t; un.pulse.value = e; un.nv.value = nvS;
-    cena.environmentRotation.y = 0.5 + t * 0.1;
+    esfera.atualizar({ t, nv: nvS, pulso: e });
+    esfera.halo.position.set(0, flutHalo(), -r * 0.2);
+    cena.environmentRotation.y = 0.5 + t * 0.1 * esfera.controles.velocidade;
     cena.environmentIntensity = 1 + e * 0.35;
     const flut = Math.sin(t * 0.9) * r * 0.03 + Math.sin(t * 0.37) * r * 0.012;
     grpEsfera.position.y = flut;
@@ -295,6 +278,7 @@ export function criarPalcoGL(o: PalcoOpcoes): PalcoGL | null {
   ro.observe(o.canvas);
   acordar();
   return {
+    controles: esfera.controles,
     pulsar: () => { pul = 1; acordar(); },
     inclinar: (x, y) => { tx = Math.max(-1, Math.min(1, x)); ty = Math.max(-1, Math.min(1, y)); acordar(); },
     destruir: () => {
