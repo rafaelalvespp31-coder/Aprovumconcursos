@@ -16,6 +16,22 @@ html[data-tema="escuro"] .hx-slg strong { color: #f6f6f7; }
 html[data-tema="escuro"] .hx-fale { color: #e9e9ec; }
 html[data-tema="escuro"] .hx-aviso { color: #b4b4bc; }
 html[data-tema="escuro"] .hx-fio.pret { background: #e9e9ec; }
+/* caveira: a arte é a mesma; só as bordas dissolvem no escuro (o fade da arte foi pintado em cinza claro, pensado para o fundo claro) */
+html[data-tema="escuro"] .hx img[src*="caveira"] {
+  -webkit-mask-image: linear-gradient(180deg, #000 0, #000 60%, transparent 94%), linear-gradient(90deg, transparent 0, #000 34%);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(180deg, #000 0, #000 60%, transparent 94%), linear-gradient(90deg, transparent 0, #000 34%);
+  mask-composite: intersect;
+}
+/* cartões: o piso branco pintado na base da arte (reflexo para fundo claro) some; no lugar entra uma sombra própria, escura com um calor vermelho */
+html[data-tema="escuro"] .cmod-face {
+  -webkit-mask-image: linear-gradient(180deg, #000 0, #000 93%, transparent 97.5%);
+  mask-image: linear-gradient(180deg, #000 0, #000 93%, transparent 97.5%);
+}
+html[data-tema="escuro"] .cmod-chao {
+  left: 4%; right: 4%; bottom: -24px; height: 70px; filter: blur(9px);
+  background: radial-gradient(50% 50% at 50% 45%, rgb(255 40 30 / 0.78), rgb(160 0 10 / 0.42) 40%, transparent 72%);
+}
 /* acesso rápido e ponte */
 html[data-tema="escuro"] .ho .cmod { background: #0c0c0e; color: #f3f3f4; }
 html[data-tema="escuro"] .cmod-cab h2 { color: #f6f6f7; }
