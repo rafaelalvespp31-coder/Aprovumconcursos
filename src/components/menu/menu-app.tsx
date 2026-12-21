@@ -3,11 +3,10 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
-import { BookOpenText, ChartNoAxesCombined, ChevronRight, CircleHelp, Gamepad2, House, Landmark, LayoutGrid, PenLine, Settings, X } from "lucide-react";
+import { BookOpenText, ChartNoAxesCombined, ChevronRight, Landmark, Gamepad2, Settings, X } from "lucide-react";
 import "@/components/ui/borda-viva.css";
 import { useBordaViva } from "@/components/ui/borda-viva";
 import "./menu-app.css";
-import "./liquid-glass.css";
 
 /** Atalhos do "Mais": tudo o que a home antiga oferecia além dos três acessos, mais o que o menu antigo tinha. */
 const MAIS = [
@@ -35,10 +34,9 @@ const ABAS = [
   { k: "questoes", href: "/questoes", nome: "Questões", x0: 1285, cx: 1435, ic: [1365, 390, 140, 115], tx: [1340, 510, 190, 55], luz: true },
   { k: "mais", href: "", nome: "Mais", x0: 1665, cx: 1815, ic: [1745, 390, 140, 115], tx: [1735, 510, 160, 55], luz: false },
 ] as const satisfies readonly { k: string; href: string; nome: string; x0: number; cx: number; ic: Cx; tx: Cx; luz: boolean }[];
-const ICONES = { inicio: House, redacao: PenLine, questoes: CircleHelp, mais: LayoutGrid } as const;
 const G = "/menu/glass";
 /* Peças do vidro e do botão central (posição no canvas de referência) */
-const PECAS = { vidro: [61, 350, 1926, 254], botao: [870, 315, 310, 300], brilho: [874, 315, 306, 300], halo: [700, 270, 650, 390] } as const satisfies Record<string, Cx>;
+const PECAS = { vidro: [61, 372, 1926, 214], botao: [870, 315, 310, 300], brilho: [874, 315, 306, 300], halo: [700, 270, 650, 390] } as const satisfies Record<string, Cx>;
 const SEPARADORES: readonly (readonly [number, number])[] = [[426, 1], [1612, 4]]; // sem as linhas ao redor do botão central
 
 /**
@@ -112,13 +110,25 @@ export function MenuApp({ basePath = "" }: { basePath?: string }) {
         {/* Lente do vidro (Chromium): o que passa por trás aumenta de leve e fica embaçado, como no menu do Instagram */}
         <svg width="0" height="0" style={{ position: "absolute" }} aria-hidden focusable="false"><filter id="ma-lente" x="0" y="0" width="1" height="1" colorInterpolationFilters="sRGB"><feImage href="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='100' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='r' x1='0' x2='1' y1='0' y2='0'%3E%3Cstop offset='0' stop-color='rgb(140,0,0)'/%3E%3Cstop offset='1' stop-color='rgb(116,0,0)'/%3E%3C/linearGradient%3E%3ClinearGradient id='g' x1='0' x2='0' y1='0' y2='1'%3E%3Cstop offset='0' stop-color='rgb(0,140,0)'/%3E%3Cstop offset='1' stop-color='rgb(0,116,0)'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='200' height='100' fill='black'/%3E%3Crect width='200' height='100' fill='url(%23r)'/%3E%3Crect width='200' height='100' fill='url(%23g)' style='mix-blend-mode:screen'/%3E%3C/svg%3E" preserveAspectRatio="none" result="m" /><feDisplacementMap in="SourceGraphic" in2="m" scale="90" xChannelSelector="R" yChannelSelector="G" /><feGaussianBlur stdDeviation="1.8" /></filter></svg>
         <div className="ma-barra">
-          {/* Liquid glass: vidro único que refrata o que passa por trás (lente SVG no Chromium) e uma lente menor, líquida, que desliza até a aba ativa */}
+          {/* Vidro de verdade: só desfoca o que passa por trás; o formato (bordas que se dissolvem) vem da máscara das artes de vidro */}
           <i className="ma-vidro" style={box(PECAS.vidro)} aria-hidden />
-          <i className="ma-lsel" aria-hidden style={cxSel ? { left: `${((cxSel - 148) / CW) * 100}%`, top: `${((378 - CY0) / CH) * 100}%`, width: `${(296 / CW) * 100}%`, height: `${(202 / CH) * 100}%`, opacity: 1 } : { left: "50%", top: `${((378 - CY0) / CH) * 100}%`, width: `${(296 / CW) * 100}%`, height: `${(202 / CH) * 100}%`, opacity: 0 }} />
+          {SEPARADORES.map(([x, n]) => (
+            // eslint-disable-next-line @next/next/no-img-element -- recorte da arte (divisória vertical)
+            <img key={n} className="ma-sep" src={`${G}/separadores/separador_${n}.webp`} alt="" style={box([x, 385, 11, 185])} draggable={false} />
+          ))}
+          {/* Iluminação discreta atrás de Redação IA e Questões (Início e Mais ficam sem neon) */}
+          {ABAS.filter((a) => a.luz).map((a) => <i key={a.k} className={"ma-lz" + (sel === a.k ? " on" : "")} style={box([a.cx - 150, 380, 300, 190])} aria-hidden />)}
+          <i className="ma-ponto" aria-hidden style={cxSel ? { left: `${((cxSel - 13) / CW) * 100}%`, opacity: 1 } : { left: "0%", opacity: 0 }} />
           {ABAS.map((a) => {
-            const Ic = ICONES[a.k];
             const props = { className: "ma-i" + (sel === a.k ? " on" : ""), "data-aba": a.k, style: { left: `${(a.x0 / CW) * 100}%`, top: `${((TOQUE_Y - CY0) / CH) * 100}%`, width: `${(TOQUE_W / CW) * 100}%`, height: `${(TOQUE_H / CH) * 100}%` } };
-            const filhos = (<><Ic className="ma-ic" strokeWidth={1.8} aria-hidden /><span className="ma-tx">{a.nome}</span></>);
+            const filhos = (
+              <>
+                {/* eslint-disable-next-line @next/next/no-img-element -- ícone recortado da arte */}
+                <img className="ma-ic" src={`${G}/icones/icone_${a.k === "inicio" ? "inicio" : a.k === "redacao" ? "redacao_ia" : a.k}.webp`} alt="" style={dentro(a.x0, a.ic)} draggable={false} />
+                {/* eslint-disable-next-line @next/next/no-img-element -- rótulo recortado da arte */}
+                <img className="ma-tx" src={`${G}/textos/texto_${a.k === "redacao" ? "redacao_ia" : a.k}.webp`} alt="" style={dentro(a.x0, a.tx)} draggable={false} />
+              </>
+            );
             return a.k === "mais" ? (
               <button key={a.k} type="button" {...props} aria-label="Mais opções" aria-haspopup="dialog" aria-expanded={mais} onClick={() => setMais(true)}>{filhos}</button>
             ) : (
