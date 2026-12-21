@@ -178,8 +178,8 @@ function Hero({ desk }: { desk: boolean }) {
   const mask = (n: string, sd: number) => ({ "--m": `url(${IMG}${n}.webp)`, "--sd": `${sd}s` }) as CSSProperties;
   // posições auxiliares (linhas em CSS), em unidades de arte
   const fio = desk
-    ? { vl: { x: 110, y: 254, w: 143 }, vb: { x: 111, y: 693, w: 124 }, ll: { x: 612, y: 822, w: 118 }, lr: { x: 1214, y: 822, w: 118 }, dv: { x: 272, y: 74, h: 80 }, av: { x: 560, y: 776, w: 800 }, fl: { y: 0 }, bh: 70 }
-    : { vl: { x: 75, y: 322, w: 129 }, vb: { x: 72, y: 727, w: 126 }, ll: { x: 100, y: 1441, w: 112 }, lr: { x: 727, y: 1441, w: 114 }, dv: { x: 219, y: 114, h: 98 }, av: { x: 100, y: 1380, w: 741 }, fl: { y: 0 }, bh: 130 };
+    ? { vl: { x: 110, y: 254, w: 143 }, vb: { x: 111, y: 693, w: 124 }, ll: { x: 612, y: 664, w: 118 }, lr: { x: 1214, y: 664, w: 118 }, dv: { x: 272, y: 74, h: 80 }, av: { x: 560, y: 776, w: 800 }, fl: { y: 0 }, bh: 70 }
+    : { vl: { x: 75, y: 322, w: 129 }, vb: { x: 72, y: 727, w: 126 }, ll: { x: 100, y: 1318, w: 112 }, lr: { x: 727, y: 1318, w: 114 }, dv: { x: 219, y: 114, h: 98 }, av: { x: 100, y: 1380, w: 741 }, fl: { y: 0 }, bh: 130 };
 
   return (
     <main className="ho" data-m={k}>
@@ -232,7 +232,7 @@ function Hero({ desk }: { desk: boolean }) {
           ))}
           {/* chamada + seta */}
           <i className="hx-fio pret z6" style={{ "--x": fio.ll.x, "--y": fio.ll.y, "--w": fio.ll.w, "--o": "100%", "--d": "1.9s" } as CSSProperties} aria-hidden="true" />
-          <p className="hx-fale z6" aria-hidden="true" style={{ "--x": P["fale-texto"]!.x, "--y": P["fale-texto"]!.y, "--w": P["fale-texto"]!.w, "--s": P["titulo-1"]!.w / 402 } as CSSProperties}>Fale com seu Mentor</p>
+          <button type="button" className="hx-fale z6" aria-pressed={aoVivo} disabled={conectando} onClick={alternar} aria-label={nomeVoz} data-estado={estadoVoz} style={{ "--x": P["fale-texto"]!.x, "--y": P["fale-texto"]!.y + (desk ? -158 : -123), "--w": P["fale-texto"]!.w, "--s": P["titulo-1"]!.w / 402 } as CSSProperties}><em aria-hidden="true" />{aoVivo ? "Encerrar conversa" : conectando ? "Conectando" : "Fale com seu Mentor"}</button>
           <i className="hx-fio pret z6" style={{ "--x": fio.lr.x, "--y": fio.lr.y, "--w": fio.lr.w, "--d": "1.9s" } as CSSProperties} aria-hidden="true" />
           {el("seta", "up", 2.2, 7, "hx-seta", (
             <button type="button" className="hx-bt" style={{ borderRadius: "50%" }} onClick={descer} aria-label="Ver os cartões">
