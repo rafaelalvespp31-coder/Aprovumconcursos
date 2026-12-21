@@ -10,13 +10,23 @@
 .cmod-palco:focus-visible { outline: 2px solid #e10600; outline-offset: -6px; border-radius: 24px; }
 .cmod-slot { --w: calc(var(--cw) * var(--fw) / 529); position: absolute; left: 50%; top: 16px; width: var(--w); margin-left: calc(var(--w) / -2); height: calc(var(--cw) * var(--fh) / 529); will-change: transform, opacity; transform-style: preserve-3d; }
 
-.cmod-card { --ry: 0deg; --rx: 0deg; position: absolute; inset: 0; transform: rotateX(var(--rx)) rotateY(var(--ry)); transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1); transform-style: preserve-3d; }
+.cmod-card { --ry: 0deg; --rx: 0deg; --esc: 1; position: absolute; inset: 0; transform: rotateX(var(--rx)) rotateY(var(--ry)); scale: var(--esc); transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1), scale 0.4s cubic-bezier(0.22, 1, 0.36, 1); transform-style: preserve-3d; }
 .cmod-corpo { position: absolute; inset: 0; container-type: inline-size; }
 .cmod-face { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; -webkit-user-drag: none; }
 .cmod-dim { position: absolute; inset: 0; z-index: 4; pointer-events: none; background: #fff; opacity: calc(var(--dim, 0) * 0.5); -webkit-mask: var(--face) center / 100% 100% no-repeat; mask: var(--face) center / 100% 100% no-repeat; }
 .cmod-pega { position: absolute; inset: 0; z-index: 5; border: 0; padding: 0; background: transparent; cursor: pointer; }
 .cmod-pega:focus-visible { outline: 2px solid #e10600; outline-offset: 3px; border-radius: 28px; }
 .cmod-chao { position: absolute; left: 8%; right: 8%; bottom: -18px; height: 36px; border-radius: 50%; z-index: -1; background: radial-gradient(50% 50% at 50% 50%, rgb(25 0 0 / 0.34), transparent 72%); opacity: calc(0.25 + var(--prof, 1) * 0.75); transform: translateZ(-40px); pointer-events: none; }
+
+/* brilho que varre a face durante a travessia (some em repouso) e retorno de toque */
+.cmod-brilho { position: absolute; inset: 0; z-index: 4; pointer-events: none; opacity: calc(var(--lift, 0) * 0.85); background: linear-gradient(105deg, transparent 38%, rgb(255 255 255 / 0.5) 50%, transparent 62%) var(--sh, 50%) 0 / 300% 100% no-repeat; mix-blend-mode: soft-light; -webkit-mask: var(--face) center / 100% 100% no-repeat; mask: var(--face) center / 100% 100% no-repeat; }
+.cmod-onda { position: absolute; z-index: 6; left: 0; top: 0; width: var(--d); height: var(--d); margin: calc(var(--d) / -2) 0 0 calc(var(--d) / -2); border-radius: 50%; pointer-events: none; background: radial-gradient(closest-side, rgb(255 255 255 / 0.85), rgb(225 6 0 / 0.25) 60%, transparent); mix-blend-mode: screen; }
+.cmod-veu { position: absolute; inset: 0; z-index: 20; background: #fff; opacity: 0; pointer-events: none; }
+@media (hover: hover) and (pointer: fine) {
+  .cmod-slot:not([data-ativo]) .cmod-card { --esc: 1.0; }
+  .cmod-slot:not([data-ativo]):hover .cmod-card { --esc: 1.03; }
+}
+.cmod-slot[data-ativo] .cmod-card:active { --esc: 0.985; }
 
 /* áreas clicáveis sobre a arte: invisíveis, com retorno ao passar o mouse, focar ou tocar */
 .cmod-alvo { position: absolute; z-index: 2; display: block; border-radius: 6cqw; text-decoration: none; -webkit-tap-highlight-color: transparent; transition: background-color 0.2s, box-shadow 0.25s; }
@@ -39,4 +49,4 @@
 
 @media (min-width: 700px) { .cmod { --cw: 340px; } }
 @media (min-width: 1000px) { .cmod { --cw: 380px; padding-top: 72px; } .cmod-palco { height: calc(var(--cw) * 1.7 + 66px); } }
-@media (prefers-reduced-motion: reduce) { .cmod-card, .cmod-ponto, .cmod-alvo { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .cmod-card, .cmod-ponto, .cmod-alvo { transition: none; } .cmod-brilho { display: none; } }

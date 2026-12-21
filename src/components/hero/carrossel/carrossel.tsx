@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from "react";
+import { useRouter } from "next/navigation";
 import { gsap } from "gsap";
 import { Face, MODULOS } from "./modulos";
 import "@fontsource-variable/inter-tight";
@@ -17,6 +18,8 @@ const reduzido = () => typeof matchMedia === "function" && matchMedia("(prefers-
  * Arraste com Pointer Events (inércia, snap, resistência nas pontas), teclado e pontos. Sem WebGL: nada para carregar nem liberar.
  */
 export function CarrosselModulos() {
+  const router = useRouter();
+  const saindo = useRef(false);
   const raiz = useRef<HTMLElement>(null);
   const palco = useRef<HTMLDivElement>(null);
   const slots = useRef<(HTMLDivElement | null)[]>([]);
@@ -32,15 +35,19 @@ export function CarrosselModulos() {
       if (!el) continue;
       const d = i - s.p, ad = Math.abs(d), c = Math.min(ad, 1), en = s.ent[i]!;
       const x = d * s.step;
-      const z = -Math.min(ad, 2) * 170 - (1 - en) * 260;
-      const y = (1 - en) * 64;
+      // "salto" durante a travessia: 0 em repouso, máximo no meio do caminho (o cartão que chega e o que sai se erguem e passam um pelo outro)
+      const lift = ad < 1 ? Math.sin(Math.PI * ad) : 0;
+      const z = -Math.min(ad, 2) * 170 - (1 - en) * 260 + lift * 80;
+      const y = (1 - en) * 64 - lift * 12;
       const rot = Math.max(-26, Math.min(26, d * 17));
-      const esc = 1.04 - 0.16 * Math.min(ad, 1.4);
+      const esc = 1.04 - 0.16 * Math.min(ad, 1.4) + lift * 0.035;
       el.style.transform = `translate3d(${x.toFixed(2)}px,${y.toFixed(2)}px,${z.toFixed(2)}px) rotateY(${(-rot).toFixed(2)}deg) scale(${esc.toFixed(4)})`;
       el.style.opacity = String(Math.max(0, Math.min(1, en) * (1 - Math.max(0, ad - 1.5) * 2)));
       el.style.zIndex = String(100 - Math.round(ad * 10));
       el.style.setProperty("--dim", (c * 0.2).toFixed(3));
       el.style.setProperty("--prof", (1 - c).toFixed(3));
+      el.style.setProperty("--lift", lift.toFixed(3));
+      el.style.setProperty("--sh", `${Math.max(0, Math.min(100, 50 + d * 50)).toFixed(1)}%`);
     }
     const a = Math.max(0, Math.min(N - 1, Math.round(s.p)));
     if (a !== s.ativo) {
@@ -53,12 +60,12 @@ export function CarrosselModulos() {
     }
   }, []);
 
-  const ir = useCallback((alvo: number, dur?: number) => {
+  const ir = useCallback((alvo: number, dur?: number, ease = "power3.inOut") => {
     const s = e.current;
     const t = Math.max(0, Math.min(N - 1, alvo));
     s.tween?.kill();
-    const d = reduzido() ? 0.01 : dur ?? 0.5 + Math.min(1, Math.abs(t - s.p)) * 0.45;
-    s.tween = gsap.to(s, { p: t, duration: d, ease: "power4.out", onUpdate: desenhar, onComplete: desenhar });
+    const d = reduzido() ? 0.01 : dur ?? 0.75 + Math.min(1, Math.abs(t - s.p)) * 0.35;
+    s.tween = gsap.to(s, { p: t, duration: d, ease, onUpdate: desenhar, onComplete: desenhar });
   }, [desenhar]);
 
   // medidas responsivas + primeiro desenho
@@ -141,9 +148,38 @@ export function CarrosselModulos() {
     const am = a.amostras, u = am[am.length - 1]!, o = am[0]!;
     const v = u.t > o.t ? ((u.p - o.p) / (u.t - o.t)) * 1000 : 0; // módulos por segundo
     const alvo = Math.max(a.ini - 1, Math.min(a.ini + 1, Math.round(s.p + v * 0.2)));
-    ir(alvo, 0.7 + Math.min(0.5, Math.abs(v) * 0.08));
+    ir(alvo, 0.7 + Math.min(0.5, Math.abs(v) * 0.08), "power4.out");
   };
-  const clique = (ev: React.MouseEvent) => { if (arrastou.current) { ev.preventDefault(); ev.stopPropagation(); } };
+  const clique = (ev: React.MouseEvent<HTMLDivElement>) => {
+    if (arrastou.current) { ev.preventDefault(); ev.stopPropagation(); return; }
+    const a = (ev.target as HTMLElement).closest<HTMLAnchorElement>("a.cmod-alvo");
+    if (!a || ev.button !== 0 || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey || a.target === "_blank") return;
+    if (reduzido()) return; // movimento reduzido: navegação direta, sem coreografia
+    ev.preventDefault(); ev.stopPropagation();
+    if (saindo.current) return;
+    saindo.current = true;
+    const href = a.getAttribute("href") ?? "/";
+    const corpo = a.closest<HTMLElement>(".cmod-corpo"), card = a.closest<HTMLElement>(".cmod-card");
+    const ra = a.getBoundingClientRect();
+    // onda de toque que nasce no ponto exato do clique
+    if (corpo) {
+      const cr = corpo.getBoundingClientRect();
+      const onda = document.createElement("i");
+      onda.className = "cmod-onda";
+      onda.style.left = `${ev.clientX - cr.left}px`;
+      onda.style.top = `${ev.clientY - cr.top}px`;
+      onda.style.setProperty("--d", `${Math.max(ra.width, ra.height) * 2.2}px`);
+      corpo.appendChild(onda);
+      gsap.fromTo(onda, { scale: 0, opacity: 0.55 }, { scale: 1, opacity: 0, duration: 0.6, ease: "power2.out", onComplete: () => onda.remove() });
+    }
+    const veu = raiz.current?.querySelector(".cmod-veu");
+    const tl = gsap.timeline({ onComplete: () => router.push(href) });
+    if (card) tl.to(card, { "--esc": 0.975, duration: 0.14, ease: "power2.out" }, 0).to(card, { "--esc": 1.06, duration: 0.34, ease: "power3.in" }, 0.14);
+    if (veu) tl.to(veu, { opacity: 1, duration: 0.26, ease: "power2.in" }, 0.2);
+    router.prefetch(href);
+    // se a rota demorar ou o usuário voltar, a seção volta ao normal
+    window.addEventListener("pageshow", () => { saindo.current = false; gsap.set([card, veu].filter(Boolean) as Element[], { clearProps: "--esc,opacity" }); }, { once: true });
+  };
 
   const tecla = (ev: KeyboardEvent<HTMLDivElement>) => {
     const a = e.current.ativo;
@@ -203,6 +239,7 @@ export function CarrosselModulos() {
               >
                 <div className="cmod-corpo" inert={!on}><Face m={m} /></div>
                 <i className="cmod-dim" aria-hidden="true" />
+                <i className="cmod-brilho" aria-hidden="true" />
                 {!on && <button type="button" className="cmod-pega" aria-label={`Ver ${m.nome}`} onClick={() => ir(i)} />}
               </article>
               <i className="cmod-chao" aria-hidden="true" />
@@ -215,6 +252,7 @@ export function CarrosselModulos() {
           <button key={m.id} type="button" className="cmod-ponto" aria-label={`Ver ${m.nome}`} aria-current={ativo === i ? "true" : undefined} onClick={() => ir(i)} />
         ))}
       </div>
+      <i className="cmod-veu" aria-hidden="true" />
       <p className="cmod-sr" role="status" aria-live="polite">{MODULOS[ativo]!.nome}, {ativo + 1} de {N}</p>
     </section>
   );
