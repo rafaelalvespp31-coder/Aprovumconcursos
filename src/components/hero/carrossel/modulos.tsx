@@ -41,7 +41,7 @@ export const MODULOS: Modulo[] = [
       { rotulo: "Seu Desempenho", href: "/desempenho", caixa: [35, 428, 455, 90], tipo: "linha" },
       { rotulo: "Seu Plano de Estudos", href: "/meu-plano-de-estudo", caixa: [35, 524, 455, 82], tipo: "linha" },
       { rotulo: "Relatórios Detalhados", href: "/meu-plano-de-estudo/desempenho", caixa: [35, 610, 455, 82], tipo: "linha" },
-      { rotulo: "Acessar Meu Estudo", href: "/meu-plano-de-estudo", caixa: [48, 715, 445, 86], tipo: "cta" },
+      { rotulo: "Acessar Meu Estudo", href: "/trilhas", caixa: [48, 715, 445, 86], tipo: "cta" },
     ],
   },
 ];
