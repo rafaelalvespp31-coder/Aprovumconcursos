@@ -45,6 +45,7 @@ import "@fontsource/oxanium/latin-700.css";
 import "@fontsource/oxanium/latin-800.css";
 import { MenuTatico } from "./menu-tatico";
 import { MenuApp } from "@/components/menu/menu-app";
+import { TemaToggle } from "@/components/tema/tema-toggle";
 
 // ---------------------------------------------------------------------------
 // Toast (mensagens curtas de confirmação, como no design original)
@@ -555,6 +556,7 @@ function CabMobile({ summary, basePath, menuRef }: { summary: ShellSummary; base
         <img src="/images/aprovum-logo-novo.png" alt="APROVUM Concursos" width={1000} height={542} decoding="async" />
       </Link>
       <span className="cl-esp" />
+      <TemaToggle className="cl-tema" />
       <Link href={`${basePath}/revisoes`} aria-label={`Revisões pendentes: ${n}`} className="cl-btn bv"><Bell aria-hidden />{n > 0 && <span className="cl-selo" aria-hidden>{n > 99 ? "99+" : n}</span>}</Link>
       <Link href={`${basePath}/perfil`} aria-label="Perfil" className="cl-perfil bv">{inicial ? <span aria-hidden>{inicial}</span> : <UserRound aria-hidden />}</Link>
     </div>

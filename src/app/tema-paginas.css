@@ -20,3 +20,9 @@ html[data-tema="escuro"] .cl-perfil { border-color: #3b3b44; }
 /* o carrossel dos módulos fica sobre branco chapado nos dois temas: a arte dos cards tem sombra e reflexo pensados para fundo branco */
 html[data-tema="escuro"] .mentor-aviso:not(.mentor-aviso-conc):not(.mentor-aviso-equipe) { background: #1b1b20 !important; border-color: #3b3b44 !important; color: #f3f3f4 !important; -webkit-text-fill-color: #f3f3f4 !important; }
 html[data-tema="escuro"] .mentor-aviso:not(.mentor-aviso-conc):not(.mentor-aviso-equipe) * { color: inherit; -webkit-text-fill-color: inherit; }
+
+/* botão de tema no cabeçalho claro do celular */
+.cl .tema-btn { width: 40px; height: 40px; border-color: rgb(0 0 0 / 0.1); background: transparent; color: var(--txt); }
+.cl .tema-btn:hover { background: rgb(0 0 0 / 0.05); }
+html[data-tema="escuro"] .cl .tema-btn { border-color: rgb(255 255 255 / 0.16); }
+html[data-tema="escuro"] .cl .tema-btn:hover { background: rgb(255 255 255 / 0.08); }
