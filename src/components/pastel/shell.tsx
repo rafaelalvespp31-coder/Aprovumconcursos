@@ -5,6 +5,7 @@ import { armTickSound } from "@/components/tick-sound";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { RotatingQuote } from "./rotating-quote";
+import { TransicaoPagina } from "./transicao-pagina";
 import { createContext, Fragment, ViewTransition, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import {
   ArrowRight,
@@ -340,6 +341,7 @@ export function PastelShell({
           </div>
         </div>
 
+        <TransicaoPagina ordem={items.map((i) => i.href)} />
         {floating}
 
         <div className="pointer-events-none fixed bottom-28 left-1/2 z-[80] flex -translate-x-1/2 flex-col items-center gap-2 lg:bottom-32" aria-live="polite">

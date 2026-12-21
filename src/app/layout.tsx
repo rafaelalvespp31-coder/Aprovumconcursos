@@ -7,6 +7,7 @@ import { PerfGuard } from "@/components/perf-guard";
 import { SCRIPT_TEMA } from "@/components/tema/tema";
 import "./globals.css";
 import "./perf-leve.css";
+import "./transicao.css";
 
 export const metadata: Metadata = {
   title: { default: "APROVUM", template: "%s · APROVUM" },

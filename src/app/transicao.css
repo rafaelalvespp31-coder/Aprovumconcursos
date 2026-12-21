@@ -1,0 +1,93 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   Troca de página — "feixe de luz" (a mesma diagonal vermelha das faixas do hero).
+   1) a página antiga recua rápido (desliza ~16 px contra a direção, desfoca e some);
+   2) um feixe vermelho cruza a tela na direção da navegação;
+   3) a página nova é revelada ATRÁS do feixe (máscara diagonal de borda suave),
+      entrando com leve deslocamento, escala e desfoque que se resolvem.
+   Direção: <html data-tp="f"> avança (esquerda → direita), "b" volta (direita → esquerda).
+   O menu inferior fica ancorado, sem piscar. Só transform/opacity/máscara (compositor).
+   Fora do escopo: movimento reduzido e "modo leve" (mantêm a troca simples de motion.css).
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+@property --tp-p {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 150%;
+}
+
+/* O feixe existe sempre, mas só aparece (e entra na transição) enquanto uma troca de página está ativa. */
+.tp-luz {
+  position: fixed; z-index: 15; pointer-events: none; opacity: 0;
+  top: -6dvh; bottom: -6dvh; left: 0; width: clamp(190px, 42vw, 560px);
+  background: linear-gradient(76deg,
+    transparent 0%,
+    rgb(229 9 20 / 0.02) 30%,
+    rgb(229 9 20 / 0.10) 62%,
+    rgb(240 24 32 / 0.34) 86%,
+    rgb(255 64 70 / 0.9) 96%,
+    rgb(255 226 226 / 0.95) 97.6%,
+    rgb(255 64 70 / 0.0) 100%);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html[data-tp="f"] { --tp-d: 1; --tp-ang: 98deg; }
+  html[data-tp="b"] { --tp-d: -1; --tp-ang: 262deg; }
+
+  /* ── Página antiga: recua rápido ───────────────────────────────────────── */
+  html[data-tp]:not([data-leve])::view-transition-old(.pagina) {
+    animation: 210ms cubic-bezier(0.4, 0, 1, 1) both tp-sai;
+  }
+  @keyframes tp-sai {
+    to { opacity: 0; filter: blur(3px); scale: 0.988; translate: calc(var(--tp-d) * -18px) 0; }
+  }
+
+  /* ── Página nova: revelada atrás do feixe ──────────────────────────────── */
+  html[data-tp]:not([data-leve])::view-transition-new(.pagina) {
+    animation:
+      640ms cubic-bezier(0.22, 1, 0.36, 1) 70ms both tp-entra,
+      720ms cubic-bezier(0.55, 0.05, 0.2, 1) 40ms both tp-revela;
+    /* 1ª camada: faixa diagonal que avança (só na altura da tela); 2ª: tudo abaixo da primeira tela já visível */
+    mask-image: linear-gradient(var(--tp-ang), #000 calc(var(--tp-p) - 30%), transparent var(--tp-p)), linear-gradient(#000, #000);
+    mask-size: 100% 100svh, 100% 100%;
+    mask-position: 0 0, 0 100svh;
+    mask-repeat: no-repeat;
+    -webkit-mask-image: linear-gradient(var(--tp-ang), #000 calc(var(--tp-p) - 30%), transparent var(--tp-p)), linear-gradient(#000, #000);
+    -webkit-mask-size: 100% 100svh, 100% 100%;
+    -webkit-mask-position: 0 0, 0 100svh;
+    -webkit-mask-repeat: no-repeat;
+  }
+  @keyframes tp-entra {
+    from { opacity: 0.2; filter: blur(8px); scale: 1.014; translate: calc(var(--tp-d) * 36px) 0; }
+    55% { filter: blur(0); }
+  }
+  @keyframes tp-revela {
+    from { --tp-p: 8%; }
+    to { --tp-p: 150%; }
+  }
+
+  /* ── Feixe de luz ──────────────────────────────────────────────────────── */
+  @supports selector(:active-view-transition) {
+    html[data-tp]:not([data-leve]):active-view-transition .tp-luz { opacity: 1; view-transition-name: tp-luz; }
+  }
+  html[data-tp]:not([data-leve])::view-transition-group(tp-luz) { animation: none; }
+  html[data-tp]:not([data-leve])::view-transition-old(tp-luz) { display: none; }
+  html[data-tp]:not([data-leve])::view-transition-new(tp-luz) { animation: 760ms cubic-bezier(0.55, 0.05, 0.2, 1) 40ms both tp-feixe-f; mix-blend-mode: normal; }
+  html[data-tp="b"]:not([data-leve])::view-transition-new(tp-luz) { animation-name: tp-feixe-b; }
+  /* a cabeça do feixe (borda direita) acompanha a borda da máscara; a cauda desaparece no fim */
+  @keyframes tp-feixe-f {
+    from { translate: -100% 0; opacity: 1; }
+    65% { opacity: 1; }
+    to { translate: calc(112vw - 100%) 0; opacity: 0; }
+  }
+  @keyframes tp-feixe-b {
+    from { translate: 100vw 0; scale: -1 1; opacity: 1; }
+    65% { opacity: 1; }
+    to { translate: -12vw 0; scale: -1 1; opacity: 0; }
+  }
+
+  /* ── Menu inferior ancorado: não some embaixo da página que entra ──────── */
+  html[data-tp]:not([data-leve]) .hm-menu { view-transition-name: tp-menu; }
+  html[data-tp]:not([data-leve])::view-transition-group(tp-menu) { animation: none; }
+  html[data-tp]:not([data-leve])::view-transition-old(tp-menu) { display: none; }
+  html[data-tp]:not([data-leve])::view-transition-new(tp-menu) { animation: none; }
+}
