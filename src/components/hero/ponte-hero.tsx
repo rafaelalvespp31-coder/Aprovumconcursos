@@ -8,10 +8,11 @@ import "./ponte-hero.css";
 gsap.registerPlugin(ScrollTrigger);
 
 /**
- * Costura entre a capa e o acesso rápido: as duas seções são uma cena só.
- *  - o cinza da capa se dissolve no branco (o gradiente vive no fim da capa e no começo do acesso rápido, sem emenda);
- *  - as faixas vermelhas da capa continuam, convergem e desembocam num horizonte de luz fino;
- *  - o brilho vermelho da esfera "desce" com a rolagem até o cartão central (um halo suave, preso à rolagem).
+ * Costura entre a capa e o acesso rápido, em uma só cena e sem enfeite solto:
+ *  - a capa recua (leve escala e descida, presa à rolagem — ver ponte-hero.css) enquanto a página seguinte chega;
+ *  - um único fio de luz se desenha do centro para as pontas, marcando a passagem;
+ *  - o título do acesso rápido entra por máscara (sobe de dentro de uma janela, nítido ao final), do rótulo ao título;
+ *  - o brilho vermelho da esfera "desce" com a rolagem até o cartão central (halo suave).
  * Sem movimento: tudo aparece já desenhado, sem animar.
  */
 export function PonteHero() {
@@ -22,20 +23,42 @@ export function PonteHero() {
     if (!el) return;
     const mm = gsap.matchMedia();
     mm.add("(prefers-reduced-motion: no-preference)", () => {
-      const tracos = el.querySelectorAll<SVGPathElement>(".pt-traco");
-      const hor = el.querySelector<HTMLElement>(".pt-hor");
+      const fio = el.querySelector<HTMLElement>(".pt-fio");
+      const brilho = el.querySelector<HTMLElement>(".pt-fio-brilho");
       const luz = el.querySelector<HTMLElement>(".pt-luz");
       el.setAttribute("data-anim", "");
-      gsap.set(tracos, { strokeDashoffset: 1 });
-      gsap.set(hor, { scaleX: 0, opacity: 0 });
-      const tl = gsap.timeline({
-        defaults: { ease: "none" },
-        scrollTrigger: { trigger: el, start: "top 90%", end: "bottom 55%", scrub: 0.7 },
-      });
-      tl.to(tracos, { strokeDashoffset: 0, duration: 0.55, stagger: 0.04 }, 0)
-        .to(hor, { scaleX: 1, opacity: 1, duration: 0.45, ease: "power2.out" }, 0.5);
 
-      // halo da esfera descendo até o cartão central
+      // 1) o fio se desenha do centro para as pontas e o brilho o atravessa uma vez
+      gsap.set(fio, { scaleX: 0, opacity: 0 });
+      gsap.set(brilho, { xPercent: -130 });
+      const tl = gsap.timeline({ defaults: { ease: "none" }, scrollTrigger: { trigger: el, start: "top 96%", end: "bottom 52%", scrub: 0.6 } });
+      tl.to(fio, { scaleX: 1, opacity: 1, duration: 0.6, ease: "power2.out" }, 0).to(brilho, { xPercent: 130, duration: 0.7 }, 0.3);
+
+      // 2) rótulo e título do acesso rápido entram por máscara
+      const cab = document.querySelector<HTMLElement>(".cmod-cab");
+      const entrada: gsap.core.Tween[] = [];
+      if (cab) {
+        const eye = cab.querySelector<HTMLElement>(".cmod-eye");
+        const barra = cab.querySelector<HTMLElement>(".cmod-eye i");
+        const h2 = cab.querySelector<HTMLElement>("h2");
+        if (h2 && !h2.dataset.mascara) {
+          h2.dataset.mascara = "1";
+          const texto = h2.textContent ?? "";
+          h2.setAttribute("aria-label", texto);
+          h2.innerHTML = texto.split(" ").map((p) => `<span class="pt-m" aria-hidden="true"><span class="pt-p">${p}</span></span>`).join(" ");
+        }
+        const palavras = cab.querySelectorAll<HTMLElement>(".pt-p");
+        if (eye) gsap.set(eye, { autoAlpha: 0, y: 10 });
+        if (barra) gsap.set(barra, { scaleX: 0, transformOrigin: "left center" });
+        gsap.set(palavras, { yPercent: 115, rotate: 3, filter: "blur(6px)" });
+        const t = gsap.timeline({ scrollTrigger: { trigger: cab, start: "top 84%", once: true } });
+        if (eye) t.to(eye, { autoAlpha: 1, y: 0, duration: 0.7, ease: "power3.out" }, 0);
+        if (barra) t.to(barra, { scaleX: 1, duration: 0.8, ease: "expo.out" }, 0.05);
+        t.to(palavras, { yPercent: 0, rotate: 0, filter: "blur(0px)", duration: 1.05, ease: "expo.out", stagger: 0.09 }, 0.12);
+        entrada.push(t as unknown as gsap.core.Tween);
+      }
+
+      // 3) halo da esfera descendo até o cartão central
       const alvoY = (sel: string) => {
         const a = document.querySelector(sel);
         if (!a) return null;
@@ -53,36 +76,18 @@ export function PonteHero() {
           )
         : null;
 
-      // holofote do horizonte acompanha o ponteiro (só com mouse)
-      let solta = () => {};
-      if (hor && matchMedia("(hover:hover) and (pointer:fine)").matches) {
-        const xTo = gsap.quickTo(hor, "--mx", { duration: 0.45, ease: "power3" });
-        const mover = (e: PointerEvent) => {
-          const r = hor.getBoundingClientRect();
-          if (Math.abs(e.clientY - r.top) > 220) return;
-          xTo(((e.clientX - r.left) / r.width) * 100);
-        };
-        window.addEventListener("pointermove", mover, { passive: true });
-        solta = () => window.removeEventListener("pointermove", mover);
-      }
-      return () => { solta(); luzTl?.scrollTrigger?.kill(); el.removeAttribute("data-anim"); };
+      return () => {
+        luzTl?.scrollTrigger?.kill();
+        entrada.forEach((t) => (t as unknown as gsap.core.Timeline).scrollTrigger?.kill());
+        el.removeAttribute("data-anim");
+      };
     });
     return () => mm.revert();
   }, []);
 
   return (
     <div className="pt" ref={raiz} aria-hidden="true">
-      <svg className="pt-svg" viewBox="0 0 1000 260" preserveAspectRatio="xMidYMin meet" focusable="false">
-        <defs>
-          <linearGradient id="pt-v" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#e50914" stopOpacity="0" /><stop offset=".28" stopColor="#e50914" /><stop offset="1" stopColor="#ff3b30" /></linearGradient>
-          <linearGradient id="pt-c" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#6b6b70" stopOpacity="0" /><stop offset=".3" stopColor="#4a4a4f" /><stop offset="1" stopColor="#9a9a9f" stopOpacity=".5" /></linearGradient>
-        </defs>
-        <path className="pt-traco pt-cinza" pathLength={1} d="M246 7 L500 115" />
-        <path className="pt-traco pt-cinza" pathLength={1} d="M754 7 L500 115" />
-        <path className="pt-traco pt-verm" pathLength={1} d="M250 0 L500 107.5" />
-        <path className="pt-traco pt-verm" pathLength={1} d="M750 0 L500 107.5" />
-      </svg>
-      <i className="pt-hor" />
+      <i className="pt-fio"><i className="pt-fio-brilho" /></i>
       <i className="pt-luz" />
     </div>
   );
