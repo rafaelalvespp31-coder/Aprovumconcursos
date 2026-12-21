@@ -3,6 +3,7 @@ import { controlesPadrao, forca, type ControlesEsfera } from "./controles";
 import { criarCorpo } from "./casca";
 import { criarFilamentos } from "./filamentos";
 import { qualidadeEsfera } from "./qualidade";
+import { criarEsferaReferencia } from "./esfera-referencia";
 
 export type { ControlesEsfera } from "./controles";
 
@@ -13,17 +14,24 @@ export interface EsferaMentor {
   halo: THREE.Object3D;
   controles: ControlesEsfera;
   /** t em segundos, nv = energia da voz (0..1), pulso = toque (0..1) */
-  atualizar: (d: { t: number; nv: number; pulso: number }) => void;
+  atualizar: (d: { t: number; nv: number; pulso: number; tx?: number; ty?: number }) => void;
   liberar: () => void;
   /** pixels de tela por unidade de cena, para os brilhos em estrela */
   definirEscala: (px: number) => void;
+  /** o modo referência já traz o símbolo desenhado na arte: quem usa não deve acrescentar o logo 3D */
+  usaLogo?: boolean;
+  /** texturas carregadas (o modo referência depende de imagens) */
+  pronta?: () => boolean;
 }
 
 /**
  * Esfera do Mentor como objeto 3D real: obsidiana + vidro com reflexos por iluminação, filamentos como geometria,
  * emissão por shader e halo gerado em tempo real. Cada efeito tem controle próprio (ver controles.ts).
  */
-export function criarEsfera(renderer: THREE.WebGLRenderer, raio: number, leve: boolean, inclinacao = 0): EsferaMentor {
+export type ModoEsfera = "referencia" | "procedural";
+
+export function criarEsfera(renderer: THREE.WebGLRenderer, raio: number, leve: boolean, inclinacao = 0, modo: ModoEsfera = "referencia", aoCarregar: () => void = () => {}): EsferaMentor {
+  if (modo === "referencia") return criarEsferaReferencia(raio, inclinacao, aoCarregar);
   const q = qualidadeEsfera(leve);
   const controles = controlesPadrao();
   const un = { uT: { value: 0 }, uNv: { value: 0 }, uPulso: { value: 0 }, uBorda: { value: 1 } };

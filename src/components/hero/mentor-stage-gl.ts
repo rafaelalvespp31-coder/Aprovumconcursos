@@ -122,7 +122,7 @@ export function criarPalcoGL(o: PalcoOpcoes): PalcoGL | null {
   const guardar = <T extends { dispose: () => void }>(x: T) => { lixo.push(x); return x; };
 
   // ---- esfera: objeto 3D real (src/components/mentor-esfera): obsidiana + vidro + filamentos + halo, com controles por efeito ----
-  const esfera = criarEsfera(renderer, r, o.leve, ELEV);
+  const esfera = criarEsfera(renderer, r, o.leve, ELEV, "referencia", () => acordar());
   lixo.push({ dispose: esfera.liberar });
   const grpEsfera = new THREE.Group();
   grpEsfera.add(esfera.grupo);
@@ -159,7 +159,7 @@ export function criarPalcoGL(o: PalcoOpcoes): PalcoGL | null {
   logo.position.set(r * 0.04, -r * 0.04, r * 0.12);
   const baseRotX = -ELEV;
   logo.rotation.x = baseRotX;
-  grpEsfera.add(logo);
+  if (esfera.usaLogo !== false) grpEsfera.add(logo);
   let tiltX = 0, tiltY = 0, tx = 0, ty = 0;
 
   // mini esferas cromadas em órbita (passam por trás e pela frente)
@@ -242,7 +242,7 @@ export function criarPalcoGL(o: PalcoOpcoes): PalcoGL | null {
     const alvo = sat(o.nivel());
     nvS += (alvo - nvS) * (alvo > nvS ? 0.35 : 0.08);
     un.t.value = t; un.pulse.value = e; un.nv.value = nvS;
-    esfera.atualizar({ t, nv: nvS, pulso: e });
+    esfera.atualizar({ t, nv: nvS, pulso: e, tx: tiltX, ty: tiltY });
     esfera.halo.position.set(0, flutHalo(), -r * 0.2);
     cena.environmentRotation.y = 0.5 + t * 0.1 * esfera.controles.velocidade;
     cena.environmentIntensity = 1 + e * 0.35;
@@ -273,7 +273,7 @@ export function criarPalcoGL(o: PalcoOpcoes): PalcoGL | null {
     matSom.opacity = 0.9 - flut / r * 3;
     if (pul > 0) { onda.scale.setScalar(rp * (0.25 + onde01 * 0.78)); matOnda.opacity = pul * 0.9; } else matOnda.opacity = 0;
     renderer.render(cena, cam);
-    if (!pronto) { pronto = true; o.aoPronto(); }
+    if (!pronto && (esfera.pronta?.() ?? true)) { pronto = true; o.aoPronto(); }
     if (visivel && (!o.reduz || pul > 0)) raf = requestAnimationFrame(quadro);
   };
   const acordar = () => { if (!raf && vivo && visivel) { ant = performance.now(); raf = requestAnimationFrame(quadro); } };
