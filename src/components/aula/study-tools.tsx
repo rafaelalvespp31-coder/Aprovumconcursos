@@ -175,6 +175,40 @@ export function StudyTools({
   useEffect(() => { armedRef.current = armed; }, [armed]);
   useEffect(() => { openRef.current = openId; }, [openId]);
 
+  // Barra de ferramentas fixa: ao rolar a aula para baixo ela encolhe e fica só com os ícones (volta inteira perto do topo).
+  useEffect(() => {
+    const raiz = document.documentElement;
+    let t: ReturnType<typeof setTimeout> | null = null;
+    const ajustar = () => {
+      const y = window.scrollY;
+      const ligada = raiz.hasAttribute("data-st-compacta");
+      const quer = ligada ? y > 30 : y > 90; // histerese: não pisca na divisa
+      if (quer === ligada) return;
+      if (quer) raiz.setAttribute("data-st-compacta", ""); else raiz.removeAttribute("data-st-compacta");
+      if (t) clearTimeout(t);
+      t = setTimeout(() => window.dispatchEvent(new Event("resize")), 320); // recalcula a base dos post-its com a altura nova
+    };
+    // o cabeçalho com a barra fica fixo no topo; só a faixa da logo sai de vista (sobe o quanto ela mede)
+    const cab = document.querySelector<HTMLElement>(".mv-cabecalho");
+    const medir = () => {
+      const barra = cab?.querySelector<HTMLElement>(".at-ferr");
+      if (!cab || !barra) return;
+      cab.style.setProperty("--st-cab-off", `${Math.max(0, Math.round(cab.offsetHeight - barra.offsetHeight))}px`);
+    };
+    const ro = typeof ResizeObserver !== "undefined" && cab ? new ResizeObserver(medir) : null;
+    if (cab) { ro?.observe(cab); const b = cab.querySelector(".at-ferr"); if (b) ro?.observe(b); }
+    medir();
+    ajustar();
+    window.addEventListener("scroll", ajustar, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", ajustar);
+      ro?.disconnect();
+      cab?.style.removeProperty("--st-cab-off");
+      if (t) clearTimeout(t);
+      raiz.removeAttribute("data-st-compacta");
+    };
+  }, [host]);
+
   const say = useCallback((text: string, tone: "ok" | "erro" = "ok") => {
     setToast({ text, tone });
   }, []);

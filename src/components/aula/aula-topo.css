@@ -212,3 +212,19 @@
   .mv-cabecalho .at-ferr { margin: 0; padding: 8px 8px 22px; }
   .at-ferr .at-grade { gap: 6px; }
 }
+
+/* ---- barra encolhida: ao rolar a aula para baixo ficam só os ícones, para não atrapalhar a leitura ---- */
+.at-ferr, .at-cartao, .at-mentor-col, .at-cartao-arte, .at-mentor-orbe { transition: padding 0.25s cubic-bezier(0.22, 1, 0.36, 1), height 0.25s cubic-bezier(0.22, 1, 0.36, 1), width 0.25s cubic-bezier(0.22, 1, 0.36, 1), top 0.25s cubic-bezier(0.22, 1, 0.36, 1); }
+html[data-st-compacta] .at-ferr, html[data-st-compacta] .mv-cabecalho .at-ferr { padding: 3px 10px !important; margin-bottom: 0 !important; gap: 8px; }
+html[data-st-compacta] .at-ferr-t, html[data-st-compacta] .at-cartao b, html[data-st-compacta] .at-seta, html[data-st-compacta] .at-prof { display: none !important; }
+html[data-st-compacta] .at-grade { gap: 4px !important; }
+html[data-st-compacta] .at-cartao { height: 38px !important; padding: 0 !important; justify-content: center; }
+html[data-st-compacta] .at-mentor-col { height: 38px !important; }
+html[data-st-compacta] .at-cartao-arte, html[data-st-compacta] .at-cartao:hover .at-cartao-arte { top: 50% !important; width: 22px !important; transform: translate(-50%, -50%); }
+html[data-st-compacta] .at-cartao:hover .at-cartao-arte { transform: translate(-50%, -50%) scale(1.1); }
+html[data-st-compacta] .at-mentor-orbe { top: 50% !important; width: 28px !important; height: 28px !important; transform: translate(-50%, -50%); }
+html[data-st-compacta] .at-badge { top: 2px; right: calc(50% - 20px); }
+@media (prefers-reduced-motion: reduce) { .at-ferr, .at-cartao, .at-mentor-col, .at-cartao-arte, .at-mentor-orbe { transition: none; } }
+
+/* cabeçalho da aula com a barra de ferramentas: fica fixo no topo (a faixa da logo rola para fora, a barra não) */
+.mv-cabecalho:has(.at-ferr) { position: sticky !important; top: calc(env(safe-area-inset-top, 0px) - var(--st-cab-off, 0px)) !important; z-index: 40; }
