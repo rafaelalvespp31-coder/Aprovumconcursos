@@ -10,13 +10,10 @@ export type Modulo = { id: string; n: string; nome: string; face: string; w: num
 
 export const MODULOS: Modulo[] = [
   {
-    id: "concursos", n: "01", nome: "Concursos", face: "/modulos/face-concursos.webp", w: 529, h: 855,
-    alt: "Concursos em destaque: as melhores oportunidades para a sua carreira",
+    id: "concursos", n: "01", nome: "Concursos", face: "/modulos/face-concursos-policiais.webp", w: 529, h: 855,
+    alt: "Concursos em destaque: as melhores oportunidades para a sua carreira. Carreiras policiais",
     alvos: [
-      { rotulo: "Carreiras Policiais", href: "/concursos", caixa: [62, 358, 223, 154], tipo: "tile" },
-      { rotulo: "Concursos Federais", href: "/concursos", caixa: [302, 362, 198, 148], tipo: "tile" },
-      { rotulo: "Concursos Estaduais", href: "/concursos", caixa: [62, 520, 223, 145], tipo: "tile" },
-      { rotulo: "Concursos Municipais", href: "/concursos", caixa: [302, 525, 198, 140], tipo: "tile" },
+      { rotulo: "Carreiras Policiais", href: "/concursos", caixa: [61, 352, 443, 313], tipo: "tile" },
       { rotulo: "Explorar Concursos", href: "/concursos", caixa: [62, 690, 436, 98], tipo: "cta" },
     ],
   },
