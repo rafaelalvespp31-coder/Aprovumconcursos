@@ -1,0 +1,26 @@
+/* "Assinar" do cabeçalho (plano gratuito): vermelho da marca, com um reflexo que passa de tempos em tempos */
+.as-btn { position: relative; overflow: hidden; display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 44px; padding: 0 18px 0 14px; border: 0; border-radius: 999px; cursor: pointer; white-space: nowrap; color: #fff; font: 800 15px/1 Inter, system-ui, sans-serif; letter-spacing: -.01em; background: linear-gradient(180deg, #ff2d24, #c80400); box-shadow: inset 0 1px 0 rgb(255 255 255 / .45), inset 0 0 0 1px rgb(255 255 255 / .14), 0 8px 20px -6px rgb(225 6 0 / .75); transition: transform .16s cubic-bezier(.22, 1, .36, 1), filter .16s; -webkit-tap-highlight-color: transparent; }
+.as-btn svg { flex: none; color: #ffd76a; }
+.as-btn::after { content: ""; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 38%, rgb(255 255 255 / .6) 50%, transparent 62%); transform: translateX(-110%); animation: as-reflexo 5s ease-in-out 1.6s infinite; pointer-events: none; }
+@keyframes as-reflexo { 0% { transform: translateX(-110%); } 22%, 100% { transform: translateX(110%); } }
+.as-btn:active { transform: scale(.96); }
+.as-btn:focus-visible { outline: 3px solid #fff; outline-offset: 2px; box-shadow: 0 0 0 6px #e10600; }
+@media (hover: hover) and (pointer: fine) { .as-btn:hover { filter: brightness(1.1); } }
+/* celular e tablet: faixa de cabeçalho no mesmo cinza da capa, para nascer junto com ela */
+.as-faixa { position: relative; z-index: 8; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: calc(env(safe-area-inset-top, 0px) + 10px) 14px 8px 18px; background: #f4f4f5; }
+.as-faixa p { min-width: 0; font: 700 15px/1.2 Inter, system-ui, sans-serif; color: #17181c; }
+.as-faixa span { display: block; margin-top: 2px; font-weight: 500; font-size: 13px; color: #55585f; }
+@media (min-width: 1000px) { .as-faixa { display: none; } }
+/* computador: abre espaço na barra quando o botão está nela */
+@media (min-width: 1000px) and (max-width: 1699.98px) { .tm:has(.as-barra) .tm-nome { display: none; } }
+@media (min-width: 1000px) and (max-width: 1239.98px) { .tm:has(.as-barra) .tm-nav .tm-ic { display: none; } }
+.as-fundo { animation: as-fundo .2s ease-out both; z-index: 200; }
+.as-fundo .plano-caixa { animation: as-caixa .28s cubic-bezier(.22, 1, .36, 1) both; outline: 0; }
+@keyframes as-fundo { from { opacity: 0; } }
+@keyframes as-caixa { from { opacity: 0; transform: translateY(16px) scale(.97); } }
+.as-carregando { padding: 48px 20px; text-align: center; color: #fff; font-size: 16px; }
+html[data-leve] .as-btn::after { animation: none; }
+@media (prefers-reduced-motion: reduce) { .as-btn::after, .as-fundo, .as-fundo .plano-caixa { animation: none; } }
+html[data-tema="escuro"] .as-faixa { background: #0c0c0e; }
+html[data-tema="escuro"] .as-faixa p { color: #f3f3f4; }
+html[data-tema="escuro"] .as-faixa span { color: #a4a4ad; }
