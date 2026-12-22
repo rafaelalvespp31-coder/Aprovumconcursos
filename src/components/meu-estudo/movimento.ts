@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
 const semMovimento = () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -102,4 +102,27 @@ export function comTransicao(troca: () => void, depois?: () => void) {
     return;
   }
   d.startViewTransition(troca).finished.then(() => depois?.(), () => depois?.());
+}
+
+/**
+ * Encaixe da grade: quando a lista muda (busca, filtro, ordem, pasta nova), cada [data-flip] desliza da posição antiga
+ * para a nova e quem chega cresce no lugar. Usa a Web Animations API: interrompível e só com transform/opacity.
+ */
+export function useEncaixe(grade: React.RefObject<HTMLElement | null>, chave: string) {
+  const antes = useRef<Map<string, { x: number; y: number }> | null>(null);
+  useLayoutEffect(() => {
+    const el = grade.current;
+    if (!el) { antes.current = null; return; }
+    const agora = new Map<string, { x: number; y: number }>();
+    const mover = antes.current && !semMovimento();
+    for (const f of el.querySelectorAll<HTMLElement>("[data-flip]")) {
+      const p = { x: f.offsetLeft, y: f.offsetTop };
+      agora.set(f.dataset.flip!, p);
+      if (!mover) continue;
+      const a = antes.current!.get(f.dataset.flip!);
+      if (!a) f.animate([{ opacity: 0, transform: "scale(.95)" }, { opacity: 1, transform: "none" }], { duration: 260, easing: "cubic-bezier(.22,1,.36,1)" });
+      else if (a.x !== p.x || a.y !== p.y) f.animate([{ transform: `translate(${a.x - p.x}px, ${a.y - p.y}px)` }, { transform: "none" }], { duration: 380, easing: "cubic-bezier(.32,.72,0,1)" });
+    }
+    antes.current = agora;
+  }, [grade, chave]);
 }

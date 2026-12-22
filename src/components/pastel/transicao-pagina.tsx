@@ -38,8 +38,10 @@ function direcao(de: string, para: string, ordem: string[]): typeof AVANCA | typ
 export function TransicaoPagina({ ordem }: { ordem: string[] }) {
   const path = usePathname();
   const ordemRef = useRef(ordem);
+  const pathRef = useRef(path);
   useEffect(() => {
     ordemRef.current = ordem;
+    pathRef.current = path;
   });
 
   useEffect(() => {
@@ -64,7 +66,10 @@ export function TransicaoPagina({ ordem }: { ordem: string[] }) {
       if (url.origin !== window.location.origin || url.pathname === window.location.pathname) return;
       marcar(direcao(window.location.pathname, url.pathname, ordemRef.current));
     };
-    const aoVoltar = () => marcar(VOLTA);
+    // "voltar" que só muda a busca (?pasta=…) continua na mesma página: não é troca de página, não tem feixe
+    const aoVoltar = () => {
+      if (window.location.pathname !== pathRef.current) marcar(VOLTA);
+    };
     document.addEventListener("click", aoClicar, true);
     window.addEventListener("popstate", aoVoltar);
     return () => {

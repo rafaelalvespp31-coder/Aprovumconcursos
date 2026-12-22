@@ -3,9 +3,10 @@
 import Link from "next/link";
 import { useState } from "react";
 import { ArrowLeft, Check, ChevronRight, FileText, FolderInput, ListChecks, Play, SlidersHorizontal } from "lucide-react";
-import { isStudied, StudyAvatar, TrailRow } from "@/app/(app)/trilhas/folder-board";
+import { isStudied, TrailRow } from "@/app/(app)/trilhas/folder-board";
 import { moveTrailAction, type FolderResult } from "@/app/(app)/trilhas/folder-actions";
-import { COR, Marca, dataCurta, glifoDa, PastaIcone, plural, type EstudoFolder, type EstudoTrail } from "./base";
+import { COR, dataCurta, glifoDa, plural, Simbolo, type EstudoFolder, type EstudoTrail } from "./base";
+import "./dossie.css";
 
 interface Props {
   /** null = área "Sem pasta". */
@@ -17,6 +18,18 @@ interface Props {
   act: (fn: () => Promise<FolderResult>, after?: () => void) => void;
   onVoltar: () => void;
 }
+/** Anel de andamento da aula: enche conforme as partes estudadas; concluída = visto. */
+function Anel({ trail }: { trail: EstudoTrail }) {
+  const { done, total } = trail.progress;
+  const feito = isStudied(trail);
+  return (
+    <span className={`fa-anel${feito ? " ok" : ""}`} role="img" aria-label={feito ? "Concluída" : total ? `${done} de ${total} partes concluídas` : "Ainda não iniciada"}>
+      <svg viewBox="0 0 44 44" aria-hidden><circle cx="22" cy="22" r="19" pathLength={1} /><circle className="v" cx="22" cy="22" r="19" pathLength={1} style={{ "--p": total ? done / total : 0 } as React.CSSProperties} /></svg>
+      {feito ? <Check size={18} strokeWidth={3} aria-hidden /> : <b aria-hidden>{total ? `${Math.round((done / total) * 100)}` : "–"}</b>}
+    </span>
+  );
+}
+
 type Modo = "ver" | "organizar" | "selecionar";
 
 /** Visão interna da pasta: resumo, lista de aulas e os modos de organização (mesmas ações de sempre). */
@@ -66,18 +79,21 @@ export function PastaAberta({ pasta, aulas, folders, pending, modoInicial = "ver
   return (
     <section className="me-aberta" style={{ "--c": c.main, "--cd": c.dark, "--tint": c.tint } as React.CSSProperties} aria-label={pasta ? `Pasta ${pasta.name}` : "Aulas sem pasta"} data-testid="pasta-aberta">
       <button type="button" className="me-voltar" onClick={onVoltar}><ArrowLeft size={18} aria-hidden /> Todas as pastas</button>
-      <header className="me-aberta-topo" style={{ viewTransitionName: "me-pasta-vt" } as React.CSSProperties}>
-        <Marca Glifo={G} />
-        <PastaIcone cor={cor} Glifo={G} className="me-aberta-pasta" />
-        <div className="me-aberta-info">
-          <h2>{pasta ? pasta.name : "Sem pasta"}</h2>
-          <p>
-            <Play size={12} fill="currentColor" aria-hidden /> {plural(aulas.length, "aula", "aulas")} <i aria-hidden>•</i> {pct}% concluído
-            {ultimo && <><i aria-hidden>•</i> último estudo em {dataCurta(ultimo)}</>}
-          </p>
-          <span className="me-barra" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label={`${pct}% concluído`}><i style={{ width: `${pct}%` }} /></span>
+      <header className="fa-topo" style={{ viewTransitionName: "me-pasta-vt" } as React.CSSProperties}>
+        <Simbolo G={G} className="fd-marca" strokeWidth={1.1} />
+        <span className="fd-luz" aria-hidden />
+        <div className="fd-cab">
+          <span className="fd-selo" aria-hidden><Simbolo G={G} size={22} strokeWidth={2} /></span>
+          <div className="fd-nome">
+            <h2>{pasta ? pasta.name : "Sem pasta"}</h2>
+            <p>{plural(aulas.length, "aula", "aulas")}{ultimo && ` · último estudo em ${dataCurta(ultimo)}`}</p>
+          </div>
         </div>
-        {proxima && <Link href={`/trilhas/${proxima.id}`} className="me-nova me-aberta-continuar"><Play size={16} fill="currentColor" aria-hidden /> Continuar estudando</Link>}
+        <div className="fd-pe">
+          <span className="fd-barra" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label={`${pct}% concluído`}><i style={{ "--p": pct / 100 } as React.CSSProperties} /></span>
+          <b className="fd-pct" aria-hidden>{pct}%</b>
+        </div>
+        {proxima && <Link href={`/trilhas/${proxima.id}`} className="fa-continuar"><Play size={15} fill="currentColor" aria-hidden /> <span>{proxima.progress.done > 0 ? "Continuar" : "Começar"}: <b>{proxima.title}</b></span></Link>}
       </header>
 
       {aulas.length > 0 && (
@@ -98,24 +114,25 @@ export function PastaAberta({ pasta, aulas, folders, pending, modoInicial = "ver
           ))}
         </ol>
       ) : (
-        <ol className="me-aulas" data-testid="lista-aulas">
+        <ol className="me-aulas fa-lista" data-testid="lista-aulas">
           {aulas.map((t, i) => {
             const feito = isStudied(t);
             const conteudo = (
               <>
-                <StudyAvatar trail={t} />
+                <Anel trail={t} />
                 <span className="me-aula-txt">
+                  {t.id === proxima?.id && <em className="fa-seguir">A seguir</em>}
                   <b>{t.title}</b>
                   <small>
                     {t.bancaLabel} <i aria-hidden>•</i> {t.lastStudiedAt ? `último estudo em ${dataCurta(t.lastStudiedAt)}` : "ainda não estudada"}
                     {t.progress.total > 0 && <> <i aria-hidden>•</i> {t.progress.done}/{t.progress.total} aulas</>}
                   </small>
                 </span>
-                <span className={`me-status${feito ? " me-status-ok" : ""}`}>{feito ? "Concluída" : t.status.label}</span>
+                {(feito || t.status.tone !== "verde") && <span className={`me-status${feito ? " me-status-ok" : ""}`}>{feito ? "Concluída" : t.status.label}</span>}
               </>
             );
             return (
-              <li key={t.id} style={{ "--i": Math.min(i, 10) } as React.CSSProperties} data-estudado={feito ? "sim" : undefined}>
+              <li key={t.id} style={{ "--i": Math.min(i, 10), viewTransitionName: (proxima ? t.id === proxima.id : i === 0) ? "me-folha-vt" : undefined } as React.CSSProperties} data-seguir={t.id === proxima?.id ? "" : undefined} data-estudado={feito ? "sim" : undefined}>
                 {modo === "selecionar" ? (
                   <label className="me-aula">
                     <input type="checkbox" checked={marcadas.has(t.id)} onChange={() => marcar(t.id)} />

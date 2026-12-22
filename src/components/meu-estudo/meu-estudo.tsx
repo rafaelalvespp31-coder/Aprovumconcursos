@@ -5,12 +5,12 @@ import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { flushSync } from "react-dom";
-import { BookOpen, Calendar, ChartColumn, ChevronDown, ChevronRight, CircleCheck, HelpCircle, Landmark, Layers, LoaderCircle, Plus, Search, SlidersHorizontal, Target, Trophy, X } from "lucide-react";
+import { BookOpen, Calendar, ChartColumn, ChevronDown, ChevronRight, CircleCheck, Landmark, Layers, LoaderCircle, Plus, Search, SlidersHorizontal, Target, Trophy, X } from "lucide-react";
 import { callAction } from "@/components/safe-action";
 import { isStudied } from "@/app/(app)/trilhas/folder-board";
 import { createFolderAction, deleteFolderAction, renameFolderAction, restyleFolderAction, type FolderResult } from "@/app/(app)/trilhas/folder-actions";
 import { COR, glifoDa, PastaIcone, plural, type EstudoFolder, type EstudoTrail } from "./base";
-import { comTransicao, useRevelar } from "./movimento";
+import { comTransicao, useEncaixe, useRevelar } from "./movimento";
 import { FundoAprovum } from "@/components/ui/fundo-aprovum";
 import "@/components/ui/borda-viva.css";
 import { EstudoHero } from "./hero";
@@ -117,15 +117,31 @@ export function MeuEstudo({ folders, trails, studySeconds, continueHref, continu
     return () => window.clearTimeout(id);
   }, [aviso]);
 
+  const [voltou, setVoltou] = useState(false); // na volta, a grade já está no lugar: só a pasta que fechou se mexe
+  const rolagem = useRef<number | null>(null);
+  const idAberta = useRef<string | null>(pastaInicial);
+  useEffect(() => { if (aberta) idAberta.current = aberta.id; }, [aberta]);
+  // Fechar: o cabeçalho volta a ser a capa, no mesmo lugar da grade de onde saiu.
+  const fecharPasta = useCallback(() => {
+    comTransicao(
+      () => {
+        flushSync(() => { setVt(idAberta.current); setVoltou(true); setAberta(null); });
+        if (rolagem.current !== null) window.scrollTo({ top: rolagem.current, behavior: "instant" });
+      },
+      () => setVt(null),
+    );
+  }, []);
+
   // Botão "voltar" do aparelho fecha a pasta aberta (a pasta fica na URL: ?pasta=…).
   useEffect(() => {
     const aoVoltar = () => {
       const id = pastaDaUrl();
-      comTransicao(() => flushSync(() => setAberta(id ? { id } : null)), () => setVt(null));
+      if (id) comTransicao(() => flushSync(() => { setVt(id); setAberta({ id }); }));
+      else fecharPasta();
     };
     window.addEventListener("popstate", aoVoltar);
     return () => window.removeEventListener("popstate", aoVoltar);
-  }, []);
+  }, [fecharPasta]);
 
   // Conquista: aulas concluídas desde a última visita a esta página (comparação local, por aparelho).
   useEffect(() => {
@@ -195,7 +211,8 @@ export function MeuEstudo({ folders, trails, studySeconds, continueHref, continu
         const feitas = usadas.reduce((s, t) => s + t.progress.done, 0);
         const total = usadas.reduce((s, t) => s + t.progress.total, 0);
         const recente = usadas.reduce((m, t) => (t.updatedAt > m ? t.updatedAt : m), "");
-        return { f, aulas: usadas.length, pct: total ? Math.round((feitas / total) * 100) : 0, recente, mostrar: usadas.length > 0 || !filtrosAtivos || nomeCasa };
+        const proxima = usadas.find((t) => !isStudied(t))?.title ?? null;
+        return { f, proxima, aulas: usadas.length, pct: total ? Math.round((feitas / total) * 100) : 0, recente, mostrar: usadas.length > 0 || !filtrosAtivos || nomeCasa };
       })
       .filter((c) => c.mostrar);
     const cmp: Record<Ordem, (a: (typeof lista)[number], b: (typeof lista)[number]) => number> = {
@@ -219,15 +236,19 @@ export function MeuEstudo({ folders, trails, studySeconds, continueHref, continu
   };
 
   const abrir = useCallback((id: string, organizar?: boolean) => {
+    rolagem.current = window.scrollY;
     flushSync(() => setVt(id));
-    comTransicao(() => flushSync(() => setAberta({ id, organizar })));
     window.history.pushState(null, "", `?pasta=${encodeURIComponent(id)}`);
-    raiz.current?.scrollIntoView({ block: "start" });
+    comTransicao(() => {
+      flushSync(() => setAberta({ id, organizar }));
+      const topo = raiz.current;
+      if (topo) window.scrollTo({ top: Math.max(0, topo.getBoundingClientRect().top + window.scrollY - 90), behavior: "instant" });
+    });
   }, []);
   const voltar = useCallback(() => {
     if (pastaDaUrl() && window.history.length > 1) return window.history.back();
-    comTransicao(() => flushSync(() => setAberta(null)), () => setVt(null));
-  }, []);
+    fecharPasta();
+  }, [fecharPasta]);
 
   const novaPasta = () => {
     setNome("");
@@ -252,7 +273,9 @@ export function MeuEstudo({ folders, trails, studySeconds, continueHref, continu
   const fecha = useCallback(() => setJanela(null), []);
   const pastaAberta = aberta && aberta.id !== SOLTAS ? folders.find((f) => f.id === aberta.id) : undefined;
   const mostrandoPasta = !!aberta && (aberta.id === SOLTAS || !!pastaAberta);
+  const grade = useRef<HTMLDivElement>(null);
   useRevelar(raiz, `${mostrandoPasta}|${cartoes.length}`);
+  useEncaixe(grade, mostrandoPasta ? "" : cartoes.map((c) => c.f.id).join());
 
   const avisos = (
     <>
@@ -272,7 +295,7 @@ export function MeuEstudo({ folders, trails, studySeconds, continueHref, continu
 
   if (mostrandoPasta && aberta)
     return (
-      <div ref={raiz} className="me" data-testid="meu-estudo">
+      <div ref={raiz} className="me me-v2" data-testid="meu-estudo">
         <FundoAprovum />
         {avisos}
         <PastaAberta
@@ -289,24 +312,23 @@ export function MeuEstudo({ folders, trails, studySeconds, continueHref, continu
     );
 
   return (
-    <div ref={raiz} className="me" data-testid="meu-estudo">
+    <div ref={raiz} className="me me-v2" data-testid="meu-estudo">
         <FundoAprovum />
       <EstudoHero continueHref={continueHref} continueLabel={continueLabel} />
 
-      <header className="me-sec" aria-hidden><span>01</span><b>Seu progresso</b><i /></header>
+      <h2 className="fd-titulo">Seu progresso</h2>
       <EstudoIndicadores total={total} concluidas={concluidas} studySeconds={studySeconds} aulasSerie={tendencia?.aulasSerie} aulasPct30={tendencia?.aulasPct30} tempoSemanas={tendencia?.tempoSemanas} tempoVariacao={tendencia?.tempoVariacao} />
 
-      <header className="me-sec" aria-hidden><span>02</span><b>Suas pastas</b><i /></header>
+      <header className="fd-topo">
+        <h2 className="fd-titulo">Suas pastas</h2>
+        <button type="button" className="fd-nova" onClick={novaPasta}><Plus size={18} strokeWidth={2.6} aria-hidden /> Nova pasta</button>
+      </header>
       <div className="me-ferramentas">
-        <button type="button" className="me-nova bv" onClick={novaPasta}>
-          <span className="me-nova-mais"><Plus size={18} strokeWidth={3} aria-hidden /></span>
-          Nova Pasta <ChevronRight size={18} aria-hidden />
-        </button>
-        <label className="me-busca bv">
+        <label className="me-busca">
           {buscando ? <LoaderCircle size={18} className="me-gira" aria-hidden /> : <Search size={18} aria-hidden />}
           <input type="search" value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Buscar pastas, matérias ou aulas…" aria-label="Buscar pastas, matérias ou aulas" />
         </label>
-        <button type="button" className="me-ajustes bv" aria-label={`Filtros${nFiltros ? ` (${nFiltros} aplicados)` : ""}`} aria-expanded={painel} aria-controls="me-filtros" onClick={() => setPainel(!painel)}>
+        <button type="button" className="me-ajustes" aria-label={`Filtros${nFiltros ? ` (${nFiltros} aplicados)` : ""}`} aria-expanded={painel} aria-controls="me-filtros" onClick={() => setPainel(!painel)}>
           <SlidersHorizontal size={20} aria-hidden />
           {nFiltros > 0 && <b>{nFiltros}</b>}
         </button>
@@ -346,34 +368,21 @@ export function MeuEstudo({ folders, trails, studySeconds, continueHref, continu
               <button type="button" onClick={limpar} className="me-ghost">Limpar filtros</button>
             </div>
           ) : (
-            <div className={`me-grade${buscando ? " me-grade-buscando" : ""}`}>
-              {cartoes.map(({ f, aulas, pct }, i) => (
-                <PastaCard key={f.id} pasta={f} aulas={aulas} pct={pct} indice={i} menuAberto={menu === f.id} ganhou={ganhou.has(f.id)} emTransicao={vt === f.id} onMenu={setMenu} onAcao={aoAgir} />
+            <div ref={grade} className={`fd-grade${voltou ? " fd-volta" : ""}${buscando ? " me-grade-buscando" : ""}`} style={{ "--col": folders.length === 2 || folders.length === 4 ? 2 : 3 } as React.CSSProperties}>
+              {cartoes.map(({ f, aulas, pct, proxima }, i) => (
+                <PastaCard key={f.id} pasta={f} aulas={aulas} pct={pct} proxima={proxima} indice={i} menuAberto={menu === f.id} ganhou={ganhou.has(f.id)} emTransicao={vt === f.id} onMenu={setMenu} onAcao={aoAgir} />
               ))}
             </div>
           )}
 
           {mostrarSoltas && (
-            <section
-              className={`bv me-sem${soltas.length === 0 ? " me-sem-vazia" : ""}${ganhou.has(SOLTAS) ? " me-card-ganhou" : ""}`}
-              aria-label="Aulas sem pasta"
-              data-testid="sem-pasta"
-              data-rev
-              style={{ viewTransitionName: vt === SOLTAS ? "me-pasta-vt" : undefined } as React.CSSProperties}
-            >
-              <PastaIcone cor="cinza" Glifo={soltas.length === 0 ? CircleCheck : HelpCircle} className="me-sem-pasta" />
-              <div className="me-sem-txt">
-                <h2>Sem pasta {soltas.length > 0 && <small>{soltas.length}</small>}</h2>
-                {soltas.length === 0 ? (
-                  <p>Tudo organizado: nenhuma aula fora de uma pasta. Missão cumprida.</p>
-                ) : (
-                  <>
-                    <p>Aulas que ainda não foram organizadas.</p>
-                    <p className="me-sem-dica">Mantenha sua biblioteca sempre organizada.</p>
-                  </>
-                )}
+            <section className={`fd-soltas${soltas.length === 0 ? " fd-soltas-vazia" : ""}${ganhou.has(SOLTAS) ? " fd-ganhou" : ""}`} aria-label="Aulas sem pasta" data-testid="sem-pasta" data-rev style={{ viewTransitionName: vt === SOLTAS ? "me-pasta-vt" : undefined } as React.CSSProperties}>
+              <span className="fd-soltas-pilha" aria-hidden><i /><i /><i>{soltas.length || <CircleCheck size={18} />}</i></span>
+              <div>
+                <h3>Sem pasta</h3>
+                <p>{soltas.length === 0 ? "Tudo organizado: nenhuma aula fora de uma pasta." : `${plural(soltas.length, "aula espera", "aulas esperam")} um lugar.`}</p>
               </div>
-              {soltas.length > 0 && <button type="button" className="me-ver me-ver-sem" onClick={() => abrir(SOLTAS)}>Ver aulas <ChevronRight size={16} aria-hidden /></button>}
+              {soltas.length > 0 && <><span className="fd-soltas-seta" aria-hidden><ChevronRight size={20} /></span><button type="button" className="fd-area" onClick={() => abrir(SOLTAS)} aria-label={`Ver ${plural(soltas.length, "aula", "aulas")} sem pasta`} /></>}
             </section>
           )}
         </>

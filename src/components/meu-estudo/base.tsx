@@ -93,3 +93,8 @@ export function PastaIcone({ cor, Glifo, className = "" }: { cor: string; Glifo:
 export function Marca({ Glifo }: { Glifo: Glifo }) {
   return createElement(Glifo, { className: "me-card-marca", strokeWidth: 1.1, "aria-hidden": true });
 }
+
+/** Glifo da matéria como componente estável (o ícone varia por pasta). */
+export function Simbolo({ G, ...resto }: { G: Glifo } & React.ComponentProps<Glifo>) {
+  return createElement(G, { "aria-hidden": true, ...resto });
+}
