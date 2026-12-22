@@ -6,7 +6,7 @@ import { formatHMS } from "@/domain/study-clock";
 import { useStudyClock } from "@/components/pastel/use-study-clock";
 import type { Bands } from "@/components/mentor/skull-orb-fx";
 import { iniciarVozRadio } from "./voz-radio";
-import { ligarLente } from "./vidro";
+import { ligarLente, ligarTom } from "./vidro";
 import "./aula-topo.css";
 
 type Ferr = {
@@ -50,7 +50,8 @@ function Cartao({ f, i, radio }: { f: Ferr; i: number; radio?: boolean }) {
   return (
     <button type="button" className={`at-cartao ${f.ligado ? "is-on" : ""}`} style={{ "--bi": `var(--b${i}, 0)` } as React.CSSProperties} onMouseDown={(e) => e.preventDefault()} onClick={f.onClick} aria-label={f.aria} aria-expanded={f.expandido} title={f.tip} data-testid={f.testid}>
       {radio ? <canvas className="at-radio" aria-hidden /> : null}
-      <Img n={`${f.arte}-vidro`} className="at-cartao-arte" />
+      <Img n={`${f.arte}-vidro`} className="at-cartao-arte at-arte-escura" />
+      <Img n={`${f.arte}-claro`} className="at-cartao-arte at-arte-clara" />
       <b>{f.titulo}</b>
       <span className="at-seta" aria-hidden><ArrowRight strokeWidth={2.4} /></span>
       <small className="at-so-leitor">{f.sub}</small>
@@ -78,6 +79,9 @@ export const AulaFerramentas = forwardRef<HTMLDivElement, AulaFerramentasProps>(
   const vidro = useRef<HTMLElement>(null);
   const lente = useRef<SVGFilterElement>(null);
   useEffect(() => (vidro.current && lente.current ? ligarLente(vidro.current, lente.current) : undefined), []);
+
+  // cada botão lê o fundo que passa atrás dele: sobre fundo escuro, ícone e nome ficam claros
+  useEffect(() => (raiz.current ? ligarTom(raiz.current) : undefined), []);
 
   // com o Mentor em conversa: a esfera, o sinal de rádio e os cartões seguem a voz (energia real do áudio)
   useEffect(() => {

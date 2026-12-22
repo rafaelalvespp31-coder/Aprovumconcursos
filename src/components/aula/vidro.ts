@@ -1,7 +1,7 @@
 /**
  * Lente do vidro líquido: um mapa de deslocamento do tamanho da peça, usado em backdrop-filter, faz a borda
  * dobrar a imagem de trás como vidro grosso. Só o Chromium aceita filtro SVG em backdrop-filter; nos demais
- * (iPhone, Firefox) fica o vidro em CSS: desfoque, saturação e reflexos de borda. Desligado no modo leve.
+ * (iPhone, Firefox) fica o vidro em CSS: desfoque, saturação e reflexos de borda. Fica ligada no modo leve: é uma peça só, pequena.
  */
 const FAIXA = 20; // px de borda que refratam
 
@@ -15,7 +15,6 @@ export function ligarLente(el: HTMLElement, filtro: SVGFilterElement): (() => vo
   let espera = 0;
 
   const montar = () => {
-    if (document.documentElement.hasAttribute("data-leve")) { el.style.removeProperty("--lente"); return; }
     const w = Math.round(el.offsetWidth), h = Math.round(el.offsetHeight);
     if (w < 40 || h < 20) return;
     const raio = Math.min(parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0, w / 2, h / 2);
@@ -50,7 +49,62 @@ export function ligarLente(el: HTMLElement, filtro: SVGFilterElement): (() => vo
   const agendar = () => { window.clearTimeout(espera); espera = window.setTimeout(montar, 120); };
   const ro = new ResizeObserver(agendar);
   ro.observe(el);
-  const mo = new MutationObserver(agendar);
-  mo.observe(document.documentElement, { attributes: true, attributeFilter: ["data-leve"] });
-  return () => { ro.disconnect(); mo.disconnect(); window.clearTimeout(espera); el.style.removeProperty("--lente"); };
+  return () => { ro.disconnect(); window.clearTimeout(espera); el.style.removeProperty("--lente"); };
+}
+
+const COR = /rgba?\([^)]+\)/g;
+const lum = (r: number, g: number, b: number) => (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
+
+/** Luminosidade (0 a 1) do que está pintado atrás de um ponto da tela, ignorando a própria barra. */
+function fundoEm(x: number, y: number, barra: HTMLElement): number {
+  let falta = 1, soma = 0;
+  for (const el of document.elementsFromPoint(x, y)) {
+    if (barra.contains(el)) continue;
+    const estilo = getComputedStyle(el);
+    // degradê pinta por cima da cor de fundo: vale a média das cores dele
+    const cores = estilo.backgroundImage.startsWith("linear-gradient") ? estilo.backgroundImage.match(COR) : null;
+    for (const lista of [cores, estilo.backgroundColor.match(COR)]) {
+      if (!lista?.length) continue;
+      let l = 0, a = 0;
+      for (const c of lista) {
+        const [r = 0, g = 0, az = 0, alfa = 1] = c.match(/[\d.]+/g)!.map(Number);
+        l += lum(r, g, az) * alfa; a += alfa;
+      }
+      if (!a) continue;
+      const opaco = a / lista.length;
+      soma += falta * opaco * (l / a);
+      falta *= 1 - opaco;
+    }
+    if (falta < 0.05) return soma;
+  }
+  return soma + falta * (document.documentElement.dataset.tema === "escuro" ? 0.07 : 1);
+}
+
+/** Marca data-tom="escuro" na barra e em cada botão que está sobre fundo escuro (com folga, para não piscar na divisa). */
+export function ligarTom(barra: HTMLElement): () => void {
+  let espera = 0;
+  const marcar = (el: HTMLElement, l: number) => {
+    const escuro = el.dataset.tom === "escuro";
+    if (escuro ? l > 0.56 : l < 0.42) { if (escuro) delete el.dataset.tom; else el.dataset.tom = "escuro"; }
+  };
+  const ler = () => {
+    espera = 0;
+    const botoes = [...barra.querySelectorAll<HTMLElement>(".at-cartao:not(.at-mentor)")];
+    const luzes = botoes.map((b) => {
+      const r = b.getBoundingClientRect();
+      if (!r.width) return 1;
+      let l = 0;
+      for (const fx of [0.25, 0.75]) for (const fy of [0.28, 0.72]) l += fundoEm(r.left + r.width * fx, r.top + r.height * fy, barra);
+      return l / 4;
+    });
+    botoes.forEach((b, i) => marcar(b, luzes[i]!));
+    if (luzes.length) marcar(barra, luzes.reduce((s, l) => s + l, 0) / luzes.length);
+  };
+  const pedir = () => { if (!espera) espera = window.setTimeout(ler, 90); };
+  pedir();
+  window.addEventListener("scroll", pedir, { passive: true });
+  window.addEventListener("resize", pedir);
+  const mo = new MutationObserver(pedir);
+  mo.observe(document.documentElement, { attributes: true, attributeFilter: ["data-tema", "data-st-compacta"] });
+  return () => { window.clearTimeout(espera); window.removeEventListener("scroll", pedir); window.removeEventListener("resize", pedir); mo.disconnect(); };
 }
