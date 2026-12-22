@@ -1,0 +1,5 @@
+/* reflexo de luz dos cartões com tilt: um brilho suave sob o ponteiro, só enquanto o cartão está ativo */
+.tilt-brilho { position: absolute; inset: 0; z-index: 3; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity 0.35s ease;
+  background: radial-gradient(circle at var(--tilt-x, 50%) var(--tilt-y, 50%), rgb(255 255 255 / 0.22), rgb(255 255 255 / 0.06) 32%, transparent 55%); mix-blend-mode: soft-light; }
+[data-tilt-ativo] > .tilt-brilho { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .tilt-brilho { display: none; } }

@@ -1,0 +1,10 @@
+/* Esfera do Mentor viajante: disco escuro com a arte aprovada, brilho vermelho e anel que respira */
+.ev { position: fixed; left: 0; top: 0; z-index: 45; width: 64px; height: 64px; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; filter: drop-shadow(0 8px 18px rgb(229 9 20 / 0.45)); }
+.ev-corpo { position: absolute; inset: 0; border-radius: 50%; background: #070405 url("/home/esfera-vermelha.webp") center / 195% no-repeat; box-shadow: 0 0 0 1.5px rgb(255 255 255 / 0.18), 0 0 26px 2px rgb(229 9 20 / 0.55), inset 0 0 18px rgb(0 0 0 / 0.8); }
+.ev::before { content: ""; position: absolute; inset: -7px; border-radius: 50%; border: 1px solid rgb(229 9 20 / 0.55); animation: ev-respira 2.6s ease-out infinite; }
+.ev:hover .ev-corpo { box-shadow: 0 0 0 1.5px rgb(255 255 255 / 0.4), 0 0 34px 6px rgb(229 9 20 / 0.8), inset 0 0 18px rgb(0 0 0 / 0.8); }
+.ev:focus-visible { outline: 3px solid #e50914; outline-offset: 4px; }
+@keyframes ev-respira { 0% { transform: scale(0.92); opacity: 0.9; } 100% { transform: scale(1.5); opacity: 0; } }
+@media (max-width: 699.98px) { .ev { width: 46px; height: 46px; } }
+/* sem movimento: fica parada no canto, sempre visível depois da capa */
+@media (prefers-reduced-motion: reduce) { .ev { left: auto; right: 14px; top: auto; bottom: 18px; } .ev::before { animation: none; opacity: 0.5; } }

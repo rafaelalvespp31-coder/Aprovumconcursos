@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import "./tilt.css";
 
 /**
  * Tilt 3D dos cartões: qualquer elemento com `data-tilt` (opcional: `data-tilt="6"` = inclinação máxima em graus)
@@ -54,6 +55,13 @@ export function TiltRoot() {
           atual.style.transition = "transform .14s ease-out, box-shadow .3s";
           atual.style.willChange = "transform";
           atual.setAttribute("data-tilt-ativo", "");
+          // reflexo de luz que acompanha o mouse (só em cartões posicionados, para não bagunçar o layout)
+          if (!atual.querySelector(":scope > .tilt-brilho") && getComputedStyle(atual).position !== "static") {
+            const b = document.createElement("span");
+            b.className = "tilt-brilho";
+            b.setAttribute("aria-hidden", "true");
+            atual.appendChild(b);
+          }
         }
       }
       ult = e;
