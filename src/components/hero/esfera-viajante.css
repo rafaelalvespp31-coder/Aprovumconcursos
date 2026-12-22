@@ -8,3 +8,6 @@
 @media (max-width: 699.98px) { .ev { width: 46px; height: 46px; } }
 /* sem movimento: fica parada no canto, sempre visível depois da capa */
 @media (prefers-reduced-motion: reduce) { .ev { left: auto; right: 14px; top: auto; bottom: 18px; } .ev::before { animation: none; opacity: 0.5; } }
+.ev { visibility: hidden; } /* o GSAP mostra depois da capa; evita piscar no carregamento */
+.ev[data-viaja] { pointer-events: none; }
+@media (prefers-reduced-motion: reduce) and (max-width: 699.98px) { .ev { right: 6px; } }

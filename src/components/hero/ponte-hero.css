@@ -31,3 +31,7 @@ html[data-leve] .pt-luz { display: none; }
   .ho .cmod { border-radius: calc((1 - var(--folha, 1)) * 34px) calc((1 - var(--folha, 1)) * 34px) 0 0; box-shadow: 0 calc((1 - var(--folha, 1)) * -18px) calc((1 - var(--folha, 1)) * 40px) calc((1 - var(--folha, 1)) * -22px) rgb(10 10 10 / 0.35); position: relative; z-index: 5; }
   .ho .cmod-palco { translate: 0 calc((1 - var(--chega, 1)) * 54px); }
 }
+
+/* as diagonais da placa de fundo se dissolvem antes da emenda, em vez de aparecerem cortadas */
+.ho-hero .hx-placa { -webkit-mask-image: linear-gradient(180deg, #000 78%, transparent 93%); mask-image: linear-gradient(180deg, #000 78%, transparent 93%); }
+@media (min-width: 1000px) { .ho-hero .hx-placa { -webkit-mask-image: linear-gradient(180deg, #000 46%, transparent 66%); mask-image: linear-gradient(180deg, #000 46%, transparent 66%); } }
