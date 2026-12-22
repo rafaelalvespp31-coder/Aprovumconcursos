@@ -5,7 +5,6 @@ import { MentorVoz, type EstadoVoz } from "@/components/mentor/mentor-voz";
 import type { Bands } from "@/components/mentor/skull-orb-fx";
 import { CarrosselModulos } from "./carrossel/carrossel";
 import { PonteHero } from "./ponte-hero";
-import { EsferaViajante } from "./esfera-viajante";
 import { ART, LAY } from "./hero-layout";
 import "./hero-operador.css";
 import "./hero-esfera.css";
@@ -58,11 +57,6 @@ function Hero({ desk }: { desk: boolean }) {
     if (conectando) return;
     if (falando) { setFalando(false); setEst(null); return; }
     setEst(null); setAviso(null); setFalando(true);
-  };
-  // a esfera viajante leva ao topo e abre a conversa (se ainda não estiver aberta)
-  const abrirPeloAtalho = () => {
-    window.scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
-    if (!falando && !conectando) alternar();
   };
   // a energia real do áudio (voz do Mentor / microfone) vira --nv (0..1): a esfera pulsa com a voz
   const flags = useRef({ aoVivo: false, fala: false });
@@ -255,7 +249,6 @@ function Hero({ desk }: { desk: boolean }) {
       </div>
       <PonteHero />
       <CarrosselModulos />
-      <EsferaViajante onMentor={abrirPeloAtalho} />
     </main>
   );
 }

@@ -59,7 +59,17 @@ export function Face({ m }: { m: Modulo }) {
           data-tipo={a.tipo}
           aria-label={a.rotulo}
           style={{ left: `${(a.caixa[0] / m.w) * 100}%`, top: `${(a.caixa[1] / m.h) * 100}%`, width: `${(a.caixa[2] / m.w) * 100}%`, height: `${(a.caixa[3] / m.h) * 100}%` }}
-        />
+        >
+          {/* recorte da própria arte: é ele que salta em relevo (a face embaixo não muda) */}
+          <i
+            className="cmod-peca"
+            aria-hidden="true"
+            style={{
+              backgroundSize: `${(m.w / a.caixa[2]) * 100}% ${(m.h / a.caixa[3]) * 100}%`,
+              backgroundPosition: `${(a.caixa[0] / (m.w - a.caixa[2])) * 100}% ${(a.caixa[1] / (m.h - a.caixa[3])) * 100}%`,
+            }}
+          />
+        </Link>
       ))}
     </>
   );

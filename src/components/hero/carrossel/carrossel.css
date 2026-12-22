@@ -30,12 +30,13 @@
 
 /* áreas clicáveis sobre a arte: invisíveis, com retorno ao passar o mouse, focar ou tocar */
 .cmod-alvo { position: absolute; z-index: 2; display: block; border-radius: 6cqw; text-decoration: none; -webkit-tap-highlight-color: transparent; transition: background-color 0.2s, box-shadow 0.25s; }
-.cmod-alvo[data-tipo="linha"] { border-radius: 99px; }
+.cmod-alvo[data-tipo="linha"] { border-radius: 5cqw; }
 .cmod-alvo[data-tipo="cta"] { border-radius: 99px; }
-.cmod-alvo:active { background: rgb(0 0 0 / 0.14); }
+.cmod-alvo:focus-visible .cmod-peca, .cmod-alvo:active .cmod-peca { --sobe: 1; }
 .cmod-alvo:focus-visible { outline: 2px solid #e10600; outline-offset: 2px; }
 @media (hover: hover) and (pointer: fine) {
-  .cmod-alvo:hover { background: rgb(255 255 255 / 0.16); box-shadow: 0 0 0 1.5px rgb(225 6 0 / 0.55), 0 8px 16px -6px rgb(0 0 0 / 0.35); }
+  .cmod-alvo:hover { z-index: 3; }
+  .cmod-alvo:hover .cmod-peca { --sobe: 1; }
 }
 .cmod-ilus { position: absolute; z-index: 3; transform: translate(-50%, 0); font-size: 2.1cqw; letter-spacing: 0.16em; text-transform: uppercase; color: rgb(0 0 0 / 0.42); white-space: nowrap; pointer-events: none; }
 
@@ -50,3 +51,22 @@
 @media (min-width: 700px) { .cmod { --cw: 340px; } }
 @media (min-width: 1000px) { .cmod { --cw: 380px; padding-top: 72px; } .cmod-palco { height: calc(var(--cw) * 1.7 + 66px); } }
 @media (prefers-reduced-motion: reduce) { .cmod-card, .cmod-ponto, .cmod-alvo { transition: none; } .cmod-brilho { display: none; } .cmod-corpo { filter: none; } }
+
+/* ---- botões em relevo: recorte da própria arte que se ergue (--sobe 0→1), com sombra e filete vermelho ---- */
+@property --sobe { syntax: "<number>"; inherits: false; initial-value: 0; }
+.cmod-peca { --sobe: 0; position: absolute; inset: 0; border-radius: inherit; background-image: var(--face); background-repeat: no-repeat; pointer-events: none;
+  opacity: min(1, calc(var(--sobe) * 5)); transform: translateY(calc(var(--sobe) * -1.3cqw)) scale(calc(1 + var(--sobe) * 0.045));
+  box-shadow: 0 calc(var(--sobe) * 3.4cqw) calc(var(--sobe) * 5cqw) calc(var(--sobe) * -1.8cqw) rgb(0 0 0 / 0.6), 0 0 0 calc(var(--sobe) * 1.5px) rgb(225 6 0 / 0.75), 0 0 calc(var(--sobe) * 6cqw) rgb(225 6 0 / 0.28);
+  transition: --sobe 0.32s cubic-bezier(0.22, 1, 0.36, 1); }
+
+/* ---- luz: reflexo sob o mouse e lâmina que varre a face; a máscara some antes do reflexo do chão da arte ---- */
+.cmod-luz, .cmod-lamina { position: absolute; inset: 0; z-index: 4; pointer-events: none; opacity: 0;
+  -webkit-mask: var(--face) center / 100% 100% no-repeat, linear-gradient(#000 86%, transparent 94%); -webkit-mask-composite: source-in;
+  mask: var(--face) center / 100% 100% no-repeat, linear-gradient(#000 86%, transparent 94%); mask-composite: intersect; }
+.cmod-luz { background: radial-gradient(46cqw circle at var(--gx, 50%) var(--gy, 40%), rgb(255 255 255 / 0.55), rgb(255 255 255 / 0.12) 42%, transparent 70%); mix-blend-mode: soft-light; transition: opacity 0.35s; }
+.cmod-card { container-type: inline-size; }
+.cmod-card[data-mouse] .cmod-luz { opacity: 1; }
+.cmod-card[data-mouse] { transition-duration: 0.18s, 0.4s; }
+.cmod-lamina { background: linear-gradient(108deg, transparent 41%, rgb(255 60 50 / 0.3) 46%, rgb(255 255 255 / 0.75) 50%, rgb(255 60 50 / 0.3) 54%, transparent 59%) var(--vx, 130%) 0 / 260% 100% no-repeat; }
+@media (prefers-reduced-motion: reduce) { .cmod-peca { transition: none; transform: none; } .cmod-luz, .cmod-lamina { display: none; } }
+html[data-leve] .cmod-luz, html[data-leve] .cmod-lamina { display: none; }

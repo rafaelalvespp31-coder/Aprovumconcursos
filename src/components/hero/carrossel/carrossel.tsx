@@ -24,9 +24,25 @@ export function CarrosselModulos() {
   const palco = useRef<HTMLDivElement>(null);
   const slots = useRef<(HTMLDivElement | null)[]>([]);
   const [ativo, setAtivo] = useState(INICIO);
-  const e = useRef({ p: INICIO, ent: [0, 0, 0], step: 260, lado: false, ativo: INICIO, tween: null as gsap.core.Tween | null, pronto: false, vel: 0, lp: INICIO, lt: 0 });
+  const e = useRef({ p: INICIO, ent: [0, 0, 0], step: 260, lado: false, ativo: INICIO, tween: null as gsap.core.Tween | null, pronto: false, vel: 0, lp: INICIO, lt: 0, sai: 0 });
+  const luz = useRef<gsap.core.Timeline | null>(null);
   const arrasto = useRef<{ id: number; x0: number; y0: number; p0: number; ini: number; on: boolean; amostras: { t: number; p: number }[] } | null>(null);
   const arrastou = useRef(false);
+
+  /** O cartão "acende" ao assumir a frente: uma lâmina de luz varre a face e os botões saltam em relevo, em onda. */
+  const acender = useCallback((i: number, atraso = 0) => {
+    luz.current?.progress(1).kill();
+    const slot = slots.current[i];
+    if (!slot || reduzido()) return;
+    const tl = gsap.timeline({ delay: atraso });
+    const lamina = slot.querySelector(".cmod-lamina");
+    const pecas = slot.querySelectorAll(".cmod-peca");
+    if (lamina) tl.fromTo(lamina, { "--vx": "130%", opacity: 1 }, { "--vx": "-30%", duration: 1.15, ease: "power2.inOut" }, 0).set(lamina, { opacity: 0 });
+    tl.fromTo(pecas, { "--sobe": 0 }, { "--sobe": 1, duration: 0.24, stagger: 0.065, ease: "power2.out" }, 0.22)
+      .to(pecas, { "--sobe": 0, duration: 0.6, stagger: 0.065, ease: "power3.inOut" }, 0.5);
+    tl.set(pecas, { clearProps: "--sobe" });
+    luz.current = tl;
+  }, []);
 
   const desenhar = useCallback(() => {
     const s = e.current;
@@ -39,17 +55,19 @@ export function CarrosselModulos() {
       const el = slots.current[i];
       if (!el) continue;
       const d = i - s.p, ad = Math.abs(d), c = Math.min(ad, 1), en = s.ent[i]!;
-      const x = d * s.step;
+      const dir = Math.sign(d);
+      // baralho: antes de entrar, os três estão empilhados no centro; ao sair, os vizinhos abrem para os lados
+      const x = d * s.step * (0.12 + 0.88 * en) + (ad > 0.5 ? dir * s.sai * s.step * 0.9 : 0);
       // "salto" durante a travessia: 0 em repouso, máximo no meio do caminho (o cartão que chega e o que sai se erguem e passam um pelo outro)
       const lift = ad < 1 ? Math.sin(Math.PI * ad) : 0;
-      const z = -Math.min(ad, 2) * 170 - (1 - en) * 260 + lift * 80;
-      const y = (1 - en) * 64 - lift * 12;
-      const rot = Math.max(-26, Math.min(26, d * 17)) + v * 5 * (1 - Math.min(ad, 1) * 0.4);
-      const roll = v * -0.9 * (1 - Math.min(ad, 1));
+      const z = -Math.min(ad, 2) * 170 - (1 - en) * 420 + lift * 130;
+      const y = (1 - en) * 120 - lift * 18;
+      const rot = Math.max(-30, Math.min(30, d * 22)) + dir * lift * 20 + (1 - en) * (dir || 1) * -52 + v * 5 * (1 - Math.min(ad, 1) * 0.4);
+      const roll = v * -0.9 * (1 - Math.min(ad, 1)) + (1 - en) * d * 9;
       const foco = Math.min(1, ad) * 0.5 + Math.min(Math.abs(v), 2) * 0.35 * lift; // desfoque em px, só o suficiente para dar profundidade
       const esc = 1.04 - 0.16 * Math.min(ad, 1.4) + lift * 0.035;
       el.style.transform = `translate3d(${x.toFixed(2)}px,${y.toFixed(2)}px,${z.toFixed(2)}px) rotateY(${(-rot).toFixed(2)}deg) rotateZ(${roll.toFixed(2)}deg) scale(${esc.toFixed(4)})`;
-      el.style.opacity = String(Math.max(0, Math.min(1, en) * (1 - Math.max(0, ad - 1.5) * 2)));
+      el.style.opacity = String(Math.max(0, Math.min(1, en * 3.2) * (1 - Math.max(0, ad - 1.5) * 2) * (ad > 0.5 ? 1 - s.sai : 1)));
       el.style.zIndex = String(100 - Math.round(ad * 10));
       el.style.setProperty("--dim", (c * 0.2).toFixed(3));
       el.style.setProperty("--prof", (1 - c).toFixed(3));
@@ -61,12 +79,9 @@ export function CarrosselModulos() {
     if (a !== s.ativo) {
       s.ativo = a;
       setAtivo(a);
-      if (s.pronto && !reduzido()) {
-        const alvo = slots.current[a]?.querySelectorAll("[data-in]");
-        if (alvo?.length) gsap.fromTo(alvo, { y: 14, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.55, stagger: 0.06, ease: "power3.out", overwrite: true });
-      }
+      if (s.pronto) acender(a, 0.18);
     }
-  }, []);
+  }, [acender]);
 
   const ir = useCallback((alvo: number, dur?: number, ease = "back.inOut(0.55)") => {
     const s = e.current;
@@ -106,7 +121,8 @@ export function CarrosselModulos() {
       if (!es.some((x) => x.isIntersecting)) return;
       io.disconnect();
       const ctx = gsap.timeline({ onComplete: () => { s.pronto = true; } });
-      ordem.forEach((i, k) => ctx.to(s.ent, { [i]: 1, duration: 1.05, ease: "expo.out", onUpdate: desenhar }, k * 0.13));
+      ctx.call(() => acender(s.ativo), [], 0.75);
+      ordem.forEach((i, k) => ctx.to(s.ent, { [i]: 1, duration: 1.25, ease: "expo.out", onUpdate: desenhar }, k * 0.12));
       const cab = el.querySelectorAll(".cmod-cab > *");
       ctx.fromTo(cab, { y: 18, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.7, stagger: 0.08, ease: "power3.out" }, 0);
       const dots = el.querySelectorAll(".cmod-ponto");
@@ -115,8 +131,8 @@ export function CarrosselModulos() {
     }, { threshold: 0.25 });
     gsap.set(el.querySelectorAll(".cmod-cab > *, .cmod-ponto"), { autoAlpha: 0 });
     io.observe(el);
-    return () => { io.disconnect(); tl?.kill(); s.tween?.kill(); gsap.killTweensOf(s.ent); };
-  }, [desenhar]);
+    return () => { io.disconnect(); tl?.kill(); s.tween?.kill(); luz.current?.kill(); gsap.killTweensOf(s.ent); gsap.killTweensOf(s); };
+  }, [desenhar, acender]);
 
   /* ---------- arrastar ---------- */
   const baixo = (ev: PointerEvent<HTMLDivElement>) => {
@@ -174,19 +190,35 @@ export function CarrosselModulos() {
       const cr = corpo.getBoundingClientRect();
       const onda = document.createElement("i");
       onda.className = "cmod-onda";
-      onda.style.left = `${ev.clientX - cr.left}px`;
-      onda.style.top = `${ev.clientY - cr.top}px`;
+      onda.style.left = `${(ev.detail ? ev.clientX : ra.left + ra.width / 2) - cr.left}px`;
+      onda.style.top = `${(ev.detail ? ev.clientY : ra.top + ra.height / 2) - cr.top}px`;
       onda.style.setProperty("--d", `${Math.max(ra.width, ra.height) * 2.2}px`);
       corpo.appendChild(onda);
       gsap.fromTo(onda, { scale: 0, opacity: 0.55 }, { scale: 1, opacity: 0, duration: 0.6, ease: "power2.out", onComplete: () => onda.remove() });
     }
     const veu = raiz.current?.querySelector(".cmod-veu");
-    const tl = gsap.timeline({ onComplete: () => router.push(href) });
-    if (card) tl.to(card, { "--esc": 0.975, duration: 0.14, ease: "power2.out" }, 0).to(card, { "--esc": 1.06, duration: 0.34, ease: "power3.in" }, 0.14);
-    if (veu) tl.to(veu, { opacity: 1, duration: 0.26, ease: "power2.in" }, 0.2);
+    const est = e.current;
     router.prefetch(href);
-    // se a rota demorar ou o usuário voltar, a seção volta ao normal
-    window.addEventListener("pageshow", () => { saindo.current = false; gsap.set([card, veu].filter(Boolean) as Element[], { clearProps: "--esc,opacity" }); }, { once: true });
+    // saída: o botão tocado afunda e salta, os vizinhos abrem para os lados e o cartão avança até a câmera;
+    // a troca de página do site (feixe de luz) assume a partir daí
+    luz.current?.progress(1).kill();
+    const peca = a.querySelector(".cmod-peca");
+    const tl = gsap.timeline({ onComplete: () => router.push(href) });
+    if (peca) tl.to(peca, { "--sobe": 1.5, duration: 0.22, ease: "back.out(2.4)" }, 0.04);
+    tl.to(est, { sai: 1, duration: 0.42, ease: "power3.in", onUpdate: desenhar }, 0.06);
+    if (card) tl.set(card, { transition: "none" }, 0).to(card, { "--esc": 0.965, duration: 0.12, ease: "power2.out" }, 0).to(card, { "--esc": 1.32, duration: 0.36, ease: "power3.in" }, 0.14);
+    if (veu) tl.to(veu, { opacity: 1, duration: 0.24, ease: "power2.in" }, 0.26);
+    // se a rota não trocar (rede lenta, erro) ou o aluno voltar, a seção se refaz sozinha
+    const refazer = () => {
+      window.clearTimeout(prazo); window.removeEventListener("pageshow", refazer);
+      if (!raiz.current) return;
+      saindo.current = false; est.sai = 0; desenhar();
+      if (card) gsap.set(card, { clearProps: "--esc,transition" });
+      if (veu) gsap.set(veu, { clearProps: "opacity" });
+      if (peca) gsap.set(peca, { clearProps: "--sobe" });
+    };
+    const prazo = window.setTimeout(refazer, 5000);
+    window.addEventListener("pageshow", refazer, { once: true });
   };
 
   const tecla = (ev: KeyboardEvent<HTMLDivElement>) => {
@@ -202,14 +234,15 @@ export function CarrosselModulos() {
     if (ev.pointerType !== "mouse" || arrasto.current?.on) return;
     const c = ev.currentTarget, r = c.getBoundingClientRect();
     const x = (ev.clientX - r.left) / r.width, y = (ev.clientY - r.top) / r.height;
-    c.style.setProperty("--ry", `${((x - 0.5) * 5).toFixed(2)}deg`);
-    c.style.setProperty("--rx", `${((0.5 - y) * 4).toFixed(2)}deg`);
+    c.style.setProperty("--ry", `${((x - 0.5) * 11).toFixed(2)}deg`);
+    c.style.setProperty("--rx", `${((0.5 - y) * 8).toFixed(2)}deg`);
+    c.setAttribute("data-mouse", "");
     c.style.setProperty("--gx", `${(x * 100).toFixed(1)}%`);
     c.style.setProperty("--gy", `${(y * 100).toFixed(1)}%`);
   };
   const largar = (ev: PointerEvent<HTMLElement>) => {
     const c = ev.currentTarget;
-    c.style.setProperty("--ry", "0deg"); c.style.setProperty("--rx", "0deg");
+    c.removeAttribute("data-mouse"); c.style.setProperty("--ry", "0deg"); c.style.setProperty("--rx", "0deg");
   };
 
   return (
@@ -248,6 +281,8 @@ export function CarrosselModulos() {
                 <div className="cmod-corpo" inert={!on}><Face m={m} /></div>
                 <i className="cmod-dim" aria-hidden="true" />
                 <i className="cmod-brilho" aria-hidden="true" />
+                <i className="cmod-luz" aria-hidden="true" />
+                <i className="cmod-lamina" aria-hidden="true" />
                 {!on && <button type="button" className="cmod-pega" aria-label={`Ver ${m.nome}`} onClick={() => ir(i)} />}
               </article>
               <i className="cmod-chao" aria-hidden="true" />
