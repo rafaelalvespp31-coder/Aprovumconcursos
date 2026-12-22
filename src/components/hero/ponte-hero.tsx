@@ -76,7 +76,19 @@ export function PonteHero() {
           )
         : null;
 
+      // 4) a página seguinte "sobe" como uma folha: cantos arredondados que se desfazem e o palco chega com profundidade
+      const cmod = document.querySelector<HTMLElement>(".cmod");
+      const palco = document.querySelector<HTMLElement>(".cmod-palco");
+      const folha = cmod ? ScrollTrigger.create({ trigger: cmod, start: "top 98%", end: "top 38%", scrub: 0.5, onUpdate: (self) => { cmod.style.setProperty("--folha", self.progress.toFixed(3)); } }) : null;
+      const chegada = palco ? ScrollTrigger.create({ trigger: palco, start: "top 108%", end: "top 52%", scrub: 0.6, onUpdate: (self) => { palco.style.setProperty("--chega", self.progress.toFixed(3)); } }) : null;
+      if (cmod) cmod.style.setProperty("--folha", "0");
+      if (palco) palco.style.setProperty("--chega", "0");
+
       return () => {
+        folha?.kill();
+        chegada?.kill();
+        cmod?.style.removeProperty("--folha");
+        palco?.style.removeProperty("--chega");
         luzTl?.scrollTrigger?.kill();
         entrada.forEach((t) => (t as unknown as gsap.core.Timeline).scrollTrigger?.kill());
         el.removeAttribute("data-anim");

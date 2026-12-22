@@ -25,3 +25,9 @@
   .ho-hero { transform: translate3d(0, calc(var(--p, 0) * 44px), 0) scale(calc(1 - var(--p, 0) * 0.04)); transform-origin: 50% 100%; }
 }
 html[data-leve] .pt-luz { display: none; }
+
+/* a página seguinte sobe como uma folha (valores presos à rolagem pelo GSAP: --folha e --chega vão de 0 a 1) */
+@media (prefers-reduced-motion: no-preference) {
+  .ho .cmod { border-radius: calc((1 - var(--folha, 1)) * 34px) calc((1 - var(--folha, 1)) * 34px) 0 0; box-shadow: 0 calc((1 - var(--folha, 1)) * -18px) calc((1 - var(--folha, 1)) * 40px) calc((1 - var(--folha, 1)) * -22px) rgb(10 10 10 / 0.35); position: relative; z-index: 5; }
+  .ho .cmod-palco { translate: 0 calc((1 - var(--chega, 1)) * 54px); }
+}
