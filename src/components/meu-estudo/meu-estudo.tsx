@@ -18,6 +18,8 @@ import { EstudoIndicadores } from "./indicadores";
 import { Cores, Icones, Janela } from "./janela";
 import { PastaCard, type AcaoPasta } from "./pasta-card";
 import { PastaAberta } from "./pasta-aberta";
+import { mergulhar, nascerPronta, pousar, pronta } from "./pasta-3d/palco";
+import { papelDe, svgDe } from "./pasta-3d/cena-pasta";
 import "./meu-estudo.css";
 
 export type { EstudoTrail, EstudoFolder } from "./base";
@@ -117,20 +119,28 @@ export function MeuEstudo({ folders, trails, studySeconds, continueHref, continu
     return () => window.clearTimeout(id);
   }, [aviso]);
 
-  const [voltou, setVoltou] = useState(false); // na volta, a grade já está no lugar: só a pasta que fechou se mexe
   const rolagem = useRef<number | null>(null);
   const idAberta = useRef<string | null>(pastaInicial);
   useEffect(() => { if (aberta) idAberta.current = aberta.id; }, [aberta]);
   // Fechar: o cabeçalho volta a ser a capa, no mesmo lugar da grade de onde saiu.
+  const viajando = useRef(false);
   const fecharPasta = useCallback(() => {
-    comTransicao(
-      () => {
-        flushSync(() => { setVt(idAberta.current); setVoltou(true); setAberta(null); });
-        if (rolagem.current !== null) window.scrollTo({ top: rolagem.current, behavior: "instant" });
-      },
-      () => setVt(null),
-    );
-  }, []);
+    const id = idAberta.current;
+    const troca = () => {
+      nascerPronta([...document.querySelectorAll("[data-ids]")].flatMap((e) => (e as HTMLElement).dataset.ids!.split(",")));
+      flushSync(() => { setVt(id === SOLTAS ? id : null); setAberta(null); });
+      if (rolagem.current !== null) window.scrollTo({ top: rolagem.current, behavior: "instant" });
+    };
+    const molde = document.querySelector<HTMLElement>(".fa-topo [data-palco] [hidden] svg");
+    const p = folders.find((f) => f.id === id);
+    if (id && p && molde && !viajando.current && document.querySelector('.fa-topo[data-3d="sim"]')) {
+      const aulas = trails.filter((t) => t.folderId === id);
+      viajando.current = true;
+      void pousar(id, papelDe(p.color, svgDe(molde), aulas.find((t) => !isStudied(t))?.title ?? null, Math.min(3, Math.max(1, aulas.length)), "cartao"), troca).finally(() => { viajando.current = false; });
+      return;
+    }
+    comTransicao(troca, () => setVt(null));
+  }, [folders, trails]);
 
   // Botão "voltar" do aparelho fecha a pasta aberta (a pasta fica na URL: ?pasta=…).
   useEffect(() => {
@@ -236,14 +246,22 @@ export function MeuEstudo({ folders, trails, studySeconds, continueHref, continu
   };
 
   const abrir = useCallback((id: string, organizar?: boolean) => {
+    if (viajando.current) return;
     rolagem.current = window.scrollY;
-    flushSync(() => setVt(id));
-    window.history.pushState(null, "", `?pasta=${encodeURIComponent(id)}`);
-    comTransicao(() => {
+    const troca = () => {
       flushSync(() => setAberta({ id, organizar }));
       const topo = raiz.current;
       if (topo) window.scrollTo({ top: Math.max(0, topo.getBoundingClientRect().top + window.scrollY - 90), behavior: "instant" });
-    });
+    };
+    window.history.pushState(null, "", `?pasta=${encodeURIComponent(id)}`);
+    // com cena 3D, a câmera mergulha na folha; sem ela (ou nas aulas soltas), a transição simples
+    if (pronta(id)) {
+      viajando.current = true;
+      void mergulhar(id, troca).finally(() => { viajando.current = false; });
+      return;
+    }
+    flushSync(() => setVt(id));
+    comTransicao(troca);
   }, []);
   const voltar = useCallback(() => {
     if (pastaDaUrl() && window.history.length > 1) return window.history.back();
@@ -295,7 +313,7 @@ export function MeuEstudo({ folders, trails, studySeconds, continueHref, continu
 
   if (mostrandoPasta && aberta)
     return (
-      <div ref={raiz} className="me me-v2" data-testid="meu-estudo">
+      <div ref={raiz} className="me me-v2" data-testid="meu-estudo" data-ids={folders.map((f) => f.id).join()}>
         <FundoAprovum />
         {avisos}
         <PastaAberta
@@ -312,7 +330,7 @@ export function MeuEstudo({ folders, trails, studySeconds, continueHref, continu
     );
 
   return (
-    <div ref={raiz} className="me me-v2" data-testid="meu-estudo">
+    <div ref={raiz} className="me me-v2" data-testid="meu-estudo" data-ids={folders.map((f) => f.id).join()}>
         <FundoAprovum />
       <EstudoHero continueHref={continueHref} continueLabel={continueLabel} />
 
@@ -368,9 +386,9 @@ export function MeuEstudo({ folders, trails, studySeconds, continueHref, continu
               <button type="button" onClick={limpar} className="me-ghost">Limpar filtros</button>
             </div>
           ) : (
-            <div ref={grade} className={`fd-grade${voltou ? " fd-volta" : ""}${buscando ? " me-grade-buscando" : ""}`} style={{ "--col": folders.length === 2 || folders.length === 4 ? 2 : 3 } as React.CSSProperties}>
+            <div ref={grade} className={`fd-grade${buscando ? " me-grade-buscando" : ""}`} style={{ "--col": folders.length === 2 || folders.length === 4 ? 2 : 3 } as React.CSSProperties}>
               {cartoes.map(({ f, aulas, pct, proxima }, i) => (
-                <PastaCard key={f.id} pasta={f} aulas={aulas} pct={pct} proxima={proxima} indice={i} menuAberto={menu === f.id} ganhou={ganhou.has(f.id)} emTransicao={vt === f.id} onMenu={setMenu} onAcao={aoAgir} />
+                <PastaCard key={f.id} pasta={f} aulas={aulas} pct={pct} proxima={proxima} indice={i} menuAberto={menu === f.id} ganhou={ganhou.has(f.id)} onMenu={setMenu} onAcao={aoAgir} />
               ))}
             </div>
           )}

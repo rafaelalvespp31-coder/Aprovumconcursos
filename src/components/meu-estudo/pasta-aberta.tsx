@@ -6,7 +6,9 @@ import { ArrowLeft, Check, ChevronRight, FileText, FolderInput, ListChecks, Play
 import { isStudied, TrailRow } from "@/app/(app)/trilhas/folder-board";
 import { moveTrailAction, type FolderResult } from "@/app/(app)/trilhas/folder-actions";
 import { COR, dataCurta, glifoDa, plural, Simbolo, type EstudoFolder, type EstudoTrail } from "./base";
+import { CenaPasta } from "./pasta-3d/cena-pasta";
 import "./dossie.css";
+import "./pasta-3d/pasta-3d.css";
 
 interface Props {
   /** null = área "Sem pasta". */
@@ -79,9 +81,8 @@ export function PastaAberta({ pasta, aulas, folders, pending, modoInicial = "ver
   return (
     <section className="me-aberta" style={{ "--c": c.main, "--cd": c.dark, "--tint": c.tint } as React.CSSProperties} aria-label={pasta ? `Pasta ${pasta.name}` : "Aulas sem pasta"} data-testid="pasta-aberta">
       <button type="button" className="me-voltar" onClick={onVoltar}><ArrowLeft size={18} aria-hidden /> Todas as pastas</button>
-      <header className="fa-topo" style={{ viewTransitionName: "me-pasta-vt" } as React.CSSProperties}>
-        <Simbolo G={G} className="fd-marca" strokeWidth={1.1} />
-        <span className="fd-luz" aria-hidden />
+      <header className="fa-topo" data-3d={pasta ? "espera" : "nao"} style={{ "--cl": c.light, "--p": pct / 100, viewTransitionName: pasta ? undefined : "me-pasta-vt" } as React.CSSProperties}>
+        {pasta && <CenaPasta key={`${pasta.color}${pasta.icon}`} id={`topo-${pasta.id}`} cor={cor} G={G} titulo={proxima?.title ?? null} folhas={Math.min(3, Math.max(1, aulas.length))} modo="topo" />}
         <div className="fd-cab">
           <span className="fd-selo" aria-hidden><Simbolo G={G} size={22} strokeWidth={2} /></span>
           <div className="fd-nome">
@@ -132,7 +133,7 @@ export function PastaAberta({ pasta, aulas, folders, pending, modoInicial = "ver
               </>
             );
             return (
-              <li key={t.id} style={{ "--i": Math.min(i, 10), viewTransitionName: (proxima ? t.id === proxima.id : i === 0) ? "me-folha-vt" : undefined } as React.CSSProperties} data-seguir={t.id === proxima?.id ? "" : undefined} data-estudado={feito ? "sim" : undefined}>
+              <li key={t.id} style={{ "--i": Math.min(i, 10), viewTransitionName: !pasta && (proxima ? t.id === proxima.id : i === 0) ? "me-folha-vt" : undefined } as React.CSSProperties} data-seguir={t.id === proxima?.id ? "" : undefined} data-estudado={feito ? "sim" : undefined}>
                 {modo === "selecionar" ? (
                   <label className="me-aula">
                     <input type="checkbox" checked={marcadas.has(t.id)} onChange={() => marcar(t.id)} />
