@@ -34,7 +34,7 @@ export interface StudyApi {
 /** Mensagem que o servidor devolve para falhas inesperadas (vale tentar de novo). */
 const TRANSIENT = "Não foi possível concluir agora. Tente novamente.";
 const realApi: StudyApi = { create: createPostitAction, list: listPostitsAction, updateNote: updatePostitNoteAction, remove: deletePostitAction, generatePdf: generatePostitPdfAction, removePdf: deletePostitPdfAction };
-type Panel = null | "lista" | "pdf" | "mentor" | "lousas" | "escolha";
+type Panel = null | "lista" | "pdf" | "mentor" | "lousas";
 interface LousaSalva { id: string; titulo: string; pedido: string; criadaEm: string }
 
 const FRESH_MS = 12_000;
@@ -414,37 +414,10 @@ export function StudyTools({
     if (last && Date.now() - last.at < FRESH_MS) return { cap: last };
     return {};
   }, []);
-  // Professor ou Professora Aprovum: a primeira vez o Mentor dá boa noite e pergunta; a escolha fica salva neste aparelho
-  const prof = useSyncExternalStore(
-    (cb) => { window.addEventListener("storage", cb); window.addEventListener("aprovum-prof", cb); return () => { window.removeEventListener("storage", cb); window.removeEventListener("aprovum-prof", cb); }; },
-    () => { try { const v = localStorage.getItem("aprovum.mentor.professor"); return v === "a" || v === "o" ? v : null; } catch { return null; } },
-    () => null,
-  );
-  const guardarProf = (p: "a" | "o") => {
-    try { localStorage.setItem("aprovum.mentor.professor", p); } catch { /* sem armazenamento */ }
-    window.dispatchEvent(new Event("aprovum-prof"));
-  };
-  const [escTop, setEscTop] = useState(170);
-  const saudacao = () => { const h = new Date().getHours(); return h < 12 ? "Bom dia" : h < 18 ? "Boa tarde" : "Boa noite"; };
-  const iniciarMentor = (p: "a" | "o") => {
-    guardarProf(p);
-    currentCapture();
-    setPanel("mentor");
-  };
-  const trocarProfessor = (p: "a" | "o") => {
-    if (p === prof) return;
-    guardarProf(p);
-    // conversa em andamento: reinicia com a voz nova (a voz é definida ao abrir a conversa)
-    if (panel === "mentor") { setMentorFala(false); setPanel(null); setTimeout(() => { currentCapture(); setPanel("mentor"); }, 60); }
-  };
   const abrirMentor = () => {
     if (panel === "mentor") { setMentorFala(false); setPanel(null); return; }
-    if (panel === "escolha") { setPanel(null); return; }
-    let salvo: string | null = null;
-    try { salvo = localStorage.getItem("aprovum.mentor.professor"); } catch { /* ignora */ }
-    if (salvo === "a" || salvo === "o") { iniciarMentor(salvo); return; }
-    setEscTop(Math.round((barRef.current?.getBoundingClientRect().bottom ?? 160) + 10));
-    setPanel("escolha");
+    currentCapture();
+    setPanel("mentor");
   };
 
   // ---------- Post-its ----------
@@ -655,8 +628,6 @@ export function StudyTools({
           mentorAtivo={panel === "mentor"}
           mentorFala={mentorFala}
           onMentor={abrirMentor}
-          professor={prof}
-          onProfessor={trocarProfessor}
           postit={{ arte: "bloco", titulo: "Marcar Trecho", sub: "Post-it", ligado: armed || panel === "lista", badge: count, aria: "Post-it de revisão", tip: "Post-it: toque e selecione o trecho", testid: "st-postit", onClick: onPostitButton }}
           explicar={{ arte: "lampada", titulo: "Tirar Dúvida", sub: "Explicar o trecho selecionado", aria: "Explicar o trecho selecionado", tip: "Explicar com IA: selecione uma palavra ou trecho", testid: "st-explicar", onClick: explain }}
           pdf={{ arte: "lista", titulo: "Gerar Revisão", sub: "Meu PDF de Revisão", ligado: panel === "pdf", expandido: panel === "pdf", aria: "Meu PDF de Revisão", tip: "Meu PDF de Revisão", testid: "st-pdf", onClick: () => setPanel((p) => (p === "pdf" ? null : "pdf")) }}
@@ -664,7 +635,7 @@ export function StudyTools({
             ? { arte: "caneta", titulo: "Abrir Lousa", sub: "Quadro de treino", ligado: quadro, aria: "Abrir lousa de treino", tip: "Lousa para treinar cálculos: escreva à mão e ela vira letra de máquina", testid: "st-lousas", onClick: () => { setPanel(null); abrirQuadro(); } }
             : { arte: "caneta", titulo: "Rever Explicação", sub: "Lousas do Mentor", ligado: panel === "lousas", expandido: panel === "lousas", aria: "Lousas do Mentor salvas", tip: "Explicações do Mentor na lousa, salvas para rever", testid: "st-lousas", onClick: () => setPanel((p) => (p === "lousas" ? null : "lousas")) }}
           mentor={panel === "mentor"
-            ? <MentorVoz professor={prof ?? "o"} getStudy={getStudy} autoStart orbOnly orbSize={70} onSpeaking={setMentorFala} onLousa={(dados, sync, vivo) => setLousa((a) => (dados === "fechar" ? null : dados === null ? (a?.dados ? a : { id: a?.id ?? Date.now(), dados: LOUSA_ERRO }) : dados === "pendente" ? (a?.dados ? a : { id: Date.now(), dados: null }) : { id: a?.id ?? Date.now(), dados, sync, vivo }))} onLevel={(fn) => { levelRef.current = fn; }} onClose={() => { setMentorFala(false); setPanel(null); }} />
+            ? <MentorVoz getStudy={getStudy} autoStart orbOnly orbSize={70} onSpeaking={setMentorFala} onLousa={(dados, sync, vivo) => setLousa((a) => (dados === "fechar" ? null : dados === null ? (a?.dados ? a : { id: a?.id ?? Date.now(), dados: LOUSA_ERRO }) : dados === "pendente" ? (a?.dados ? a : { id: Date.now(), dados: null }) : { id: a?.id ?? Date.now(), dados, sync, vivo }))} onLevel={(fn) => { levelRef.current = fn; }} onClose={() => { setMentorFala(false); setPanel(null); }} />
             : <VozOrbRepouso size={70} onStart={abrirMentor} />}
           />
         );
@@ -694,17 +665,6 @@ export function StudyTools({
       {openId && postits.some((p) => p.id === openId) && toBody(
         <div ref={popRef} className="st-pop" data-st-pop data-st data-testid="st-pop">
           {postits.map((p, i) => p.id === openId && <PostitCard key={p.id} p={p} n={i + 1} focused={false} inRail onNote={saveNote} onDelete={async (id) => { const ok = await remove(id); if (ok) setOpenId(null); return ok; }} onGo={goTo} />)}
-        </div>,
-      )}
-      {panel === "escolha" && toBody(
-        <div className="at-escolha" style={{ top: escTop }} role="dialog" aria-label="Escolha o professor" data-st data-testid="mentor-escolha">
-          <p className="at-escolha-t">{saudacao()}!</p>
-          <p className="at-escolha-p">Você quer ter aula com o <b>Professor</b> ou com a <b>Professora</b> Aprovum?</p>
-          <div className="at-escolha-b">
-            <button type="button" onClick={() => iniciarMentor("o")} data-testid="mentor-professor">Professor Aprovum</button>
-            <button type="button" onClick={() => iniciarMentor("a")} data-testid="mentor-professora">Professora Aprovum</button>
-          </div>
-          <button type="button" className="at-escolha-x" onClick={() => setPanel(null)}>Agora não</button>
         </div>,
       )}
       {armed && (

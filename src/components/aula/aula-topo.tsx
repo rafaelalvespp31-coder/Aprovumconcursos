@@ -35,9 +35,6 @@ export interface AulaFerramentasProps {
   mentorAtivo: boolean;
   mentorFala: boolean;
   onMentor: () => void;
-  /** Professor ("o") ou Professora ("a") Aprovum escolhido; null = ainda não escolheu. */
-  professor: "a" | "o" | null;
-  onProfessor: (p: "a" | "o") => void;
   level: MutableRefObject<(() => Bands) | null>;
 }
 
@@ -64,7 +61,7 @@ function Cartao({ f, i, radio }: { f: Ferr; i: number; radio?: boolean }) {
  * Barra de ferramentas da aula (layout aprovado), acoplada ao cabeçalho fixo da plataforma: post-it, explicar, PDF,
  * lousas e Mentor. No celular os cinco cartões dividem a largura da tela, sem rolar para o lado.
  */
-export const AulaFerramentas = forwardRef<HTMLDivElement, AulaFerramentasProps>(function AulaFerramentas({ solta, postit, explicar, pdf, lousas, mentor, mentorAtivo, mentorFala, onMentor, level, professor, onProfessor }, ref) {
+export const AulaFerramentas = forwardRef<HTMLDivElement, AulaFerramentasProps>(function AulaFerramentas({ solta, postit, explicar, pdf, lousas, mentor, mentorAtivo, mentorFala, onMentor, level }, ref) {
   const raiz = useRef<HTMLDivElement | null>(null);
   const esfera = useRef<HTMLVideoElement>(null);
   const turb = useRef<SVGFETurbulenceElement>(null);
@@ -116,15 +113,6 @@ export const AulaFerramentas = forwardRef<HTMLDivElement, AulaFerramentasProps>(
             <b>Mentor</b>
             <button type="button" className="at-seta at-seta-v" onClick={onMentor} aria-label={mentorAtivo ? "Encerrar conversa com o Mentor" : "Falar com o Mentor"}><ArrowRight strokeWidth={2.4} aria-hidden /></button>
             <small className="at-so-leitor">Falar com o Mentor</small>
-          </div>
-          {/* escolha do professor, miniatura sob a esfera: o selecionado pisca em vermelho */}
-          <div className="at-prof" role="radiogroup" aria-label="Professor ou professora Aprovum">
-            {([["o", "Professor", "Prof."], ["a", "Professora", "Profa."]] as const).map(([k, longo, curto]) => (
-              <button key={k} type="button" role="radio" aria-checked={professor === k} className={`at-prof-b ${professor === k ? "is-sel" : ""}`} onClick={() => onProfessor(k)} data-testid={`prof-${k}`} title={`${longo} Aprovum`}>
-                <i aria-hidden />
-                <span className="at-prof-l">{longo}</span><span className="at-prof-c">{curto}</span>
-              </button>
-            ))}
           </div>
         </div>
       </div>

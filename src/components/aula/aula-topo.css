@@ -80,38 +80,12 @@
 .at-ferr.is-fala .at-mentor { background: radial-gradient(120% 90% at 50% 30%, rgb(255 40 28 / calc(0.5 + var(--bi) * 0.5)), #1a0000 80%); }
 .at-ferr.is-ativo .at-esfera { will-change: transform, filter; }
 
-/* ---- escolha do professor (primeira vez que o aluno chama o Mentor) ---- */
-.at-escolha { position: fixed; left: 50%; top: 168px; z-index: 80; width: min(92vw, 380px); transform: translateX(-50%); padding: 18px 18px 14px; text-align: center; color: #fff; border-radius: 20px; border: 1px solid rgb(255 70 55 / 0.7); background: radial-gradient(120% 100% at 50% 0%, #3a0603, #120000 70%); box-shadow: 0 24px 60px -20px rgb(0 0 0 / 0.7), 0 0 40px -6px rgb(225 6 0 / 0.5); animation: at-esc 0.22s cubic-bezier(0.22, 1, 0.36, 1); }
-@keyframes at-esc { from { opacity: 0; transform: translateX(-50%) translateY(-6px) scale(0.97); } }
-.at-escolha-t { margin: 0; font-size: 22px; font-weight: 800; letter-spacing: -0.02em; }
-.at-escolha-p { margin: 6px 0 14px; font-size: 14.5px; line-height: 1.35; color: rgb(255 255 255 / 0.85); }
-.at-escolha-b { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.at-escolha-b button { min-height: 48px; padding: 8px 10px; font: inherit; font-size: 13.5px; font-weight: 700; color: #fff; cursor: pointer; border-radius: 14px; border: 1px solid rgb(255 120 105 / 0.8); background: linear-gradient(180deg, #ff3b2e, #a30500); box-shadow: 0 8px 18px -10px rgb(255 40 28 / 0.9), inset 0 1px 0 rgb(255 255 255 / 0.35); transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1); }
-.at-escolha-b button:active { transform: scale(0.97); }
-.at-escolha-x { margin-top: 10px; padding: 6px 10px; font: inherit; font-size: 12px; color: rgb(255 255 255 / 0.55); background: none; border: 0; cursor: pointer; }
-@media (prefers-reduced-motion: reduce) { .at-escolha { animation: none; } }
 
-/* ---- seletor Professor / Professora (miniatura sob a esfera do Mentor) ---- */
 .at-mentor-col { position: relative; min-width: 0; height: 96px; }
 .at-mentor-col > .at-cartao { height: 100%; width: 100%; }
-.at-prof { position: absolute; left: 0; right: 0; top: calc(100% + 6px); display: grid; grid-template-columns: 1fr 1fr; gap: 2px; padding: 2px; border-radius: 999px; background: linear-gradient(180deg, #17090a, #0b0506); border: 1px solid rgb(255 255 255 / 0.08); box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.7), 0 1px 0 rgb(255 255 255 / 0.7), 0 6px 10px -8px rgb(0 0 0 / 0.6); }
-.at-prof-b { position: relative; display: flex; align-items: center; justify-content: center; gap: 4px; min-width: 0; height: 14px; padding: 0 5px; font: inherit; font-size: 8.5px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: rgb(255 255 255 / 0.42); cursor: pointer; background: transparent; border: 0; border-radius: 999px; white-space: nowrap; transition: color 0.2s, background 0.2s, box-shadow 0.2s; }
-.at-prof-b i { flex: none; width: 4px; height: 4px; border-radius: 50%; background: rgb(255 255 255 / 0.25); transition: background 0.2s, box-shadow 0.2s; }
-.at-prof-b:hover { color: rgb(255 255 255 / 0.8); }
-.at-prof-b:focus-visible { outline: 1.5px solid #ff5a4d; outline-offset: 1px; }
-.at-prof-b.is-sel { color: #fff; background: linear-gradient(180deg, rgb(225 6 0 / 0.55), rgb(120 0 0 / 0.7)); box-shadow: inset 0 0 0 1px rgb(255 90 77 / 0.7), 0 0 10px rgb(225 6 0 / 0.55); text-shadow: 0 0 6px rgb(255 90 77 / 0.9); animation: at-pisca 1.3s ease-in-out infinite; }
-.at-prof-b.is-sel i { background: #ff3b2e; box-shadow: 0 0 6px 1px #ff3b2e; }
-@keyframes at-pisca { 50% { opacity: 0.45; box-shadow: inset 0 0 0 1px rgb(255 90 77 / 0.35), 0 0 3px rgb(225 6 0 / 0.3); } }
-.at-prof-c { display: none; }
 @media (max-width: 640px) {
   .at-mentor-col { height: 70px; }
-  .at-prof { top: calc(100% + 4px); padding: 1.5px; gap: 1px; }
-  .at-prof-b { height: 12px; padding: 0 2px; gap: 2px; font-size: 6.5px; letter-spacing: 0.02em; }
-  .at-prof-b i { width: 3px; height: 3px; }
-  .at-prof-l { display: none; }
-  .at-prof-c { display: inline; }
 }
-@media (prefers-reduced-motion: reduce) { .at-prof-b.is-sel { animation: none; } }
 
 /* Mais compactos: cartões das ferramentas e cartão do tempo de estudo */
 .at-ferr { padding: 6px 10px 20px 8px; margin: 4px auto 6px; gap: 10px; border-radius: 16px; }
@@ -163,7 +137,6 @@
 @media (min-width: 900px) {
   .at-mentor-col { height: 56px; }
   .at-ferr { padding-bottom: 24px; }
-  .at-prof { top: calc(100% + 5px); }
 }
 
 /* ===== Minimalista: barra de ferramentas da aula (celular e desktop) ===== */
@@ -183,7 +156,6 @@
   .at-cartao-arte { width: 22px; top: 5px; }
   .at-cartao b { font-size: 9.5px; letter-spacing: -0.02em; }
   .at-mentor-col { height: 56px; }
-  .at-prof { left: auto; right: 0; width: max-content; max-width: 100%; }
 }
 .at-cartao.at-mentor, .at-cartao.at-mentor:hover { border: 1.5px solid #e10600; background: #0b0506; overflow: hidden; box-shadow: 0 0 0 1px #000, 0 0 10px rgb(225 6 0 / 0.4), inset 0 0 12px rgb(225 6 0 / 0.25); }
 .at-cartao.at-mentor b { color: #fff; }
@@ -198,7 +170,6 @@
   .at-ferr-t .at-chave { width: 14px; }
   .at-ferr-t h2 { font-size: 9px; letter-spacing: 0.14em; }
   .at-ferr .at-grade { flex: 1 1 100%; }
-  .at-ferr .at-prof { top: calc(100% + 2px); }
   .at-tempo { margin: -29px -8px 12px -8px; width: calc(100% + 16px); max-width: none; border-radius: 0 0 14px 14px; }
 }
 @media (min-width: 641px) { .at-tempo { margin-left: -20px; } }
@@ -216,7 +187,7 @@
 /* ---- barra encolhida: ao rolar a aula para baixo ficam só os ícones, para não atrapalhar a leitura ---- */
 .at-ferr, .at-cartao, .at-mentor-col, .at-cartao-arte, .at-mentor-orbe { transition: padding 0.25s cubic-bezier(0.22, 1, 0.36, 1), height 0.25s cubic-bezier(0.22, 1, 0.36, 1), width 0.25s cubic-bezier(0.22, 1, 0.36, 1), top 0.25s cubic-bezier(0.22, 1, 0.36, 1); }
 html[data-st-compacta] .at-ferr, html[data-st-compacta] .mv-cabecalho .at-ferr { padding: 3px 10px !important; margin-bottom: 0 !important; gap: 8px; }
-html[data-st-compacta] .at-ferr-t, html[data-st-compacta] .at-cartao b, html[data-st-compacta] .at-seta, html[data-st-compacta] .at-prof { display: none !important; }
+html[data-st-compacta] .at-ferr-t, html[data-st-compacta] .at-cartao b, html[data-st-compacta] .at-seta { display: none !important; }
 html[data-st-compacta] .at-grade { gap: 4px !important; }
 html[data-st-compacta] .at-cartao { height: 38px !important; padding: 0 !important; justify-content: center; }
 html[data-st-compacta] .at-mentor-col { height: 38px !important; }
@@ -321,6 +292,14 @@ html[data-st-compacta] .at-ferr .at-mentor-orbe { width: 44px !important; height
 @media (prefers-reduced-motion: reduce) { .at-esfera, .at-cartao-arte, .at-ferr .at-cartao b { transition: none; } }
 @media (prefers-reduced-transparency: reduce) { .at-vidro { background: #f7f7f9; } .at-ferr[data-tom="escuro"] .at-vidro { background: #1b1b1f; } }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .at-vidro { background: rgb(248 248 250 / 0.97); } .at-ferr[data-tom="escuro"] .at-vidro { background: rgb(27 27 31 / 0.97); } }
-@media (max-width: 640px) { html:not([data-st-compacta]) .at-ferr .at-grade { margin-bottom: 6px; } } /* folga para o seletor Prof./Profa. não encostar na curva */
 /* Mentor falando: os botões viram vidro vermelho e pulsam com a voz (--bi); ícones e nomes ficam brancos */
 .at-ferr.is-fala .at-cartao:not(.at-mentor), .at-ferr.is-fala .at-cartao:not(.at-mentor)[data-tom="escuro"] { --t: #fff; background: rgb(205 6 0 / calc(0.74 + var(--bi, 0) * 0.24)); box-shadow: inset 0 1px 0.5px rgb(255 255 255 / 0.7), inset 0 0 0 0.75px rgb(255 160 150 / 0.6), 0 0 calc(4px + var(--bi, 0) * 12px) rgb(255 40 28 / 0.45); }
+
+/* sem o seletor de voz, a barra aberta fica só com a altura dos botões */
+.at-ferr, .mv-cabecalho .at-ferr { padding-bottom: 8px; }
+@media (min-width: 1000px) { .at-ferr.is-solta { padding: 8px 14px; } body:has(.at-ferr.is-solta) #conteudo { padding-top: 102px; } }
+/* o cartão inteiro do Mentor responde ao toque (antes o nome cobria o botão no tablet) */
+.at-mentor > b { pointer-events: none; }
+.at-mentor-orbe button { overflow: visible; }
+.at-mentor-orbe button::after { content: ""; position: absolute; inset: -160px; } /* recortado pelo próprio cartão */
+.at-ferr .at-seta { display: none; } /* o botão inteiro é clicável; a seta só empurrava o nome sobre o ícone no tablet */
