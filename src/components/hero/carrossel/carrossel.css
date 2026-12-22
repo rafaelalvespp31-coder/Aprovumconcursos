@@ -52,11 +52,11 @@
 @media (min-width: 1000px) { .cmod { --cw: 380px; padding-top: 72px; } .cmod-palco { height: calc(var(--cw) * 1.7 + 66px); } }
 @media (prefers-reduced-motion: reduce) { .cmod-card, .cmod-ponto, .cmod-alvo { transition: none; } .cmod-brilho { display: none; } .cmod-corpo { filter: none; } }
 
-/* ---- botões em relevo: recorte da própria arte que se ergue (--sobe 0→1), com sombra e filete vermelho ---- */
+/* ---- botões em relevo: recorte da própria arte que se ergue (--sobe 0→1), só com sombra ---- */
 @property --sobe { syntax: "<number>"; inherits: false; initial-value: 0; }
 .cmod-peca { --sobe: 0; position: absolute; inset: 0; border-radius: inherit; background-image: var(--face); background-repeat: no-repeat; pointer-events: none;
   opacity: min(1, calc(var(--sobe) * 5)); transform: translateY(calc(var(--sobe) * -1.3cqw)) scale(calc(1 + var(--sobe) * 0.045));
-  box-shadow: 0 calc(var(--sobe) * 3.4cqw) calc(var(--sobe) * 5cqw) calc(var(--sobe) * -1.8cqw) rgb(0 0 0 / 0.6), 0 0 0 calc(var(--sobe) * 1.5px) rgb(225 6 0 / 0.75), 0 0 calc(var(--sobe) * 6cqw) rgb(225 6 0 / 0.28);
+  box-shadow: 0 calc(var(--sobe) * 3.4cqw) calc(var(--sobe) * 5cqw) calc(var(--sobe) * -1.8cqw) rgb(0 0 0 / 0.6);
   transition: --sobe 0.32s cubic-bezier(0.22, 1, 0.36, 1); }
 
 /* ---- luz: reflexo sob o mouse e lâmina que varre a face; a máscara some antes do reflexo do chão da arte ---- */
