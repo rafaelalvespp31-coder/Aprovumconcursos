@@ -6,6 +6,7 @@ import { formatHMS } from "@/domain/study-clock";
 import { useStudyClock } from "@/components/pastel/use-study-clock";
 import type { Bands } from "@/components/mentor/skull-orb-fx";
 import { iniciarVozRadio } from "./voz-radio";
+import { ligarLente } from "./vidro";
 import "./aula-topo.css";
 
 type Ferr = {
@@ -49,7 +50,7 @@ function Cartao({ f, i, radio }: { f: Ferr; i: number; radio?: boolean }) {
   return (
     <button type="button" className={`at-cartao ${f.ligado ? "is-on" : ""}`} style={{ "--bi": `var(--b${i}, 0)` } as React.CSSProperties} onMouseDown={(e) => e.preventDefault()} onClick={f.onClick} aria-label={f.aria} aria-expanded={f.expandido} title={f.tip} data-testid={f.testid}>
       {radio ? <canvas className="at-radio" aria-hidden /> : null}
-      <Img n={f.arte} className="at-cartao-arte" />
+      <Img n={`${f.arte}-vidro`} className="at-cartao-arte" />
       <b>{f.titulo}</b>
       <span className="at-seta" aria-hidden><ArrowRight strokeWidth={2.4} /></span>
       <small className="at-so-leitor">{f.sub}</small>
@@ -73,6 +74,11 @@ export const AulaFerramentas = forwardRef<HTMLDivElement, AulaFerramentasProps>(
     if (typeof ref === "function") ref(el); else if (ref) ref.current = el;
   }, [ref]);
 
+  // vidro líquido: onde o navegador permite, as bordas da barra refratam a página que passa por trás
+  const vidro = useRef<HTMLElement>(null);
+  const lente = useRef<SVGFilterElement>(null);
+  useEffect(() => (vidro.current && lente.current ? ligarLente(vidro.current, lente.current) : undefined), []);
+
   // com o Mentor em conversa: a esfera, o sinal de rádio e os cartões seguem a voz (energia real do áudio)
   useEffect(() => {
     if (!mentorAtivo || !raiz.current) return;
@@ -86,8 +92,13 @@ export const AulaFerramentas = forwardRef<HTMLDivElement, AulaFerramentasProps>(
           <feTurbulence ref={turb} type="fractalNoise" baseFrequency="0.03 0.034" numOctaves="2" seed="3" result="n" />
           <feDisplacementMap ref={desloc} in="SourceGraphic" in2="n" scale="0" xChannelSelector="R" yChannelSelector="G" />
         </filter>
+        <filter ref={lente} id={`${filtroId}l`} filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" colorInterpolationFilters="sRGB">
+          <feImage result="mapa" preserveAspectRatio="none" />
+          <feDisplacementMap in="SourceGraphic" in2="mapa" scale="46" xChannelSelector="R" yChannelSelector="G" />
+        </filter>
       </svg>
-      <div className="at-ferr-t"><Img n="chave" className="at-chave" /><h2>Barra de ferramentas</h2></div>
+      <i ref={vidro} className="at-vidro" aria-hidden="true" />
+      <div className="at-ferr-t"><Img n="chave-vidro" className="at-chave" /><h2>Barra de ferramentas</h2></div>
       <div className="at-grade" role="toolbar" aria-label="Barra de ferramentas de estudo">
         <Cartao f={postit} i={0} radio={mentorAtivo} />
         <Cartao f={explicar} i={1} radio={mentorAtivo} />

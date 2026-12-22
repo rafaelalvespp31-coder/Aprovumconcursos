@@ -55,6 +55,9 @@ const fmt = (iso: string) => new Date(iso).toLocaleString("pt-BR", { timeZone: "
  */
 const LOUSA_ERRO = lousaSchema.parse({ mostrar: true, titulo: "Quadro", linhas: [{ tipo: "texto", texto: "Não consegui montar o quadro agora.", cor: "vermelho" }, { tipo: "texto", texto: "Peça de novo que eu tento outra vez!", cor: "azul" }] });
 
+const DESKTOP = "(min-width: 1000px)"; // mesmo corte de topo-desktop.css
+const assinarLargura = (f: () => void) => { const m = matchMedia(DESKTOP); m.addEventListener("change", f); return () => m.removeEventListener("change", f); };
+
 export function StudyTools({
   lessonId, lessonTitle, subject, disciplina, sectionOrder, initialPostits, initialPdfs, api = realApi,
 }: {
@@ -161,8 +164,9 @@ export function StudyTools({
   const els = useRef(new Map<string, HTMLElement>());
   const popRef = useRef<HTMLDivElement | null>(null);
   const barRef = useRef<HTMLDivElement | null>(null);
-  // A barra entra no cabeçalho fixo da página (logo abaixo da logo); sem cabeçalho, fica solta no topo.
-  const host = useSyncExternalStore(() => () => {}, () => document.querySelector(".mv-cabecalho"), () => null);
+  // Celular e tablet: a barra entra no cabeçalho fixo da página. No desktop esse cabeçalho não existe (o topo é outro),
+  // então ela flutua logo abaixo do menu do topo.
+  const host = useSyncExternalStore(assinarLargura, () => (matchMedia(DESKTOP).matches ? null : document.querySelector(".mv-cabecalho")), () => null);
   const armedRef = useRef(false);
   const openRef = useRef<string | null>(null);
   const armT = useRef<ReturnType<typeof setTimeout> | null>(null);
