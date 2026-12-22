@@ -10,7 +10,7 @@ export type Modulo = { id: string; n: string; nome: string; face: string; w: num
 
 export const MODULOS: Modulo[] = [
   {
-    id: "concursos", n: "01", nome: "Concursos", face: "/modulos/face-concursos-policiais.webp", w: 529, h: 855,
+    id: "concursos", n: "01", nome: "Concursos", face: "/modulos/face-concursos-sirene.webp", w: 529, h: 855,
     alt: "Concursos em destaque: as melhores oportunidades para a sua carreira. Carreiras policiais",
     alvos: [
       { rotulo: "Carreiras Policiais", href: "/concursos", caixa: [61, 352, 443, 313], tipo: "tile" },
