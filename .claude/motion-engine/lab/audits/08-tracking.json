@@ -1,0 +1,7 @@
+{
+ "inliers_min": 355,
+ "erro_medio_px": 0.406,
+ "erro_max_px": 0.804,
+ "erro_medio_sem_suavizar_px": 0.429,
+ "tremor_medio_px_por_quadro": 0.062
+}

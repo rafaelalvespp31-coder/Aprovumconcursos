@@ -1,0 +1,51 @@
+{
+ "formato": {
+  "largura": 960,
+  "altura": 540,
+  "fps": 24.0,
+  "duracao": 5.0,
+  "quadros": 120,
+  "codec": "h264",
+  "pix_fmt": "yuv420p",
+  "mb": 2.14
+ },
+ "quadros_pretos": [],
+ "congelado": [],
+ "saltos_s": [],
+ "flashes_por_s_max": 0.0,
+ "movimento": {
+  "media": 4.23,
+  "pico": 8.93,
+  "pico_em_s": 3.5,
+  "curva_por_meio_segundo": [
+   0.9,
+   1.6,
+   2.7,
+   4.4,
+   6.6,
+   7.7,
+   8.4,
+   6.8,
+   1.9,
+   1.0
+  ]
+ },
+ "exposicao": {
+  "preto_estourado_pct": 0.0,
+  "branco_estourado_pct": 0.0
+ },
+ "audio": {
+  "lufs": -15.7,
+  "pico_real_dbfs": -1.5,
+  "duracao": 5.013,
+  "ataques_s": [
+   1.17,
+   1.58,
+   2.38,
+   2.79,
+   3.62
+  ],
+  "silencio_pct": 0.0
+ },
+ "pontos_a_conferir": []
+}
