@@ -1,0 +1,89 @@
+{
+ "projeto": "camera-c1-caneta",
+ "avaliador": "auto",
+ "dimensoes": {
+  "originalidade": {
+   "nota": 8.6,
+   "evidencia": [
+    "arquivo:c1-caneta.sheet.jpg"
+   ],
+   "obs": "a chegada é a esfera que escreve a prova"
+  },
+  "direcao_de_arte": {
+   "nota": 8.8,
+   "evidencia": [
+    "arquivo:c1-caneta.sheet.jpg"
+   ],
+   "obs": ""
+  },
+  "cinematografia": {
+   "nota": 9.2,
+   "evidencia": [
+    "arquivo:c1-caneta.sheet.jpg",
+    "arquivo:c1-caneta.camera.json",
+    "arquivo:c1-caneta.curvas.png"
+   ],
+   "obs": "dolly de 80,9x com focal fixa e assunto em foco em 100% dos quadros"
+  },
+  "transicoes": {
+   "nota": null,
+   "evidencia": [],
+   "obs": "não se aplica"
+  },
+  "tipografia": {
+   "nota": null,
+   "evidencia": [],
+   "obs": "não se aplica"
+  },
+  "animacao": {
+   "nota": 8.9,
+   "evidencia": [
+    "arquivo:c1-caneta.sheet.jpg",
+    "arquivo:c1-caneta.camera.json",
+    "arquivo:c1-caneta.curvas.png"
+   ],
+   "obs": "sem salto; calma, pico e freada"
+  },
+  "iluminacao": {
+   "nota": 8.8,
+   "evidencia": [
+    "arquivo:c1-caneta.sheet.jpg"
+   ],
+   "obs": "reflexos longos desenham o latão"
+  },
+  "sound_design": {
+   "nota": null,
+   "evidencia": [],
+   "obs": "medido, não ouvido"
+  },
+  "composicao": {
+   "nota": 8.7,
+   "evidencia": [
+    "arquivo:c1-caneta.sheet.jpg"
+   ],
+   "obs": ""
+  },
+  "clareza_narrativa": {
+   "nota": 8.7,
+   "evidencia": [
+    "arquivo:c1-caneta.sheet.jpg"
+   ],
+   "obs": ""
+  },
+  "qualidade_tecnica": {
+   "nota": 8.8,
+   "evidencia": [
+    "arquivo:c1-caneta.sheet.jpg",
+    "arquivo:c1-caneta.audit.json"
+   ],
+   "obs": "960x540; detalhe final é geometria"
+  },
+  "consistencia_visual": {
+   "nota": 8.8,
+   "evidencia": [
+    "arquivo:c1-caneta.sheet.jpg"
+   ],
+   "obs": ""
+  }
+ }
+}
