@@ -8,6 +8,7 @@ Formato: técnica → como construir → erro típico. `u` é progresso; `d` é 
 | Push-in, macro push-in, aproximação extrema | `d = loglerp(d0, d1, u)`; alvo migra do conjunto ao detalhe na primeira metade | `lerp` linear: dispara no fim |
 | Super macro (abaixo de 1:1) | câmera virtual; diâmetro da abertura proporcional a `d` (`fstop = focal/(k·d)`), senão tudo borra | dizer que uma lente real faria |
 | Zoom óptico | só `focal`, em log; `pos` parada | esperar paralaxe |
+| Hiper zoom (50× a 1.000×+, em 4K) | níveis por focal + `hyperzoom.py` ([hyperzoom.md](hyperzoom.md)) | uma foto só, ampliada; câmera ou cena em movimento |
 | Zoom digital | `rig.zoom_budget`; limite = largura da fonte ÷ largura da saída | ampliar além de 1,5× o limite |
 | Dolly zoom, perspectiva | `focal = dolly_zoom(f0, d0, d)`: assunto igual, fundo muda | usar sem motivo dramático |
 | Focus pull, rack focus | `focus` em metros, quíntica de 8 a 20 quadros; chega **antes** da parada da câmera | foco no centro do quadro |

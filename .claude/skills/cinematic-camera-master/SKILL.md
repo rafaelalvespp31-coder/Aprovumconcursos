@@ -1,6 +1,6 @@
 ---
 name: cinematic-camera-master
-description: Direção de câmera avançada para VÍDEO renderizado — aproximação extrema e macro, drone e FPV, órbita de 180°/360°, viagem entre cenários, speed ramp e câmera lenta, impacto, óptica e transições feitas pela câmera, com plano medido e auditoria. Use quando a câmera for protagonista da cena, quando pedirem zoom, dolly, órbita, drone, slow motion ou "movimento de cinema", e para conferir uma tomada. Para um enquadramento simples, basta camera-cinematography.
+description: Direção de câmera avançada para VÍDEO renderizado — aproximação extrema e macro, hiper zoom em 4K, drone e FPV, órbita de 180°/360°, viagem entre cenários, speed ramp e câmera lenta, impacto, óptica e transições feitas pela câmera, com plano medido e auditoria. Use quando a câmera for protagonista da cena, quando pedirem zoom, hiper zoom, dolly, órbita, drone, slow motion ou "movimento de cinema", e para conferir uma tomada. Para um enquadramento simples, basta camera-cinematography.
 ---
 
 # Cinematic Camera Master
@@ -34,14 +34,15 @@ A câmera serve ao filme. Por vídeo: **um** movimento extraordinário a cada 10
 | `blender_rig.py` | `apply` (Cycles) e `clearance` (folga e travessia de geometria) |
 | `track.js` · `lens.js` | o mesmo plano no Three.js · foco e desfoque reais por acumulação |
 | `retime.py` | speed ramp em vídeo pronto, por fluxo óptico; informa quanto é sintetizado |
+| `hyperzoom.py` | hiper zoom de centenas a milhares de vezes em 4K: planeja os níveis, encaixa fotos reais, monta com desfoque verdadeiro e mede a nitidez |
 | `qc.py` | auditoria da câmera e gráfico das curvas |
 
-Receitas por técnica: [references/moves.md](references/moves.md). Tempo, lentes e limites medidos: [references/time-optics.md](references/time-optics.md). Oito tomadas completas em `lab/camera/`: provas de princípio, não modelos para copiar.
+Receitas por técnica: [references/moves.md](references/moves.md). Hiper zoom: [references/hyperzoom.md](references/hyperzoom.md). Tempo, lentes e limites medidos: [references/time-optics.md](references/time-optics.md). Nove tomadas completas em `lab/camera/`: provas de princípio, não modelos para copiar.
 
 ## Regras
 - Distância, escala e focal se interpolam em **log**; posição, por comprimento de arco; rotação, por quatérnio.
 - Partida e parada com aceleração zero. Freada mais longa que a arrancada. Movimento uniforme do começo ao fim é mecânico (exceto loop).
-- Aproximação em 3D é **dolly**, com detalhe real na geometria. Zoom digital só dentro do orçamento da fonte; além dele, nova foto, outro plano ou passagem de escala. Não invente detalhe de produto, marca ou texto reais.
+- Aproximação em 3D é **dolly**, com detalhe real na geometria. Zoom digital só dentro do orçamento da fonte; além dele, hiper zoom por níveis, nova foto ou outro plano. Não invente detalhe de produto, marca ou texto reais.
 - Todo tremor nasce de uma causa, com direção e amortecimento.
 - Toda travessia é declarada; as outras são erro, e `clearance` as encontra.
 - Diga a origem da câmera lenta: captada, renderizada ou sintetizada.

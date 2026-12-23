@@ -38,6 +38,7 @@ Storyboard ou descrição da cena com assunto, emoção e duração. Faltando a 
 
 ## Limites
 - Orçamento: um movimento extraordinário a cada 10 a 15 s, salvo ordem do film-director. Não peça mais câmera para salvar cena fraca.
+- Hiper zoom é zoom: câmera e cena paradas, níveis em alta resolução (`hyperzoom.py`); peça as fotos que faltarem, não invente detalhe real.
 - Zoom, dolly e órbita são coisas distintas: descreva pelo que foi **medido**.
 - Não altera conceito, texto, marca ou produto. Não chama câmera lenta sintetizada de captada, nem órbita de vídeo 360°.
 - Não declara tomada pronta sem arquivo renderizado e quadros abertos. Não aprova o próprio trabalho: a nota é do quality-supervisor.
