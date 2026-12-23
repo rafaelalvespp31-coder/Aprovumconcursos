@@ -81,3 +81,4 @@ Skills do projeto só valem neste repositório. Para usar em outro, copie `.clau
 ## Usar em outras conversas e repositórios
 - **Neste repositório:** abra uma sessão do Claude Code nele e peça o vídeo; a skill `motion-master` instala o motor quando falta.
 - **Em outro repositório:** use o plugin `motion-master-studio`. Ele é gerado por `bash .claude/motion-engine/build-plugin.sh <pasta-nova>` e copia o motor para o projeto no primeiro uso. Depois de mudar skills ou motor aqui, gere e salve o plugin de novo.
+- **Só a câmera, em qualquer conversa:** `bash .claude/motion-engine/build-skill.sh <pasta-nova>` gera `cinematic-camera-master.skill`, com o motor de câmera embutido.

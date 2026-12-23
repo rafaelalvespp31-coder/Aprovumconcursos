@@ -3,7 +3,7 @@
 # uso: build-plugin.sh PASTA_NOVA   (os mp4 e as folhas de contato do laboratório ficam só no repositório)
 set -euo pipefail; R=$(cd "$(dirname "$0")/../.." && pwd); O=${1:?informe a pasta de saída}; [ ! -e "$O" ] || { echo "$O já existe" >&2; exit 1; }
 mkdir -p "$O/.claude-plugin" "$O/skills" "$O/agents"; O=$(cd "$O" && pwd); cd "$R"
-git ls-files .claude/motion-engine | grep -vE 'lab/(renders|audits|scorecards)/|lab/camera/.*\.(mp4|jpg|png)$|build-plugin' | while read -r f; do d="$O/${f#.claude/}"; mkdir -p "$(dirname "$d")"; cp "$f" "$d"; done
+git ls-files .claude/motion-engine | grep -vE 'lab/(renders|audits|scorecards)/|lab/camera/.*\.(mp4|jpg|png)$|build-(plugin|skill)' | while read -r f; do d="$O/${f#.claude/}"; mkdir -p "$(dirname "$d")"; cp "$f" "$d"; done
 cp docs/studio/motion/README.md "$O/GUIA.md"
 for s in motion-master creative-intelligence narrative-transformation camera-cinematography cinematic-camera-master lighting-materials kinetic-typography vfx-simulation product-visualization interface-motion sound-design short-form-video reference-analysis video-art-direction motion-quality-audit; do
   cp -r ".claude/skills/$s" "$O/skills/"; printf '\n## Motor\nSe `.claude/motion-engine/` não existir no projeto, rode antes, na raiz dele: `bash "${CLAUDE_PLUGIN_ROOT}/install.sh"`.\n' >> "$O/skills/$s/SKILL.md"; done
