@@ -12,7 +12,7 @@ f = 35/36*W; K = np.array([[f, 0, W/2], [0, f, H/2], [0, 0, 1]]); P = pose(C, (4
 font = '/usr/share/fonts/truetype/liberation/LiberationSerif-Bold.ttf'; SS = 2
 to3 = lambda x, y: np.array([(x-PW/2)*S, (PH/2-y)*S, 0.])
 # destino em pixels da folha (linha de base), escala final e instante de partida
-DST = {'vida': (330, 1070, 1.95, 26), 'liberdade': (790, 1070, 1.95, 36), 'igualdade': (1390, 1070, 1.95, 46), 'segurança': (560, 1265, 1.95, 56), 'propriedade': (1230, 1265, 1.95, 66)}
+DST = {'vida': (440, 1150, 1.46, 26), 'liberdade': (815, 1150, 1.46, 36), 'igualdade': (1290, 1150, 1.46, 46), 'segurança': (690, 1303, 1.46, 56), 'propriedade': (1225, 1303, 1.46, 66)}
 L = np.array([-4., 5, 4.5]); L /= np.linalg.norm(L); q5 = lambda x: (lambda x: x**3*(x*(6*x-15)+10))(np.clip(x, 0, 1)); glyph = {}
 for k, b in box.items():
     F = ImageFont.truetype(font, 220); l, t, r, bt = F.getbbox(k); im = Image.new('L', (r-l+24, 300)); ImageDraw.Draw(im).text((12-l, 20), k, font=F, fill=255); glyph[k] = (np.asarray(im, np.float32)/255, 20+F.getmetrics()[0], 68/220)

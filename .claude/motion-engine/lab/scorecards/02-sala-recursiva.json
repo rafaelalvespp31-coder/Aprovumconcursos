@@ -1,0 +1,88 @@
+{
+ "projeto": "02-sala-recursiva",
+ "avaliador": "auto",
+ "dimensoes": {
+  "originalidade": {
+   "nota": 9,
+   "evidencia": [
+    "arquivo:../audits/02-sala-recursiva.sheet.jpg"
+   ],
+   "obs": ""
+  },
+  "direcao_de_arte": {
+   "nota": 8.8,
+   "evidencia": [
+    "arquivo:../audits/02-sala-recursiva.sheet.jpg"
+   ],
+   "obs": ""
+  },
+  "cinematografia": {
+   "nota": 9.2,
+   "evidencia": [
+    "arquivo:../audits/02-sala-recursiva.sheet.jpg"
+   ],
+   "obs": ""
+  },
+  "transicoes": {
+   "nota": 9.3,
+   "evidencia": [
+    "arquivo:../audits/02-sala-recursiva.sheet.jpg"
+   ],
+   "obs": ""
+  },
+  "tipografia": {
+   "nota": null,
+   "evidencia": [],
+   "obs": "não se aplica"
+  },
+  "animacao": {
+   "nota": 9,
+   "evidencia": [
+    "arquivo:../audits/02-sala-recursiva.sheet.jpg",
+    "arquivo:../audits/02-sala-recursiva.audit.json"
+   ],
+   "obs": ""
+  },
+  "iluminacao": {
+   "nota": 8.6,
+   "evidencia": [
+    "arquivo:../audits/02-sala-recursiva.sheet.jpg"
+   ],
+   "obs": ""
+  },
+  "sound_design": {
+   "nota": null,
+   "evidencia": [],
+   "obs": "medido, não ouvido"
+  },
+  "composicao": {
+   "nota": 8.8,
+   "evidencia": [
+    "arquivo:../audits/02-sala-recursiva.sheet.jpg"
+   ],
+   "obs": ""
+  },
+  "clareza_narrativa": {
+   "nota": 8.5,
+   "evidencia": [
+    "arquivo:../audits/02-sala-recursiva.sheet.jpg"
+   ],
+   "obs": ""
+  },
+  "qualidade_tecnica": {
+   "nota": 8.8,
+   "evidencia": [
+    "arquivo:../audits/02-sala-recursiva.sheet.jpg",
+    "arquivo:../audits/02-sala-recursiva.audit.json"
+   ],
+   "obs": ""
+  },
+  "consistencia_visual": {
+   "nota": 9,
+   "evidencia": [
+    "arquivo:../audits/02-sala-recursiva.sheet.jpg"
+   ],
+   "obs": ""
+  }
+ }
+}

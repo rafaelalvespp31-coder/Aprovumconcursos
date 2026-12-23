@@ -8,7 +8,7 @@ P = np.array([(-3.3, .9), (-1.0, -1.7), (3.9, 3.6)]); d1 = (P[1]-P[0])/np.linalg
 q = np.linspace(0, 1, 40)[:, None]; A, B = P[1]-d1*R, P[1]+d2*R; arc = (1-q)**2*A+2*(1-q)*q*P[1]+q*q*B
 path = np.vstack([np.linspace(P[0], A, 200)[:-1], arc, np.linspace(B, P[2], 400)[1:]]); L = np.r_[0, np.cumsum(np.linalg.norm(np.diff(path, axis=0), axis=1))]
 u = np.arange(0, L[-1], GAP); pts = np.c_[np.interp(u, L, path[:, 0]), np.interp(u, L, path[:, 1])]; tan = np.gradient(pts, axis=0)
-ink = material('tinta', (.012, .012, .014), .28, coat=.4); red = material('certo', (.78, .012, .006), .38, coat=.3); paper = material('papel', (.80, .79, .77), .75)
+ink = material('tinta', (.012, .012, .014), .28, coat=.4); red = material('certo', (.78, .012, .006), .62); paper = material('papel', (.80, .79, .77), .75)
 bpy.ops.mesh.primitive_plane_add(size=80); floor = bpy.context.object; floor.data.materials.append(paper)
 D = []
 for (x, y), (tx, ty) in zip(pts, tan):
@@ -41,7 +41,7 @@ for i, o in enumerate(D):
         m = Matrix(M[k, i]); o.location = m.translation; q_ = m.to_quaternion()
         if pq and pq.dot(q_) < 0: q_.negate()
         pq = q_; o.rotation_quaternion = q_; o.keyframe_insert('location', frame=k+1); o.keyframe_insert('rotation_quaternion', frame=k+1)
-world((.9, .92, 1), .35); softbox((-7, 7, 9), (0, 0, 0), 5, 1500, (1, .96, .9)); softbox((9, -4, 5), (0, 0, 0), 3, 260, (.8, .88, 1))
+world((.9, .92, 1), .22); softbox((-7, 7, 9), (0, 0, 0), 2.6, 1900, (1, .93, .84)); softbox((9, -4, 5), (0, 0, 0), 3, 260, (.8, .88, 1))
 c = np.r_[pts.mean(0) + [.25, .15], 0]; cam = camera(40, 5.6)
 def pose(f):
     u = smooth((f-34)/78)                                   # a grua só parte quando a cadeia começa

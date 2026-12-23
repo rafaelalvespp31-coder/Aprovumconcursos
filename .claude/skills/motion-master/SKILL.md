@@ -42,7 +42,7 @@ Specs em `docs/studio/projects/<slug>/`; fontes e renders em `$E/projects/<slug>
 | Imagem ou vídeo por IA | Runway: gasta créditos. **Só com autorização explícita e custo informado** |
 
 ## Custos medidos neste ambiente (CPU, 4 núcleos, sem GPU)
-Cycles: ~4 s/quadro em 960×540 e ~11 s em 1280×720 (vidro). Teste em 50%, aprove, renderize em segundo plano, **um Cycles por vez**. O render é retomável: quadros existentes são pulados, então apague os que mudaram.
+Cycles: 4 a 14 s/quadro em 960×540, conforme a cena, e ~11 s em 1280×720 (vidro). Teste em 50%, aprove, renderize em segundo plano, **um Cycles por vez**. O render é retomável: quadros existentes são pulados, então apague os que mudaram.
 
 ## Regras
 - Não encerre em storyboard. Não diga "renderizado" sem o arquivo existir.

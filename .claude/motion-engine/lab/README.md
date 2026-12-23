@@ -10,7 +10,7 @@ Dez experimentos independentes, um por técnica. São **provas de princípio**: 
 | 04 | `04-perfume-sem-frasco` | Simulações líquidas | MLS-MPM próprio, exibido em tempo invertido, Cycles |
 | 05 | `05-prensa` | Metamorfose de materiais | Malha única rocha→lapidação, mistura de shaders, Cycles |
 | 06 | `06-ponto-de-vista` | Transições espaciais | Anamorfose dupla e dolly zoom, Three.js |
-| 07 | `07-podio-invisivel` | Interação entre objetos | Tecido com colisão (Blender), Cycles |
+| 07 | `07-cadeira-invisivel` | Interação entre objetos | Tecido com colisão (Blender), Cycles |
 | 08 | `08-caput-vivo` | Composições híbridas | Rastreamento planar + PnP + composição, OpenCV |
 | 09 | `09-lente-exceto` | Animação de interface | Vidro por SDF com refração de Snell, GLSL |
 | 10 | `10-filme-de-som` | Narrativa não convencional | Osciloscópio XY: o áudio é a imagem |
@@ -48,8 +48,8 @@ node rendering/capture.mjs lab/09-lente-exceto/scene.html .work/09/video.mp4
 ### 06 · Ponto de vista
 **Objetivo:** transição por perspectiva. **Conceito:** as mesmas peças leem ERRO e, a 90°, ACERTO. **Implementação:** para cada linha, cada cubo recebe um x de uma palavra e um z da outra; lente de 0,55° nas leituras e grande-angular no voo. **Limitações:** as duas palavras precisam ter pixels em todas as linhas (acentos exigem par compatível). **Aplicações:** antes/depois, mito/verdade, duas marcas.
 
-### 07 · Pódio invisível
-**Objetivo:** revelar pelo contato. **Conceito:** o que se estudou não se vê até o dia da prova. **Implementação:** o pódio existe só para a colisão e é removido antes do render. **Avaliação:** a 1ª versão parecia um carro coberto; degraus mais altos e pano mais pesado resolveram. **Limitações:** o pano ainda estica entre degraus. **Aplicações:** revelação de produto, premiação.
+### 07 · Cadeira invisível
+**Objetivo:** revelar pelo contato. **Conceito:** a vaga já existe; o pano mostra a cadeira que ninguém vê. **Implementação:** a cadeira existe só para a colisão e é removida antes do render; o tecido tem 10% de folga. **Avaliação:** a ideia inicial era um pódio e foi **reprovada**: depois de três ajustes ainda parecia um carro coberto. O problema era o objeto, não o parâmetro. **Limitações:** forma geral de poltrona; objetos finos exigem malha de tecido mais densa. **Aplicações:** posse, revelação de produto, premiação.
 
 ### 08 · Caput vivo
 **Objetivo:** integrar elemento digital em imagem com câmera na mão. **Conceito:** os cinco direitos do caput do art. 5º se levantam do papel. **Implementação:** ASIFT + fluxo óptico, pose por PnP, limpeza da tinta, extrusão e sombra projetada. **Avaliação:** contra a verdade de campo, erro médio 0,41 px, máximo 0,80 px, tremor 0,06 px/quadro (`audits/08-tracking.json`). **Limitações:** a placa é **sintética** (Cycles), não filmagem; falta validar com vídeo real, ruído de sensor e oclusão. **Aplicações:** aula sobre lei seca, documentos, telas.
@@ -61,4 +61,4 @@ node rendering/capture.mjs lab/09-lente-exceto/scene.html .work/09/video.mp4
 **Objetivo:** inverter a relação som-imagem. **Conceito:** pulso, livro, relógio, cume e ✓ são desenhados pelo próprio áudio (esquerdo = X, direito = Y). **Avaliação:** `verify.py` redesenha as figuras a partir do MP4 final: 97 a 100% do traço coincide nas figuras estáveis, 84% com a página em movimento. **Limitações:** o timbre é áspero por natureza; mexer no estéreo destrói o desenho. **Aplicações:** vinheta, identidade sonora.
 
 ## Notas
-Em `scorecards.json`: autoavaliação, portanto **provisória**. Sound design consta como não validado: foi medido, não ouvido.
+Em `scorecards/`, uma por vídeo (`creative/studio.py gate lab/scorecards/<arquivo>`): autoavaliação, portanto **provisória**. Sound design consta como não validado: foi medido, não ouvido.

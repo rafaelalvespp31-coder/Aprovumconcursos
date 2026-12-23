@@ -1,0 +1,88 @@
+{
+ "projeto": "09-lente-exceto",
+ "avaliador": "auto",
+ "dimensoes": {
+  "originalidade": {
+   "nota": 8.8,
+   "evidencia": [
+    "arquivo:../audits/09-lente-exceto.sheet.jpg"
+   ],
+   "obs": ""
+  },
+  "direcao_de_arte": {
+   "nota": 8.7,
+   "evidencia": [
+    "arquivo:../audits/09-lente-exceto.sheet.jpg"
+   ],
+   "obs": ""
+  },
+  "cinematografia": {
+   "nota": null,
+   "evidencia": [],
+   "obs": "não se aplica"
+  },
+  "transicoes": {
+   "nota": 9,
+   "evidencia": [
+    "arquivo:../audits/09-lente-exceto.sheet.jpg"
+   ],
+   "obs": ""
+  },
+  "tipografia": {
+   "nota": 8.6,
+   "evidencia": [
+    "arquivo:../audits/09-lente-exceto.sheet.jpg"
+   ],
+   "obs": ""
+  },
+  "animacao": {
+   "nota": 8.7,
+   "evidencia": [
+    "arquivo:../audits/09-lente-exceto.sheet.jpg",
+    "arquivo:../audits/09-lente-exceto.audit.json"
+   ],
+   "obs": ""
+  },
+  "iluminacao": {
+   "nota": 8.7,
+   "evidencia": [
+    "arquivo:../audits/09-lente-exceto.sheet.jpg"
+   ],
+   "obs": ""
+  },
+  "sound_design": {
+   "nota": null,
+   "evidencia": [],
+   "obs": "medido, não ouvido"
+  },
+  "composicao": {
+   "nota": 8.6,
+   "evidencia": [
+    "arquivo:../audits/09-lente-exceto.sheet.jpg"
+   ],
+   "obs": "v2: enunciado centrado que cede lugar às alternativas; a v1 (8,2) deixava metade do quadro vazia"
+  },
+  "clareza_narrativa": {
+   "nota": 9.2,
+   "evidencia": [
+    "arquivo:../audits/09-lente-exceto.sheet.jpg"
+   ],
+   "obs": ""
+  },
+  "qualidade_tecnica": {
+   "nota": 8.6,
+   "evidencia": [
+    "arquivo:../audits/09-lente-exceto.sheet.jpg",
+    "arquivo:../audits/09-lente-exceto.audit.json"
+   ],
+   "obs": ""
+  },
+  "consistencia_visual": {
+   "nota": 8.8,
+   "evidencia": [
+    "arquivo:../audits/09-lente-exceto.sheet.jpg"
+   ],
+   "obs": ""
+  }
+ }
+}

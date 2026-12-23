@@ -7,6 +7,7 @@
 //      [--shutter 0.5] [--from s --to s] [--stills 0,1.5,3 --out dir] [--crf 16]
 import { createRequire } from 'node:module';
 import { createServer } from 'node:http';
+import { existsSync } from 'node:fs';
 import { readFile, mkdir, writeFile, rm } from 'node:fs/promises';
 import { spawn, execFileSync } from 'node:child_process';
 import path from 'node:path';
@@ -14,10 +15,13 @@ import { fileURLToPath } from 'node:url';
 
 const engine = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const root = path.resolve(engine, '../..');
+// Prefere o Playwright cujo navegador está instalado: o do app pode ser de outra versão.
 function loadPlaywright() {
+  let found;
   for (const base of [root + '/', execFileSync('npm', ['root', '-g']).toString().trim() + '/']) {
-    try { return createRequire(base)('playwright'); } catch { /* tenta o próximo */ }
+    try { const pw = createRequire(base)('playwright'); found ??= pw; if (existsSync(pw.chromium.executablePath())) return pw; } catch { /* tenta o próximo */ }
   }
+  if (found) return found;
   throw new Error('playwright não encontrado');
 }
 const { chromium } = loadPlaywright();

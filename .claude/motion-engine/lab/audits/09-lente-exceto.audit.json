@@ -7,7 +7,7 @@
   "quadros": 252,
   "codec": "h264",
   "pix_fmt": "yuv420p",
-  "mb": 1.31
+  "mb": 1.38
  },
  "quadros_pretos": [],
  "congelado": [
@@ -23,18 +23,18 @@
  "saltos_s": [],
  "flashes_por_s_max": 0.0,
  "movimento": {
-  "media": 0.51,
-  "pico": 2.13,
-  "pico_em_s": 0.97,
+  "media": 0.84,
+  "pico": 5.66,
+  "pico_em_s": 3.43,
   "curva_por_meio_segundo": [
+   1.0,
+   1.2,
    1.1,
-   1.2,
-   1.2,
    1.0,
    0.9,
-   0.8,
-   0.2,
-   0.4,
+   0.7,
+   3.3,
+   2.9,
    0.8,
    0.2,
    0.0,

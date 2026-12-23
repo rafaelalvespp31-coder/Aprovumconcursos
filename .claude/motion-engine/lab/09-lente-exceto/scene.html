@@ -9,12 +9,12 @@ import { ramp, quintic, clamp01 } from '../../camera/camera.js';
 const W = 1080, H = 1920, D = 9.4; await document.fonts.load('60px BC'); await document.fonts.ready;
 const LINES = ['Nos termos do art. 2º da', 'Constituição Federal, são', 'Poderes da União,', 'independentes e', 'harmônicos entre si,', 'EXCETO:'];
 const OPT = [['A', 'Legislativo'], ['B', 'Executivo'], ['C', 'Judiciário'], ['D', 'Ministério Público']];
-const LY = (i) => 366 + i * 104, OY = (i) => 1090 + i * 172, INK = '#14202b';
+let off = 0; const LY = (i) => 366 + off + i * 104, OY = (i) => 1090 + i * 172, INK = '#14202b';
 const mk = () => { const c = document.createElement('canvas'); c.width = W; c.height = H; return c; }, page = mk(), g = page.getContext('2d');
 g.font = '600 72px Inter'; const xE = 96, wE = g.measureText('EXCETO:').width;
 function drawPage(t) {
   const bg = g.createLinearGradient(0, 0, W, H); bg.addColorStop(0, '#eef1f2'); bg.addColorStop(.55, '#d5dee6'); bg.addColorStop(1, '#b9c9d6'); g.fillStyle = bg; g.fillRect(0, 0, W, H);
-  g.fillStyle = '#5d6d7b'; g.font = '38px BC'; g.letterSpacing = '2px'; g.fillText('DIREITO CONSTITUCIONAL', 96, 236); g.letterSpacing = '0px'; g.fillRect(96, 262, 888, 2);
+  g.fillStyle = '#5d6d7b'; g.font = '38px BC'; g.letterSpacing = '2px'; g.fillText('DIREITO CONSTITUCIONAL', 96, 236 + off); g.letterSpacing = '0px'; g.fillRect(96, 262 + off, 888, 2);
   const hot = ramp(t, 2.75, 3.15); g.font = '600 72px Inter';
   LINES.forEach((l, i) => { g.globalAlpha = 1 - .62 * hot; g.fillStyle = INK; if (i < 5) g.fillText(l, 96, LY(i)); });
   g.globalAlpha = 1; const c = (a, b) => Math.round(a + (b - a) * hot); g.fillStyle = `rgb(${c(20, 200)},${c(32, 18)},${c(43, 14)})`; g.fillText('EXCETO:', xE, LY(5));
@@ -54,7 +54,7 @@ void main(){ vec2 p=vec2(gl_FragCoord.x, 1920.-gl_FragCoord.y); vec2 f=field(p);
 const sh = (t, s) => { const x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x); if (!gl.getShaderParameter(x, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(x)); return x; };
 const pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, `#version 300 es\nvoid main(){vec2 p=vec2(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.);gl_Position=vec4(p,0,1);}`)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(pr); if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(pr)); gl.useProgram(pr); gl.bindVertexArray(gl.createVertexArray());
 const U = (n) => gl.getUniformLocation(pr, n); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-function seek(t) { drawPage(t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, page); gl.generateMipmap(gl.TEXTURE_2D); const s = shapes(t), a = new Float32Array(16), b = new Float32Array(8); s.forEach((q, i) => { a.set(q.slice(0, 4), i * 4); b.set([q[4], q[5]], i * 2); });
+function seek(t) { off = 330 * (1 - ramp(t, 3.1, 3.85)); /* o enunciado começa no centro e cede lugar às alternativas */ drawPage(t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, page); gl.generateMipmap(gl.TEXTURE_2D); const s = shapes(t), a = new Float32Array(16), b = new Float32Array(8); s.forEach((q, i) => { a.set(q.slice(0, 4), i * 4); b.set([q[4], q[5]], i * 2); });
   gl.uniform4fv(U('S'), a); gl.uniform2fv(U('E'), b); gl.uniform1i(U('N'), s.length); gl.uniform1f(U('mag'), s.length === 1 ? 1 - .55 * ramp(t, 2.5, 3.0) : .45 * (1 - ramp(t, 3.45, 3.7))); gl.uniform1f(U('time'), t); gl.viewport(0, 0, W, H); gl.drawArrays(gl.TRIANGLES, 0, 3); }
 window.scene = { width: W, height: H, fps: 30, duration: 8.4, seek };
 </script>

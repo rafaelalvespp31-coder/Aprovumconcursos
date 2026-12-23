@@ -19,7 +19,7 @@ Geradores, quando travar:
 - **Literalizar a metáfora:** "revisar fixa" → a palavra é um organismo que morre sem revisão.
 - **Trocar a causa:** o som desenha a imagem; a sombra comanda o objeto.
 - **Inverter o tempo:** a poça se reúne em frasco.
-- **Tirar o objeto e deixar o efeito:** só o pano mostra o pódio.
+- **Tirar o objeto e deixar o efeito:** só o pano mostra a cadeira.
 - **Um conjunto, duas leituras:** as mesmas peças dizem ERRO e ACERTO.
 - **Restrição absurda:** sem cortes, uma só linha, um só material.
 

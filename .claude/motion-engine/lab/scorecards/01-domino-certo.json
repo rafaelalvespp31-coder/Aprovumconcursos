@@ -1,0 +1,86 @@
+{
+ "projeto": "01-domino-certo",
+ "avaliador": "auto",
+ "dimensoes": {
+  "originalidade": {
+   "nota": 8.6,
+   "evidencia": [
+    "arquivo:../audits/01-domino-certo.sheet.jpg"
+   ],
+   "obs": ""
+  },
+  "direcao_de_arte": {
+   "nota": 8.5,
+   "evidencia": [
+    "arquivo:../audits/01-domino-certo.sheet.jpg"
+   ],
+   "obs": ""
+  },
+  "cinematografia": {
+   "nota": 8.7,
+   "evidencia": [
+    "arquivo:../audits/01-domino-certo.sheet.jpg"
+   ],
+   "obs": ""
+  },
+  "transicoes": {
+   "nota": null,
+   "evidencia": [],
+   "obs": "não se aplica"
+  },
+  "tipografia": {
+   "nota": null,
+   "evidencia": [],
+   "obs": "não se aplica"
+  },
+  "animacao": {
+   "nota": 9,
+   "evidencia": [
+    "arquivo:../audits/01-domino-certo.sheet.jpg",
+    "arquivo:../audits/01-domino-certo.audit.json"
+   ],
+   "obs": ""
+  },
+  "iluminacao": {
+   "nota": 8,
+   "evidencia": [
+    "arquivo:../audits/01-domino-certo.sheet.jpg"
+   ],
+   "obs": "chão claro e uniforme; correto, sem caráter"
+  },
+  "sound_design": {
+   "nota": null,
+   "evidencia": [],
+   "obs": "medido, não ouvido"
+  },
+  "composicao": {
+   "nota": 8.5,
+   "evidencia": [
+    "arquivo:../audits/01-domino-certo.sheet.jpg"
+   ],
+   "obs": ""
+  },
+  "clareza_narrativa": {
+   "nota": 9,
+   "evidencia": [
+    "arquivo:../audits/01-domino-certo.sheet.jpg"
+   ],
+   "obs": ""
+  },
+  "qualidade_tecnica": {
+   "nota": 8.7,
+   "evidencia": [
+    "arquivo:../audits/01-domino-certo.sheet.jpg",
+    "arquivo:../audits/01-domino-certo.audit.json"
+   ],
+   "obs": ""
+  },
+  "consistencia_visual": {
+   "nota": 8.8,
+   "evidencia": [
+    "arquivo:../audits/01-domino-certo.sheet.jpg"
+   ],
+   "obs": ""
+  }
+ }
+}
