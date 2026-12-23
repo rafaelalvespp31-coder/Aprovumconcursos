@@ -11,7 +11,7 @@ import numpy as np
 from . import camera, vision, voice
 from .common import AcrtError, hex_bgr, load, probe, run, save
 
-PREP_VERSION = 4   # subir ao mudar prepare(): invalida o cache
+PREP_VERSION = 7   # subir ao mudar prepare(): invalida o cache
 G = {}      # estado de cada processo de composicao
 
 
@@ -42,7 +42,7 @@ def prepare(brief, work):
     src, (t0, t1) = brief["source"], brief["trim"]
     fps = brief["output"]["fps"]
     info = probe(src)
-    key = [PREP_VERSION, str(Path(src).resolve()), Path(src).stat().st_mtime, t0, t1, fps, brief["output"]["height"]]
+    key = [PREP_VERSION, str(Path(src).resolve()), Path(src).stat().st_mtime, t0, t1, fps, brief["output"]["height"], bool(brief["transform"].get("color_matte"))]
     if (work / "prep.json").exists() and load(work / "prep.json")["key"] == key:
         return load(work / "prep.json")["meta"]
     (work / "prep.json").unlink(missing_ok=True)
@@ -60,8 +60,8 @@ def prepare(brief, work):
     flow_eng = cv2.DISOpticalFlow_create(cv2.DISOPTICAL_FLOW_PRESET_FAST)
     gy, gx = np.mgrid[0:h, 0:w].astype(np.float32)
     prev, jitter, r = None, [], max(3, round(h / 110))
-    with vision.segmenter() as seg, vision.face_landmarker() as fl:
-        fr, seeds = None, []
+    with vision.segmenter() as seg, vision.face_landmarker() as fl, vision.hand_landmarker() as hl:
+        fr, seeds, hands = None, [], []
         for i in range(n):
             ok, new = cap.read()
             fr = new if ok else fr
@@ -70,7 +70,10 @@ def prepare(brief, work):
             gray = cv2.cvtColor(fr, cv2.COLOR_BGR2GRAY)
             if i % 4 == 0:
                 seeds = vision.face_seeds(fl, fr) or seeds
-            a, c, head, hair = vision.segment(seg, fr, int(i * 1000 / fps), seeds)
+                hands = vision.hand_seeds(hl, fr)
+            a, c, head, hair = vision.segment(seg, fr, int(i * 1000 / fps), seeds + hands)
+            if brief["transform"].get("color_matte"):
+                a, c = vision.color_matte(fr, a, c, head)
             if prev is not None:
                 f = flow_eng.calc(gray, prev[0], None)
                 back = lambda m: cv2.remap(m, gx + f[..., 0], gy + f[..., 1], cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
@@ -81,7 +84,7 @@ def prepare(brief, work):
                 jitter.append(float(np.abs(a - pa)[band].mean()) if band.any() else 0.0)
             prev = (gray, a, c)
             g = gray.astype(np.float32) / 255
-            fine = vision.guided(g, a, r, 2e-4)
+            fine = vision.edge_refine(g, a, hair, r)
             frames[i] = fr
             masks[i, ..., 0] = np.clip((fine - .14) / .72, 0, 1) * 255
             masks[i, ..., 1] = vision.guided(g, c, r, 1e-3) * 255
@@ -235,6 +238,10 @@ def compose(i):
         p = G["plate"]
         bg = cv2.warpAffine(p, np.float32(camera.bg_matrix(cam, p.shape[1], p.shape[0], W, H)), (W, H),
                             flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+        cs = t["environment"].get("contact_shadow")             # {"level", "top"}: sombra da pessoa no encosto, abaixo de top (0..1)
+        if cs:
+            below = np.clip((np.linspace(0, 1, H, dtype=np.float32)[:, None] - cs["top"]) / .06, 0, 1)
+            bg = bg * (1 - cs["level"] * np.clip(blur(a[..., 0], H * .022) * 1.5, 0, 1) * below)[..., None]
         wrap = blur(bg, H * .03) * (blur(1 - a[..., 0], H * .012)[..., None] * a) * t["environment"].get("light_wrap", .35)
         img = np.clip(fg[..., :3], 0, None) + bg * (1 - a) + wrap
     else:

@@ -54,7 +54,7 @@ Detalhes, custos e alternativas descartadas: `references/technology-audit.md`.
 - `transform.audio`: `voice` `{formant, pitch_median, pitch_range}` e `ambience`. Mais encorpada: formant 0,86–0,92 e pitch 15–20% menor. Fora de 0,8–1,2 soa artificial.
 
 ## Cenário 3D próprio
-`scripts/plates/night_office.py` renderiza com Blender/Cycles (`pip install bpy`, Python 3.13): `python night_office.py saida.png 1440 810 40`. Copie e altere para outros lugares. Mantenha a câmera na altura dos olhos e o fundo desfocado, como numa lente de retrato.
+`scripts/plates/night_office.py` renderiza com Blender/Cycles (`pip install bpy`, Python 3.13): `python night_office.py saida.png 1440 810 40`. `beach_lounger.py` faz uma praia vertical com espreguiçadeira, para quem gravou reclinado. Copie e altere para outros lugares. Mantenha a câmera na altura dos olhos e o fundo desfocado, como numa lente de retrato.
 
 ## Rota generativa: regras
 1. Rode `whoami` e `list_models` do Runway e atualize `references/runway-capabilities.json` se tiver mais de 14 dias.
@@ -73,7 +73,9 @@ O `qc` mede sozinho cintilação, estabilidade do recorte, deriva de cor da roup
 Nota final = a menor entre a medida e a visual. Qualquer falha grave ou nota abaixo de 7 reprova. Sem revisão, fica pendente. Olhe sempre: cabelo contra fundo claro, orelhas, ombros, dedos, boca em fala rápida, quadros antes e depois de cada corte, e o quadro de maior movimento.
 
 ## Limites conhecidos do motor local
-- Todas as pessoas são um único primeiro plano; mão solta, sem ligação com o corpo, é removida.
+- Todas as pessoas são um único primeiro plano. Coberta sobre o corpo é lida como roupa.
+- `environment.contact_shadow` (`level`, `top`) projeta a sombra da pessoa no encosto ou parede próxima.
+- Falhas no recorte do corpo (ombro, tatuagem, roupa atrás da mão): ligue `transform.color_matte`; exige fundo de cor diferente da pessoa.
 - Fundo em movimento reduz a precisão do recorte.
 - Não cria sombra de contato no piso: prefira planos do peito para cima.
 - Ampliar não cria detalhe.
