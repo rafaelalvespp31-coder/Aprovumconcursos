@@ -1,6 +1,6 @@
 # Laboratório de câmera
 
-Oito testes independentes da skill `cinematic-camera-master`. Cada pasta tem: o script, `track.json` (configuração da câmera quadro a quadro), `folga.json` (distância até a geometria, nas cenas em Blender), o vídeo, `*.curvas.png` (curvas de movimento), `*.camera.json` (auditoria da câmera), `*.audit.json` e `*.sheet.jpg` (auditoria do vídeo).
+Oito testes independentes da skill `cinematic-camera-master`, mais o hiper zoom em 4K (C9). Cada pasta tem: o script, `track.json` (configuração da câmera quadro a quadro), `folga.json` (distância até a geometria, nas cenas em Blender), o vídeo, `*.curvas.png` (curvas de movimento), `*.camera.json` (auditoria da câmera), `*.audit.json` e `*.sheet.jpg` (auditoria do vídeo).
 
 São provas de princípio, não modelos: não repita estas coreografias.
 
@@ -17,6 +17,7 @@ São provas de princípio, não modelos: não repita estas coreografias.
 | c6 mudança de escala | 7,5 s | 1,0× | **15 000×** | 0° | de 3,6 mm a 54 m | não se aplica |
 | c7 transição por movimento | 5,5 s | 1,6× | 16,5× | 11° | entra pela porta | 6 cm |
 | c8 impacto | 4,8 s | 1,4× | 2,7× | 112° | **cena a 0,045×** | 3 cm |
+| c9 hiper zoom | 7,5 s, 4K a 60 qps | **1.197×** | 1,0× | 0° | campo de 17 m a 14 mm, paralaxe zero | câmera parada |
 
 ## Fichas
 
@@ -44,12 +45,16 @@ São provas de princípio, não modelos: não repita estas coreografias.
 ### C8 · O carimbo — impacto
 **Porque** meses de espera terminam num golpe. **Configuração:** 42 → 58 mm; aproximação que acelera até o contato, resposta de tremor única e amortecida, cena a 0,045× no choque, órbita lenta pelo estrago. **Consequências:** poeira, gotas de tinta e clipes calculados a partir do instante do contato. **Ordem da informação:** a palavra só aparece quando o carimbo sobe.
 
+### C9 · Iguais — hiper zoom em 4K
+**Porque** entre milhares de livros diferentes, a palavra que importa é "iguais". **Configuração:** zoom puro de 32 mm a 38.000 mm (lente que não existe: é câmera virtual); 12 níveis de 3840×2160 em 16 bits, montados por `camera/hyperzoom.py` a 60 qps. **Curva:** meio segundo de espera, arrancada de 1,5 s, freada de 3 s, mais de 1 s para ler. **Por que não perde nitidez:** cada nível é renderizado na própria aproximação; página, linha e palavra têm texturas de 36, 110 e 330 pixels por milímetro, e a tinta e o lápis pegam nas fibras do papel, que têm relevo. **Medido:** `c9-hiperzoom.hiperzoom.json`. **Falhas corrigidas:** vãos sem parede, refletores espelhados no piso, papel sem relevo por luz frontal, borda do encaixe que sumiria de uma vez. No repositório fica a versão em 1080p; a de 4K é refeita pelos comandos abaixo.
+
 ## Refazer
 ```bash
 cd .claude/motion-engine; P=.venv/bin/python
 $P lab/camera/c1-caneta/scene.py --stills 1,60,120      # prévia de quadros
 $P lab/camera/c1-caneta/scene.py                        # c1, c2, c3, c4, c7, c8 (Cycles, 10 a 15 s por quadro)
 $P lab/camera/c5-calendario/plan.py && node rendering/capture.mjs lab/camera/c5-calendario/scene.html .work/c5-calendario/video.mp4   # c5, c6
+$P lab/camera/c9-hiperzoom/page.py && $P lab/camera/c9-hiperzoom/scene.py && bash lab/camera/c9-hiperzoom/finish.sh        # c9: cerca de 2 h em 4 CPUs
 bash lab/camera/finish.sh c1-caneta                     # som, codificação e as duas auditorias (c2: acrescente 2, para dois ciclos)
 ```
 

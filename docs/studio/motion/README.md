@@ -21,7 +21,7 @@ Para avaliação sem viés: "rode o agente quality-supervisor neste vídeo".
   creative/            studio.py (memória, divergência, portão) · ledger.jsonl
   quality/             audit.py (vídeo pronto) · reference.py (referências)
   lab/                 dez experimentos: fonte, vídeos, notas
-  lab/camera/          oito testes de câmera: plano, vídeo, curvas, auditoria
+  lab/camera/          oito testes de câmera e o hiper zoom em 4K: plano, vídeo, curvas, auditoria
 docs/studio/projects/  specs de cada vídeo
 ```
 
@@ -49,7 +49,7 @@ Fundi módulos que seriam redundantes (regra 6 do STUDIO.md) ou que colidiriam c
 | Produção | `motion-architect` | geometria, simulação, render, som |
 | Qualidade | `quality-supervisor` | se o movimento visto é o declarado e se tem função |
 
-Movimentos simples continuam em `camera-cinematography`. Peça assim: *"Use o cinematic-camera-director para a abertura: quero sair da ponta da caneta e terminar no auditório inteiro."* Ou: *"Audite a câmera deste vídeo."*
+Movimentos simples continuam em `camera-cinematography`. Peça assim: *"Use o cinematic-camera-director para a abertura: quero sair da ponta da caneta e terminar no auditório inteiro."* Ou: *"Faça um hiper zoom em 4K da fachada até a placa"* (com fotos reais, mande uma a cada 2× de aproximação, do mesmo ponto). Ou: *"Audite a câmera deste vídeo."*
 
 ## Fluxo
 Entendimento → pesquisa → ≥5 conceitos → direção → storyboard → assets → implementação → teste em quadros-chave → render → auditoria → correção → entrega e registro. Detalhe na skill `motion-master`.
@@ -69,6 +69,7 @@ Entendimento → pesquisa → ≥5 conceitos → direção → storyboard → as
 | Fumaça volumétrica 3D, rotoscopia automática | não implementadas |
 | Câmera lenta por fluxo óptico (OpenCV DIS) | funciona até ~1,5% da largura por quadro; acima disso deforma (medido) |
 | Interpolação e super-resolução neurais | sem modelos instalados |
+| Hiper zoom 4K (`camera/hyperzoom.py`) | só zoom puro, com câmera e cena paradas; 12 níveis em Cycles levam perto de 2 h em 4 CPUs; com uma foto só, vale o limite da foto |
 | Captura 360° real, drone real | não existem aqui: órbitas e voos são de câmera virtual |
 | Ouvir áudio | impossível; só medições |
 
