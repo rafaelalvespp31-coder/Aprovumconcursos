@@ -1,0 +1,13 @@
+{
+  "checked_at": "2026-12-23",
+  "source": "Runway MCP: whoami + list_models + get_model",
+  "video_available": false,
+  "minimum_plan": "standard",
+  "credits": 5,
+  "rates": {
+    "nano-banana-3": {"per_image": 4},
+    "seedance-2.6": {"per_second": 32, "input_per_second": 16, "min": 128, "resolution": "720p"},
+    "seedance-2.5": {"per_second": 30, "input_per_second": 15, "min": 80, "resolution": "720p"},
+    "aleph-2": {"per_second": 28, "min": 56}
+  }
+}

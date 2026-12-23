@@ -1,0 +1,21 @@
+{
+  "mode": "hollywood",
+  "request": "Transforme a gravacao em uma cena de cinema: camisa preta, escritorio de cobertura a noite, luz quente e lateral.",
+  "consent": {"subjects_adult": true, "subjects_authorized": true, "public_figure": false, "deceptive_use": false, "voice_rights": "synthetic"},
+  "trim": [4, 14],
+  "output": {"width": 1920, "height": 1080, "fps": 24},
+  "transform": {
+    "wardrobe": {"type": "recolor", "color": "#1b1d22", "contrast": 1.1},
+    "environment": {"plate": "../assets/night-office.jpg", "description": "a penthouse office at night", "light_wrap": 0.15},
+    "lighting": {"ambient": "#8fa6d8", "ambient_level": 0.36, "key": "#ffc48a", "key_level": 1.35, "key_dir": [0.75, -0.35, 0.5], "rim": "#6f9dff", "rim_level": 0.6},
+    "camera": [
+      {"move": "push-in", "start": 0, "end": 6, "from": {"zoom": 1.0, "x": 0.5, "y": 0.35, "drop": 0.12}, "to": {"zoom": 1.16, "x": 0.5, "y": 0.35, "drop": 0.12}, "intent": "apresentar o lugar e aproximar do personagem"},
+      {"move": "push-in", "start": 6, "end": 10, "from": {"zoom": 1.42, "x": 0.47, "y": 0.35, "drop": 0.15}, "to": {"zoom": 1.54, "x": 0.5, "y": 0.35, "drop": 0.15}, "intent": "corte para plano fechado no momento de decisao"}
+    ],
+    "handheld": 0.5,
+    "black_match": 0.7,
+    "atmosphere": {"haze": 0.01, "dust": 0.5},
+    "grade": {"bloom": 0.35, "saturation": 0.78, "contrast": 0.3, "shadows": "#75808f", "highlights": "#8c8272", "vignette": 0.35, "grain": 0.012, "letterbox": 2.39},
+    "audio": {"ambience": true}
+  }
+}

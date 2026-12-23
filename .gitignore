@@ -44,3 +44,7 @@ next-env.d.ts
 # testes
 /test-results
 /playwright-report
+
+# AI Cinematic Reality Transformation: videos e trabalhos locais
+/.acrt/
+__pycache__/

@@ -1,0 +1,77 @@
+{
+  "veredito": "REPROVADO",
+  "falhas_graves": [],
+  "abaixo_de_7": [
+    "realismo_humano",
+    "qualidade_cinematografica"
+  ],
+  "sem_nota": [],
+  "notas": {
+    "realismo_humano": {
+      "automatica": 10.0,
+      "revisao_visual": 6,
+      "final": 6
+    },
+    "figurino": {
+      "automatica": 10.0,
+      "revisao_visual": 7,
+      "final": 7
+    },
+    "cenario": {
+      "automatica": null,
+      "revisao_visual": 7,
+      "final": 7
+    },
+    "objetos": {
+      "automatica": null,
+      "revisao_visual": null,
+      "final": "nao se aplica"
+    },
+    "iluminacao": {
+      "automatica": null,
+      "revisao_visual": 7,
+      "final": 7
+    },
+    "camera": {
+      "automatica": null,
+      "revisao_visual": 7,
+      "final": 7
+    },
+    "voz": {
+      "automatica": null,
+      "revisao_visual": null,
+      "final": "nao se aplica"
+    },
+    "sincronia_labial": {
+      "automatica": null,
+      "revisao_visual": null,
+      "final": "nao se aplica"
+    },
+    "continuidade_temporal": {
+      "automatica": 10.0,
+      "revisao_visual": 8,
+      "final": 8
+    },
+    "qualidade_cinematografica": {
+      "automatica": null,
+      "revisao_visual": 6,
+      "final": 6
+    }
+  },
+  "metricas": {
+    "frames": 240,
+    "duration": 10.0,
+    "flicker_luma": 0.168,
+    "matte_jitter": 0.0124,
+    "wardrobe_drift_lab": 0.68,
+    "performance_error": 0.0062,
+    "audio_lag_ms": null
+  },
+  "modulos_nao_executados": [],
+  "observacoes": [
+    "original em 432p e 12 fps: rosto macio no plano fechado",
+    "fios soltos do topo do cabelo se perdem contra o fundo escuro",
+    "borda clara fina em orelha e ombro no plano fechado",
+    "original mudo: voz avaliada apenas nos testes, com fala sintetica"
+  ]
+}

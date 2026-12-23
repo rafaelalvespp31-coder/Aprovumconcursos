@@ -36,6 +36,7 @@ src/                                  código do app (implementação)
 | `motion-engineer` | GSAP, ScrollTrigger, timelines, transições, smooth scroll, direção de movimento da câmera 3D | Sim (camada de motion) |
 | `creative-developer` | React, Next.js, Three.js / R3F, estrutura e build | Sim (aplicação) |
 | `visual-qa-director` | Revisão visual, responsividade, performance, a11y | Não (só relatórios) |
+| `ai-cinematic-reality-director` | Transformação cinematográfica de vídeos gravados (fora do fluxo de páginas; ver 3.5) | Não (briefs e renders de vídeo) |
 
 **Fronteira de responsabilidade:** o creative-director define **o quê e por quê** (intenção); os especialistas definem **como** (valores e técnica). Nenhum agente decide valores de outra área.
 
@@ -84,6 +85,10 @@ Divisão do "comportamento":
 - O motion-engineer não define um enquadramento: move a câmera **entre** enquadramentos aprovados pelo art-director. Se precisar de um enquadramento intermediário ou novo, pede ao art-director.
 - O art-director não define trajetórias, tempos ou parâmetros de movimento.
 - O creative-developer não altera trajetórias nem enquadramentos; reporta inviabilidades técnicas.
+
+### 3.5 Transformação de vídeo
+
+Pedidos para transformar um vídeo gravado seguem a skill `ai-cinematic-reality-transformation`, não o pipeline de páginas. O `creative-director` aprova conceito e resultado; o `ai-cinematic-reality-director` dirige imagem, luz, câmera, som e efeitos do vídeo; a sessão principal executa serviços externos, sempre depois de autorização de custo.
 
 **Limitação nativa:** no Claude Code, subagentes não chamam outros subagentes. A **sessão principal é a orquestradora**: ela chama o `creative-director` para obter o plano e depois delega cada etapa ao agente indicado, na ordem definida em `docs/studio/pipeline.md`.
 

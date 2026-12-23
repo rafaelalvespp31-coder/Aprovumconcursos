@@ -1,0 +1,6 @@
+numpy>=2
+opencv-python-headless>=4.10
+mediapipe>=0.10.20
+praat-parselmouth>=0.4.5
+# opcional, para renderizar cenarios 3D (Blender/Cycles, ~430 MB, Python 3.13):
+# bpy>=5.1
