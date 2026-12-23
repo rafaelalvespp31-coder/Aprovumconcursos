@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Motor de vídeo: ferramentas de linha de comando, fora do app.
+    ".claude/**",
   ]),
 ]);
 

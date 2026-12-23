@@ -1,0 +1,7 @@
+{
+  "name": "motion-engine",
+  "private": true,
+  "type": "module",
+  "description": "Dependências do motor audiovisual (isoladas do app Next.js)",
+  "dependencies": { "three": "0.180.0" }
+}
