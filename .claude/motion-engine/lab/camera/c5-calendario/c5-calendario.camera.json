@@ -17,16 +17,16 @@
  ],
  "totais": {
   "zoom_x": 1.25,
-  "dolly_x": 2.969,
-  "dolly_m": 2.943,
-  "orbita_graus": 112.934,
+  "dolly_x": 1.977,
+  "dolly_m": 1.443,
+  "orbita_graus": 112.3,
   "lateral_m": 0.019,
-  "panoramica_graus": 4.113,
+  "panoramica_graus": 4.843,
   "roll_max_graus": 4.999,
-  "percurso_m": 5.486,
-  "paralaxe_acumulada": 0.544,
-  "assunto_cresce_x": 4.873,
-  "ampliacao_total_x": 4.873
+  "percurso_m": 4.124,
+  "paralaxe_acumulada": 0.341,
+  "assunto_cresce_x": 3.467,
+  "ampliacao_total_x": 3.467
  },
  "zoom": {
   "focal_mm": [
@@ -38,19 +38,19 @@
  "dolly": {
   "distancia_m": [
    1.334,
-   5.2
+   3.7
   ],
-  "paralaxe": 0.544,
+  "paralaxe": 0.341,
   "muda_perspectiva": true
  },
  "suavidade": {
-  "maior_salto_de_velocidade": 0.077,
+  "maior_salto_de_velocidade": 0.075,
   "quadro_s": 2.21,
-  "variacao_de_velocidade": 0.88,
+  "variacao_de_velocidade": 0.87,
   "entrada": 0.001,
   "saida": 0.0
  },
- "velocidade_max_m_s": 2.71,
+ "velocidade_max_m_s": 1.67,
  "roll_max_graus": 5.0,
  "tempo": {
   "ritmo_min": 0.03,
@@ -69,16 +69,16 @@
  "video": {
   "quadros": 150,
   "fluxo_pct_da_largura": {
-   "media": 2.6,
-   "pico": 12.37,
+   "media": 2.69,
+   "pico": 14.06,
    "pico_s": 6.21
   },
   "saltos_s": [],
   "nitidez": {
-   "inicio": 45.0,
-   "fim": 5.6,
-   "minima": 4.0,
-   "minima_s": 6.21
+   "inicio": 51.6,
+   "fim": 3.9,
+   "minima": 3.1,
+   "minima_s": 5.88
   }
  },
  "pontos_a_conferir": []
