@@ -1,0 +1,91 @@
+{
+ "projeto": "camera-c4-dois-lados",
+ "avaliador": "auto",
+ "dimensoes": {
+  "originalidade": {
+   "nota": 8.5,
+   "evidencia": [
+    "arquivo:c4-dois-lados.sheet.jpg"
+   ],
+   "obs": "a parede cortada é a própria passagem"
+  },
+  "direcao_de_arte": {
+   "nota": 8.7,
+   "evidencia": [
+    "arquivo:c4-dois-lados.sheet.jpg"
+   ],
+   "obs": "noite azul e âmbar, dia neutro; caneca e mesa iguais"
+  },
+  "cinematografia": {
+   "nota": 8.8,
+   "evidencia": [
+    "arquivo:c4-dois-lados.sheet.jpg",
+    "arquivo:c4-dois-lados.camera.json",
+    "arquivo:c4-dois-lados.curvas.png"
+   ],
+   "obs": "4,6 m de lateral contínua, sem corte"
+  },
+  "transicoes": {
+   "nota": 9,
+   "evidencia": [
+    "arquivo:c4-dois-lados.sheet.jpg"
+   ],
+   "obs": "tijolo cobre 100% do quadro por oclusão real"
+  },
+  "tipografia": {
+   "nota": null,
+   "evidencia": [],
+   "obs": "não se aplica"
+  },
+  "animacao": {
+   "nota": 8.7,
+   "evidencia": [
+    "arquivo:c4-dois-lados.sheet.jpg",
+    "arquivo:c4-dois-lados.camera.json",
+    "arquivo:c4-dois-lados.curvas.png"
+   ],
+   "obs": ""
+  },
+  "iluminacao": {
+   "nota": 8.7,
+   "evidencia": [
+    "arquivo:c4-dois-lados.sheet.jpg"
+   ],
+   "obs": "v2: encosto não esconde mais o livro"
+  },
+  "sound_design": {
+   "nota": null,
+   "evidencia": [],
+   "obs": "medido, não ouvido"
+  },
+  "composicao": {
+   "nota": 8.5,
+   "evidencia": [
+    "arquivo:c4-dois-lados.sheet.jpg"
+   ],
+   "obs": "cadeira ainda cobre parte da mesa"
+  },
+  "clareza_narrativa": {
+   "nota": 8.7,
+   "evidencia": [
+    "arquivo:c4-dois-lados.sheet.jpg"
+   ],
+   "obs": "crachá responde ao livro"
+  },
+  "qualidade_tecnica": {
+   "nota": 8.6,
+   "evidencia": [
+    "arquivo:c4-dois-lados.sheet.jpg",
+    "arquivo:c4-dois-lados.audit.json"
+   ],
+   "obs": ""
+  },
+  "consistencia_visual": {
+   "nota": 8.8,
+   "evidencia": [
+    "arquivo:c4-dois-lados.sheet.jpg"
+   ],
+   "obs": ""
+  }
+ }
+}

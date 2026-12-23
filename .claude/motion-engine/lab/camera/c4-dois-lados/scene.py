@@ -4,7 +4,7 @@ import os, sys; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(
 SLUG = 'c4-dois-lados'; END = 132; a = args(END); s = reset(end=END, samples=16, blur=.5, look='AgX - Medium High Contrast')
 fps = 24; t = np.arange(END) / fps; X = 4.0; u = progress([(0, 0), (.5, .04), (2.5, 1), (3.2, .95), (5.46, 0)], t); x = lerp(-.12, X + .44, u); y = -3.05 + .22 * np.sin(np.pi * u) ** 2
 pos = np.stack([x, y, 1.12 + 0 * x], -1); tgt = np.stack([x, 0 * x, .98 + 0 * x], -1)
-k = Track(SLUG, fps, pos, tgt, focal=36, fstop=4, subject=tgt, declared=['lateral'], intent='quem estuda à noite e quem trabalha de dia são a mesma pessoa, na mesma mesa: falta atravessar a parede').save(folder(SLUG) + '/track.json')
+k = Track(SLUG, fps, pos, tgt, focal=36, fstop=4, subject=tgt, declared=['lateral'], events=[(2.55, 3.0, 'passagem pela parede')], intent='quem estuda à noite e quem trabalha de dia são a mesma pessoa, na mesma mesa: falta atravessar a parede').save(folder(SLUG) + '/track.json')
 M = lambda n, c, r=.6, **q: material(n, c, r, **q); woodA = bump(M('madeira', (.27, .13, .06), .42, coat=.15), 7, .002, .4, (1, 12, 1)); metalA = M('metal', (.05, .05, .055), .35, metal=.8); cloth = bump(M('tecido', (.10, .12, .16), .9, sheen=.3), 400, .001, .6); white = bump(M('papel', (.86, .84, .79), .8), 300, .0003, .3); red = M('vermelho', (.55, .018, .012), .42, coat=.2)
 def furniture(cx):                                                     # idêntica nos dois lados: é ela que liga as cenas
     obj('cube', 'tampo', woodA, (cx, -.42, .745), (1.5, .68, .035), bevel=.006)

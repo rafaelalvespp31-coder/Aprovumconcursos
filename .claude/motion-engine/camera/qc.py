@@ -48,7 +48,7 @@ def audit_video(path, k, P):
         g = cv2.cvtColor(im, cv2.COLOR_BGR2GRAY); h, w = g.shape; s = 640 / max(h, w); g2 = cv2.resize(g, None, fx=s, fy=s, interpolation=cv2.INTER_AREA); sharp.append(float(cv2.Laplacian(g2, cv2.CV_32F).var())); F.append(cv2.resize(g2, None, fx=.5, fy=.5, interpolation=cv2.INTER_AREA))
     D = cv2.DISOpticalFlow_create(cv2.DISOPTICAL_FLOW_PRESET_FAST); mag = np.array([np.percentile(np.linalg.norm(D.calc(a, b, None), axis=2), 75) for a, b in zip(F[:-1], F[1:])]) / max(F[0].shape) * 100
     med = np.array([np.median(mag[max(0, i - 3):i + 4]) for i in range(len(mag))]); fps = c.get(cv2.CAP_PROP_FPS) or k.fps; ev = k.meta['eventos']
-    j = [round((i + 1) / fps, 2) for i in np.where((mag > 3 * med + .6))[0] if not any(a - .1 <= (i + 1) / fps <= b + .1 for a, b, *_ in ev)]
+    j = [round(float(i + 1) / fps, 2) for i in np.where((mag > 3 * med + .6))[0] if not any(a - .1 <= (i + 1) / fps <= b + .1 for a, b, *_ in ev)]
     if abs(len(F) - k.n) > 1: P.append(f'o vídeo tem {len(F)} quadros e o plano {k.n}')
     if j: P.append(f'salto no fluxo óptico fora de evento: {j[:5]}')
     s = np.array(sharp); return dict(quadros=len(F), fluxo_pct_da_largura=dict(media=round(float(mag.mean()), 2), pico=round(float(mag.max()), 2), pico_s=round((int(mag.argmax()) + 1) / fps, 2)), saltos_s=j, nitidez=dict(inicio=round(float(s[:5].mean()), 1), fim=round(float(s[-5:].mean()), 1), minima=round(float(s.min()), 1), minima_s=round(int(s.argmin()) / fps, 2))), mag, s

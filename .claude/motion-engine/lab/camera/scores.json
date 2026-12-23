@@ -240,5 +240,68 @@
     "fundo liso anula a órbita"
    ]
   }
+ },
+ "c4-dois-lados": {
+  "notas": {
+   "originalidade": [
+    8.5,
+    "a parede cortada é a própria passagem"
+   ],
+   "direcao_de_arte": [
+    8.7,
+    "noite azul e âmbar, dia neutro; caneca e mesa iguais"
+   ],
+   "cinematografia": [
+    8.8,
+    "4,6 m de lateral contínua, sem corte"
+   ],
+   "transicoes": [
+    9,
+    "tijolo cobre 100% do quadro por oclusão real"
+   ],
+   "animacao": [
+    8.7,
+    ""
+   ],
+   "iluminacao": [
+    8.7,
+    "v2: encosto não esconde mais o livro"
+   ],
+   "composicao": [
+    8.5,
+    "cadeira ainda cobre parte da mesa"
+   ],
+   "clareza_narrativa": [
+    8.7,
+    "crachá responde ao livro"
+   ],
+   "qualidade_tecnica": [
+    8.6,
+    ""
+   ],
+   "consistencia_visual": [
+    8.8,
+    ""
+   ]
+  },
+  "registro": {
+   "conceito": "quem estuda de noite e quem trabalha de dia é a mesma pessoa",
+   "familia": "travessia-espacial",
+   "tecnica": "Cycles, dois quartos reais lado a lado",
+   "camera": "travelling lateral em trilho",
+   "transicoes": [
+    "oclusão pela parede cortada"
+   ],
+   "tipografia": "nenhum",
+   "paleta": "azul-noite e âmbar para bege claro, vermelho em comum",
+   "som": "cada quarto tem seu ar; a parede corta um e abre o outro",
+   "problemas": "janela do dia sem paisagem",
+   "aprovadas": [
+    "mostrar o material do corte: tijolo e reboco"
+   ],
+   "reprovadas": [
+    "corte preto parece falha de render"
+   ]
+  }
  }
 }
