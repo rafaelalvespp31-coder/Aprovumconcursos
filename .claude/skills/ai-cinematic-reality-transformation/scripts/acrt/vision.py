@@ -106,13 +106,17 @@ def guided(guide, src, r, eps):
     return np.clip(cv2.blur(a, k) * guide + cv2.blur(b, k), 0, 1)
 
 
-def edge_refine(guide, a, hair, r):
+def edge_refine(guide, a, hair, r, body_guided=True):
     """Detalhe fino so no cabelo; no resto a borda fica perto do recorte, para textura do fundo nao virar fiapo."""
     fine = guided(guide, a, r, 2e-4)
     k = np.ones((2 * (r // 3) + 1,) * 2)
     lo, hi = (cv2.GaussianBlur(f(a, k), (0, 0), r / 5) for f in (cv2.erode, cv2.dilate))
     w = np.clip(cv2.GaussianBlur(hair, (0, 0), r * 1.5) * 2.5, 0, 1)
-    return fine * w + np.clip(fine, lo, hi) * (1 - w)
+    if body_guided:
+        body = np.clip(fine, lo, hi)
+    else:                                                  # recorte por cor ja segue a borda real: so firma e encolhe um pouco
+        body = np.clip((cv2.GaussianBlur(a, (0, 0), r / 9) - .42) / .4, 0, 1) * .72 + .14
+    return fine * w + body * (1 - w)
 
 
 def face_points(res, w, h):

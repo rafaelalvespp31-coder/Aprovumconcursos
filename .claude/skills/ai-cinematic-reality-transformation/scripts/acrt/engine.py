@@ -11,7 +11,7 @@ import numpy as np
 from . import camera, vision, voice
 from .common import AcrtError, hex_bgr, load, probe, run, save
 
-PREP_VERSION = 7   # subir ao mudar prepare(): invalida o cache
+PREP_VERSION = 8   # subir ao mudar prepare(): invalida o cache
 G = {}      # estado de cada processo de composicao
 
 
@@ -84,7 +84,7 @@ def prepare(brief, work):
                 jitter.append(float(np.abs(a - pa)[band].mean()) if band.any() else 0.0)
             prev = (gray, a, c)
             g = gray.astype(np.float32) / 255
-            fine = vision.edge_refine(g, a, hair, r)
+            fine = vision.edge_refine(g, a, hair, r, not brief["transform"].get("color_matte"))
             frames[i] = fr
             masks[i, ..., 0] = np.clip((fine - .14) / .72, 0, 1) * 255
             masks[i, ..., 1] = vision.guided(g, c, r, 1e-3) * 255
@@ -148,7 +148,7 @@ def foreground(i):
     c = G["masks"][i, ..., 1].astype(np.float32) / 255
     if t.get("environment"):                               # retira a cor do fundo antigo das bordas e fios de cabelo
         B = lin(G["clean"])
-        F = (img - (1 - a[..., None]) * B) / np.maximum(a[..., None], .15)
+        F = (img - (1 - a[..., None]) * B) / np.maximum(a[..., None], .55 if t.get("color_matte") else .15)
         edge = ((a > .02) & (a < .985))[..., None]
         img = np.where(edge, np.clip(F, 0, 1), img)
     bm = t.get("black_match", .85 if t.get("environment") else 0)     # camera simples lava os pretos (veu de luz)
