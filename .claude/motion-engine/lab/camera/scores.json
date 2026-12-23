@@ -415,5 +415,68 @@
    ],
    "reprovadas": []
   }
+ },
+ "c7-pagina-porta": {
+  "notas": {
+   "originalidade": [
+    9,
+    "a página é a porta: mesma dobradiça, mesmo giro"
+   ],
+   "direcao_de_arte": [
+    8.6,
+    "do livro escuro ao corredor claro; um vermelho liga os dois"
+   ],
+   "cinematografia": [
+    8.7,
+    "dolly 16x com abertura de 42 para 26 mm; folga mínima de 6 cm"
+   ],
+   "transicoes": [
+    8.7,
+    "sem corte e sem travessia de malha; a página varre o quadro em cerca de 5 quadros, rápido"
+   ],
+   "animacao": [
+    8.5,
+    ""
+   ],
+   "iluminacao": [
+    8.6,
+    "do escuro ao claro sem estourar (0% de branco)"
+   ],
+   "composicao": [
+    8.7,
+    "chegada simétrica na mesa"
+   ],
+   "clareza_narrativa": [
+    8.8,
+    "art. 37 leva à repartição"
+   ],
+   "qualidade_tecnica": [
+    8.5,
+    "v2: fresta preta e canto da janela corrigidos; trechos emendados sem salto de luz"
+   ],
+   "consistencia_visual": [
+    8.6,
+    ""
+   ]
+  },
+  "registro": {
+   "conceito": "estudar abre a porta",
+   "familia": "travessia-espacial",
+   "tecnica": "Cycles, corredor em escala 1:12 dentro do livro",
+   "camera": "dolly com abertura de lente pelo vão da página",
+   "transicoes": [
+    "a página gira na lombada como porta na dobradiça"
+   ],
+   "tipografia": "art. 37 impresso",
+   "paleta": "papel, nogueira, vermelho",
+   "som": "papel que range como dobradiça, sala que se abre",
+   "problemas": "a página varre o quadro em cerca de 5 quadros",
+   "aprovadas": [
+    "o objeto da primeira cena é a passagem para a segunda"
+   ],
+   "reprovadas": [
+    "renderizar tudo antes de conferir o último quadro em tamanho real"
+   ]
+  }
  }
 }

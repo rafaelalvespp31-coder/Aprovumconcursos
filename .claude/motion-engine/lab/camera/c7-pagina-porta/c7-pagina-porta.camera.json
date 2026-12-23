@@ -1,0 +1,88 @@
+{
+ "nome": "c7-pagina-porta",
+ "duracao_s": 5.5,
+ "quadros": 132,
+ "intencao": "estudar abre a porta: a página do art. 37 gira na lombada como porta na dobradiça e dá no corredor da repartição",
+ "declarado": [
+  "dolly",
+  "zoom"
+ ],
+ "medido": [
+  "zoom",
+  "dolly"
+ ],
+ "totais": {
+  "zoom_x": 1.615,
+  "dolly_x": 16.467,
+  "dolly_m": 1.651,
+  "orbita_graus": 10.832,
+  "lateral_m": 0.041,
+  "panoramica_graus": 7.947,
+  "roll_max_graus": 0.0,
+  "percurso_m": 1.662,
+  "paralaxe_acumulada": 1.401,
+  "assunto_cresce_x": 5.365,
+  "ampliacao_total_x": 5.365
+ },
+ "zoom": {
+  "focal_mm": [
+   26.0,
+   42.0
+  ],
+  "muda_perspectiva": false
+ },
+ "dolly": {
+  "distancia_m": [
+   0.30067,
+   1.168
+  ],
+  "paralaxe": 1.401,
+  "muda_perspectiva": true
+ },
+ "suavidade": {
+  "maior_salto_de_velocidade": 0.089,
+  "quadro_s": 2.96,
+  "variacao_de_velocidade": 0.7,
+  "entrada": 0.0,
+  "saida": 0.0
+ },
+ "velocidade_max_m_s": 0.66,
+ "roll_max_graus": 0.0,
+ "tempo": {
+  "ritmo_min": 1.0,
+  "ritmo_max": 1.0,
+  "camera_lenta": null
+ },
+ "foco": {
+  "possivel_com_lente_real": true,
+  "assunto_no_foco_pct": 100.0,
+  "profundidade_final_mm": 159.281,
+  "fstop": [
+   4.48,
+   18.63
+  ]
+ },
+ "video": {
+  "quadros": 132,
+  "fluxo_pct_da_largura": {
+   "media": 3.47,
+   "pico": 20.84,
+   "pico_s": 3.79
+  },
+  "saltos_s": [],
+  "nitidez": {
+   "inicio": 239.6,
+   "fim": 148.6,
+   "minima": 4.8,
+   "minima_s": 2.17
+  }
+ },
+ "folga": {
+  "folga_minima_m": 0.0605,
+  "no_quadro": 71,
+  "objeto": "pilastra",
+  "travessias": [],
+  "permitidas": []
+ },
+ "pontos_a_conferir": []
+}
