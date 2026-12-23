@@ -19,7 +19,7 @@ cat > "$O/.claude-plugin/plugin.json" <<'J'
 {
   "name": "motion-master-studio",
   "version": "1.1.0",
-  "description": "Estúdio de vídeo: do briefing ao mp4 renderizado, com 15 skills, 4 agentes (inclusive um diretor de câmera) e motor próprio (Blender, Three.js, câmera, simulação, som e auditoria)."
+  "description": "Estúdio de vídeo: do briefing ao mp4 renderizado, com 15 skills, 4 agentes (inclusive um diretor de câmera) e motor próprio (Blender, Three.js, câmera, hiper zoom em 4K, simulação, som e auditoria)."
 }
 J
 echo "plugin em $O: $(find "$O" -type f | wc -l) arquivos, $(du -sh "$O" | cut -f1)"
