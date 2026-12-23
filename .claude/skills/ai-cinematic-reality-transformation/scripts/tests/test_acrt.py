@@ -69,6 +69,10 @@ class Routing(unittest.TestCase):
                     self.assertEqual(e, nxt[0])
         self.assertEqual(plan.chunks(0, 40, AN["scenes"], 30)[0], [0, 22.0])
 
+    def test_vertical_source_gives_vertical_output(self):
+        o = plan.build(brief(), {**AN, "width": 720, "height": 1280}, CAPS)["brief"]["output"]
+        self.assertEqual((o["width"], o["height"]), (1080, 1920))
+
     def test_bad_trim(self):
         b = brief(); b["trim"] = [60, 90]
         with self.assertRaises(AcrtError):

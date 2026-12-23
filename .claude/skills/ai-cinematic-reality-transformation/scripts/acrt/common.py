@@ -54,8 +54,10 @@ def probe(path):
     a = next((s for s in d["streams"] if s["codec_type"] == "audio"), None)
     if not v:
         raise AcrtError(f"{path} nao tem faixa de video")
+    turn = next((x["rotation"] for x in v.get("side_data_list", []) if "rotation" in x), 0)
+    w, h = (v["height"], v["width"]) if abs(int(turn)) % 180 == 90 else (v["width"], v["height"])   # celular em pe
     return {
-        "width": v["width"], "height": v["height"],
+        "width": w, "height": h,
         "fps": round(float(Fraction(v["avg_frame_rate"])), 3),
         "duration": round(float(v.get("duration") or d["format"]["duration"]), 3),
         "video_codec": v["codec_name"], "pix_fmt": v.get("pix_fmt"),

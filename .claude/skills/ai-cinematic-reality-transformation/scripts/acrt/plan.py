@@ -36,7 +36,10 @@ def normalize(brief, analysis):
     if not 0 <= a < b <= analysis["duration"] + 0.05:
         raise AcrtError(f"trim {brief['trim']} fora do video (0 a {analysis['duration']}s)")
     o = brief.setdefault("output", {})
-    o.setdefault("width", 1920), o.setdefault("height", 1080), o.setdefault("fps", 24)
+    vertical = analysis.get("height", 0) > analysis.get("width", 1)
+    o.setdefault("width", 1080 if vertical else 1920)
+    o.setdefault("height", 1920 if vertical else 1080)
+    o.setdefault("fps", 24)
     if o["width"] % 2 or o["height"] % 2:
         raise AcrtError("largura e altura precisam ser pares")
     brief["source_silent"] = bool((analysis.get("audio_analysis") or {"silent": True})["silent"])
