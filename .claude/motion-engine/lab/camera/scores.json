@@ -303,5 +303,62 @@
     "corte preto parece falha de render"
    ]
   }
+ },
+ "c3-voo-na-sala": {
+  "notas": {
+   "originalidade": [
+    8.6,
+    "o voo procura uma pessoa ausente"
+   ],
+   "direcao_de_arte": [
+    8.5,
+    "sala limpa; paredes lisas demais no meio do voo"
+   ],
+   "cinematografia": [
+    9,
+    "26 m, 6,6 m/s, inclinação de 24° derivada da curva; assunto não se perde na órbita"
+   ],
+   "animacao": [
+    8.9,
+    "freia antes da curva e na chegada"
+   ],
+   "iluminacao": [
+    8.7,
+    "sol rasante pelas janelas"
+   ],
+   "composicao": [
+    8.6,
+    ""
+   ],
+   "clareza_narrativa": [
+    8.8,
+    "a única cadeira vermelha"
+   ],
+   "qualidade_tecnica": [
+    8.6,
+    "v2: sem travessia de carteira nem panorâmica trepidante"
+   ],
+   "consistencia_visual": [
+    8.8,
+    ""
+   ]
+  },
+  "registro": {
+   "conceito": "entre carteiras iguais, uma é a sua",
+   "familia": "travessia-espacial",
+   "tecnica": "Cycles, trajetória C2 com inclinação física",
+   "camera": "FPV por dentro de uma sala",
+   "transicoes": [],
+   "tipografia": "nenhum",
+   "paleta": "areia, azul-escolar, um vermelho",
+   "som": "motores pela velocidade, sopro nas passagens próximas",
+   "problemas": "paredes nuas no trecho central",
+   "aprovadas": [
+    "travar o olhar no assunto assim que ele aparece: a panorâmica vira órbita"
+   ],
+   "reprovadas": [
+    "olhar só para a frente até o fim: giro de 134 graus por segundo"
+   ]
+  }
  }
 }
