@@ -2,7 +2,7 @@
 import argparse, os, sys
 ENGINE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 for d in ('rendering', 'sound', 'simulation', 'typography', 'lab'): sys.path.insert(0, os.path.join(ENGINE, d))
-FONTS = os.path.normpath(os.path.join(ENGINE, '../../public/fonts'))
+FONTS = os.path.normpath(os.path.join(ENGINE, 'typography/fonts'))
 def work(slug): d = os.path.join(ENGINE, '.work', slug); os.makedirs(d, exist_ok=True); return d
 def args(end):
     p = argparse.ArgumentParser(); p.add_argument('--stills'); p.add_argument('--from', dest='a', type=int, default=1); p.add_argument('--to', type=int, default=end)
