@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# Testes rápidos do motor (~20 s): cor fiel, render determinístico, áudio no alvo, portões criativos.
+# Testes rápidos do motor (~1 min): cor fiel, render determinístico, áudio no alvo, portões criativos, câmera.
 set -euo pipefail; cd "$(dirname "$0")/.."; T=$(mktemp -d); trap 'rm -rf "$T"' EXIT; P=.venv/bin/python
+$P tests/camera_test.py > "$T/cam.log" 2>&1 & CAM=$!; $P tests/retime_test.py > "$T/ret.log" 2>&1 & RET=$!
 node rendering/capture.mjs tests/color.html "$T/c.mp4" --workers 2 --blur 2 >/dev/null
 node rendering/capture.mjs tests/color.html x --stills 0 --out "$T/a"; mv "$T/a/still-0.00.png" "$T/a/f0001.png"; $P rendering/encode.py "$T/a/f%04d.png" "$T/e.mp4" --fps 10 >/dev/null
 $P - "$T" <<'PY'
@@ -15,3 +16,4 @@ PY
 $P "$T/s.py" "$T/s.wav" >/dev/null; L=$(ffmpeg -hide_banner -i "$T/s.wav" -af ebur128=peak=true -f null - 2>&1 | grep -A20 Summary | grep -E "I:|Peak:" | tr -s ' ' | tr '\n' ' '); echo "ok áudio $L"
 python3 creative/studio.py concept creative/examples/lab03-concept.json | grep -q "ESCOLHIDA: Cultura viva" && echo "ok conceito"
 printf '{"projeto":"t","avaliador":"auto","dimensoes":{"originalidade":{"nota":9}}}' > "$T/g.json"; if python3 creative/studio.py gate "$T/g.json" >/dev/null; then echo "FALHA: portão aceitou nota sem evidência"; exit 1; else echo "ok portão recusa nota sem evidência"; fi
+wait $CAM || { cat "$T/cam.log"; echo "FALHA: câmera"; exit 1; }; wait $RET || { cat "$T/ret.log"; echo "FALHA: retime"; exit 1; }; tail -1 "$T/cam.log"; tail -1 "$T/ret.log"

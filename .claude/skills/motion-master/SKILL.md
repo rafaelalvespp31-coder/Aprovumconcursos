@@ -20,6 +20,7 @@ Produz vídeo de verdade: o trabalho só termina com um arquivo renderizado e in
 | 3 | Concepção | ≥5 conceitos e seleção (`studio.py concept`) | creative-intelligence |
 | 4 | Direção | paleta, tipo, luz, câmera, som, ritmo | video-art-direction |
 | 5 | Storyboard | tabela de cenas com tempos e **a passagem** entre elas | narrative-transformation, camera-cinematography |
+| 5b | Câmera protagonista, só nas cenas que o diretor marcou | `camera.md` + `track.json` aprovado em `camera/qc.py` | cinematic-camera-master (agente `cinematic-camera-director`) |
 | 6 | Assets | lista: existe / produzir / pedir ao cliente | product-visualization |
 | 7 | Implementação | cena executável | a especialidade da cena |
 | 8 | Testes | 4 a 8 quadros-chave **olhados** antes do render longo | motion-quality-audit |
@@ -37,6 +38,7 @@ Specs em `docs/studio/projects/<slug>/`; fontes e renders em `$E/projects/<slug>
 | Líquido 3D | `simulation/mpm_liquid.py` (o Mantaflow do `bpy` falha aqui) |
 | Tipografia, interface, 3D estilizado, shader | HTML/Three.js/GLSL + `rendering/capture.mjs` |
 | Simulação 2D, dados, processamento de imagem | Python/numba → ffmpeg |
+| Speed ramp em vídeo já pronto | `camera/retime.py` (até ~1,5% da largura por quadro) |
 | Filmagem: rastrear, trocar tela, compor | `simulation/planar_track.py` + OpenCV |
 | Plano-sequência por vários cenários | plugin `plano-sequencia-motion`, se instalado |
 | Imagem ou vídeo por IA | Runway: gasta créditos. **Só com autorização explícita e custo informado** |

@@ -17,6 +17,8 @@ A câmera é um personagem: ela **sabe**, **descobre** ou **esconde**. Antes da 
 | Ligar mundos | travessia por algo que já estava no quadro |
 | Intimidade | macro com foco curto; rack focus troca o assunto |
 
+**Quando a câmera carrega a cena** (aproximação extrema, drone ou FPV, volta de 360°, viagem entre cenários, speed ramp, impacto), use `cinematic-camera-master`: lá estão o plano medido e a auditoria. Esta skill cobre a câmera de apoio.
+
 ## Ferramentas
 `.claude/motion-engine/camera/camera.js` (Three.js): `quintic`, `trapezoid` (aceleração e freada assimétricas), `rail` (velocidade constante por comprimento de arco), `dollyZoomFov`, `handheld` (determinística), `similarityPower` (loop de zoom infinito).
 `rendering/blender_scene.py`: `key_camera(cam, pose, frames, focus)` grava posição, alvo, lente, roll e foco por quadro.

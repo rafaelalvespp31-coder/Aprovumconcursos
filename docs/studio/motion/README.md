@@ -11,15 +11,17 @@ Para avaliação sem viés: "rode o agente quality-supervisor neste vídeo".
 
 ## Arquitetura
 ```
-.claude/skills/        14 skills de vídeo (motion-master orquestra) + 10 de web, intactas
-.claude/agents/        film-director · motion-architect · quality-supervisor (+ 6 de web, intactos)
+.claude/skills/        15 skills de vídeo (motion-master orquestra) + 10 de web, intactas
+.claude/agents/        film-director · cinematic-camera-director · motion-architect · quality-supervisor (+ 6 de web, intactos)
 .claude/motion-engine/ código executável, isolado do app
   setup.sh             recria o ambiente (.venv e node_modules não vão para o git)
   rendering/           capture.mjs (HTML/WebGL → mp4) · blender_scene.py · encode.py
-  camera/ sound/ typography/ simulation/
+  camera/              rig.py (plano) · qc.py (auditoria) · blender_rig.py · track.js · lens.js · retime.py · camera.js
+  sound/ typography/ simulation/
   creative/            studio.py (memória, divergência, portão) · ledger.jsonl
   quality/             audit.py (vídeo pronto) · reference.py (referências)
   lab/                 dez experimentos: fonte, vídeos, notas
+  lab/camera/          oito testes de câmera: plano, vídeo, curvas, auditoria
 docs/studio/projects/  specs de cada vídeo
 ```
 
@@ -39,6 +41,16 @@ Fundi módulos que seriam redundantes (regra 6 do STUDIO.md) ou que colidiriam c
 | agentes motion-architect, visual-effects-supervisor | `motion-architect` |
 | references/ (sucessos e falhas) | `creative/ledger.jsonl` e `lab/README.md` |
 
+### Câmera: quem manda em quê
+| Papel | Quem | Decide |
+|---|---|---|
+| Creative Director do vídeo | `film-director` | conceito, emoção e **quais** cenas merecem câmera protagonista; aprova ou veta |
+| Especialista de câmera | `cinematic-camera-director` + skill `cinematic-camera-master` | **como**: trajetória, lente, foco, velocidade, tempo, travessias |
+| Produção | `motion-architect` | geometria, simulação, render, som |
+| Qualidade | `quality-supervisor` | se o movimento visto é o declarado e se tem função |
+
+Movimentos simples continuam em `camera-cinematography`. Peça assim: *"Use o cinematic-camera-director para a abertura: quero sair da ponta da caneta e terminar no auditório inteiro."* Ou: *"Audite a câmera deste vídeo."*
+
 ## Fluxo
 Entendimento → pesquisa → ≥5 conceitos → direção → storyboard → assets → implementação → teste em quadros-chave → render → auditoria → correção → entrega e registro. Detalhe na skill `motion-master`.
 
@@ -55,13 +67,16 @@ Entendimento → pesquisa → ≥5 conceitos → direção → storyboard → as
 | Remotion | não instalado: `capture.mjs` cobre a função e o Remotion exige licença paga para empresas maiores |
 | Runway (conectado) | disponível, **não usado**: consome créditos; só com autorização |
 | Fumaça volumétrica 3D, rotoscopia automática | não implementadas |
+| Câmera lenta por fluxo óptico (OpenCV DIS) | funciona até ~1,5% da largura por quadro; acima disso deforma (medido) |
+| Interpolação e super-resolução neurais | sem modelos instalados |
+| Captura 360° real, drone real | não existem aqui: órbitas e voos são de câmera virtual |
 | Ouvir áudio | impossível; só medições |
 
 ## Padrões
 Nota mínima 8,5 por dimensão, com evidência. Autoavaliação é provisória. O que não foi verificado aparece como **não validado**. A evolução ocorre por registros, código e testes; nenhum parâmetro do modelo é treinado.
 
 ## Outros projetos
-Skills do projeto só valem neste repositório. Para usar em outro, copie `.claude/motion-engine`, as 14 skills e os 3 agentes. A pasta global `~/.claude` deste container é descartável, por isso nada foi instalado nela.
+Skills do projeto só valem neste repositório. Para usar em outro, copie `.claude/motion-engine`, as 15 skills e os 4 agentes. A pasta global `~/.claude` deste container é descartável, por isso nada foi instalado nela.
 
 ## Usar em outras conversas e repositórios
 - **Neste repositório:** abra uma sessão do Claude Code nele e peça o vídeo; a skill `motion-master` instala o motor quando falta.

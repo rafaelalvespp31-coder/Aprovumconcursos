@@ -1,0 +1,8 @@
+"""C5 · Speed ramp. Os dias passam voando até o único que importa; aí o tempo quase para, mas a câmera não.
+Dois relógios: o da câmera (contínuo) e o da cena (que freia de 1,7x a 0,03x). Câmera lenta renderizada, sem interpolar quadros."""
+import os, sys; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')); from _cam import *
+SLUG = 'c5-calendario'; fps, END = 24, 150; t = np.arange(END) / fps; RATE = [(0, .9), (1.0, 1.7), (1.9, 1.7), (2.55, .03), (4.35, .03), (4.95, 1.15), (6.25, 1.15)]; T, v = speed(RATE, t)
+H = np.array([.02, -1.25, 1.42])                                       # onde a folha do dia da prova é apanhada no ar (z para cima)
+u = quintic(t / 2.9); w = quintic((t - 1.7) / 2.75); az = -90 + lerp(9, -38, quintic(t / 2.6)) + 78 * w; d = loglerp(3.7, 1.45, u) * loglerp(1, .92, w) ; el = lerp(3, 12, u) - 10 * w; c = lerp(np.array([0, -.3, 1.30]), H, quintic(t / 2.2))
+k = Track(SLUG, fps, orbit(c, d, az, el), c, focal=lerp(28, 35, u), fstop=lerp(2.2, 1.5, u), subject=c, focus=np.linalg.norm(orbit(c, d, az, el) - c, axis=1), roll=5 * np.sin(np.pi * u) , time=T, declared=['dolly', 'orbita', 'zoom', 'roll'], events=[(1.9, 2.55, 'freada do tempo'), (4.35, 4.95, 'retomada')], slow_motion='renderizada', intent='o ano inteiro passa voando, menos um dia')
+k.meta['parada'] = 0; k.save(folder(SLUG) + '/track.json'); d_ = json.load(open(folder(SLUG) + '/track.json')); d_['instante_da_prova'] = float(speed(RATE, [3.4])[0][0]); d_['H'] = H.tolist(); d_['retomada'] = float(speed(RATE, [4.5])[0][0]); json.dump(d_, open(folder(SLUG) + '/track.json', 'w'), ensure_ascii=False); print(d_['instante_da_prova'], T[-1])

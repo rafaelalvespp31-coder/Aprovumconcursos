@@ -13,6 +13,8 @@ Renderize 4 a 8 quadros (`--stills`) em 50% e **abra a imagem**. Procure: texto 
 ## 2. Medição do arquivo final
 `.venv/bin/python quality/audit.py video.mp4 --out <pasta> [--loop]` (em `.claude/motion-engine/`): formato, quadros pretos, congelamento, saltos, flashes por segundo, curva de movimento, exposição, LUFS, pico real, ataques, durações, folha de contato. Cada item em `pontos_a_conferir` é explicado ou corrigido.
 
+Se a cena tem `track.json`, rode também `camera/qc.py track.json --video video.mp4 --out <pasta>`: compara o movimento declarado (zoom, dolly, órbita) com o medido e acusa trancos, foco perdido e travessias.
+
 ## 3. Olhar a folha e os trechos críticos
 Folha de contato inteira e quadros consecutivos de cada passagem. Sincronia: compare `ataques_s` com o quadro do evento.
 

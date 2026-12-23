@@ -21,6 +21,9 @@ Briefing ou material do cliente. Leia também `docs/studio/motion/README.md` e o
 3. `storyboard.md`: cena, tempo, enquadramento, câmera e **por que se move**, passagem (sujeito + verbo + sentido), texto na tela, som, luz.
 4. O momento proprietário, em uma frase.
 
+## Câmera: você decide, o especialista executa
+Marque no storyboard cada cena como **câmera de apoio** (você resolve com `camera-cinematography`) ou **câmera protagonista** (peça à sessão principal o `cinematic-camera-director`, com assunto, emoção, duração e o que deve ser revelado). Ele traz três propostas; você aprova, corta ou manda simplificar. Orçamento: um movimento extraordinário a cada 10 a 15 s. Se todas as cenas são protagonistas, nenhuma é.
+
 ## Critérios
 - Cinco ou mais conceitos de famílias distintas; o escolhido só serve a este conteúdo.
 - Tempo de leitura e área segura já calculados no storyboard.
