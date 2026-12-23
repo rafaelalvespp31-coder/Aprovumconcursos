@@ -360,5 +360,60 @@
     "olhar só para a frente até o fim: giro de 134 graus por segundo"
    ]
   }
+ },
+ "c8-carimbo": {
+  "notas": {
+   "originalidade": [
+    8.5,
+    "a palavra só existe depois que o carimbo sobe"
+   ],
+   "direcao_de_arte": [
+    8.8,
+    "madeira envernizada, latão e papel; um vermelho"
+   ],
+   "cinematografia": [
+    8.8,
+    "queda, choque a 0,045x e órbita pelo estrago; folga mínima de 3 cm"
+   ],
+   "animacao": [
+    8.8,
+    "tremor único e amortecido, com causa"
+   ],
+   "iluminacao": [
+    8.8,
+    "contraluz no cabo, papel sem estourar (0% de branco)"
+   ],
+   "composicao": [
+    8.6,
+    "no choque o carimbo ocupa a largura inteira"
+   ],
+   "clareza_narrativa": [
+    9,
+    "espera, golpe, resposta"
+   ],
+   "qualidade_tecnica": [
+    8.6,
+    "poeira discreta; sem travessia"
+   ],
+   "consistencia_visual": [
+    8.8,
+    ""
+   ]
+  },
+  "registro": {
+   "conceito": "meses de espera terminam num golpe",
+   "familia": "interacao-objetos",
+   "tecnica": "Cycles, dois relógios, partículas balísticas analíticas",
+   "camera": "queda acompanhando o objeto, impacto e órbita lenta",
+   "transicoes": [],
+   "tipografia": "carimbo APROVADO com falhas de tinta",
+   "paleta": "nogueira, latão, papel, vermelho",
+   "som": "sopro que sobe, golpe grave, clipes no relógio da cena",
+   "problemas": "poeira pouco visível contra a madeira",
+   "aprovadas": [
+    "esconder a palavra sob o objeto que a cria"
+   ],
+   "reprovadas": []
+  }
  }
 }

@@ -16,7 +16,7 @@ São provas de princípio, não modelos: não repita estas coreografias.
 | c5 speed ramp | 6,3 s | 1,25× | 2,0× | 112° | **cena de 1,7× a 0,03×** | não se aplica |
 | c6 mudança de escala | 7,5 s | 1,0× | **15 000×** | 0° | de 3,6 mm a 54 m | não se aplica |
 | c7 transição por movimento | 5,5 s | 1,6× | 16,5× | 11° | entra pela porta | 6 cm |
-| c8 impacto | 4,8 s | 1,4× | 2,6× | 110° | **cena a 0,045×** | 3 cm |
+| c8 impacto | 4,8 s | 1,4× | 2,7× | 112° | **cena a 0,045×** | 3 cm |
 
 ## Fichas
 
