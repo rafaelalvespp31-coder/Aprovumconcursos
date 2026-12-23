@@ -42,11 +42,11 @@
    "obs": ""
   },
   "iluminacao": {
-   "nota": 8,
+   "nota": 8.6,
    "evidencia": [
     "arquivo:../audits/01-domino-certo.sheet.jpg"
    ],
-   "obs": "chão claro e uniforme; correto, sem caráter"
+   "obs": "v2: fonte menor e vermelho fosco; a v1 (8,0) lavava a perna curta de rosa"
   },
   "sound_design": {
    "nota": null,

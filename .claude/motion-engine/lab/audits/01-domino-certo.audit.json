@@ -7,36 +7,36 @@
   "quadros": 114,
   "codec": "h264",
   "pix_fmt": "yuv420p",
-  "mb": 1.05
+  "mb": 1.08
  },
  "quadros_pretos": [],
  "congelado": [
   [
-   3.96,
+   4.0,
    4.71
   ]
  ],
  "saltos_s": [],
  "flashes_por_s_max": 0.0,
  "movimento": {
-  "media": 3.12,
-  "pico": 12.27,
+  "media": 3.4,
+  "pico": 14.38,
   "pico_em_s": 1.62,
   "curva_por_meio_segundo": [
    0.0,
-   1.3,
-   8.5,
-   9.5,
+   1.5,
+   9.8,
+   11.0,
    5.1,
-   4.1,
-   2.1,
+   4.0,
+   2.0,
    0.5,
    0.0,
    0.0
   ]
  },
  "exposicao": {
-  "preto_estourado_pct": 0.9,
+  "preto_estourado_pct": 1.0,
   "branco_estourado_pct": 0.0
  },
  "audio": {
@@ -53,6 +53,6 @@
   "silencio_pct": 0.9
  },
  "pontos_a_conferir": [
-  "imagem congelada: [[3.96, 4.71]] (confira se é intencional)"
+  "imagem congelada: [[4.0, 4.71]] (confira se é intencional)"
  ]
 }
