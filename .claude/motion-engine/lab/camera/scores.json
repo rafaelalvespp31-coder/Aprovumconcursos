@@ -1,14 +1,244 @@
 {
  "c1-caneta": {
-  "notas": {"originalidade": [8.6, "a chegada é a esfera que escreve a prova"], "direcao_de_arte": [8.8, ""], "cinematografia": [9.2, "dolly de 80,9x com focal fixa e assunto em foco em 100% dos quadros"], "animacao": [8.9, "sem salto; calma, pico e freada"], "iluminacao": [8.8, "reflexos longos desenham o latão"], "composicao": [8.7, ""], "clareza_narrativa": [8.7, ""], "qualidade_tecnica": [8.8, "960x540; detalhe final é geometria"], "consistencia_visual": [8.8, ""]},
-  "registro": {"conceito": "tudo o que se estudou passa por uma esfera de 0,7 mm", "familia": "escala", "tecnica": "Cycles, dolly em log com abertura proporcional", "camera": "aproximação extrema 81x", "transicoes": [], "tipografia": "cartão-resposta", "paleta": "branco, preto, latão, vermelho", "som": "ar pela velocidade, tom que sobe com a escala, metal na chegada", "problemas": "câmera virtual: nenhuma lente real focaliza a 4,6 mm", "aprovadas": ["abertura proporcional à distância mantém o macro legível"], "reprovadas": ["f fixo: no macro tudo vira borrão"]}
+  "notas": {
+   "originalidade": [
+    8.6,
+    "a chegada é a esfera que escreve a prova"
+   ],
+   "direcao_de_arte": [
+    8.8,
+    ""
+   ],
+   "cinematografia": [
+    9.2,
+    "dolly de 80,9x com focal fixa e assunto em foco em 100% dos quadros"
+   ],
+   "animacao": [
+    8.9,
+    "sem salto; calma, pico e freada"
+   ],
+   "iluminacao": [
+    8.8,
+    "reflexos longos desenham o latão"
+   ],
+   "composicao": [
+    8.7,
+    ""
+   ],
+   "clareza_narrativa": [
+    8.7,
+    ""
+   ],
+   "qualidade_tecnica": [
+    8.8,
+    "960x540; detalhe final é geometria"
+   ],
+   "consistencia_visual": [
+    8.8,
+    ""
+   ]
+  },
+  "registro": {
+   "conceito": "tudo o que se estudou passa por uma esfera de 0,7 mm",
+   "familia": "escala",
+   "tecnica": "Cycles, dolly em log com abertura proporcional",
+   "camera": "aproximação extrema 81x",
+   "transicoes": [],
+   "tipografia": "cartão-resposta",
+   "paleta": "branco, preto, latão, vermelho",
+   "som": "ar pela velocidade, tom que sobe com a escala, metal na chegada",
+   "problemas": "câmera virtual: nenhuma lente real focaliza a 4,6 mm",
+   "aprovadas": [
+    "abertura proporcional à distância mantém o macro legível"
+   ],
+   "reprovadas": [
+    "f fixo: no macro tudo vira borrão"
+   ]
+  }
  },
  "c5-calendario": {
-  "notas": {"originalidade": [8.7, ""], "direcao_de_arte": [8.6, ""], "cinematografia": [8.9, "tempo a 0,03x com câmera em órbita contínua"], "tipografia": [8.6, "PROVA legível por 2 s"], "animacao": [8.8, "freada de 1,7x a 0,03x em 0,65 s"], "iluminacao": [8.5, "rasterizada, sem luz indireta"], "composicao": [8.6, "v2: abertura mais próxima"], "clareza_narrativa": [9, ""], "qualidade_tecnica": [8.6, "v2: 72 instantes na saída eliminam degraus"], "consistencia_visual": [8.7, ""]},
-  "registro": {"conceito": "o ano passa voando, menos um dia", "familia": "camera-experimental", "tecnica": "Three.js, dois relógios, lente por acumulação", "camera": "dolly e órbita com a cena quase parada", "transicoes": ["folha cobre a lente"], "tipografia": "Barlow Condensed em folha", "paleta": "petróleo, papel, vermelho", "som": "papel no relógio da cena, coração no trecho lento", "problemas": "cenário simples; sem luz indireta", "aprovadas": ["câmera e cena em relógios separados"], "reprovadas": ["26 amostras em movimento extremo: desfoque em degraus"]}
+  "notas": {
+   "originalidade": [
+    8.7,
+    ""
+   ],
+   "direcao_de_arte": [
+    8.6,
+    ""
+   ],
+   "cinematografia": [
+    8.9,
+    "tempo a 0,03x com câmera em órbita contínua"
+   ],
+   "tipografia": [
+    8.6,
+    "PROVA legível por 2 s"
+   ],
+   "animacao": [
+    8.8,
+    "freada de 1,7x a 0,03x em 0,65 s"
+   ],
+   "iluminacao": [
+    8.5,
+    "rasterizada, sem luz indireta"
+   ],
+   "composicao": [
+    8.6,
+    "v2: abertura mais próxima"
+   ],
+   "clareza_narrativa": [
+    9,
+    ""
+   ],
+   "qualidade_tecnica": [
+    8.6,
+    "v2: 72 instantes na saída eliminam degraus"
+   ],
+   "consistencia_visual": [
+    8.7,
+    ""
+   ]
+  },
+  "registro": {
+   "conceito": "o ano passa voando, menos um dia",
+   "familia": "camera-experimental",
+   "tecnica": "Three.js, dois relógios, lente por acumulação",
+   "camera": "dolly e órbita com a cena quase parada",
+   "transicoes": [
+    "folha cobre a lente"
+   ],
+   "tipografia": "Barlow Condensed em folha",
+   "paleta": "petróleo, papel, vermelho",
+   "som": "papel no relógio da cena, coração no trecho lento",
+   "problemas": "cenário simples; sem luz indireta",
+   "aprovadas": [
+    "câmera e cena em relógios separados"
+   ],
+   "reprovadas": [
+    "26 amostras em movimento extremo: desfoque em degraus"
+   ]
+  }
  },
  "c6-gabarito": {
-  "notas": {"originalidade": [9.2, "o salão é o próprio gabarito"], "direcao_de_arte": [8.8, ""], "cinematografia": [9.1, "15 000x sem corte e sem zoom"], "tipografia": [8.5, ""], "animacao": [8.8, "razão de escala constante"], "iluminacao": [8.5, "luz chapada por escolha gráfica"], "composicao": [9, "o fim repete o desenho do meio"], "clareza_narrativa": [9.2, ""], "qualidade_tecnica": [8.6, "três níveis redesenhados; nenhum pixel ampliado"], "consistencia_visual": [8.8, ""]},
-  "registro": {"conceito": "um ponto de grafite é uma pessoa", "familia": "escala", "tecnica": "Three.js, dolly logarítmico, texturas por nível de escala", "camera": "recuo zenital de 3,6 mm a 54 m", "transicoes": ["mudança de escala"], "tipografia": "Barlow Condensed impressa", "paleta": "papel, vermelho de gabarito, grafite", "som": "grafite, tom descendente infinito, sala ao longe", "problemas": "pessoas e móveis estilizados", "aprovadas": ["redesenhar a textura em cada escala"], "reprovadas": ["trama de grafite clara demais lia-se como mancha"]}
+  "notas": {
+   "originalidade": [
+    9.2,
+    "o salão é o próprio gabarito"
+   ],
+   "direcao_de_arte": [
+    8.8,
+    ""
+   ],
+   "cinematografia": [
+    9.1,
+    "15 000x sem corte e sem zoom"
+   ],
+   "tipografia": [
+    8.5,
+    ""
+   ],
+   "animacao": [
+    8.8,
+    "razão de escala constante"
+   ],
+   "iluminacao": [
+    8.5,
+    "luz chapada por escolha gráfica"
+   ],
+   "composicao": [
+    9,
+    "o fim repete o desenho do meio"
+   ],
+   "clareza_narrativa": [
+    9.2,
+    ""
+   ],
+   "qualidade_tecnica": [
+    8.6,
+    "três níveis redesenhados; nenhum pixel ampliado"
+   ],
+   "consistencia_visual": [
+    8.8,
+    ""
+   ]
+  },
+  "registro": {
+   "conceito": "um ponto de grafite é uma pessoa",
+   "familia": "escala",
+   "tecnica": "Three.js, dolly logarítmico, texturas por nível de escala",
+   "camera": "recuo zenital de 3,6 mm a 54 m",
+   "transicoes": [
+    "mudança de escala"
+   ],
+   "tipografia": "Barlow Condensed impressa",
+   "paleta": "papel, vermelho de gabarito, grafite",
+   "som": "grafite, tom descendente infinito, sala ao longe",
+   "problemas": "pessoas e móveis estilizados",
+   "aprovadas": [
+    "redesenhar a textura em cada escala"
+   ],
+   "reprovadas": [
+    "trama de grafite clara demais lia-se como mancha"
+   ]
+  }
+ },
+ "c2-balanca": {
+  "notas": {
+   "originalidade": [
+    8.5,
+    "objeto conhecido; o achado é a ilusão de desequilíbrio"
+   ],
+   "direcao_de_arte": [
+    9,
+    ""
+   ],
+   "cinematografia": [
+    9,
+    "volta completa com paralaxe das colunas; luz e sombra fixas"
+   ],
+   "animacao": [
+    8.8,
+    "emenda do loop igual à diferença entre quadros vizinhos"
+   ],
+   "iluminacao": [
+    9.1,
+    "contraluz quente no latão"
+   ],
+   "composicao": [
+    8.8,
+    ""
+   ],
+   "clareza_narrativa": [
+    8.5,
+    "a leitura depende de assistir à volta inteira"
+   ],
+   "qualidade_tecnica": [
+    8.8,
+    ""
+   ],
+   "consistencia_visual": [
+    9,
+    ""
+   ]
+  },
+  "registro": {
+   "conceito": "de cada ângulo a balança parece pender; a volta mostra o equilíbrio",
+   "familia": "perspectiva",
+   "tecnica": "Cycles, órbita periódica em loop",
+   "camera": "órbita de 360° com raio e altura respirando",
+   "transicoes": [
+    "loop"
+   ],
+   "tipografia": "nenhum",
+   "paleta": "latão, madeira, pedra, vermelho e verde",
+   "som": "tique alternado que gira com a câmera",
+   "problemas": "mensagem sutil sem texto",
+   "aprovadas": [
+    "variar raio e altura duas vezes por volta tira o aspecto de vitrine"
+   ],
+   "reprovadas": [
+    "fundo liso anula a órbita"
+   ]
+  }
  }
 }

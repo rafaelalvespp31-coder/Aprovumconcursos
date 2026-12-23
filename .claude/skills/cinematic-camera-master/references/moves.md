@@ -36,7 +36,7 @@ Todo voo tem três atos: **entrada** (já em velocidade ou decolando), **busca**
 Não use voo se o cenário não tem profundidade nem obstáculos: vira zoom caro.
 
 ## Órbita e espaço
-- 180° revela o verso; 360° só quando a volta **muda o sentido** (lab c2: os pratos se alinham duas vezes).
+- 180° revela o verso; 360° só quando a volta **muda o sentido** (lab c2: a balança parece pender ora para um lado, ora para o outro, e está em equilíbrio).
 - Loop: `az = a0 + 360·i/N`, variações com período inteiro, `loop=True`. O quadro N+1 é o 1.
 - Fundo com objetos em profundidades diferentes; fundo liso anula a órbita.
 - Barrel roll: `roll` contínuo com trajetória reta; no máximo uma vez, com causa. Espiral = órbita + dolly.

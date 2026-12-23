@@ -1,0 +1,89 @@
+{
+ "projeto": "camera-c2-balanca",
+ "avaliador": "auto",
+ "dimensoes": {
+  "originalidade": {
+   "nota": 8.5,
+   "evidencia": [
+    "arquivo:c2-balanca.sheet.jpg"
+   ],
+   "obs": "objeto conhecido; o achado é a ilusão de desequilíbrio"
+  },
+  "direcao_de_arte": {
+   "nota": 9,
+   "evidencia": [
+    "arquivo:c2-balanca.sheet.jpg"
+   ],
+   "obs": ""
+  },
+  "cinematografia": {
+   "nota": 9,
+   "evidencia": [
+    "arquivo:c2-balanca.sheet.jpg",
+    "arquivo:c2-balanca.camera.json",
+    "arquivo:c2-balanca.curvas.png"
+   ],
+   "obs": "volta completa com paralaxe das colunas; luz e sombra fixas"
+  },
+  "transicoes": {
+   "nota": null,
+   "evidencia": [],
+   "obs": "não se aplica"
+  },
+  "tipografia": {
+   "nota": null,
+   "evidencia": [],
+   "obs": "não se aplica"
+  },
+  "animacao": {
+   "nota": 8.8,
+   "evidencia": [
+    "arquivo:c2-balanca.sheet.jpg",
+    "arquivo:c2-balanca.camera.json",
+    "arquivo:c2-balanca.curvas.png"
+   ],
+   "obs": "emenda do loop igual à diferença entre quadros vizinhos"
+  },
+  "iluminacao": {
+   "nota": 9.1,
+   "evidencia": [
+    "arquivo:c2-balanca.sheet.jpg"
+   ],
+   "obs": "contraluz quente no latão"
+  },
+  "sound_design": {
+   "nota": null,
+   "evidencia": [],
+   "obs": "medido, não ouvido"
+  },
+  "composicao": {
+   "nota": 8.8,
+   "evidencia": [
+    "arquivo:c2-balanca.sheet.jpg"
+   ],
+   "obs": ""
+  },
+  "clareza_narrativa": {
+   "nota": 8.5,
+   "evidencia": [
+    "arquivo:c2-balanca.sheet.jpg"
+   ],
+   "obs": "a leitura depende de assistir à volta inteira"
+  },
+  "qualidade_tecnica": {
+   "nota": 8.8,
+   "evidencia": [
+    "arquivo:c2-balanca.sheet.jpg",
+    "arquivo:c2-balanca.audit.json"
+   ],
+   "obs": ""
+  },
+  "consistencia_visual": {
+   "nota": 9,
+   "evidencia": [
+    "arquivo:c2-balanca.sheet.jpg"
+   ],
+   "obs": ""
+  }
+ }
+}

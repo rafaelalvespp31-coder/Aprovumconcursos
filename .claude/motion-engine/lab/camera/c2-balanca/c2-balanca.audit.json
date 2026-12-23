@@ -1,0 +1,69 @@
+{
+ "formato": {
+  "largura": 960,
+  "altura": 540,
+  "fps": 24.0,
+  "duracao": 12.0,
+  "quadros": 288,
+  "codec": "h264",
+  "pix_fmt": "yuv420p",
+  "mb": 5.11
+ },
+ "quadros_pretos": [],
+ "congelado": [],
+ "saltos_s": [],
+ "emenda_loop": {
+  "diferenca": 22.53,
+  "mediana_entre_quadros": 22.25
+ },
+ "flashes_por_s_max": 0.0,
+ "movimento": {
+  "media": 21.92,
+  "pico": 26.3,
+  "pico_em_s": 0.79,
+  "curva_por_meio_segundo": [
+   21.4,
+   23.8,
+   22.8,
+   22.2,
+   22.8,
+   19.2,
+   22.8,
+   21.9,
+   21.9,
+   22.7,
+   20.4,
+   21.2,
+   21.4,
+   23.8,
+   22.8,
+   22.2,
+   22.8,
+   19.2,
+   22.8,
+   21.9,
+   21.9,
+   22.7,
+   20.4,
+   21.1
+  ]
+ },
+ "exposicao": {
+  "preto_estourado_pct": 0.0,
+  "branco_estourado_pct": 0.0
+ },
+ "audio": {
+  "lufs": -16.1,
+  "pico_real_dbfs": -2.5,
+  "duracao": 12.011,
+  "ataques_s": [
+   1.17,
+   4.17,
+   5.5,
+   7.17,
+   10.17
+  ],
+  "silencio_pct": 0.0
+ },
+ "pontos_a_conferir": []
+}
