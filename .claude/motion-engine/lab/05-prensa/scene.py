@@ -13,6 +13,9 @@ D = np.array([v.co for v in me.vertices]); U = D/np.linalg.norm(D, axis=1)[:, No
 def rock(u):
     u = Vector(u); n = noise.fractal(u*1.2+Vector((3, 1, 7)), 1, 2, 4); c = noise.voronoi(u*2.1+Vector((1, 5, 2)))[0]; return u*(.86+.16*n+.30*(c[1]-c[0]))*1
 R = np.array([rock(u) for u in U]); R[:, 2] *= .95
+E_ = np.array([e.vertices for e in me.edges]); deg = np.bincount(E_.ravel(), minlength=len(D))[:, None]
+for _ in range(7):                                                       # alisa só a serrilha dos triângulos alongados, não o relevo
+    A_ = np.zeros_like(R); np.add.at(A_, E_[:, 0], R[E_[:, 1]]); np.add.at(A_, E_[:, 1], R[E_[:, 0]]); R = .4*R+.6*A_/deg
 at = me.attributes.new('m', 'FLOAT', 'POINT'); PH = np.array([noise.noise(Vector(u)*2.6) for u in U])
 def state(f):
     p = (f-44)/34                                                        # a frente parte dos dois polos (contato) para a cintura
