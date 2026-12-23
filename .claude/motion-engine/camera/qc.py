@@ -62,7 +62,7 @@ def plot(k, m, rate, out, mag=None, sharp=None):
     W, H, L = 1000, 104, 20; im = Image.new('RGB', (W, H * len(C) + 34), 'white'); d = ImageDraw.Draw(im); d.text((L, 8), f'{k.name}  |  {k.n / k.fps:.2f} s  |  medido: {", ".join(classify(m))}', fill=(20, 20, 20), font=ft)
     for a, b, *_ in k.meta['eventos']: d.rectangle((L + a * k.fps / k.n * (W - 2 * L), 32, L + b * k.fps / k.n * (W - 2 * L), im.height), fill=(255, 238, 214))
     for i, (n, y, s) in enumerate(C):
-        y = np.asarray(y, float); lo, hi = min(0, y.min()), max(0, y.max()); hi = hi if hi - lo > 1e-6 else lo + 1; Y0 = 34 + i * H; h = H - 34; yy = lambda v: Y0 + 24 + h * (1 - (v - lo) / (hi - lo))
+        y = np.asarray(y, float); y = y * (np.abs(y).max() > {'d': 1e-3, 'z': 1e-3, 'ó': .1, 'v': 0, 'h': .1}.get(n[0], 0)); lo, hi = min(0, y.min()), max(0, y.max()); hi = hi if hi - lo > 1e-6 else lo + 1; Y0 = 34 + i * H; h = H - 34; yy = lambda v: Y0 + 24 + h * (1 - (v - lo) / (hi - lo))
         d.text((L, Y0 + 2), f'{n}   {s}', fill=(60, 60, 60), font=ft); d.text((W - L - 190, Y0 + 2), f'{y.min():.3g} a {y.max():.3g}', fill=(60, 60, 60), font=ft); d.line((L, yy(0), W - L, yy(0)), fill=(205, 205, 205))
         d.line([(L + j / max(1, len(y) - 1) * (W - 2 * L), yy(v)) for j, v in enumerate(y)], fill=(190, 24, 18), width=2)
     im.save(out)
