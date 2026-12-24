@@ -38,7 +38,7 @@ Para usar todos os núcleos: rode `morph3d.py` N vezes em paralelo com `--shard 
 
 ## Limites reais
 - **Letra por traços (`rig`):** 90 a 98% da silhueta da fonte (Inter Bold: S 0,98; A 0,95; e 0,91). O "4" fica em 0,83. Contorno exato: `letters`, `surfaces` ou `volumes`.
-- **Volumes:** a malha é refeita a cada quadro, então não borra pelo próprio movimento, e quina muito viva oscila uma fração de célula; suba `res`.
+- **Volumes:** a malha é refeita a cada quadro, então não borra pelo próprio movimento, e quina com chanfro menor que duas células fica pontilhada; suba `bevel` ou `res`.
 - **Simulado:** corpo rígido em `letters`. **Regra, não simulação:** líquido, tecido, grãos, estilhaços. Sem fogo, fumaça volumétrica ou mecânica articulada.
 - **Filmagem:** um plano por vez, sem distorção de lente, com textura na superfície. Medido só em filmagem sintética com câmera conhecida (erro médio 0,13 px, máximo 0,34 px em 640×360); vídeo real de celular **não foi testado**.
 - **Render:** Cycles em CPU leva de 5 a 30 s por quadro nesta escala. Com GPU, abra no Blender.

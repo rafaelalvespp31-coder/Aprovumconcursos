@@ -187,9 +187,9 @@
    "material": "spark"
   },
   {
-   "id": "dust",
+   "id": "dust", "seed": 9,
    "count": 900,
-   "size": 0.0075,
+   "size": 0.005,
    "source": {
     "box": [[-2.3, 1, -1], [2.6, 13.5, 4]]
    },
@@ -262,7 +262,7 @@
   },
   "strands": [
    {
-    "id": "F0",
+    "id": "F0", "thicken": 10,
     "rings": 260,
     "sides": 48,
     "material_from": "fiber",
@@ -287,7 +287,7 @@
     "motion_why": "fios se juntam rente à lente enquanto a câmera passa: a velocidade é a travessia"
    },
    {
-    "id": "F1",
+    "id": "F1", "thicken": 10,
     "rings": 260,
     "sides": 48,
     "material_from": "fiber",
@@ -312,7 +312,7 @@
     "motion_why": "fios se juntam rente à lente enquanto a câmera passa: a velocidade é a travessia"
    },
    {
-    "id": "F2",
+    "id": "F2", "thicken": 10,
     "rings": 260,
     "sides": 48,
     "material_from": "fiber",
@@ -337,7 +337,7 @@
     "motion_why": "fios se juntam rente à lente enquanto a câmera passa: a velocidade é a travessia"
    },
    {
-    "id": "F3",
+    "id": "F3", "thicken": 10,
     "rings": 260,
     "sides": 48,
     "material_from": "fiber",
@@ -362,7 +362,7 @@
     "motion_why": "fios se juntam rente à lente enquanto a câmera passa: a velocidade é a travessia"
    },
    {
-    "id": "I0",
+    "id": "I0", "thicken": 10,
     "rings": 260,
     "sides": 48,
     "material_from": "fiber",
@@ -387,7 +387,7 @@
     "motion_why": "fios se juntam rente à lente enquanto a câmera passa: a velocidade é a travessia"
    },
    {
-    "id": "O0",
+    "id": "O0", "thicken": 10,
     "rings": 420,
     "sides": 48,
     "material_from": "fiber",
@@ -412,7 +412,7 @@
     "motion_why": "fios se juntam rente à lente enquanto a câmera passa: a velocidade é a travessia"
    },
    {
-    "id": "S0",
+    "id": "S0", "thicken": 10,
     "rings": 320,
     "sides": 48,
     "material_from": "fiber",

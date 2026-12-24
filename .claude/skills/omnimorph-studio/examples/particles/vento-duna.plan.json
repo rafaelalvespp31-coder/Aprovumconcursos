@@ -140,7 +140,7 @@
    "count": 14000,
    "size": 0.02,
    "source": {
-    "box": [[-9, -1.6, -0.1], [-3.4, 1.6, 1.1]]
+    "box": [[-13.5, -1.8, 0.05], [-6.5, 1.8, 1.5]], "soft": true
    },
    "target": {
     "shape": "glyph:DUNA",
@@ -148,8 +148,8 @@
     "depth": 0.35,
     "at": [0, 0, 0.42]
    },
-   "window": [0.06, 0.84],
-   "stagger": 0.6,
+   "window": [-0.32, 0.72],
+   "stagger": 0.5,
    "front": "right",
    "swirl": 0.5,
    "gravity": 0.25,

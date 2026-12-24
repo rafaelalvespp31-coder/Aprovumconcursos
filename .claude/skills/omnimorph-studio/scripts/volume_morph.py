@@ -74,12 +74,14 @@ class Solid:
         elif "mesh" in d:
             s._mesh(d)
         else:
-            m = np.pad(ol.load_shape(d["shape"], d.get("font", font), 240), 14)
+            m = np.pad(ol.load_shape(d["shape"], d.get("font", font), 720), 42)
+            m = np.pad(m, [(0, -n % 3) for n in m.shape])
             ys, xs = np.nonzero(m)
-            s.px = d.get("height", 3.0) / np.ptp(ys)
-            s.f2 = (edt(~m) - edt(m)) * s.px
-            s.mid = ((xs.max() + xs.min()) / 2, (ys.max() + ys.min()) / 2)
-            s.size = np.array([np.ptp(xs) * s.px, d.get("depth", 0.6), np.ptp(ys) * s.px])
+            s.px = 3 * d.get("height", 3.0) / np.ptp(ys)
+            f = np.where(m, 0.5 - edt(m), edt(~m) - 0.5) / 3  # a borda passa entre pixels; média de 3x3 tira o degrau
+            s.f2 = f.reshape(f.shape[0] // 3, 3, -1, 3).mean((1, 3)).astype(np.float32) * s.px
+            s.mid = (((xs.max() + xs.min()) / 2 - 1) / 3, ((ys.max() + ys.min()) / 2 - 1) / 3)
+            s.size = np.array([np.ptp(xs) * s.px / 3, d.get("depth", 0.6), np.ptp(ys) * s.px / 3])
             s.thick = max(1e-6, float(-s.f2.min()))
 
     def _mesh(s, d):
@@ -122,8 +124,9 @@ class Solid:
         over = np.maximum(np.abs(x) - s.size[0] * 0.5 - 13 * s.px, 0) + np.maximum(np.abs(z) - s.size[2] * 0.5 - 13 * s.px, 0)
         d2, ay, D = d2 + over, np.abs(y), s.size[1] / 2
         if s.d.get("profile", "extrude") == "inflate":
-            q = np.clip(-d2 / s.thick, 0, 1)
-            return np.where(d2 > 0, np.hypot(d2, ay), (ay - D * np.sqrt(q * (2 - q))) * 0.8)
+            u = np.maximum(s.thick + d2, 0) / s.thick  # perfil de meia elipse, medido como distância: sem isso a borda pula de célula em célula
+            k0, k1 = np.hypot(u, ay / D), np.hypot(u / s.thick, ay / D ** 2)
+            return np.where(k0 < 1e-3, -min(s.thick, D), k0 * (k0 - 1) / np.maximum(k1, 1e-9))
         r = s.d.get("bevel", 0.04)
         a, b = d2 + r, ay - D + r
         return np.minimum(np.maximum(a, b), 0) + np.hypot(np.maximum(a, 0), np.maximum(b, 0)) - r
@@ -154,7 +157,12 @@ def surface_nets(f, org, step):
                 p[:, ax] = t
                 acc += p * x[:, None]
                 w += x
-    V = org + (cell + acc / w[:, None]) * step
+    p = cell + acc / w[:, None]
+    G = np.gradient(f)
+    for _ in range(2):  # a média das arestas corta caminho nas quinas: assenta o vértice na superfície
+        v, g = lerp3(f, p.T), np.stack([lerp3(a, p.T) for a in G], 1)
+        p = p - np.clip(v / np.maximum((g * g).sum(1), 1e-9), -0.5, 0.5)[:, None] * g
+    V = org + p * step
     Q = []
     for ax in range(3):
         u, v = (ax + 1) % 3, (ax + 2) % 3
@@ -302,6 +310,10 @@ class Grains:
         n = s.n
         if "box" in d:
             lo, hi = np.array(d["box"], float)
+            if d.get("soft"):  # nuvem densa no meio e rala na borda; nunca abaixo da base da caixa
+                q = 0.5 + s.rng.normal(0, 0.24, (n, 3))
+                q[:, 2] = np.abs(s.rng.normal(0, 0.42, n))
+                return lo + q * (hi - lo)
             return lo + s.rng.random((n, 3)) * (hi - lo)
         if "sphere" in d:
             v = s.rng.normal(size=(n, 3))

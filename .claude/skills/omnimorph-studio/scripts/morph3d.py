@@ -187,7 +187,7 @@ class Strand:
         if s.shear is not None or s.tshear is not None:
             q = ((0 if s.shear is None else s.shear) * (1 - kc) + (0 if s.tshear is None else s.tshear) * kc)[:, None]
             N = np.cos(q) * N + np.sin(q) * T
-        g = ol.clamp01(k) if not s.grown else ol.clamp01(k) ** 0.6
+        g = ol.clamp01(k) ** (0.6 if s.grown else s.d.get("thicken", 1))  # thicken > 1: engrossa só ao chegar
         rad = [a * (1 - g) + b * g for a, b in zip(s.sr, s.tr)]
         for b in s.d.get("bulge", []):  # onda de volume que precede a anatomia (músculo sob a casca)
             rad = [r * (1 + b["amount"] * np.sin(math.pi * k_) ** 2) for r, k_ in zip(rad, [kc] * 3)]

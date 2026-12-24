@@ -30,6 +30,7 @@ A ordem importa: o pai vem antes do filho.
 | `fold` | forma recolhida de onde o membro se desdobra |
 | `radius` | `[u, dorsal, ventral, lateral]` por seção. **É aqui que se esculpe anatomia** |
 | `landmarks` | `[[u_origem, u_destino], ...]`: as correspondências, em números |
+| `thicken` | expoente do engrossamento: 1 acompanha o movimento; 6 a 10 mantém o fio fino até quase chegar, para fios que cruzam a lente |
 | `window`, `stagger`, `direction`, `overshoot`, `feel`, `ease`, `anchor` | janela 0..1, atraso ao longo do traço, sentido, ultrapassagem, ponto que guia a posição |
 | `mirror`, `repeat` | par simétrico em Y; fileira (`count`, `u`, `size`, `delay`) para cristas e dentes |
 | `ground` | altura do pé: o membro se comprime ou estica para tocar o chão |
@@ -65,6 +66,8 @@ Massas de qualquer topologia, líquidos, malhas externas, quantos estágios quis
 `profile`: `extrude` ou `inflate` (almofadado, a partir da silhueta). `front`: de que lado a mudança avança. Malhas: OBJ, STL, PLY, FBX, GLB. Detalhe menor que `altura / res` some; `res` 128 custa bem mais que 96. Textura fina não migra: use material uniforme.
 
 ## Grãos: `grains[]`
+Origem fora do quadro: `"box": [[…],[…]], "soft": true` dá uma nuvem densa no meio e rala na borda. Caixa comum visível parece um cubo parado no ar.
+
 `source` e `target` em `shape`, `box` ou `sphere`; `count`, `size`, `window`, `stagger`, `front`, `swirl`, `gravity`, `drift`, `fade`, `vanish`, `material_from`, `material`. Caminho em forma fechada, sem colisão. Sem `target`, são poeira do ambiente.
 
 ## Malhas prontas (GLB, OBJ, FBX)
