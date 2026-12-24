@@ -27,6 +27,7 @@ python camera/hyperzoom.py compose plano.json pasta_dos_niveis/ saida.mp4      #
 - Renderize os níveis em **16 bits**, com mais amostras no primeiro e nos últimos: é onde o olho para. Os do meio passam borrados.
 - Ponha a **origem do mundo no alvo final**: a precisão numérica fica onde o detalhe é menor.
 - Mantenha constante o **diâmetro** da abertura (f = focal ÷ diâmetro), senão o fundo muda de desfoque de um nível para o outro.
+- Quadros-chave da compressão ficam só no trecho em movimento (`keyframes`): na parada final, a troca faz a nitidez piscar. Ao recodificar para outra versão, use `-force_key_frames source -g 99999 -sc_threshold 0`.
 - O detalhe final precisa existir: geometria, relevo ou textura desenhada na densidade certa (pixels da textura por mm ≥ pixels da tela por mm). Uma textura por faixa de escala, com o mesmo desenho.
 - Alvo no centro do último nível, em superfície quase perpendicular ao eixo.
 

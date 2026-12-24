@@ -97,9 +97,18 @@ def _one(S, a):
     i, z, dl = a; f, d, px, bare = S.frame(z, dl); r = np.random.default_rng(i); o = srgb(np.clip(f, 0, 1)) * 65535 + (r.random(f.shape[:2], np.float32) - r.random(f.shape[:2], np.float32))[..., None] * 257 * .5; return np.clip(o, 0, 65535).astype(np.uint16), d, px, bare       # pontilhado de meio nível: degradê sem faixas
 
 
+def keyframes(px, fps):
+    """Quadros-chave só com a imagem em movimento (um por segundo) e um último logo antes de parar: na imagem parada, a troca de quadro-chave aparece como um piscar de nitidez."""
+    k = [0]; mov = [i for i, p in enumerate(px) if p >= 1]
+    for i in mov:
+        if i - k[-1] >= fps: k.append(i)
+    return sorted({*k, *mov[-1:]})
+
+
 def compose(P, files, out, enc=None, crf=14, workers=4, step=1, x265=False):
     z = np.array(P['z']); lz = np.log(z); dl = np.gradient(lz); W, H = P['saida']; fps = P['fps'] / step; S = Stack(P, files, enc); junc, gain = S.junctions(); jobs = [(i, float(z[i]), float(dl[i] * step)) for i in range(0, len(z), step)]
-    v = ['-c:v', 'libx265', '-pix_fmt', 'yuv420p10le', '-tag:v', 'hvc1', '-x265-params', 'log-level=error'] if x265 else ['-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-profile:v', 'high']
+    v = ['-c:v', 'libx265', '-pix_fmt', 'yuv420p10le', '-tag:v', 'hvc1', '-x265-params', 'log-level=error:scenecut=0'] if x265 else ['-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-profile:v', 'high', '-sc_threshold', '0']
+    v += ['-g', '99999', '-force_key_frames', ','.join(f'{max(0, k / fps - 1e-4):.5f}' for k in keyframes([abs(j[2]) * W / 2 for j in jobs], fps))]
     e = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'bgr48le', '-s', f'{W}x{H}', '-r', str(fps), '-i', '-', '-vf', 'scale=out_color_matrix=bt709:out_range=tv:flags=lanczos+accurate_rnd', *v, '-preset', 'medium', '-crf', str(crf), '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-movflags', '+faststart', out], stdin=subprocess.PIPE); D, B, N = [], [], []
     nt = cv2.getNumThreads(); cv2.setNumThreads(1); S.gain = gain; Q = collections.deque()                # fila curta: no máximo 2 x workers quadros 4K na memória
     with ThreadPoolExecutor(workers) as ex:

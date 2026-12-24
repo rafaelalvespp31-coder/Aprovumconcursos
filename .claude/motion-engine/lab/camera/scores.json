@@ -478,5 +478,71 @@
     "renderizar tudo antes de conferir o último quadro em tamanho real"
    ]
   }
+ },
+ "c9-hiperzoom": {
+  "notas": {
+   "originalidade": [
+    8.7,
+    "o hiper zoom é recurso conhecido; o que é próprio é o destino: uma palavra da lei"
+   ],
+   "direcao_de_arte": [
+    8.9,
+    ""
+   ],
+   "cinematografia": [
+    9.1,
+    "1.197x só de lente, câmera imóvel, sem salto"
+   ],
+   "tipografia": [
+    9,
+    "a página é composta de verdade e continua legível em todas as escalas"
+   ],
+   "animacao": [
+    9,
+    "arrancada, freada longa e mais de 1 s de leitura"
+   ],
+   "iluminacao": [
+    8.7,
+    "luz rasante mostra a fibra; salão com luminárias e claraboia"
+   ],
+   "composicao": [
+    8.8,
+    "o livro fica fora do centro exato; a palavra termina com o grifo inteiro no quadro"
+   ],
+   "clareza_narrativa": [
+    9.2,
+    "de milhares de livros a uma palavra"
+   ],
+   "qualidade_tecnica": [
+    9.1,
+    "4K a 60 qps, ampliação visível de no máximo 1,17x, encaixe de até 0,18 px"
+   ],
+   "consistencia_visual": [
+    8.8,
+    "cor varia até 1,65% entre níveis e é igualada na montagem"
+   ]
+  },
+  "registro": {
+   "conceito": "entre milhares de livros, a palavra que importa é iguais",
+   "familia": "escala",
+   "tecnica": "Blender Cycles, 12 níveis em 4K e 16 bits, montagem por camera/hyperzoom.py",
+   "camera": "zoom puro de 32 mm a 38.000 mm, câmera imóvel",
+   "transicoes": [
+    "escala contínua por níveis encaixados"
+   ],
+   "tipografia": "serifada de livro impressa no papel",
+   "paleta": "madeira escura, papel, verde de luminária, lápis vermelho",
+   "som": "ar de salão que some, vento e tom que sobem com o zoom, fibras de papel na chegada, impacto curto com nota de sino",
+   "problemas": "livros da estante são blocos sem título; a lente de 38.000 mm não existe",
+   "aprovadas": [
+    "renderizar um nível por escala em vez de ampliar",
+    "texturas de 36, 110 e 330 px/mm",
+    "quadro-chave da compressão só em movimento"
+   ],
+   "reprovadas": [
+    "refletor espelhado no piso",
+    "luz frontal, que apaga o relevo do papel"
+   ]
+  }
  }
 }
