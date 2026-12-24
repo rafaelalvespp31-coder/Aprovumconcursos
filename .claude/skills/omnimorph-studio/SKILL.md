@@ -1,6 +1,6 @@
 ---
 name: omnimorph-studio
-description: Projeta, executa e audita transformações visuais (morphing) entre quaisquer formas, em 2D, 3D ou híbrido, com motores próprios. Cobre letra em animal ou objeto, palavra em outra palavra, logotipo em 3D, desenho em escultura, partículas, líquido, cidade em palavra, zoom infinito da célula à galáxia, plano-sequência, e texto integrado ao ambiente (esculpido na parede, rompendo o chão, feito de tijolos, projetado, ou preso a uma filmagem real com oclusão), com movimento natural por material e auditoria. Use quando pedirem "transforme X em Y", morph, metamorfose, tipografia animada ou espacial, revelação de logo, VFX de transformação ou viagem entre escalas. Não use para transições de página ou animação de interface (cinematic-transitions, gsap-motion).
+description: Projeta, executa e audita transformações visuais (morphing) entre quaisquer formas, em 2D, 3D ou híbrido, com motores próprios. Cobre letra em animal ou objeto, palavra em outra, logotipo em 3D, partículas, líquido, colisão entre letras, zoom infinito, plano-sequência, texto integrado ao ambiente ou a filmagem real, e tipografia 2D explicativa (frase em card, palavra em botão, letra em ícone, texto em gráfico ou infográfico, e a volta; narração em motion graphics), sem repetir animações e com auditoria. Use quando pedirem "transforme X em Y", morph, metamorfose, tipografia animada, cinética ou espacial, vídeo explicativo a partir de narração, revelação de logo, VFX de transformação ou viagem entre escalas. Não use para transições de página ou animação de interface (cinematic-transitions, gsap-motion).
 ---
 
 # OMNIMORPH STUDIO
@@ -27,19 +27,20 @@ Escolha sozinho; o usuário não precisa saber o nome. Abra o workflow do modo e
 | 09 Seamless One-Shot | sem corte | `cinematic-one-shot` | `morph3d` em uma cena |
 | 10 Autonomous Creative | "me surpreenda", pedido aberto | brief próprio, depois o modo certo | o que a ideia pedir |
 | 11 Spatial Type | texto que pertence ao cenário ou à filmagem | `spatial-text` | `morph3d` surfaces, blocks, letters; `track_plane` |
+| 12 Explainer 2D | narração, aula, frase que vira card, botão, ícone, gráfico e volta | `narration-to-explainer` | `narrate`, `kinetic2d` |
 
 ## Pipeline
 **0. Ambiente.** `python3 $SKILL/scripts/detect_tools.py --root .` e a sua própria lista de ferramentas (MCPs de vídeo, imagem e 3D não aparecem no script). Só prometa o que existe. 3D: `pip install bpy` em um venv no scratchpad dispensa instalar o Blender.
 
 **1. Interpretação.** Objetivo, origem, destino, etapas, estilo, público, duração, formato, impacto (`templates/creative-brief.md`). **Olhe** as referências. Meça silhuetas: `analyze_shapes.py glyph:S ref.png --font F.ttf --overlay a.png`. Não presuma o lado que a foto não mostra: diga o que inventou.
 
-**2. Concepção.** O conceito em uma frase: por que *esta* origem contém *este* destino. Três caminhos, um escolhido. Ao menos 3 correspondências com motivo. Método em `references/universal-morphing.md`, com o que rejeitou. O que da origem sobrevive no fim.
+**2. Concepção.** O conceito em uma frase: por que *esta* origem contém *este* destino. Três caminhos, um escolhido. Ao menos 3 correspondências com motivo. Método em `references/universal-morphing.md`, com o que rejeitou. Com mais de uma cena, preencha a matriz de diversidade antes de animar (`references/creative-diversity.md`). O que da origem sobrevive no fim.
 
-**3. Storyboard.** Plano JSON (`templates/storyboard.md`), que é também a entrada do motor 3D. Valide: `validate_plan.py plano.json`.
+**3. Storyboard.** Plano JSON (`templates/storyboard.md`), que é também a entrada do motor 3D. Valide: `validate_plan.py plano.json`. No modo 12, o storyboard é o filme JSON de `kinetic2d.py`.
 
 **4. Geometria e materiais.** Silhueta legível antes de superfície. Material migra atrás da forma.
 
-**5. Animação.** Uma força, uma frente, atrasos. Cada material declara `feel` e se move ao seu modo (`references/natural-motion.md`). Antes de qualquer render: `motion_audit.py plano.json`, até ficar sem avisos ou com cada exceção justificada.
+**5. Animação.** Uma força, uma frente, atrasos. Cada material declara `feel` e se move ao seu modo (`references/natural-motion.md`). Antes de qualquer render: `motion_audit.py plano.json`, até ficar sem avisos ou com cada exceção justificada. No modo 12: `kinetic_audit.py filme.json`.
 
 **6. Cinematografia.** `templates/camera-plan.md`. Todo movimento tem motivo.
 
@@ -58,19 +59,25 @@ Todos em `$SKILL/scripts/`. Rode sem argumentos ou com `-h` para as opções.
 |---|---|---|
 | `morph3d.py` | cena 3D única: criaturas e letras por traço, volumes e líquidos, grãos, superfícies com texto, blocos, letras soltas, luz projetada, desfoque de movimento, composição sobre filmagem | `bpy` ou Blender |
 | `track_plane.py` | texto preso a foto ou vídeo real; reconstrói a câmera | `opencv-python-headless` |
-| `sequence2d.py` | atores 2D que agem uns sobre os outros, golpes medidos, câmera, traço, 12 desenhos/s | numpy, Pillow |
+| `kinetic2d.py` | texto, cards, botões, ícones, gráficos e diagramas que viram uns aos outros; câmera 2D; no tempo da narração | numpy, Pillow |
+| `narrate.py` | fala ou legenda em momentos, relações e tempos; rascunho de filme tocável | nada |
+| `kinetic_audit.py` | leitura, contraste, correspondência, saltos, sincronia e **matriz de repetição** entre cenas | numpy, Pillow |
+| `sequence2d.py` | atores 2D que agem uns sobre os outros, golpes medidos, líquido com gotas, câmera, traço, 12 desenhos/s | numpy, Pillow |
+| `physics2d.py` | colisão real entre letras e chão que racha, dentro de `sequence2d` | `pymunk` |
 | `morph2d.py` | um contorno em outro, com SVG para a web | numpy, Pillow |
 | `particles.py` | grãos 2D com física | numpy, Pillow |
 | `infinite_zoom.py` | mundos aninhados, de imagens ou de quadros de outro motor | numpy, Pillow |
 | `motion.py` | curvas, molas por material, queda, câmera contínua; usado pelos outros | numpy |
 | `motion_audit.py` | velocidade, aceleração, tremor, ritmo, colisão de letras; `--fix` | o do motor auditado |
+| `graphics2d.py` | peças gráficas, 24 ícones e escolha de fonte por tom; `icons`, `fonts` | numpy, Pillow |
 | `analyze_shapes`, `validate_plan`, `audit_frames`, `detect_tools` | medir, reprovar plano vago, achar saltos e dissolve, inventário | numpy, Pillow |
 
-Colisão real entre letras existe (`letters[].physics`). Mecânica articulada, fluido simulado, fogo, fumaça e tecido **não têm motor**: há receita ou caminho alternativo em `references/`. Fotorrealismo além do Cycles: vídeo por IA entre quadros-chave do motor (`templates/production-prompt.md`).
+Colisão real entre letras existe em 3D (`letters[].physics`) e em 2D (`actors[].physics`). Mecânica articulada, fluido simulado, fogo, fumaça e tecido **não têm motor**: há receita ou caminho alternativo em `references/`. Fotorrealismo além do Cycles: vídeo por IA entre quadros-chave do motor (`templates/production-prompt.md`).
 
 ## Regras
 - **Autonomia:** "Transforme X em Y" basta. Decida e diga o que decidiu. No máximo uma pergunta, e só se nada puder começar sem ela (exemplo: o arquivo do logotipo).
-- **Sem fórmula:** não repita a transição da peça anterior, nem copie os exemplos. Partículas e 3D só com motivo; se 2D serve melhor, é 2D.
+- **Sem repetir:** a identidade visual pode ser constante; a solução de cada cena, não. Entrada, saída, transformação, câmera e composição mudam de cena para cena, e mudar só cor ou velocidade não conta. Repetição, só com motivo escrito. Não copie os exemplos nem a peça anterior.
+- **Sem fórmula:** cada transformação nasce do que a frase diz. Partículas e 3D só com motivo; se 2D serve melhor, é 2D.
 - **Movimento natural é regra em toda peça**, 2D ou 3D. Animar não basta: movimento sem causa, sem peso ou sem assentamento volta para a etapa 5.
 - **Marca é intocável:** logotipo usa o arquivo real, repousa legível antes e depois, nunca é redesenhado de memória. O último quadro coincide com o arquivo.
 - **Honestidade:** nunca diga que renderizou, simulou ou verificou o que não rodou. Nenhuma geração única por IA garante continuidade perfeita: diga, e divida em segmentos (`references/continuity-engine.md`).
@@ -83,6 +90,8 @@ Colisão real entre letras existe (`letters[].physics`). Mecânica articulada, f
 | Escolher, combinar, encadear métodos | `universal-morphing.md` |
 | Letras, fontes, reação em cadeia | `typography-engine.md` |
 | Texto em parede, chão, paisagem, filmagem | `spatial-typography.md` |
+| Frase ↔ card, gráfico, ícone, botão; narração em 2D | `intelligent-typography-2d.md` |
+| Não repetir: perguntas de direção, matriz | `creative-diversity.md` |
 | Contorno 2D, princípios de animação | `2d-animation.md` |
 | Rig, volumes, grãos, malhas, outras ferramentas 3D | `3d-animation.md` |
 | Escalas aninhadas | `infinite-scale.md` |
@@ -95,6 +104,6 @@ Colisão real entre letras existe (`letters[].physics`). Mecânica articulada, f
 | Plano-sequência, emendas, IA com continuidade | `continuity-engine.md` |
 | Critérios e diagnóstico | `quality-control.md` |
 
-Exemplos executáveis, para copiar a estrutura e não a solução: `examples/typography/` (LAGO → RIOS em cadeia; PESO cai e se levanta), `examples/2d/` (casa → barco a traço), `examples/3d/` (S → dragão; A → mercúrio → B), `examples/particles/` (vento → palavra), `examples/cinematic/` (plano-sequência; zoom da palavra ao planeta), `examples/spatial/` (letras rompem a rua; cidade → palavra).
+Exemplos executáveis, para copiar a estrutura e não a solução: `examples/typography/` (LAGO → RIOS em cadeia; PESO cai e se levanta), `examples/2d/` (casa → barco a traço; TOMBO derrubado por uma bola; LUA → MAR em líquido; RAIZ rompe o chão), `examples/explainer/` (três filmes de frase, card, gráfico e botão no tempo da fala), `examples/3d/` (S → dragão; A → mercúrio → B), `examples/particles/` (vento → palavra), `examples/cinematic/` (plano-sequência; zoom da palavra ao planeta), `examples/spatial/` (letras rompem a rua; cidade → palavra).
 
 No Aprovum, o que entrar em página do app segue `docs/studio/STUDIO.md`: esta skill produz o asset ou o protótipo, e a integração é do `creative-developer` e do `motion-engineer`.

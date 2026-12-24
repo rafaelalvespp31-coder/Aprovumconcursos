@@ -1,6 +1,20 @@
 # Animação 2D
 
-Para várias letras ou personagens que interagem, com câmera e golpes, use `sequence2d.py` (`typography-engine.md`). Este motor cobre um par.
+Texto que vira card, gráfico, botão ou ícone, e narração inteira: `kinetic2d.py` (`intelligent-typography-2d.md`). Várias letras ou personagens que interagem, com câmera e golpes: `sequence2d.py` (`typography-engine.md`). O motor abaixo cobre um par.
+
+## Colisão, líquido e chão em `sequence2d.py`
+```json
+{"world": {"floor": 823, "gravity": 2600, "walls": [80, 1840]},
+ "actors": [{"id": "T", "feel": "wood", "physics": {"window": [0.3, 0.64], "return": [0.65, 0.9], "lift": 60}}],
+ "ground": {"y": 760, "thickness": 56, "chunk": 62, "color": "#8a5a3c", "soil": "#4a2c1e", "breaks": [{"by": "R", "crack": [0.08, 0.2], "burst": 330}]},
+ "liquids": [{"members": ["a", "b"], "window": [0.1, 0.93], "blend": 46, "shine": 0.75,
+              "drops": [{"from": "a", "to": "b", "window": [0.2, 0.5], "count": 4, "size": [22, 42], "height": 260}]}]}
+```
+- **Colisão** (pede `pymunk`): contorno real da letra, com furos. `window` é quando ela fica solta; quem leva pancada antes solta na hora. `kick` e `spin` dão o impulso; `return` a devolve à pose exata. `"push"` empurra seguindo a própria animação; `"static"` é obstáculo.
+- **Chão:** `breaks[].by` é o ator que o rompe subindo. Lascas são corpos rígidos: batem nas letras e se apoiam nelas.
+- **Líquido:** tensão superficial imitada por fusão das silhuetas, com área conservada. Bom para letra que derrete em outra; não escorre por superfície nem respinga por colisão.
+- `sequence2d.py cena.json --check` mostra a invasão máxima entre corpos (reprova acima de 2%) e campos que o motor não usa.
+- Exemplos: `examples/2d/tombo`, `lua-mar`, `raiz`.
 
 ## Motor: `morph2d.py`
 ```bash

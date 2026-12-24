@@ -26,6 +26,19 @@ Logotipo ou texto: **fidelidade tem de ser 5**.
 
 Animação concluída não é animação aprovada: o arquivo existir não conta como evidência.
 
+## Tipografia explicativa 2D
+`kinetic_audit.py filme.json --matrix matriz.md` mede; você confirma na folha.
+| Medido | Reprova |
+|---|---|
+| Leitura | tempo menor que o necessário, texto < 2% da altura, contraste < 4,5:1 (3:1 se grande), fora da margem |
+| Correspondência | peça sem par; menos de 35% da matéria continua, sem `via.why` |
+| Fidelidade | algo muda de uma vez no começo ou no fim da passagem |
+| Movimento | tranco; peça a mais de 7,5% da tela por quadro sem `fast_why` |
+| Sincronia | ancorado a mais de 0,4 s antes ou 0,35 s depois da palavra |
+| Repetição | cena ≥ 45% igual à vizinha ou 58% a outra, sem `repeat_why` |
+
+Só a olho: a imagem explica a frase? O meio da passagem é um bom desenho? A cena surpreende e ainda se entende?
+
 ## Texto no ambiente: integrado ou adesivo?
 `morph3d.py plano.json --check` mede, no instante de leitura, quadro, altura em pixels, ângulo, compressão e peças por haste. O resto é a olho, com o quadro em tamanho real:
 | Verificar | Integrado | Adesivo |

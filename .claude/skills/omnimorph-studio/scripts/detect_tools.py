@@ -36,7 +36,7 @@ except Exception:
 node_browser = ver(["node", "-e", "require('playwright');console.log(1)"]) == "1"
 tools = {
     "blender": app("blender", paths=["/Applications/Blender*.app/Contents/MacOS/Blender", "C:/Program Files/Blender Foundation/*/blender.exe"]),
-    "bpy": has("bpy"), "numpy": has("numpy"), "pillow": has("PIL"),
+    "bpy": has("bpy"), "pymunk": has("pymunk"), "numpy": has("numpy"), "pillow": has("PIL"),
     "ffmpeg": app("ffmpeg"), "node": app("node"), "playwright": node_browser,
     "three_no_projeto": pkg.get("three"), "r3f_no_projeto": pkg.get("@react-three/fiber"), "gsap_no_projeto": pkg.get("gsap"),
     "after_effects": app("aerender", paths=["/Applications/Adobe After Effects*/aerender", "C:/Program Files/Adobe/Adobe After Effects*/Support Files/aerender.exe"]),
@@ -50,6 +50,8 @@ eng = {
     "morph2d.py (contorno 2D)": bool(base),
     "particles.py (partículas)": bool(base),
     "sequence2d.py (tipografia em cadeia)": bool(base),
+    "kinetic2d.py (texto, cards, ícones e gráficos)": bool(base),
+    "physics2d.py (colisão e chão 2D)": bool(base and tools["pymunk"]),
     "infinite_zoom.py (escala infinita)": bool(base),
     "morph3d.py (3D, volumes, tipografia espacial; Cycles)": bool(base and tools["bpy"]) or bool(tools["blender"]),
     "track_plane.py (texto em foto e vídeo)": bool(base and has("cv2")),
@@ -61,6 +63,8 @@ if not base:
     fix.append("pip install numpy pillow")
 if not (tools["bpy"] or tools["blender"]):
     fix.append("pip install bpy  (~1 GB em disco; em venv; exige a versão de Python que o wheel atual suporta)")
+if not tools["pymunk"]:
+    fix.append("pip install pymunk  (só para colisão entre letras e chão que racha em 2D)")
 if not has("cv2"):
     fix.append("pip install opencv-python-headless  (só para track_plane.py)")
 if not tools["ffmpeg"]:

@@ -4,7 +4,7 @@
 --check mede se cada golpe realmente encosta no alvo no instante marcado. Formato: references/typography-engine.md"""
 import argparse, json, math, os, sys
 import numpy as np
-from PIL import Image, ImageChops, ImageColor, ImageDraw
+from PIL import Image, ImageChops, ImageColor, ImageDraw, ImageFilter
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import motion as mo
 import omnilib as ol
@@ -67,6 +67,8 @@ def point_in(poly, p):
 
 
 class Actor:
+    world = None  # colisão entre atores e chão, quando a cena pede
+
     def __init__(s, d, cfg):
         s.d, s.id, s.mv = d, d["id"], d.get("moves", [])
         s.st = [ol.typeset(e, cfg.get("font")) if "word" in e else e for e in d["stages"]]
@@ -100,6 +102,15 @@ class Actor:
         return go(t, side), pos(t), (pos(t + e) - pos(t - e)) * 48
 
     def pose(s, t):
+        ps, col, at = s.base(t)
+        m = s.world.move(s, t) if s.world else None
+        if m:
+            from physics2d import turn
+            ps, at = [(turn(p, *m), h) for p, h in ps], at + m[2]
+        return ps, col, at
+
+    def base(s, t):
+        """Pose animada, antes da física."""
         i = 0
         while i < len(s.mv) - 1 and t >= s.mv[i + 1]["window"][0]:
             i += 1
@@ -187,6 +198,98 @@ def camera(cfg, t, W, H):
     return v[:2], math.exp(v[2])
 
 
+def stage(cfg):
+    """Monta atores, líquidos e física. Todo consumidor da cena passa por aqui."""
+    act.dur = Actor.dur = cfg["meta"]["duration"]
+    mo.inherit(cfg)
+    actors = [Actor(d, cfg) for d in cfg["actors"]]
+    if "ground" in cfg or any(a.d.get("physics") for a in actors):
+        from physics2d import World
+        w = World(cfg, actors)
+        for a in actors:
+            a.world = w
+    return actors
+
+
+def drops(q, by, t):
+    """Gotas que saltam de um ator e são engolidas por outro. Voo livre: horizontal constante, vertical em parábola."""
+    out = []
+    for n, d in enumerate(q.get("drops", [])):
+        rng, (a, b) = np.random.default_rng(d.get("seed", n)), d["window"]
+        for i in range(d.get("count", 5)):
+            r, (u0, x, y, z) = rng.uniform(*d.get("size", [8, 20])), rng.random(4)
+            fly = (b - a) * rng.uniform(.45, .65)
+            t0 = a + (b - a - fly) * u0
+            u = (t - t0) / fly
+            if not 0 < u < 1:
+                continue
+            ends = []
+            for who, tt in ((d["from"], t0), (d.get("to", d["from"]), t0 + fly)):
+                c = np.vstack([p for p, h in by[who].pose(tt)[0] if not h])
+                lo, hi = c.min(0), c.max(0)
+                g = lo + (hi - lo) * (.2 + .6 * (x if not ends else y), .25 + .4 * z)
+                g = c[np.argmin(((c - g) ** 2).sum(1))]  # nasce e morre dentro da massa, perto da borda
+                ends.append(g + ((lo + hi) / 2 - g) * min(1, 1.6 * r / max(np.linalg.norm((lo + hi) / 2 - g), 1)))
+            h = d.get("height", 140) * (.6 + .6 * z)
+            p = ends[0] * (1 - u) + ends[1] * u - (0, 4 * h * u * (1 - u))
+            v = ends[1] - ends[0] - (0, 4 * h * (1 - 2 * u))
+            r *= float(ol.smooth(u / .18) * ol.smooth((1 - u) / .18))
+            k = 1 + .35 * math.tanh(np.linalg.norm(v) / (fly * act.dur) / 900)
+            e = v / max(np.linalg.norm(v), 1e-6)
+            th = np.linspace(0, 2 * math.pi, 40, endpoint=False)
+            out.append((p + np.outer(np.cos(th) * r * k, e) + np.outer(np.sin(th) * r / k, (-e[1], e[0])), d["from"], d.get("to", d["from"]), u, r))
+    return out
+
+
+def pour(im, q, by, masks, X, t, zS):
+    """Líquido 2D: as máscaras do grupo se fundem por tensão superficial, com a área total conservada."""
+    a, b = q["window"]
+    e = float(ol.smooth((t - a) / q.get("fade", .08)) * (1 - ol.smooth((t - b + q.get("fade", .08)) / q.get("fade", .08))))
+    size, fly, rad = im.size, [], []
+    for p, src, dst, u, r in drops(q, by, t):
+        m = Image.new("L", size)
+        ImageDraw.Draw(m).polygon([tuple(v) for v in X(p)], fill=255)
+        c = np.array(by[src].pose(t)[1]) * (1 - u) + np.array(by[dst].pose(t)[1]) * u
+        fly.append((m, c))
+        rad.append(r * zS)
+    sig = q.get("blend", 24) * e * zS / 2
+    lay = [(m, np.array(c, float)) for m, c in masks]
+    box = None
+    for m, _ in lay + fly:
+        g = m.getbbox()
+        box = g if box is None else box if g is None else (min(box[0], g[0]), min(box[1], g[1]), max(box[2], g[2]), max(box[3], g[3]))
+    if box is None:
+        return
+    pad = int(3 * sig) + 4
+    box = (max(0, box[0] - pad), max(0, box[1] - pad), min(size[0], box[2] + pad), min(size[1], box[3] + pad))
+    crop = lambda m: m.crop(box)
+    area = sum(np.asarray(crop(m), np.float32).sum() for m, _ in lay) / 255
+    if sig < .6:
+        for m, c in lay + fly:
+            im.paste(tuple(int(v) for v in c), mask=m)
+        mk = np.max([np.asarray(crop(m), np.float32) for m, _ in lay + fly], 0) / 255
+    else:
+        fat = [sig] * len(lay) + [min(sig, .4 * r) for r in rad]  # gota pequena não some: borra na proporção do próprio raio
+        B = [np.asarray(crop(m).filter(ImageFilter.GaussianBlur(g)), np.float32) / 255 for (m, _), g in zip(lay + fly, fat)]
+        f = sum(B)
+        k = int(np.clip(area, 1, f.size - 1))
+        cut = float(np.clip(np.partition(f.ravel(), f.size - k)[f.size - k], .2, .8))  # nível que devolve a área original
+        mk = np.clip((f - cut) * 2.5 * sig + .5, 0, 1)
+        rgb = sum(x[..., None] * c for x, (_, c) in zip(B, lay + fly)) / np.maximum(f, 1e-4)[..., None]
+        reg = np.asarray(im.crop(box), np.float32)
+        im.paste(Image.fromarray((reg * (1 - mk[..., None]) + rgb * mk[..., None]).astype(np.uint8)), box[:2])
+    if q.get("shine") and e > .02:  # reflexo gráfico: meia-lua clara do lado da luz
+        r = q.get("shine_size", 9) * zS
+        M = Image.fromarray((mk * 255).astype(np.uint8))
+        core = np.asarray(M.filter(ImageFilter.GaussianBlur(r)), np.float32) / 255
+        core = Image.fromarray((np.clip((core - .86) * 9 + .5, 0, 1) * 255).astype(np.uint8))
+        lx, ly = q.get("light", [-.7, -.7])
+        moved = ImageChops.offset(core, int(-lx * r * .9), int(-ly * r * .9))
+        half = np.clip(np.asarray(core, np.float32) - np.asarray(moved, np.float32), 0, 255) / 255
+        half = np.asarray(Image.fromarray((half * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(r * .12)), np.float32) / 255
+        im.paste(tuple(ImageColor.getrgb(q.get("shine_color", "#ffffff"))), box[:2], Image.fromarray((half * 255 * q["shine"] * e).astype(np.uint8)))
+
+
 def paint(cfg, actors, t, scale, f):
     W, H = cfg["meta"]["resolution"]
     S = scale * 2
@@ -194,7 +297,19 @@ def paint(cfg, actors, t, scale, f):
     im = Image.new("RGB", size, cfg["meta"].get("bg", "#ffffff"))
     c, z = camera(cfg, t, W, H)
     X = lambda p: (p - c) * z * S + np.array(size) / 2
-    for a in sorted(actors, key=lambda a: a.d.get("z", 0)):
+    W2 = actors[0].world.ground if actors and actors[0].world else None
+    back, front = W2.layers(t) if W2 else ((), ())
+
+    def earth(items):
+        d = ImageDraw.Draw(im)
+        for p, c_, w in items:
+            q = [tuple(v) for v in X(p)]
+            d.polygon(q, fill=c_) if w is None else d.line(q, fill=c_, width=max(1, round(w * z * S)), joint="curve")
+    earth(back)
+    by, wet = {a.id: a for a in actors}, {m: q for q in cfg.get("liquids", []) for m in q["members"]}
+    held = {}
+    line_up = sorted(actors, key=lambda a: a.d.get("z", 0))
+    for a in line_up:
         ps, col, at = a.pose(t)
         st = {"mode": "fill", **cfg.get("style", {}), **a.d.get("style", {})}
         ps = [(X(p), h) for p, h in ps if np.ptp(p, 0).max() > 0.5]
@@ -238,7 +353,14 @@ def paint(cfg, actors, t, scale, f):
             if st.get("tint") and pen > 0.98:
                 im.paste(tuple(ImageColor.getrgb(st["tint"])), mask=m)
             m = line
-        im.paste(col, mask=m)
+        q = wet.get(a.id)
+        if q:  # espera o grupo inteiro para fundir
+            held.setdefault(q["id"], []).append((m, col))
+            if a is [b for b in line_up if b.id in q["members"]][-1]:
+                pour(im, q, by, held[q["id"]], X, t, z * S)
+        else:
+            im.paste(col, mask=m)
+    earth(front)
     return im.resize((round(W * scale), round(H * scale)), Image.LANCZOS)
 
 
@@ -250,14 +372,18 @@ def gap(a, b):
     return float(np.sqrt(((P[:, None] - Q[None]) ** 2).sum(-1)).min())
 
 
-KNOWN = {"cena": "meta font materials style actors hits camera concept correspondences method identity phases notes", "ator": "id stages moves acts style z feel", "estágio": "shape word letter font at height color", "move": "window direction stagger overshoot arc ease feel bounce why"}
+KNOWN = {"cena": "world ground liquids meta font materials style actors hits camera concept correspondences method identity phases notes", "ator": "id stages moves acts style z feel physics motion_why", "estágio": "shape word letter font at height color", "move": "window direction stagger overshoot arc ease feel bounce why",
+         "world": "gravity floor walls mid feel seed", "physics": "window delay kick spin feel return stagger lift", "ground": "y thickness chunk color soil feel seed fissures breaks", "breaks": "by crack burst", "liquids": "id members window blend fade shine shine_size drops", "drops": "from to window count size height seed"}
 ACTS = "draw hop wave recoil squash spin bend"
 
 
 def unknown(cfg):
     """Chave ignorada em silêncio vira resultado errado em silêncio."""
     out = lambda kind, d: [f"{kind}: '{k}' não é usado pelo motor" for k in d if k not in KNOWN[kind].split()]
-    w = out("cena", cfg)
+    w = out("cena", cfg) + out("world", cfg.get("world", {})) + out("ground", cfg.get("ground", {}))
+    w += sum([out("breaks", b) for b in cfg.get("ground", {}).get("breaks", [])], [])
+    w += sum([out("liquids", q) + sum([out("drops", x) for x in q.get("drops", [])], []) for q in cfg.get("liquids", [])], [])
+    w += sum([out("physics", a["physics"]) for a in cfg["actors"] if isinstance(a.get("physics"), dict)], [])
     for a in cfg["actors"]:
         w += out("ator", a) + sum([out("estágio", e) for e in a["stages"]], []) + sum([out("move", e) for e in a.get("moves", [])], [])
         w += [f"ato '{q['type']}' não existe; use {ACTS}" for q in a.get("acts", []) if q["type"] not in ACTS.split()]
@@ -274,10 +400,8 @@ def main():
     a = ap.parse_args()
     cfg = json.load(open(a.scene))
     me = cfg["meta"]
-    act.dur = Actor.dur = me["duration"]
-    mo.inherit(cfg)
     total = round(me["fps"] * me["duration"])
-    actors = [Actor(d, cfg) for d in cfg["actors"]]
+    actors = stage(cfg)
     by, bad = {x.id: x for x in actors}, 0
     rep = []
     for h in cfg.get("hits", []):
@@ -285,7 +409,14 @@ def main():
         ok = g[1] <= h.get("tolerance", 12) and g[0] > g[1]
         bad += not ok
         rep.append({"golpe": f"{h['by']} -> {h['on']}", "t": h["t"], "distancia_px": {"6 quadros antes": g[0], "no impacto": g[1]}, "ok": ok})
-    print(json.dumps({"quadros": total, "atores": len(actors), "golpes": rep, "avisos": unknown(cfg)}, ensure_ascii=False, indent=1))
+    w, extra = actors[0].world if actors else None, {}
+    if w:
+        extra["fisica"] = {"notas": w.notes}
+        if len(w.free) > 1:
+            end = max(d["window"][1] for d in w.free.values() if d["window"][1] < 1 or len(w.free) == 1)
+            v = [(w.overlap(t), t) for t in np.linspace(min(d["window"][0] for d in w.free.values()), end, 40)]
+            extra["fisica"]["invasao_maxima_%"], bad = round(max(v)[0], 2), bad + (max(v)[0] > 2)
+    print(json.dumps({"quadros": total, "atores": len(actors), "golpes": rep, **extra, "avisos": unknown(cfg)}, ensure_ascii=False, indent=1))
     if a.check:
         sys.exit(bool(bad))
     os.makedirs(a.out, exist_ok=True)

@@ -1,0 +1,569 @@
+{
+ "meta": {
+  "fps": 30,
+  "duration": 15.4,
+  "resolution": [
+   1920,
+   1080
+  ],
+  "bg": "paper",
+  "blur": 5
+ },
+ "concept": "O papel de estudo se dobra e vira direção; a direção vira caminho; o caminho andado vira número.",
+ "look": {
+  "palette": {
+   "paper": "#efe9f7",
+   "ink": "#22163f",
+   "accent": "#ff5a36",
+   "sun": "#ffc247",
+   "sea": "#5b3df5",
+   "white": "#ffffff",
+   "haze": "#d9cff0"
+  },
+  "type": {
+   "title": "impacto",
+   "text": "institucional"
+  }
+ },
+ "states": [
+  {
+   "id": "folha",
+   "why": "o edital é só papel parado",
+   "via": {
+    "window": [
+     0,
+     1.1
+    ],
+    "parts": [
+     {
+      "to": "p",
+      "how": "assemble",
+      "bits": 9,
+      "spread": 700,
+      "feel": "paper",
+      "seed": 5
+     },
+     {
+      "to": "e",
+      "how": "wipe",
+      "win": [
+       0.86,
+       1
+      ],
+      "unit": "all"
+     },
+     {
+      "to": "h*",
+      "how": "grow",
+      "win": [
+       0,
+       0.6
+      ],
+      "feel": "honey"
+     }
+    ]
+   },
+   "elements": [
+    {
+     "id": "h1",
+     "ring": 420,
+     "width": 70,
+     "color": "haze",
+     "at": [
+      430,
+      260
+     ],
+     "z": -3,
+     "depth": 0.35
+    },
+    {
+     "id": "h2",
+     "ring": 260,
+     "width": 50,
+     "color": "haze",
+     "at": [
+      1600,
+      860
+     ],
+     "z": -3,
+     "depth": 0.55
+    },
+    {
+     "id": "p",
+     "card": [
+      900,
+      560
+     ],
+     "radius": 10,
+     "color": "sea",
+     "at": [
+      960,
+      540
+     ]
+    },
+    {
+     "id": "e",
+     "text": "EDITAL",
+     "at": [
+      960,
+      540
+     ],
+     "height": 150,
+     "color": "white",
+     "z": 1
+    }
+   ],
+   "cam_to": {
+    "center": [
+     1000,
+     540
+    ],
+    "zoom": 1.05
+   }
+  },
+  {
+   "id": "seta",
+   "why": "dobrar o papel é decidir para onde ir",
+   "via": {
+    "window": [
+     2.1,
+     3.9
+    ],
+    "follow": 0,
+    "parts": [
+     {
+      "from": "p",
+      "to": "s",
+      "how": "fold",
+      "crease": "arrow",
+      "feel": "paper"
+     },
+     {
+      "from": "e",
+      "how": "iris",
+      "win": [
+       0,
+       0.22
+      ],
+      "unit": "all"
+     }
+    ]
+   },
+   "elements": [
+    {
+     "id": "h1",
+     "ring": 420,
+     "width": 70,
+     "color": "haze",
+     "at": [
+      430,
+      260
+     ],
+     "z": -3,
+     "depth": 0.35
+    },
+    {
+     "id": "h2",
+     "ring": 260,
+     "width": 50,
+     "color": "haze",
+     "at": [
+      1600,
+      860
+     ],
+     "z": -3,
+     "depth": 0.55
+    },
+    {
+     "id": "s",
+     "icon": "arrow",
+     "size": 620,
+     "color": "sea",
+     "at": [
+      1250,
+      540
+     ]
+    }
+   ],
+   "cam": {
+    "center": [
+     1160,
+     540
+    ],
+    "zoom": 1
+   }
+  },
+  {
+   "id": "rota",
+   "why": "a seta se estica e passa pelas três paradas",
+   "via": {
+    "window": [
+     4.6,
+     7.4
+    ],
+    "parts": [
+     {
+      "from": "s",
+      "to": "l",
+      "how": "thread",
+      "win": [
+       0,
+       0.45
+      ],
+      "feel": "plastic"
+     },
+     {
+      "to": "n1,n2,n3",
+      "how": "grow",
+      "win": [
+       0.25,
+       0.8
+      ],
+      "order": "left",
+      "feel": "rubber",
+      "stagger": 0.6
+     },
+     {
+      "to": "a",
+      "how": "trim",
+      "win": [
+       0.4,
+       0.62
+      ]
+     },
+     {
+      "to": "b",
+      "how": "slice",
+      "win": [
+       0.55,
+       0.8
+      ],
+      "angle": 0
+     },
+     {
+      "to": "c",
+      "how": "type",
+      "win": [
+       0.74,
+       1
+      ],
+      "ease": "linear"
+     }
+    ]
+   },
+   "elements": [
+    {
+     "id": "h1",
+     "ring": 420,
+     "width": 70,
+     "color": "haze",
+     "at": [
+      430,
+      260
+     ],
+     "z": -3,
+     "depth": 0.35
+    },
+    {
+     "id": "h2",
+     "ring": 260,
+     "width": 50,
+     "color": "haze",
+     "at": [
+      1600,
+      860
+     ],
+     "z": -3,
+     "depth": 0.55
+    },
+    {
+     "id": "l",
+     "line": [
+      [
+       -700,
+       120
+      ],
+      [
+       -300,
+       -140
+      ],
+      [
+       150,
+       130
+      ],
+      [
+       640,
+       -150
+      ]
+     ],
+     "smooth": true,
+     "width": 22,
+     "head": true,
+     "color": "sea",
+     "at": [
+      960,
+      540
+     ]
+    },
+    {
+     "id": "n1",
+     "card": [
+      120,
+      120
+     ],
+     "radius": 60,
+     "color": "accent",
+     "at": [
+      260,
+      660
+     ],
+     "z": 2
+    },
+    {
+     "id": "n2",
+     "card": [
+      120,
+      120
+     ],
+     "radius": 60,
+     "color": "accent",
+     "at": [
+      720,
+      420
+     ],
+     "z": 2
+    },
+    {
+     "id": "n3",
+     "card": [
+      120,
+      120
+     ],
+     "radius": 60,
+     "color": "accent",
+     "at": [
+      1180,
+      655
+     ],
+     "z": 2
+    },
+    {
+     "id": "a",
+     "text": "LER",
+     "at": [
+      260,
+      820
+     ],
+     "height": 70
+    },
+    {
+     "id": "b",
+     "text": "REVISAR",
+     "at": [
+      720,
+      270
+     ],
+     "height": 70
+    },
+    {
+     "id": "c",
+     "text": "TREINAR",
+     "at": [
+      1180,
+      815
+     ],
+     "height": 70
+    }
+   ],
+   "cam": {
+    "center": [
+     960,
+     540
+    ],
+    "zoom": 1
+   },
+   "cam_to": {
+    "center": [
+     985,
+     535
+    ],
+    "zoom": 1.04
+   }
+  },
+  {
+   "id": "medida",
+   "why": "o caminho percorrido se endireita e vira a barra de progresso",
+   "via": {
+    "window": [
+     8.6,
+     10.8
+    ],
+    "parts": [
+     {
+      "from": "l",
+      "to": "g#0",
+      "how": "morph",
+      "win": [
+       0,
+       0.45
+      ],
+      "feel": "wood"
+     },
+     {
+      "from": "n1,n2,n3",
+      "to": "g#1",
+      "how": "morph",
+      "cut": "columns",
+      "win": [
+       0.1,
+       0.6
+      ],
+      "feel": "honey",
+      "order": "reading"
+     },
+     {
+      "from": "a,b,c",
+      "to": "t",
+      "how": "morph",
+      "win": [
+       0.05,
+       0.7
+      ],
+      "order": "random",
+      "seed": 2,
+      "feel": "wood",
+      "stagger": 0.4
+     },
+     {
+      "to": "v",
+      "how": "count",
+      "win": [
+       0.4,
+       1
+      ],
+      "ease": "out"
+     },
+     {
+      "from": "h*",
+      "how": "grow",
+      "win": [
+       0,
+       0.4
+      ]
+     }
+    ]
+   },
+   "bg": "ink",
+   "elements": [
+    {
+     "id": "g",
+     "progress": 1,
+     "size": [
+      1300,
+      90
+     ],
+     "color": "sun",
+     "track": "sea",
+     "at": [
+      960,
+      700
+     ]
+    },
+    {
+     "id": "v",
+     "text": "100%",
+     "count": {
+      "to": 100,
+      "suffix": "%"
+     },
+     "at": [
+      960,
+      420
+     ],
+     "height": 260,
+     "color": "white"
+    },
+    {
+     "id": "t",
+     "text": "DO EDITAL VISTO",
+     "at": [
+      960,
+      860
+     ],
+     "height": 60,
+     "color": "sun"
+    }
+   ],
+   "cam": {
+    "zoom": 1.07,
+    "center": [
+     960,
+     560
+    ]
+   },
+   "cam_to": {
+    "zoom": 1.0
+   }
+  },
+  {
+   "id": "fecha",
+   "why": "tudo cabe de volta em uma palavra",
+   "via": {
+    "window": [
+     12.0,
+     13.4
+    ],
+    "parts": [
+     {
+      "from": "g#1,v",
+      "to": "w",
+      "how": "morph",
+      "cut": "voronoi",
+      "order": "edges",
+      "feel": "mercury",
+      "blend": 40
+     },
+     {
+      "from": "t",
+      "how": "rise",
+      "win": [
+       0,
+       0.3
+      ],
+      "unit": "all"
+     },
+     {
+      "from": "g#0",
+      "how": "unfold",
+      "axis": "x",
+      "win": [
+       0,
+       0.4
+      ]
+     }
+    ]
+   },
+   "bg": "sun",
+   "elements": [
+    {
+     "id": "w",
+     "text": "VISTO",
+     "at": [
+      960,
+      540
+     ],
+     "height": 360,
+     "color": "ink"
+    }
+   ],
+   "cam": {
+    "zoom": 1.12,
+    "roll": -3
+   },
+   "cam_to": {
+    "zoom": 1.0,
+    "roll": 0
+   }
+  }
+ ]
+}

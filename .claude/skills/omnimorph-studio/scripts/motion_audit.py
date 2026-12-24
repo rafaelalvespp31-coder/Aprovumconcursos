@@ -46,10 +46,8 @@ def chunk(job):
     out, cams = {}, []
     if "actors" in plan:
         import sequence2d as sq
-        sq.act.dur = sq.Actor.dur = plan["meta"]["duration"]
-        mo.inherit(plan)
         w, h = plan["meta"]["resolution"]
-        A = [sq.Actor(d, plan) for d in plan["actors"]]
+        A = sq.stage(plan)
         for t in ts:
             c, z = sq.camera(plan, t, w, h)
             cams.append([*c, z])
@@ -104,6 +102,9 @@ def measure(plan):
     ok = [t * (n - 1) for _, d in mo.pieces(plan) for m in mo.moves(d) + d.get("moves", []) + d.get("acts", []) for t in mo.contacts(m)]
     ok += [h["t"] * (n - 1) for h in plan.get("hits", [])] + [h["t"] * (n - 1) + k for h in plan.get("impacts", []) for k in range(int(.35 * fps))]
     ok += [f for d in plan.get("letters", []) if d.get("physics") for a, b in [d["physics"]["window"]] for f in range(int(a * (n - 1)), int(b * (n - 1)) + 2)]
+    soft = [d["physics"]["window"] for d in plan.get("actors", []) if isinstance(d.get("physics"), dict)]
+    if soft:  # colisão 2D: a primeira peça solta pode acordar as outras antes da hora
+        ok += list(range(int(min(w[0] for w in soft) * (n - 1)), int(max(w[1] for w in soft if w[1] < 1 or len(soft) == 1) * (n - 1)) + 2))
     calm = np.array([all(not q - 7 < i < q + 4 for q in ok) for i in range(n)])  # o impulso antes do golpe também é pedido  # quadros em que nenhum impacto foi pedido
     rep, warn, speed = {}, [], {}
     H = W * me["resolution"][1] / me["resolution"][0]

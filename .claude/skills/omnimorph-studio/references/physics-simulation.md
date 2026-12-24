@@ -36,6 +36,8 @@ Seja preciso ao relatar:
 |---|---|
 | `morph3d` (traços, volumes, blocos, letras) | movimento procedural com regras de peso; volume conservado em `volumes` |
 | `letters[].physics` | corpo rígido simulado (Bullet): colisão, atrito, torque; letras contra letras, chão e caixas fixas |
+| `actors[].physics` e `ground` em `sequence2d` | corpo rígido 2D simulado (Chipmunk): letras, lascas e obstáculos entre si |
+| `liquids` em `sequence2d`, `blend` em `kinetic2d` | fusão de silhuetas com área conservada; não é fluido simulado |
 | `debris` | balística exata com um quique e repouso; colide com um plano, não com letras nem entre si |
 | `grains` | caminho em forma fechada, sem colisão |
 | `particles.py` | integra forças; sem colisão entre grãos |

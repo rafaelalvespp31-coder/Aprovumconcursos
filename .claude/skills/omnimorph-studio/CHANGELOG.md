@@ -1,5 +1,12 @@
 # Histórico
 
+## 2.2.0: tipografia inteligente 2D e anti-repetição
+- `kinetic2d.py` e `graphics2d.py`: texto, cards, botões, etiquetas, ícones, barras, rosca, tabela e linhas feitos da mesma matéria, que se transformam nos dois sentidos; travessia por letras, câmera 2D, ênfases, fonte escolhida pelo tom.
+- `narrate.py`: fala, SRT, VTT ou JSON em momentos, relações e tempos, com rascunho tocável.
+- `kinetic_audit.py`: leitura, contraste, correspondência, saltos, sincronia e matriz de diversidade medida.
+- `physics2d.py`: colisão entre letras e chão que racha em 2D; `sequence2d.py` ganha líquido com gotas e avisa campos desconhecidos em física, chão e líquido.
+- Modo 12, workflow `narration-to-explainer`, matriz de diversidade e seis exemplos.
+
 ## 2.1.0: movimento natural
 - `motion.py`: 15 comportamentos de material, molas integradas em Hz reais, queda com quique, bézier; velocidade e aceleração contínuas em todos os motores.
 - Câmera 3D e 2D com aceleração contínua (antes, degrau no 3D e freada em cada quadro-chave no 2D); opção de câmera na mão.
