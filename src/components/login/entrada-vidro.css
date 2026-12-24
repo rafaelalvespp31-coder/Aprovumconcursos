@@ -1,0 +1,127 @@
+/* Tela de entrada. Luz única, do alto à esquerda (a mesma dos shaders). Vermelho só em: ação, visto e ondas do fundo. */
+.lg{--tinta:#0c0c0e;--claro:#fff;--cinza:#c9cad1;--marca:#e10600;--marca-t:#c00500;--f:"Archivo Variable","Archivo",system-ui,sans-serif;
+  position:relative;min-height:100dvh;background:#0a0a0c;color:var(--claro);font-family:var(--f);font-size:16px;line-height:1.4;letter-spacing:-.011em;-webkit-font-smoothing:antialiased;overflow-x:clip}
+html:has(.lg),body:has(.lg){background:#0a0a0c}
+/* imagem parada: só aparece se a cena não puder rodar */
+.lg::before{content:"";position:fixed;inset:0;height:100lvh;background:#0a0a0c url(/login/fundo.webp) 50%/cover;opacity:0}
+.lg-sem::before{opacity:1}
+.lg-tela{position:fixed;inset:0;width:100%;height:100lvh;opacity:0;transition:opacity .6s}
+.lg-gl .lg-tela{opacity:1}
+.lg-grade{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;min-height:100dvh;padding:0 14px max(14px,env(safe-area-inset-bottom))}
+.lg :where(p,h1){margin:0}
+
+/* marca: no celular, no alto; em telas largas, no canto, com a frase embaixo */
+.lg-lado{position:relative;flex:1 0 auto;display:grid;place-items:center;width:100%;min-height:clamp(112px,25svh,240px);padding-top:env(safe-area-inset-top)}
+.lg-logo{display:block;width:clamp(148px,46vw,196px);border-radius:12px}
+.lg-logo img{display:block;width:100%;height:auto}
+.lg-frase{display:none}
+
+/* o card: o vidro é desenhado pela cena; aqui fica só o conteúdo (e o vidro em CSS quando não há cena) */
+.lg-card{position:relative;width:100%;max-width:440px;padding:22px 20px 20px;border-radius:34px}
+.lg-sem .lg-card,.lg:not(.lg-gl) .lg-card{animation:lg-placa .5s 1.6s both}
+.lg-sem .lg-card{animation-delay:0s;-webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6)}
+@keyframes lg-placa{from{background-color:transparent}to{background-color:rgba(24,24,28,.72);box-shadow:inset 1.5px 1.5px 0 rgba(255,255,255,.55),inset -1px -1px 0 rgba(255,255,255,.22),0 30px 60px -20px rgba(0,0,0,.8)}}
+.lg-titulo{font-size:clamp(27px,8vw,34px);font-weight:430;font-stretch:108%;letter-spacing:-.05em;line-height:1;text-wrap:balance}
+.lg-titulo b{display:inline-block;font-weight:790;font-stretch:114%}
+.lg-form{margin-top:18px}
+
+.lg-aviso{display:flex;gap:10px;margin-top:14px;padding:12px 14px;border-radius:16px;background:rgba(255,255,255,.93);font-size:14.5px;line-height:1.38;color:var(--tinta)}
+.lg-form .lg-aviso{margin:0 0 14px}
+.lg-aviso svg{flex:none;width:19px;height:19px;margin-top:.5px}
+.lg-aviso-erro{background:#fff0ee;color:#8f0a04}
+
+/* campos: poços rebaixados no vidro; a gota branca é o foco e escorre de um para o outro */
+.lg-campos{position:relative}
+.lg-campo{position:relative;z-index:1;height:62px;border-radius:20px;background:rgba(255,255,255,.075);box-shadow:inset 0 2px 6px rgba(0,0,0,.5),inset 0 0 0 1px rgba(255,255,255,.09),0 1px 0 rgba(255,255,255,.16)}
+.lg-campo+.lg-campo,.lg-erro+.lg-campo{margin-top:10px}
+.lg-gota{position:absolute;z-index:1;left:0;right:0;top:0;height:62px;border-radius:20px;visibility:hidden;opacity:0;pointer-events:none;background:linear-gradient(180deg,#fff,rgba(255,255,255,.9));box-shadow:0 1px 2px rgba(0,0,0,.4),0 16px 30px -10px rgba(0,0,0,.75)}
+.lg-gota i{position:absolute;left:8px;top:50%;width:3.5px;height:22px;margin-top:-11px;border-radius:2px;background:var(--marca)}
+.lg-campo>*{z-index:2}
+.lg-campo input{position:relative;width:100%;height:100%;padding:19px 58px 0 20px;border:0;border-radius:inherit;outline:0;background:none;color:#fff;caret-color:var(--marca);transition:color .2s;font:560 17px/1.2 var(--f);letter-spacing:-.015em;-webkit-tap-highlight-color:transparent}
+.lg-campo input[type=password]:not(:placeholder-shown){letter-spacing:.12em}
+.lg-campo label{position:absolute;left:20px;top:0;line-height:62px;font-size:17px;font-weight:480;color:var(--cinza);pointer-events:none;transform-origin:0 50%;transition:transform .34s cubic-bezier(.2,1.25,.35,1)}
+.lg-campo input:focus+label,.lg-campo input:not(:placeholder-shown)+label,.lg-campo input:-webkit-autofill+label{transform:translateY(-13px) scale(.75)}
+.lg-campo input:-webkit-autofill{-webkit-text-fill-color:#fff;transition:background-color 99999s}
+.lg-campo:focus-within input:-webkit-autofill{-webkit-text-fill-color:var(--tinta)}
+/* em foco, a gota branca passa por trás: o texto escurece junto */
+.lg-campo:focus-within input,.lg-campo:focus-within .lg-olho{color:var(--tinta)}
+.lg-campo:focus-within label{color:#4b4b54}
+.lg-campo[data-erro]:not(:focus-within){background:rgba(225,6,0,.26)}
+.lg-erro{display:flex;align-items:center;gap:6px;margin:7px 4px 0;font-size:14px;font-weight:560;line-height:1.3;color:#ffb3ac}
+.lg-erro svg{flex:none;width:16px;height:16px}
+.lg-caps{color:var(--cinza)}
+.lg-visto{position:absolute;right:19px;top:21px;fill:none;stroke:#ff3a2e;stroke-width:4;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.lg-visto path{stroke-dasharray:1.05;stroke-dashoffset:1.05;opacity:0;transition:stroke-dashoffset .16s,opacity 0s .16s}
+.lg-visto[data-ok] path{stroke-dashoffset:0;opacity:1;transition:stroke-dashoffset .42s cubic-bezier(.3,.9,.2,1),opacity 0s}
+.lg-olho{position:absolute;right:7px;top:7px;width:48px;height:48px;display:grid;place-items:center;border:0;border-radius:15px;background:none;color:#e6e6ea;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .2s,scale .18s}
+.lg-olho:active{scale:.9}
+.lg-olho .lg-palp{transform-box:view-box;transform-origin:0 16px;transition:transform .3s cubic-bezier(.3,1.3,.4,1);transform:scaleY(-1)}
+.lg-olho .lg-iris{transform-box:fill-box;transform-origin:center;transform:translateY(5px) scale(0);transition:transform .3s cubic-bezier(.3,1.5,.4,1)}
+.lg-olho .lg-cilio{transition:opacity .16s}
+.lg-olho[data-aberto] .lg-palp{transform:none}.lg-olho[data-aberto] .lg-iris{transform:none}.lg-olho[data-aberto] .lg-cilio{opacity:0}
+
+.lg-linha{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 12px;margin:6px 4px 0}
+.lg-manter{position:relative;display:inline-flex;align-items:center;gap:10px;min-height:46px;font-size:15px;font-weight:520;cursor:pointer}
+.lg-manter input{position:absolute;inset:0;opacity:0;margin:0;width:100%;height:100%;cursor:pointer}
+.lg-manter i{position:relative;width:40px;height:24px;border-radius:12px;background:rgba(255,255,255,.16);box-shadow:inset 0 1.5px 4px rgba(0,0,0,.5);transition:background .25s}
+.lg-manter i::after{content:"";position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:9px;background:linear-gradient(180deg,#fff,#eceef1);box-shadow:0 1px 3px rgba(12,12,14,.4);transition:left .34s cubic-bezier(.3,1.4,.4,1),width .2s}
+.lg-manter input:checked+i{background:var(--marca)}.lg-manter input:checked+i::after{left:19px}
+.lg-manter:active i::after{width:23px}.lg-manter:active input:checked+i::after{left:14px}
+@media(max-width:430px){.lg-manter,.lg-link{font-size:14px!important;letter-spacing:-.025em}.lg-manter{gap:8px}.lg-linha{margin-inline:2px}}
+.lg-link{display:inline-flex;align-items:center;min-height:46px;font-size:15px;font-weight:560;color:#fff;text-decoration:underline;text-decoration-color:rgba(255,255,255,.4);text-decoration-thickness:1.5px;text-underline-offset:4px;transition:text-decoration-color .2s}
+
+/* botão: lente vermelha. A luz segue o ponteiro; ao enviar, ele se recolhe numa esfera, como uma gota */
+.lg-botao{container-type:inline-size;--mx:24%;--my:0%;position:relative;isolation:isolate;display:flex;align-items:center;width:100%;height:66px;margin-top:10px;padding:0 7px 0 28px;border:0;border-radius:33px;color:#fff;font:690 20px/1 var(--f);font-stretch:108%;letter-spacing:-.025em;cursor:pointer;-webkit-tap-highlight-color:transparent;
+  background:linear-gradient(180deg,#f3150d,#d80600 52%,#b90500);clip-path:inset(-60px -40px -60px -40px round 33px);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.5),inset 0 0 0 1px rgba(255,255,255,.1),inset 0 -12px 20px -10px rgba(80,0,0,.6),0 1px 2px rgba(90,4,0,.4),0 20px 32px -16px rgba(200,8,0,.75);transition:scale .22s cubic-bezier(.2,.8,.2,1),clip-path .55s cubic-bezier(.5,0,.1,1)}
+.lg-botao-luz{position:absolute;z-index:-1;inset:0;border-radius:inherit;background:radial-gradient(150px 90px at var(--mx) var(--my),rgba(255,255,255,.42),transparent 70%),radial-gradient(60% 40% at 50% 104%,rgba(255,130,110,.5),transparent)}
+.lg-botao:active{scale:.975;transition-duration:.08s}
+.lg-botao-t{flex:1;text-align:left;transition:opacity .2s,translate .4s cubic-bezier(.3,.9,.2,1)}
+.lg-pino{position:relative;flex:none;width:52px;height:52px;display:grid;place-items:center;border-radius:50%;background:#fff;color:var(--marca-t);box-shadow:0 1px 2px rgba(80,0,0,.4),0 6px 12px -6px rgba(80,0,0,.6);transition:translate .55s cubic-bezier(.5,0,.1,1)}
+.lg-pino svg{grid-area:1/1}
+.lg-seta{transition:translate .35s cubic-bezier(.3,.9,.2,1),opacity .2s}
+.lg-gira{opacity:0;transition:opacity .2s}.lg-gira circle{stroke-dasharray:.28 1}
+.lg-botao[data-indo]{opacity:1;cursor:progress;clip-path:inset(0 calc(50% - 33px) round 33px)}
+.lg-botao[data-indo] .lg-botao-t{opacity:0;translate:-20px 0}
+.lg-botao[data-indo] .lg-pino{translate:calc(15.5px - 50cqw) 0}
+.lg-botao[data-indo] .lg-seta{opacity:0;translate:16px 0}
+.lg-botao[data-indo] .lg-gira{opacity:1;animation:lg-gira .8s linear infinite}
+@keyframes lg-gira{to{rotate:1turn}}
+.lg-criar{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:0 7px;margin-top:8px!important;font-size:15px;color:var(--cinza)}
+.lg-criar a{display:inline-flex;align-items:center;min-height:46px;font-weight:700;color:#fff;text-decoration:underline;text-decoration-color:#ff3a2e;text-decoration-thickness:2px;text-underline-offset:5px}
+.lg a:focus-visible,.lg-botao:focus-visible,.lg-olho:focus-visible,.lg-manter:has(:focus-visible){outline:3px solid #fff;outline-offset:3px;border-radius:14px}
+.lg-botao:focus-visible{border-radius:33px;clip-path:none}
+@media(hover:hover) and (pointer:fine){
+.lg-olho:hover{background:rgba(128,128,140,.2)}.lg-link:hover{text-decoration-color:#fff}
+.lg-botao:not([data-indo]):hover .lg-seta{translate:4px 0}
+.lg-criar a:hover{color:#ffb3ac}
+}
+
+/* entrada do conteúdo: assenta enquanto a gota de vidro se forma por baixo dele */
+@media(prefers-reduced-motion:no-preference){
+.lg-card>*,.lg-form>*{animation:lg-sobe .7s cubic-bezier(.16,1,.3,1) both}
+.lg-card>:nth-child(2){animation-delay:.06s}.lg-form>:nth-child(n){animation-delay:.12s}.lg-form>.lg-linha{animation-delay:.18s}.lg-form>.lg-botao{animation-delay:.23s}.lg-form>.lg-criar{animation-delay:.28s}
+.lg-card>.lg-form{animation:none}
+@keyframes lg-sobe{from{opacity:0;translate:0 18px}}
+}
+
+@media(max-width:899px) and (max-height:700px){.lg-titulo{font-size:26px}.lg-form{margin-top:12px}.lg-campo,.lg-gota{height:56px}.lg-campo label{line-height:56px}.lg-olho{top:4px}.lg-visto{top:18px}.lg-botao{height:60px;margin-top:4px}.lg-pino{width:46px;height:46px}.lg-card{padding:16px 18px 10px}.lg-criar{margin-top:2px!important}.lg-lado{min-height:104px}.lg-logo{width:132px}}
+
+@media(min-width:900px){
+.lg-grade{display:grid;grid-template-columns:minmax(0,1fr) minmax(400px,452px);gap:0 clamp(24px,4vw,88px);align-items:center;padding:clamp(24px,5vh,64px) clamp(32px,6.5vw,128px)}
+.lg-lado{align-self:stretch;min-height:0;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:32px}
+.lg-logo{width:clamp(168px,15vw,240px)}
+.lg-frase{display:block;position:relative;font-size:clamp(34px,4.1vw,80px);line-height:.98;letter-spacing:-.05em;font-weight:430;font-stretch:108%}
+.lg-frase span,.lg-frase b{display:block}.lg-frase b{font-weight:790;font-stretch:114%}
+.lg-card{max-width:none;padding:34px 34px 24px;border-radius:44px}
+.lg-titulo{font-size:40px}
+.lg-form{margin-top:26px}
+}
+@media(min-width:900px) and (max-height:720px){.lg-card{padding:22px 30px 14px}.lg-titulo{font-size:32px}.lg-form{margin-top:16px}}
+@media(max-width:375px){.lg-manter,.lg-link{font-size:13px!important}.lg-manter i{width:36px}.lg-manter input:checked+i::after{left:15px}.lg-linha{gap:0 6px}}
+/* enquanto o aviso de cookies está aberto, sobra espaço para rolar: ele nunca cobre os botões de vez */
+@media(max-width:899px){body:has([data-testid="aviso-cookies"]) .lg-grade{padding-bottom:216px}}
+/* celular deitado */
+@media(max-width:899px) and (max-height:480px) and (orientation:landscape){.lg-lado{min-height:96px}}
+@media(prefers-reduced-transparency:reduce){.lg-card{background:#1b1b1f}}
+@media(prefers-reduced-motion:reduce){.lg *{transition-duration:.01ms!important}.lg-gira{animation-duration:2s!important}}
