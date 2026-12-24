@@ -2,10 +2,10 @@
 
 ## Protocolo
 1. `validate_plan.py` antes de executar.
-2. `--check` e prévia de 6 a 8 quadros: início, antecipação, **o pior momento do meio**, assentamento, fim.
+2. `motion_audit.py` (velocidade, aceleração, tremor, câmera), `--check` e prévia de 6 a 8 quadros: início, antecipação, **o pior momento do meio**, assentamento, fim.
 3. `audit_frames.py --sheet` no resultado; abra a folha com Read.
 4. Veja em tamanho real o primeiro, o do meio e o último.
-5. Preencha `templates/visual-audit-template.md`, corrija e repita. No máximo 3 ciclos; depois, entregue com a pendência declarada.
+5. Preencha `templates/visual-audit.md`, corrija e repita. No máximo 3 ciclos; depois, entregue com a pendência declarada.
 
 ## Critérios (0 a 5; aprova com média ≥ 4 e nenhum abaixo de 3)
 | Critério | 5 | Reprova |
@@ -13,6 +13,7 @@
 | Fidelidade à origem | primeiro quadro igual à referência | letra ou marca alterada |
 | Reconhecimento do destino | nomeável só pela silhueta | precisa de legenda |
 | Fluidez | toda parte rastreável | salto, congelamento, dissolve |
+| Movimento | cada material se move ao seu modo, com causa e assentamento | tudo com a mesma curva, parada seca, tremor |
 | Geometria | sem furo, vinco ou cruzamento visível | autointerseção em destaque |
 | Materiais | reagem à luz, transição com lógica | plástico genérico, textura nadando |
 | Física | peso e apoio claros | flutua, desliza |
@@ -22,6 +23,22 @@
 | Render | limpo na resolução final | ruído, cintilação, estouro |
 
 Logotipo ou texto: **fidelidade tem de ser 5**.
+
+Animação concluída não é animação aprovada: o arquivo existir não conta como evidência.
+
+## Texto no ambiente: integrado ou adesivo?
+`morph3d.py plano.json --check` mede, no instante de leitura, quadro, altura em pixels, ângulo, compressão e peças por haste. O resto é a olho, com o quadro em tamanho real:
+| Verificar | Integrado | Adesivo |
+|---|---|---|
+| Perspectiva | bordas do texto fogem para o mesmo ponto que as da superfície | texto mais frontal que a parede |
+| Relevo | contorno acompanha a irregularidade | borda reta sobre pedra |
+| Luz | mesmo lado claro que objetos vizinhos | brilho uniforme |
+| Contato | sombra escura e fina na base | halo ou nenhuma |
+| Reflexo e cor | recebe a cor do entorno e a devolve | cor pura |
+| Oclusão | o que está na frente passa na frente | texto por cima de tudo |
+| Câmera | desliza zero em relação a uma mancha vizinha | "nada" ou treme sozinho |
+| Escala | textura do material tem o mesmo tamanho dentro e fora | grão maior ou menor |
+| Foco e grão | igual ao do plano onde está | nítido demais |
 
 ## Diagnóstico
 | Sintoma | Causa provável | Correção |
@@ -35,6 +52,9 @@ Logotipo ou texto: **fidelidade tem de ser 5**.
 | Parece dissolve | material muda sem a forma | forma primeiro, material atrás da frente |
 | Metal cinza e morto | nada para refletir | luz de área longa |
 | Textura nada | UV recalculada por quadro | coordenada material fixa ou triplanar |
+| Golpe não convence | não encosta, ou chega freando | `sequence2d --check`; `"ease": "strike"` |
+| Emenda percebida | velocidade diferente dos dois lados | `continuity-engine.md` |
+| Texto treme na filmagem | poucos pontos no plano | `--grow`, outro quadrilátero |
 | Cintilação | poucas amostras | mais amostras, ou reduzir brilhos pequenos |
 
 ## Limites da medição

@@ -7,7 +7,10 @@ import argparse, json, math, os, sys
 import numpy as np
 from PIL import Image, ImageColor, ImageDraw
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import motion as mo
 import omnilib as ol
+
+FEEL = []  # comportamento de material escolhido na linha de comando
 
 N = 220
 
@@ -94,7 +97,7 @@ def at(pairs, t, stagger, axis, over):
     out = []
     for p, q, hole, _ in pairs:
         ph = ol.clamp01((p @ axis) + 0.5)
-        k = ol.staged(t, (0, 1), stagger, ph, over)[:, None]
+        k = mo.staged(t, {"window": (0, 1), "stagger": stagger, **({"feel": FEEL[0]} if FEEL else {"overshoot": over})}, ph)[:, None]
         out.append((p * (1 - k) + q * k, hole))
     return out
 
@@ -111,11 +114,14 @@ def main():
     ap.add_argument("--size", type=int, default=1080)
     ap.add_argument("--colors", default="#111111,#111111")
     ap.add_argument("--bg", default="#ffffff")
+    ap.add_argument("--feel", choices=sorted(mo.FEEL), help="move-se como este material")
     ap.add_argument("--stagger", type=float, default=0.3)
     ap.add_argument("--overshoot", type=float, default=0.04)
     ap.add_argument("--direction", default="right", choices=["right", "left", "up", "down"])
     ap.add_argument("--svg")
     a = ap.parse_args()
+    FEEL[:] = [a.feel] if a.feel else []
+    mo.DUR[0] = a.seconds
     ma, mb = ol.load_shape(a.source, a.font), ol.load_shape(a.target, a.font)
     pairs = build(norm(ma), norm(mb))
     axis = np.array({"right": (1, 0), "left": (-1, 0), "down": (0, 1), "up": (0, -1)}[a.direction], float)

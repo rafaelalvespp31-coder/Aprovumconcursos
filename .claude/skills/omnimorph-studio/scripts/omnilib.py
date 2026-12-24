@@ -240,6 +240,40 @@ def _terminal(contour, L, R):
     return w[:p1 + 1], w[p2:][::-1]
 
 
+def _split(edges, mask, border):
+    """Corta traços nas quinas vivas (F, E, L, B...): a skeleton curva o canto, a letra não."""
+    sharp = []
+    for b in border:
+        q = resample(b, max(40, int(np.linalg.norm(b - np.roll(b, 1, 0), axis=1).sum())), True)
+        u, v = q - np.roll(q, 7, 0), np.roll(q, -7, 0) - q
+        a = np.abs(np.arctan2(u[:, 0] * v[:, 1] - u[:, 1] * v[:, 0], (u * v).sum(1)))
+        sharp.append(q[a > 0.9])
+    sharp = np.vstack(sharp) if sharp else np.zeros((0, 2))
+    out = []
+    for path, e0, e1 in edges:
+        c = np.array(path, float)[:, ::-1]
+        n = len(c)
+        rad = np.array([_half_width(mask, p) for p in path], float)
+        w = int(np.median(rad))
+        cuts = []
+        if path[0] != path[-1] and n > 4 * w and w > 1 and len(sharp):
+            i = np.arange(w, n - w)
+            u, v = c[i] - c[i - w], c[i + w] - c[i]
+            a = np.abs(np.arctan2(u[:, 0] * v[:, 1] - u[:, 1] * v[:, 0], (u * v).sum(1)))
+            a[(i < 1.6 * w) | (i > n - 1.6 * w)] = 0
+            while len(a) and a.max() > 0.95:
+                k = int(np.argmax(a))
+                near = sharp[np.linalg.norm(sharp - c[i[k]], axis=1) < 2.1 * w]  # canto real tem vértice por dentro E por fora
+                if len(near) and np.linalg.norm(near[:, None] - near[None], axis=2).max() > 1.7 * w:
+                    cuts.append(int(i[k]))
+                a[max(0, k - 2 * w):k + 2 * w] = 0
+        s = [0] + sorted(cuts) + [n - 1]
+        for j, (p, q) in enumerate(zip(s, s[1:])):
+            first, last = j == 0, j == len(s) - 2
+            out.append((path[p:q + 1], e0 and first, e1 and last, not first, not last))
+    return out
+
+
 def strands(mask, samples=96):
     """Decompõe a silhueta em traços. Cada traço traz a linha central (`path`, px x,y), a meia-largura (`half`) e os
     bordos reais (`left`, `right`): perto dos terminais o corte da letra é respeitado, mesmo inclinado."""
@@ -266,7 +300,7 @@ def strands(mask, samples=96):
         x, y = int(round(p[0])), int(round(p[1]))
         return 0 <= x < W and 0 <= y < H and mask[y, x]
 
-    for path, e0, e1 in _trace(sk):
+    for path, e0, e1, c0, c1 in _split(_trace(sk), mask, border):
         closed = path[0] == path[-1]
         if len(path) < 6:
             continue
@@ -284,10 +318,23 @@ def strands(mask, samples=96):
             while len(c) - 1 - i1 < lim and rad[i1] < 0.9 * wide:
                 i1 -= 1
             i1 = max(len(c) - 1 - lim, i1 - int(0.4 * wide))
-        c = resample(c[i0:i1 + 1], n_mid)
+        c = c[i0:i1 + 1]
+        for end in ([0] if c0 else []) + ([-1] if c1 else []):  # quina: segue reto até sair da forma
+            back = min(int(1.7 * wide), len(c) // 3)
+            c = c[back:] if end == 0 else c[:-back]
+            far = min(int(1.2 * wide), len(c) - 1)
+            d = c[0] - c[far] if end == 0 else c[-1] - c[-1 - far]
+            d = d / (np.linalg.norm(d) + 1e-9)
+            q = c[end].copy()
+            while inside(q + d):
+                q = q + d
+            line = np.linspace(c[end], q, max(2, int(np.linalg.norm(q - c[end]))))[1:]
+            c = np.vstack([line[::-1], c]) if end == 0 else np.vstack([c, line])
+        c = resample(c, n_mid)
         step = max(np.linalg.norm(np.diff(c, axis=0), axis=1).mean(), 1e-6)
         j = 0 if closed else int(np.clip(1.4 * wide / step, 2, n_mid // 3))
-        z0, z1 = (0 if e0 else j), (0 if e1 else j)  # zona de junção: largura e centro vêm do miolo
+        jc = int(np.clip(3.4 * wide / step, 2, n_mid * 9 // 20))
+        z0, z1 = (jc if c0 else 0 if e0 else j), (jc if c1 else 0 if e1 else j)  # zona de junção: largura e centro vêm do miolo
         calm = int(np.clip(2 * (0.3 * wide / step) ** 2, 3, 400))  # tangente medida na escala da largura, não do pixel
         c = _smooth(c, calm, closed)
         for _ in range(2):
@@ -324,6 +371,9 @@ def strands(mask, samples=96):
             L, R = (np.vstack([l[::-1], L]), np.vstack([r[::-1], R])) if at == 0 else (np.vstack([L, l]), np.vstack([R, r]))
         both = resample(np.hstack([L, R]), samples)  # reamostra os dois bordos juntos
         L, R = both[:, :2], both[:, 2:]
+        if closed:  # fecha o anel sem fresta
+            w = np.linspace(-1, 1, samples)[:, None] ** 3 / 2
+            L, R = L - w * (L[-1] - L[0]), R - w * (R[-1] - R[0])
         out.append({"path": (L + R) / 2, "half": np.linalg.norm(L - R, axis=1) / 2, "left": L, "right": R, "closed": closed})
     return out
 

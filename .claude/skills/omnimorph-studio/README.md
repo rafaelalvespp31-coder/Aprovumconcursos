@@ -1,30 +1,48 @@
 # OMNIMORPH STUDIO
 
-Skill do Claude Code para transformar um elemento visual em outro com direção de arte e motores executáveis. As instruções de operação estão em `SKILL.md`; este arquivo é para quem mantém a skill.
+Skill do Claude Code para transformar um elemento visual em outro, com direção de arte e motores que rodam. `SKILL.md` é a operação; este arquivo é para quem instala e mantém.
+
+## Instalar
+Copie a pasta para `.claude/skills/omnimorph-studio/` do projeto, ou para `~/.claude/skills/` para ter em todos. Depois:
+```bash
+python3 -m venv --system-site-packages venv
+venv/bin/pip install numpy pillow                  # 2D, partículas, zoom
+venv/bin/pip install bpy                           # 3D (ou tenha o Blender instalado)
+venv/bin/pip install opencv-python-headless        # texto em foto e vídeo
+```
+`ffmpeg` para juntar os quadros. `python3 scripts/detect_tools.py` diz o que falta.
+Não depende do projeto Aprovum. Os exemplos usam Inter Bold em `/usr/share/fonts/opentype/inter/`: troque o campo `font` se a sua estiver em outro lugar.
 
 ## Usar
-No Claude Code: `/omnimorph-studio transforme a letra S em um dragão`, ou só peça a transformação.
+`/omnimorph-studio transforme a letra S em um dragão`, ou só peça a transformação.
 
-Dependências: Python 3 com `numpy` e `Pillow` (2D e partículas); `bpy` ou Blender (3D); `ffmpeg` (vídeo).
-
-## Reproduzir o exemplo
+## Rodar um exemplo
 ```bash
-python3 -m venv --system-site-packages venv && venv/bin/pip install numpy pillow bpy
-P=.claude/skills/omnimorph-studio
-venv/bin/python $P/scripts/strand_morph.py $P/examples/s-to-dragon.plan.json --out quadros --scale 0.5 --samples 16
-ffmpeg -framerate 24 -i quadros/%05d.png -pix_fmt yuv420p -crf 16 dragao.mp4
+cd scripts
+python motion_audit.py ../examples/typography/peso-queda.plan.json
+python morph3d.py ../examples/typography/peso-queda.plan.json --out /tmp/q --scale 0.5 --samples 16
+python sequence2d.py ../examples/typography/lago-rios.scene.json --out /tmp/q2
+python ../examples/cinematic/make_worlds.py /tmp/z/worlds && cp ../examples/cinematic/olho-universo.journey.json /tmp/z/ && python infinite_zoom.py /tmp/z/olho-universo.journey.json --out /tmp/q3
+ffmpeg -framerate 24 -i /tmp/q/%05d.png -pix_fmt yuv420p -crf 16 saida.mp4
 ```
-O plano aponta para a fonte Inter Bold em `/usr/share/fonts/opentype/inter/`; ajuste `rig.font` se ela estiver em outro lugar.
+Para usar todos os núcleos: rode `morph3d.py` N vezes em paralelo com `--shard 0/N` … `--shard N-1/N`. Se cair, repita: ele continua de onde parou.
 
-## O que existe de fato
-| Motor do briefing | Implementação |
+## Estrutura
+| Pasta | Conteúdo |
 |---|---|
-| Morph 2D | `scripts/morph2d.py` |
-| Morph 3D | `scripts/strand_morph.py` (formas feitas de traços); receita volumétrica para o resto |
-| Particle morph | `scripts/particles.py` |
-| Liquid, mechanical, environment | receitas técnicas em `references/` e `workflows/`, sem motor empacotado |
+| `scripts/` | motores e auditores (tabela em `SKILL.md`) |
+| `references/` | decisão e parâmetros, abertos sob demanda |
+| `workflows/` | passo a passo por tipo de pedido |
+| `templates/` | brief, storyboard/plano, câmera, prompt de produção, continuidade, auditoria |
+| `examples/` | planos e cenas executáveis |
 
-Limites conhecidos: a letra 3D reproduz de 92% a 98% da silhueta original (medido em S, Y, A, O, R, T, K, M, e, & da Inter Bold), com quina em ângulo reto dentro de um mesmo traço levemente arredondada (B, M); o motor 3D não tem desfoque de movimento, as formas maciças (rosto, carro) não são o caso dele, e After Effects, Cinema 4D, Houdini e Unreal entram só como orientação, sem teste nesta skill.
+## Limites reais
+- **Letra por traços (`rig`):** 90 a 98% da silhueta da fonte (Inter Bold: S 0,98; A 0,95; e 0,91). O "4" fica em 0,83. Contorno exato: `letters`, `surfaces` ou `volumes`.
+- **Volumes:** a malha é refeita a cada quadro, então não borra pelo próprio movimento, e quina muito viva oscila uma fração de célula; suba `res`.
+- **Simulado:** corpo rígido em `letters`. **Regra, não simulação:** líquido, tecido, grãos, estilhaços. Sem fogo, fumaça volumétrica ou mecânica articulada.
+- **Filmagem:** um plano por vez, sem distorção de lente, com textura na superfície. Medido só em filmagem sintética com câmera conhecida (erro médio 0,13 px, máximo 0,34 px em 640×360); vídeo real de celular **não foi testado**.
+- **Render:** Cycles em CPU leva de 5 a 30 s por quadro nesta escala. Com GPU, abra no Blender.
+- After Effects, Cinema 4D, Houdini, Unreal, COLMAP e vídeo por IA entram como orientação, sem teste nesta skill.
 
-## Contrato com o futuro OMNIMORPH MOTION ENGINE
-O plano JSON é a interface. O Studio decide **o que vira o quê** (`concept`, `correspondences`, `identity`, `method`, `rig`, `look`). O Motion Engine poderá assumir `phases`, `camera`, `impacts` e, nos strands, `window`, `stagger`, `overshoot`, `squash`, `bulge` e `life`, sem tocar no resto. Tempos sempre normalizados em 0..1 sobre `meta.duration`.
+## Extensão
+O plano JSON é o contrato entre direção e motores. Movimento entra por `feel`, `ease`, `window`, `stagger` e `physics`; tempos normalizados em 0..1 sobre `meta.duration`. Um comportamento novo é uma linha em `FEEL` (`scripts/motion.py`).

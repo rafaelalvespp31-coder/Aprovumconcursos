@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """Reprova planos que descrevem a transformação sem projetá-la. Uso: python validate_plan.py plano.json
-ERRO impede a execução; AVISO pede uma decisão consciente. Campos: templates/storyboard-template.md"""
+ERRO impede a execução; AVISO pede uma decisão consciente. Campos: templates/storyboard.md"""
 import json, math, re, sys
 
 p = json.load(open(sys.argv[1]))
 err, warn = [], []
 need = lambda ok, msg: ok or err.append(msg)
 hint = lambda ok, msg: ok or warn.append(msg)
-METHODS = {"contour", "strand", "volumetric", "liquid", "particles", "mechanical", "environment"}
+METHODS = {"contour", "sequence2d", "strand", "volumetric", "liquid", "spatial", "blocks", "particles", "mechanical", "environment", "infinite-zoom", "material", "geometric", "hybrid"}
 VAGUE = re.compile(r"\b(magicamente|se transforma|vira|morph(a|s|ing)?|dissolve|aos poucos|gradualmente|epic[oa]|incr[ií]vel)\b", re.I)
 
 m = p.get("meta", {})
@@ -71,16 +71,69 @@ if r:
         need(s.get("material") in r["materials"], f"strand {s['id']}: material desconhecido")
         w = s.get("window", [0.2, 0.7])
         need(0 <= w[0] < w[1] <= 1, f"strand {s['id']}: janela inválida")
-        for k in ("path", "radius"):
+        for k in () if s.get("target") else ("path", "radius"):
             need(k in s, f"strand {s['id']}: falta {k}")
         if "radius" in s:
             us = [q[0] for q in s["radius"]]
             need(us == sorted(us) and us[0] == 0 and us[-1] == 1, f"strand {s['id']}: radius deve ir de u=0 a u=1 em ordem")
         ids.add(s["id"])
+    used = {}
+    for s in r.get("strands", []):
+        for side in ("source", "target"):
+            q = s.get(side) or {}
+            if "shape" in q:
+                used.setdefault((side, q["shape"], q.get("font") or r.get("font") or p.get("font"), q.get("x", 0)), set()).add(q.get("stroke", 0))
+    for (side, shape, font, _), got in used.items():  # traço esquecido muda a letra: F sem a barra vira outra coisa
+        try:
+            import os
+            sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+            import omnilib as ol
+            n = len(ol.strands(ol.load_shape(shape, font)))
+        except Exception as e:
+            hint(False, f"{side} {shape}: não deu para contar os traços ({e})")
+            continue
+        need(max(got) < n, f"{side} {shape}: traço {max(got)} não existe (a forma tem {n})")
+        hint(len(got) == n, f"{side} {shape}: usa {len(got)} de {n} traços; faltam {sorted(set(range(n)) - got)}. A letra vai sair incompleta")
     need(any(s.get("source") for s in r.get("strands", [])), "nenhum strand nasce da origem: isso é aparição, não transformação")
     for mb in r.get("membranes", []):
         for q in mb["rails"]:
             need(q["strand"] in ids, f"membrana {mb['id']}: trilho '{q['strand']}' não existe")
+
+mats = set(p.get("materials") or (r or {}).get("materials") or {})
+for kind in ("volumes", "grains", "surfaces", "blocks", "letters"):
+    seen = set()
+    for d in p.get(kind, []):
+        i = f"{kind} {d.get('id')}"
+        need(d.get("id") and d["id"] not in seen, f"{i}: id ausente ou repetido")
+        seen.add(d.get("id"))
+        used_m = [d.get("material"), d.get("material_from")] + [t.get("material") for t in d.get("texts", [])] + [t.get("debris", {}).get("material") for t in d.get("texts", []) if isinstance(t.get("debris"), dict)]
+        used_m += [q.get(z, {}).get("material") for q in d.get("stages", []) for z in ("inside", "outside")] + [q.get("material") for q in d.get("stages", [])]
+        for m_ in used_m:
+            need(m_ in (None, "match") or m_ in mats, f"{i}: material '{m_}' não existe em materials")
+        if "stages" in d:
+            need(len(d.get("moves", [])) == len(d["stages"]) - 1, f"{i}: {len(d['stages'])} estágios pedem {len(d['stages']) - 1} moves")
+        for w in [q.get("window") for q in d.get("moves", []) + d.get("texts", []) + [d]]:
+            need(w is None or w[0] < w[1], f"{i}: janela invertida {w}")
+        for t in d.get("texts", []):
+            need(t.get("text") or t.get("shape"), f"{i}: texto sem text nem shape")
+            need(t.get("mode", "engraved") in ("engraved", "embossed", "extruded", "inlaid", "painted"), f"{i}: mode '{t.get('mode')}' não existe")
+            need(not (d.get("mesh") and t.get("mode", "engraved") in ("engraved", "inlaid")), f"{i}: malha importada não aceita {t.get('mode', 'engraved')}")
+            need(not d.get("mesh") or not any(t.get(k_) for k_ in ("cracks", "heave", "dust", "ripple")), f"{i}: cracks, heave, dust e ripple agem na superfície em volta, que numa malha importada não é nossa")
+            need(not t.get("debris") or t.get("window"), f"{i}: debris precisa de window")
+
+import os
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import motion as mo
+for m_, d in {**(p.get("materials") or {}), **((r or {}).get("materials") or {})}.items():
+    need(d.get("feel") in (None, *mo.FEEL), f"material {m_}: feel '{d.get('feel')}' não existe; use {' '.join(mo.FEEL)}")
+for kind, d in mo.pieces(p):
+    for m_ in mo.moves(d):
+        try:
+            mo.curve(0.5, m_)
+        except (ValueError, TypeError) as e:
+            need(False, f"{kind} {d.get('id')}: {e}")
+if mo.pieces(p) and not any(d.get("feel") for d in [*(p.get("materials") or {}).values(), *((r or {}).get("materials") or {}).values(), *(q for _, q in mo.pieces(p))]):
+    hint(False, "nenhum material declara `feel`: tudo vai se mover igual (references/natural-motion.md)")
 
 for e in err:
     print("ERRO ", e)

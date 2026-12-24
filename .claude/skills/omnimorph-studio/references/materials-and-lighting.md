@@ -13,6 +13,8 @@ Trocar a cor com um degradê uniforme é o dissolve dos materiais. Escolha uma l
 
 Ordem crível: **forma → rugosidade e relevo → cor → detalhe fino**. Emissão na frente de onda: estreita e discreta.
 
+Transparência (`transmission`) pede `meta.bounces` 8 ou mais e algo atrás para refratar. Índice em `look.ior`.
+
 ## Valores de partida (PBR)
 | Material | metallic | roughness | Observação |
 |---|---|---|---|
@@ -23,6 +25,11 @@ Ordem crível: **forma → rugosidade e relevo → cor → detalhe fino**. Emiss
 | Vidro | 0 | 0–0,05 | transmission 1, IOR 1,45–1,52; fundo com contraste |
 | Líquido | 0 | 0–0,1 | água IOR 1,33; mercúrio é metal |
 | Pedra | 0 | 0,7–0,9 | relevo em duas escalas |
+| Concreto | 0 | 0,75–0,9 | poros e manchas; quina levemente gasta |
+| Asfalto | 0 | 0,7–0,85 | luz rasante revela o grão; molhado: 0,1–0,3 |
+| Madeira | 0 | 0,45–0,65 | veio na direção da peça, topo diferente da face |
+| Areia, neve | 0 | 0,85–1 | relevo na escala da mão, sem quina viva |
+| Gelo | 0 | 0,05–0,2 | transmission 0,8–1, levemente azul, fissura interna |
 | Plástico premium | 0 | 0,3–0,5 | `coat` leve, borda chanfrada |
 
 Cores de base são **lineares** no plano. Preto absoluto e branco puro não existem em matéria real: use 0,02 a 0,8.

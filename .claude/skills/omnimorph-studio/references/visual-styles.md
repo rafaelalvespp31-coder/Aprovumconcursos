@@ -18,7 +18,15 @@ Um estilo é um conjunto de decisões coerentes sobre forma, superfície, luz, c
 | Sci-fi | painéis com função, luz emissiva pontual | mecânico, preciso | neon genérico |
 | Glassmorphism | desfoque atrás, borda clara, camadas | deslizar, parallax curto | contraste de texto ruim |
 | Escultura metálica | metal, patina, chanfro | orbit lento, faixa de luz viajando | metal sem ambiente |
+| Retrô | paleta curta, grão, registro desalinhado | em 2, cortes secos | só um filtro amarelado |
+| Experimental | regra própria, declarada em uma frase | ritmo quebrado de propósito | estranheza sem regra |
+| Mixed media | recorte, papel, foto e 3D com a **mesma luz** | cada mídia no seu tempo (em 1, em 2, em 3) | colagem sem sombra comum |
+| Low poly | facetas grandes, cor por face | câmera lenta, poucas luzes | malha lisa com faceta por cima |
+| Vetorial | curva limpa, cor chapada, sem textura | easing preciso | sombra realista |
 | Publicitária premium | fundo controlado, recorte limpo | poucas ações, final longo | corte rápido demais |
+
+## O que os motores entregam
+Vetorial, motion graphics, minimalismo, cartoon e retrô: `sequence2d` e `morph2d` (`fill`, `outline`, `sketch`, `on_twos`). Realista, escultura, fantasia, sci-fi, publicitária: `morph3d` com Cycles. Anime, pintura e desenho com pincel: o motor dá forma e tempo; o acabamento pede redesenho ou IA. Low poly: malha externa facetada em `volumes` perde a faceta; monte no Blender. Glassmorphism: melhor em CSS ou no compositor.
 
 ## Misturar
 1. **Um eixo por vez.** Mude na ordem forma → superfície → luz → tempo. Tudo junto vira ruído.

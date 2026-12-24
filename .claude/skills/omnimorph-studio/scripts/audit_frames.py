@@ -46,6 +46,19 @@ out["movimento_medio_%"], out["movimento_max_%"] = round(float(d.mean()), 2), ro
 out["saltos_nos_quadros"] = spike
 if spike:
     issues.append(f"descontinuidade em {spike[:8]}: confira se é corte ou impacto intencional")
+if n > 6 and not gaps:  # cintilação: um quadro difere da média dos vizinhos embora os vizinhos concordem entre si
+    B = np.stack([np.asarray(Image.fromarray((f * 255).astype(np.uint8)).convert("L").resize((16, 9), Image.BOX), np.float32) for f in F]) / 2.55
+    res, mv = np.abs(B[1:-1] - (B[:-2] + B[2:]) / 2), np.abs(B[2:] - B[:-2])
+    bad_ = (res > 0.8) & (mv < 0.6 * res)
+    w = min(12, len(bad_))  # objeto que cruza a tela marca o bloco uma vez; cintilação insiste
+    rep = np.stack([bad_[i:i + w].sum(0) for i in range(len(bad_) - w + 1)]).max(0) >= max(3, w // 4)
+    out["cintilacao_%_da_tela"] = round(100 * float(rep.mean()), 1)
+    if rep.mean() > 0.03:
+        issues.append(f"cintilação em {100 * rep.mean():.0f}% da tela; piores quadros {[int(i) + 1 for i in np.argsort(-bad_.mean((1, 2)))[:5]]}: mais amostras, brilho pequeno demais, ou objeto muito rápido cruzando (confira)")
+    acc = np.abs(np.diff(d))
+    out["ritmo_irregular"] = round(float(np.median(acc) / max(np.median(d), 1e-6)), 2)  # perto de 0 é fluido; acima de 0,5 o movimento engasga
+    if out["ritmo_irregular"] > 0.5 and d.mean() > 0.2:
+        issues.append("o movimento alterna quadro rápido e quadro lento: taxa convertida, quadros repetidos ou interpolação ruim")
 act = np.nonzero(d > max(0.05, 0.1 * d.max()))[0]
 if len(act):
     run = best = where = 0

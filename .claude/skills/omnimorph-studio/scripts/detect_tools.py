@@ -49,7 +49,10 @@ base = tools["numpy"] and tools["pillow"]
 eng = {
     "morph2d.py (contorno 2D)": bool(base),
     "particles.py (partículas)": bool(base),
-    "strand_morph.py (3D orgânico, Cycles)": bool(base and tools["bpy"]) or bool(tools["blender"]),
+    "sequence2d.py (tipografia em cadeia)": bool(base),
+    "infinite_zoom.py (escala infinita)": bool(base),
+    "morph3d.py (3D, volumes, tipografia espacial; Cycles)": bool(base and tools["bpy"]) or bool(tools["blender"]),
+    "track_plane.py (texto em foto e vídeo)": bool(base and has("cv2")),
     "vídeo MP4": bool(tools["ffmpeg"]),
     "three.js determinístico (navegador)": bool(tools["playwright"]),
 }
@@ -58,6 +61,8 @@ if not base:
     fix.append("pip install numpy pillow")
 if not (tools["bpy"] or tools["blender"]):
     fix.append("pip install bpy  (~1 GB em disco; em venv; exige a versão de Python que o wheel atual suporta)")
+if not has("cv2"):
+    fix.append("pip install opencv-python-headless  (só para track_plane.py)")
 if not tools["ffmpeg"]:
     fix.append("instalar ffmpeg, ou entregar sequência PNG")
 print(json.dumps({"sistema": f"{platform.system()} {platform.machine()}, Python {platform.python_version()}, {os.cpu_count()} CPUs",

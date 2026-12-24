@@ -1,18 +1,19 @@
 #!/usr/bin/env python3
-"""Motor 3D orgânico: qualquer forma feita de traços -> anatomia. Roda com o módulo `bpy` (pip install bpy)
-ou com `blender -b --python strand_morph.py -- <args>`.
+"""Motor 3D: traços (rig), volumes (SDF) e grãos na mesma cena, com câmera contínua. Precisa do módulo `bpy`
+(pip install bpy) ou de `blender -b --python morph3d.py -- <args>`.
 
-  python strand_morph.py plano.json --out quadros --frames all [--shard 0/4] [--scale .5] [--samples 24]
-  python strand_morph.py plano.json --out stills --frames 0,60,120
-  python strand_morph.py plano.json --blend cena.blend --frames 90     # salva o estado para abrir no Blender
-  python strand_morph.py plano.json --check                            # só geometria, sem render
+  python morph3d.py plano.json --check                                   # só geometria, sem render
+  python morph3d.py plano.json --out stills --frames 0,60,120 --scale .35 --samples 8
+  python morph3d.py plano.json --out quadros [--frames 10-60] [--shard 0/4 --threads 1]   # retomável
+  python morph3d.py plano.json --blend cena.blend --frames 90            # salva o estado para abrir no Blender
 
-A malha tem topologia fixa do primeiro ao último quadro: cada vértice é um ponto material (m ao longo do traço,
-theta em volta), por isso escamas, cor e volume ficam presos ao corpo. Formato do plano: references/3d-animation.md
+Nos traços a malha tem topologia fixa: cada vértice é um ponto material, por isso escamas, cor e volume ficam presos
+ao corpo. Volumes mudam de topologia à vontade (volume_morph.py). Formato do plano: references/3d-animation.md
 """
-import argparse, json, math, os, sys, time
+import argparse, json, math, os, sys
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import motion as mo
 import omnilib as ol
 
 Y = np.array([0.0, 1.0, 0.0])
@@ -35,12 +36,12 @@ def catmull(pts, n):
     return ol.resample(np.vstack(out + [p[-1:]]), n)
 
 
-def gauss(a, sigma):
-    """Suaviza ao longo do traço prolongando as pontas em linha reta (não encolhe terminais)."""
+def gauss(a, sigma, ring=False):
+    """Suaviza ao longo do traço prolongando as pontas em linha reta (não encolhe terminais); anel usa a volta."""
     a = np.asarray(a, float)
     r = int(sigma * 3)
     pad = lambda e, i: 2 * e - i[::-1]
-    x = np.concatenate([pad(a[:1], a[1:r + 1]), a, pad(a[-1:], a[-r - 1:-1])])
+    x = np.concatenate([a[-r - 1:-1], a, a[1:r + 1]] if ring else [pad(a[:1], a[1:r + 1]), a, pad(a[-1:], a[-r - 1:-1])])
     w = np.exp(-0.5 * (np.arange(-r, r + 1) / sigma) ** 2)
     w /= w.sum()
     f = lambda c: np.convolve(c, w, "valid")
@@ -76,48 +77,22 @@ class Strand:
         def at(path, u):
             return np.stack([np.interp(u, g, path[:, i]) for i in range(3)], 1)
 
-        tp = at(catmull(d["path"], dense), ut)
-        prof = d["radius"]  # [u, dorsal, ventral, lateral]
-        s.tr = [table(prof, ut, i) for i in (1, 2, 3)]
-        s.tsq = d.get("square", 2.0)
-        src = d.get("source")
-        s.grown, s.shear = src is None, None
-        if src:  # nasce de um traço real da forma de origem
-            mask = ol.load_shape(src["shape"], src.get("font", font))
-            st = ol.strands(mask)[src.get("stroke", 0)]
-            ys = np.nonzero(mask)[0]
-            xs = np.nonzero(mask)[1]
-            sc = src.get("height", 3.0) / (ys.max() - ys.min())
-            def world(q):
-                return np.stack([(q[:, 0] - (xs.max() + xs.min()) / 2) * sc + src.get("x", 0),
-                                 np.full(len(q), src.get("y", 0.0)), (ys.max() - q[:, 1]) * sc], 1)
-            c, edge = world(st["path"]), world(st["left"]) - world(st["path"])
-            flip = {"right": c[0, 0] < c[-1, 0], "left": c[0, 0] > c[-1, 0], "top": c[0, 2] < c[-1, 2],
-                    "bottom": c[0, 2] > c[-1, 2]}[src.get("start", "top")]
-            if flip:
-                c, edge = c[::-1], edge[::-1]
-            e = np.linalg.norm(np.diff(c, axis=0), axis=1)
-            arc = np.r_[0, np.cumsum(e)] / e.sum()
-            c = gauss(catmull(c, dense), dense * 0.008)  # sem facetas: tangente contínua
-            edge = np.stack([gauss(np.interp(g, arc, edge[:, i]), dense * 0.006) for i in range(3)], 1)
-            sp = at(c, us)
-            edge = np.stack([np.interp(us, g, edge[:, i]) for i in range(3)], 1)
-            half = np.linalg.norm(edge, axis=1)
-            T = unit(np.gradient(sp, axis=0))
-            N = unit(np.cross(s.ref, T))
-            side = np.sign((edge * N).sum(1).mean())
-            # inclinação do corte real da letra em relação à perpendicular do traço
-            s.shear = np.arctan2((edge * T).sum(1) * side, (edge * N).sum(1) * side)
-            s.sr = [half, half, np.full(s.n, src.get("depth", 0.5) / 2 * (1 - 0.008 * src.get("stroke", 0)))]  # faces nunca coplanares
-            s.ssq = src.get("square", 10.0)
-        else:  # brota do pai: caminho dobrado, comprimento e raio nulos
-            sp = at(catmull(d.get("fold", d["path"]), dense), ut)
-            s.sr = [np.zeros(s.n)] * 3
-            s.ssq = 2.0
+        ends = []
+        for spec, u in ((d.get("source"), us), (d.get("target") or {"path": d["path"], "radius": d["radius"], "square": d.get("square", 2.0)}, ut)):
+            if spec is None:  # brota do pai: caminho dobrado, comprimento e raio nulos
+                ends.append((at(catmull(d.get("fold", d.get("path")), dense), ut), [np.zeros(s.n)] * 3, 2.0, None))
+            elif "path" in spec:  # curva livre: [u, dorsal, ventral, lateral] por seção
+                ends.append((at(catmull(spec["path"], dense), u), [table(spec["radius"], u, i) for i in (1, 2, 3)], spec.get("square", 2.0), None))
+            else:
+                ends.append(s.stroke(spec, spec.get("font", font), u, dense, at))
+        s.grown = d.get("source") is None
+        (sp, s.sr, s.ssq, s.shear), (tp, s.tr, s.tsq, s.tshear) = ends
         s.sp, s.tp = sp, tp
         s.sT, s.sL = s._intrinsic(sp)
         s.tT, s.tL = s._intrinsic(tp)
-        if not s.grown:  # plano: interpola ângulos, com voltas contadas
+        # caminhos que saem do plano da letra não têm ângulo estável: interpola a direção como vetor
+        s.free = s.grown or max(np.abs(s.sT[:, 1]).max(), np.abs(s.tT[:, 1]).max()) > 0.75
+        if not s.free:  # plano: interpola ângulos, com voltas contadas
             s.sA, s.tA = s._angles(s.sT), s._angles(s.tT)
             a = int(d.get("anchor", 0.5) * (s.n - 2))
             s.tA[0] += 2 * math.pi * round((s.sA[0][a] - s.tA[0][a]) / (2 * math.pi))
@@ -132,6 +107,36 @@ class Strand:
             s.pitch = pitch
         s.th = np.linspace(0, 2 * math.pi, s.k, endpoint=False)
 
+    def stroke(s, src, font, us, dense, at):
+        """Traço real de um glifo ou imagem, em unidades de cena: (centro, raios, quadratura, inclinação do corte)."""
+        g = np.linspace(0, 1, dense)
+        mask = ol.load_shape(src["shape"], font)
+        st = ol.strands(mask)[src.get("stroke", 0)]
+        ys, xs = np.nonzero(mask)
+        sc = src.get("height", 3.0) / (ys.max() - ys.min())
+
+        def world(q):
+            return np.stack([(q[:, 0] - (xs.max() + xs.min()) / 2) * sc + src.get("x", 0),
+                             np.full(len(q), src.get("y", 0.0)), (ys.max() - q[:, 1]) * sc + src.get("z", 0)], 1)
+        c, edge = world(st["path"]), world(st["left"]) - world(st["path"])
+        if {"right": c[0, 0] < c[-1, 0], "left": c[0, 0] > c[-1, 0], "top": c[0, 2] < c[-1, 2],
+                "bottom": c[0, 2] > c[-1, 2]}[src.get("start", "top")]:
+            c, edge = c[::-1], edge[::-1]
+        e = np.linalg.norm(np.diff(c, axis=0), axis=1)
+        arc = np.r_[0, np.cumsum(e)] / e.sum()
+        c = gauss(catmull(c, dense), dense * 0.008, st["closed"])  # sem facetas: tangente contínua
+        edge = np.stack([gauss(np.interp(g, arc, edge[:, i]), dense * 0.006, st["closed"]) for i in range(3)], 1)
+        p = at(c, us)
+        edge = np.stack([np.interp(us, g, edge[:, i]) for i in range(3)], 1)
+        half = np.linalg.norm(edge, axis=1)
+        T = unit(np.gradient(p, axis=0))
+        N = unit(np.cross(s.ref, T))
+        side = np.sign((edge * N).sum(1).mean())
+        # inclinação do corte real da letra em relação à perpendicular do traço
+        shear = np.arctan2((edge * T).sum(1) * side, (edge * N).sum(1) * side)
+        flat = np.full(s.n, src.get("depth", 0.5) / 2 * (1 - 0.008 * src.get("stroke", 0)))  # faces nunca coplanares
+        return p, [half, half, flat], src.get("square", 10.0), shear
+
     @staticmethod
     def _intrinsic(p):
         e = np.diff(p, axis=0)
@@ -142,12 +147,12 @@ class Strand:
         return [np.unwrap(np.arctan2(T[:, 2], T[:, 0])), np.arcsin(np.clip(T[:, 1], -1, 1))]
 
     def pose(s, t, world):
-        k = ol.staged(t, s.window, s.stagger, s.phase, s.over)
+        k = mo.staged(t, s.d, s.phase, 0.0, window=s.window)
         kc = ol.clamp01(k)
         ke = (k[1:] + k[:-1]) / 2
-        if s.grown:
+        if s.free:
             T = unit(s.sT * (1 - ke)[:, None] + s.tT * ke[:, None])
-            L = s.tL * np.maximum(ke, 0)
+            L = s.tL * np.maximum(ke, 0) if s.grown else s.sL ** (1 - ke) * s.tL ** ke
         else:
             az, el = [(1 - ke) * a + ke * b for a, b in zip(s.sA, s.tA)]
             for w in s.d.get("life", []):  # vida: onda corporal que entra com a anatomia
@@ -161,9 +166,11 @@ class Strand:
             P = P + anchor_point(world, s.attach, s.d.get("_side", 1))
             if s.d.get("ground") is not None:  # o pé encontra o chão: o membro sustenta o corpo
                 z0, foot = P[0, 2], s.d["ground"]
-                if P[-1, 2] < z0 - 1e-4:
-                    want = z0 + (foot - z0) * kc.max()
-                    P[:, 2] = z0 + (P[:, 2] - z0) * (want - z0) / (P[-1, 2] - z0)
+                dz = z0 - P[-1, 2]
+                if dz > 1e-4:  # o apoio entra aos poucos, conforme a perna aponta para baixo: ligado de uma vez, o pé saltava
+                    a, b = s.window  # quem apoia não oscila: o chão cortaria a mola em seco
+                    f = (z0 - foot) * float(ol.smooth((t - a) / ((b - a) * (1 - s.d.get("stagger", mo.FEEL.get(s.d.get("feel"), {}).get("stagger", 0)))))) / dz
+                    P[:, 2] = z0 + (P[:, 2] - z0) * (1 + (f - 1) * float(ol.smooth(dz / (0.4 * L.sum()))))
         else:
             i = int(s.d.get("anchor", 0.5) * (s.n - 1))
             a = s.sp[i] * (1 - k[i]) + s.tp[i] * k[i]
@@ -174,8 +181,8 @@ class Strand:
             P = P * np.array([f ** -0.5, 1, f])
         N = unit(np.cross(s.ref, T))
         B = np.cross(T, N)
-        if s.shear is not None:
-            q = (s.shear * (1 - kc))[:, None]
+        if s.shear is not None or s.tshear is not None:
+            q = ((0 if s.shear is None else s.shear) * (1 - kc) + (0 if s.tshear is None else s.tshear) * kc)[:, None]
             N = np.cos(q) * N + np.sin(q) * T
         g = ol.clamp01(k) if not s.grown else ol.clamp01(k) ** 0.6
         rad = [a * (1 - g) + b * g for a, b in zip(s.sr, s.tr)]
@@ -199,7 +206,7 @@ class Strand:
         belly = np.zeros((n, K))
         if s.sf.get("type") == "scales":
             sf = s.sf
-            sw = ol.staged(t, sf["window"], sf.get("stagger", 0.5), s.phase)[:, None]
+            sw = mo.staged(t, sf, s.phase, 0.5)[:, None]
             row, col = np.broadcast_to(s.row[:, None], (n, K)), np.broadcast_to(th / (2 * math.pi) * sf["around"], (n, K))
             h, grow = np.zeros((n, K)), np.zeros((n, K))
             tint = np.zeros((n, K))
@@ -244,12 +251,12 @@ class Strand:
         if tip:
             f = ol.smooth((s.ut - tip["from"]) / max(1e-3, 1 - tip["from"]) * 2)[:, None, None]
             col3 = col3 * (1 - f) + np.array(s.mats[tip["material"]]["color"]) * f
-        attr = np.stack([src[q] * (1 - skin) + dst[q] * skin for q in ("metallic", "roughness", "coat")], -1)
-        glow = s.sf.get("front_glow", 0) * 4 * skin * (1 - skin) if s.sf else np.zeros((n, K))
+        attr = np.stack([src[q] * (1 - skin) + dst[q] * skin for q in ("metallic", "roughness", "coat", "transmission")], -1)
+        glow = s.sf.get("front_glow", 0) * 4 * skin * (1 - skin) + src["glow"] * (1 - skin) + dst["glow"] * skin
         V = V.reshape(-1, 3)
         V = np.vstack([V, w["P"][:1], w["P"][-1:]])
         ext = lambda A: np.vstack([A.reshape(-1, A.shape[-1]), A[0].mean(0)[None], A[-1].mean(0)[None]])
-        return V, ext(np.broadcast_to(col3, (n, K, 3))), ext(np.broadcast_to(attr, (n, K, 3))), ext(np.asarray(glow)[..., None])
+        return V, ext(np.broadcast_to(col3, (n, K, 3))), ext(np.broadcast_to(attr, (n, K, 4))), ext(np.asarray(glow)[..., None])
 
     def faces(s):
         n, K = s.n, s.k
@@ -302,7 +309,7 @@ class Membrane:
                 vein = 0.75 + 0.25 * np.cos(2 * math.pi * (v * 3 + 0.25 * np.sin(g * 9)))
                 C.append(np.array(s.mat["color"]) * (0.55 + 0.6 * g[:, None]) * vein[:, None])
         V, C = np.vstack(V), np.vstack(C)
-        attr = np.tile([s.mat["metallic"], s.mat["roughness"], s.mat["coat"]], (len(V), 1)).astype(float)
+        attr = np.tile([s.mat["metallic"], s.mat["roughness"], s.mat["coat"], s.mat["transmission"]], (len(V), 1)).astype(float)
         return V, C, attr, np.zeros((len(V), 1))
 
     def faces(s):
@@ -323,7 +330,7 @@ class Eye:
         s.q = np.stack([np.sin(u) * np.cos(v), np.cos(u), np.sin(u) * np.sin(v)], -1).reshape(-1, 3)  # polo = lateral
 
     def build(s, world, t):
-        k = float(ol.staged(t, s.d["window"], 0, 0))
+        k = float(mo.staged(t, s.d, 0, 0))
         p = world[s.d["attach"]["to"]]
         i = int(np.argmin(np.abs(p["m"] - s.d["attach"]["u"])))
         c = anchor_point(world, s.d["attach"], s.side)
@@ -334,8 +341,8 @@ class Eye:
         slit = (np.abs(x) < 0.13 * np.sqrt(np.clip(1 - (z / 0.62) ** 2, 0, 1))) & (s.q[:, 1] > 0)
         C = np.array(s.mat["color"]) * (0.5 + 0.8 * (1 - rad))[:, None]
         C[slit | (rad > 0.72)] = 0.004
-        attr = np.tile([s.mat["metallic"], s.mat["roughness"], s.mat["coat"]], (len(V), 1)).astype(float)
-        return V, C, attr, (np.where(slit | (rad > 0.72), 0, s.mat.get("glow", 1.5)) * k)[:, None]
+        attr = np.tile([s.mat["metallic"], s.mat["roughness"], s.mat["coat"], s.mat["transmission"]], (len(V), 1)).astype(float)
+        return V, C, attr, (np.where(slit | (rad > 0.72), 0, s.mat["glow"]) * k)[:, None]
 
     def faces(s):
         i, j = np.meshgrid(np.arange(s.r - 1), np.arange(s.k), indexing="ij")
@@ -346,7 +353,7 @@ class Eye:
 class Rig:
     def __init__(s, plan):
         s.plan, r = plan, plan["rig"]
-        mats = {k: {"metallic": 0, "roughness": 0.5, "coat": 0, **v} for k, v in r["materials"].items()}
+        mats = s.materials(r["materials"])
         spec = []
         for d in r["strands"]:
             for i in range(d.get("repeat", {}).get("count", 1)):  # fileira (cristas, dentes)
@@ -369,6 +376,10 @@ class Rig:
         s.eyes = [Eye(d, mats, q) for d in r.get("eyes", []) for q in sides(d)]
         s.parts = s.strands + s.membranes + s.eyes
 
+    @staticmethod
+    def materials(m):
+        return {k: {"metallic": 0, "roughness": 0.5, "coat": 0, "transmission": 0, "glow": 0, **v} for k, v in m.items()}
+
     def at(s, t):
         world, out = {}, {}
         for st in s.strands:
@@ -380,27 +391,37 @@ class Rig:
         return out
 
 
-def camera_at(plan, t):
-    ks = plan["camera"]
-    T = np.array([k["t"] for k in ks], float)
-    val = np.array([k["pos"] + k["target"] + [k["lens"], k.get("roll", 0), k.get("fstop", 8)] for k in ks], float)
-    if len(ks) == 1:
-        return val[0]
-    # Hermite monótono (Fritsch-Carlson): passa pelos quadros-chave sem ultrapassar
-    h, d = np.diff(T)[:, None], np.diff(val, axis=0) / np.diff(T)[:, None]
-    m = np.zeros_like(val)
-    same = d[:-1] * d[1:] > 0
-    with np.errstate(divide="ignore", invalid="ignore"):
-        m[1:-1] = np.where(same, 2 * d[:-1] * d[1:] / (d[:-1] + d[1:]), 0)
-    i = int(np.clip(np.searchsorted(T, t, side="right") - 1, 0, len(T) - 2))
-    x = float(np.clip((t - T[i]) / h[i, 0], 0, 1))
-    v = ((2 * x ** 3 - 3 * x ** 2 + 1) * val[i] + (x ** 3 - 2 * x ** 2 + x) * h[i] * m[i]
-         + (-2 * x ** 3 + 3 * x ** 2) * val[i + 1] + (x ** 3 - x ** 2) * h[i] * m[i + 1])
-    for q in plan.get("impacts", []):  # impacto físico -> câmera sente, decai
-        if t > q["t"]:
-            dt = (t - q["t"]) * plan["meta"]["duration"]
-            v[2] += q["amount"] * math.exp(-dt * 7) * math.sin(dt * 34)
-    return v
+class Scene:
+    """Junta tudo o que o plano pedir: rig (traços), volumes (SDF) e grains (grãos). Cada parte é função pura de t."""
+    def __init__(s, plan):
+        mo.inherit(plan)
+        s.rig = Rig(plan) if plan.get("rig") else None
+        s.more = []
+        if plan.get("volumes") or plan.get("grains"):
+            import volume_morph as vm
+            mats = Rig.materials(plan.get("materials") or plan["rig"]["materials"])
+            s.more = [vm.Volume(d, mats, plan.get("font")) for d in plan.get("volumes", [])]
+            s.more += [vm.Grains(d, mats, plan.get("font")) for d in plan.get("grains", [])]
+
+        s.spatial, s.floor = [], plan.get("look", {}).get("floor") is not False and not plan.get("surfaces")
+        if any(plan.get(k) for k in ("surfaces", "blocks", "letters")):
+            import bpy  # noqa: F401  (dá acesso ao mathutils)
+            import spatial_type as sp
+            mats, f = Rig.materials(plan["materials"]), plan.get("font")
+            s.spatial = [sp.Surface(d, mats, f, plan) for d in plan.get("surfaces", [])]
+            s.spatial += [sp.Blocks(d, mats, f) for d in plan.get("blocks", [])] + [sp.Letters(d, mats, f) for d in plan.get("letters", [])]
+
+    def at(s, t):
+        out = {}
+        for m in s.spatial:
+            out.update(m.parts(t))
+        if s.rig:
+            for p, (V, C, A, G) in zip(s.rig.parts, s.rig.at(t).values()):
+                out[p.id] = dict(V=V, C=C, A=A[:, :3], G=G, X=A[:, 3] if A.shape[1] > 3 else np.zeros(len(V)), faces=p.faces(),
+                                 shader="omni_membrane" if isinstance(p, Membrane) else "omni")
+        for m in s.more:
+            out[m.id] = m.at(t)
+        return out
 
 
 def main():
@@ -408,7 +429,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("plan")
     ap.add_argument("--out", default="frames")
-    ap.add_argument("--frames", default="all")
+    ap.add_argument("--frames", default="all", help="all | 0,40,90 | 10-60")
     ap.add_argument("--shard", default="0/1")
     ap.add_argument("--scale", type=float, default=1)
     ap.add_argument("--samples", type=int)
@@ -417,64 +438,23 @@ def main():
     ap.add_argument("--check", action="store_true")
     a = ap.parse_args(argv)
     plan = json.load(open(a.plan))
-    meta = plan["meta"]
-    total = round(meta["fps"] * meta["duration"])
-    todo = list(range(total)) if a.frames == "all" else [int(f) for f in a.frames.split(",")]
+    total = round(plan["meta"]["fps"] * plan["meta"]["duration"])
+    if a.frames == "all":
+        todo = list(range(total))
+    elif "-" in a.frames:
+        i, j = map(int, a.frames.split("-"))
+        todo = list(range(i, j + 1))
+    else:
+        todo = [int(f) for f in a.frames.split(",")]
     si, sn = map(int, a.shard.split("/"))
-    todo = todo[si::sn]
-    rig = Rig(plan)
+    scene = Scene(plan)
     if a.check:
-        return check(rig, total)
-    import bpy
-    from mathutils import Vector
-    scene = setup(bpy, plan, a)
-    objs = {}
-    first = rig.at(0)
-    for p in rig.parts:
-        V, *_ = first[p.id]
-        q, tr = p.faces()
-        me = bpy.data.meshes.new(p.id)
-        me.from_pydata(V, [], [*map(tuple, q), *map(tuple, tr)])
-        me.shade_smooth()
-        for nm, ty in (("Col", "FLOAT_COLOR"), ("Mat", "FLOAT_VECTOR"), ("Glow", "FLOAT")):
-            me.attributes.new(nm, ty, "POINT")
-        me.materials.append(bpy.data.materials["omni_membrane" if isinstance(p, Membrane) else "omni"])
-        ob = bpy.data.objects.new(p.id, me)
-        scene.collection.objects.link(ob)
-        objs[p.id] = ob
-    os.makedirs(a.out, exist_ok=True)
-    cam = scene.camera
-    for f in todo:
-        dst = os.path.join(os.path.abspath(a.out), f"{f:05d}.png")
-        if os.path.exists(dst) and a.frames == "all":
-            continue  # retomável
-        t0, t = time.time(), f / (total - 1)
-        for pid, (V, C, A, G) in rig.at(t).items():
-            me = objs[pid].data
-            me.vertices.foreach_set("co", V.astype(np.float32).ravel())
-            me.attributes["Col"].data.foreach_set("color", np.c_[np.clip(C, 0, None), np.ones(len(C))].astype(np.float32).ravel())
-            me.attributes["Mat"].data.foreach_set("vector", A.astype(np.float32).ravel())
-            me.attributes["Glow"].data.foreach_set("value", G.astype(np.float32).ravel())
-            objs[pid].hide_render = bool(np.ptp(V, axis=0).max() < 1e-3)
-            me.update()
-        c = camera_at(plan, t)
-        pos, tgt = Vector(c[:3]), Vector(c[3:6])
-        cam.location = pos
-        q = (tgt - pos).to_track_quat("-Z", "Y").to_matrix().to_4x4()
-        from mathutils import Matrix
-        cam.matrix_world = Matrix.Translation(pos) @ q @ Matrix.Rotation(math.radians(c[7]), 4, "Z")
-        cam.data.lens = c[6]
-        cam.data.dof.use_dof = True
-        cam.data.dof.focus_distance = (tgt - pos).length
-        cam.data.dof.aperture_fstop = c[8]
-        scene.cycles.seed = f
-        if a.blend:
-            bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(a.blend))
-            print("salvo", a.blend)
-            return
-        scene.render.filepath = dst
-        bpy.ops.render.render(write_still=True)
-        print(f"quadro {f} {time.time() - t0:.1f}s", flush=True)
+        if scene.spatial:
+            import spatial_type
+            print(json.dumps({"integracao": spatial_type.audit(scene.spatial, plan)}, ensure_ascii=False, indent=1))
+        return check(scene, total)
+    import blender_core
+    blender_core.render(plan, a, todo[si::sn], total, scene.at)
 
 
 def check(rig, total):
@@ -483,102 +463,29 @@ def check(rig, total):
     n = min(total, 48)
     for i in range(n):
         g = rig.at(i / (n - 1))
-        for pid, (V, *_) in g.items():
+        for pid, p in g.items():
+            V = p["V"]
+            if not len(V):
+                continue
             bad += int(~np.isfinite(V).all())
             low = min(low, float(V[:, 2].min()))
-            if prev is not None:
-                d = float(np.linalg.norm(V - prev[pid][0], axis=1).max())
+            if prev is not None and not p.get("mutant"):
+                d = float(np.linalg.norm(V - prev[pid]["V"], axis=1).max())
                 worst = max(worst, (d, i, pid))
         prev = g
-    print(json.dumps({"pecas": len(rig.parts), "vertices": sum(len(v[0]) for v in g.values()), "malhas_invalidas": bad,
-                      "maior_salto": {"unidades": round(worst[0], 3), "t": round(worst[1] / (n - 1), 3), "peca": worst[2]},
-                      "penetracao_no_chao": round(-low, 3)}, ensure_ascii=False, indent=1))
+    pid, t0 = worst[2], (worst[1] - 1) / (n - 1)  # refaz o pior trecho na cadência real: a medida vale por quadro
+    size = np.ptp(np.concatenate([v["V"] for v in g.values() if len(v["V"])]), 0).max()
+    jump = 0.0
+    if pid:
+        ts = [t0 + k / (total - 1) for k in range(int(math.ceil((total - 1) / (n - 1))) + 1)]
+        q = [rig.at(min(t, 1.0))[pid]["V"] for t in ts]
+        jump = max(float(np.linalg.norm(b - a, axis=1).max()) for a, b in zip(q, q[1:]))
+    rep = {"pecas": len(g), "vertices": sum(len(v["V"]) for v in g.values()), "malhas_invalidas": bad,
+           "maior_passo_por_quadro": {"unidades": round(jump, 3), "%_da_cena": round(100 * jump / size, 1), "t": round(t0, 3), "peca": pid}}
+    if rig.floor:
+        rep["penetracao_no_chao"] = round(max(0.0, -low), 3)
+    print(json.dumps(rep, ensure_ascii=False, indent=1))
     return sys.exit(1 if bad else 0)
-
-
-def setup(bpy, plan, a):
-    bpy.ops.wm.read_factory_settings(use_empty=True)
-    sc, meta, look = bpy.context.scene, plan["meta"], plan.get("look", {})
-    sc.render.engine = "CYCLES"
-    sc.cycles.device = "CPU"
-    sc.cycles.samples = a.samples or meta.get("samples", 48)
-    sc.cycles.use_denoising = True
-    sc.cycles.max_bounces = meta.get("bounces", 5)
-    sc.cycles.adaptive_threshold = meta.get("noise", 0.05)
-    sc.cycles.use_fast_gi = False
-    sc.render.use_persistent_data = True
-    if a.threads:
-        sc.render.threads_mode, sc.render.threads = "FIXED", a.threads
-    w, h = meta["resolution"]
-    sc.render.resolution_x, sc.render.resolution_y = round(w * a.scale / 2) * 2, round(h * a.scale / 2) * 2
-    sc.render.resolution_percentage = 100
-    sc.view_settings.view_transform = "AgX"
-    sc.view_settings.exposure = look.get("exposure", 0)
-
-    def node_mat(name):
-        m = bpy.data.materials.new(name)
-        if not m.node_tree:
-            m.use_nodes = True
-        nt = m.node_tree
-        return nt, nt.nodes["Principled BSDF"]
-
-    for name in ("omni", "omni_membrane"):
-        nt, b = node_mat(name)
-        at = {}
-        for n in ("Col", "Mat", "Glow"):
-            at[n] = nt.nodes.new("ShaderNodeAttribute")
-            at[n].attribute_name = n
-        sep = nt.nodes.new("ShaderNodeSeparateXYZ")
-        lk = nt.links.new
-        lk(at["Mat"].outputs["Vector"], sep.inputs[0])
-        lk(at["Col"].outputs["Color"], b.inputs["Base Color"])
-        lk(sep.outputs[0], b.inputs["Metallic"])
-        lk(sep.outputs[1], b.inputs["Roughness"])
-        lk(sep.outputs[2], b.inputs["Coat Weight"])
-        b.inputs["Coat Roughness"].default_value = 0.12
-        lk(at["Col"].outputs["Color"], b.inputs["Emission Color"])
-        lk(at["Glow"].outputs["Fac"], b.inputs["Emission Strength"])
-        if name == "omni_membrane":  # luz atravessa a pele
-            tr = nt.nodes.new("ShaderNodeBsdfTranslucent")
-            mx = nt.nodes.new("ShaderNodeMixShader")
-            mx.inputs[0].default_value = 0.45
-            lk(at["Col"].outputs["Color"], tr.inputs[0])
-            lk(b.outputs[0], mx.inputs[1])
-            lk(tr.outputs[0], mx.inputs[2])
-            lk(mx.outputs[0], nt.nodes["Material Output"].inputs[0])
-    fl = look.get("floor", {})
-    nt, b = node_mat("omni_floor")
-    b.inputs["Base Color"].default_value = [*fl.get("color", [0.02, 0.022, 0.026]), 1]
-    b.inputs["Roughness"].default_value = fl.get("roughness", 0.3)
-    s = 60  # ciclorama: chão que sobe em curva
-    pr = [(-s, 0)] + [(8, 0)] + [(8 + 6 * math.sin(x), 6 - 6 * math.cos(x)) for x in np.linspace(0.1, math.pi / 2, 14)] + [(14, 40)]
-    vs = [(x, y, z) for x in (-s, s) for y, z in pr]
-    n = len(pr)
-    me = bpy.data.meshes.new("floor")
-    me.from_pydata(vs, [], [(i, i + n, i + n + 1, i + 1) for i in range(n - 1)])
-    me.shade_smooth()
-    me.materials.append(bpy.data.materials["omni_floor"])
-    sc.collection.objects.link(bpy.data.objects.new("floor", me))
-    from mathutils import Vector
-    for i, l in enumerate(look["lights"]):
-        d = bpy.data.lights.new(f"light{i}", "AREA")
-        d.energy, d.color, d.shape = l["power"], l.get("color", [1, 1, 1]), "RECTANGLE"
-        d.size, d.size_y = l["size"]
-        o = bpy.data.objects.new(d.name, d)
-        o.location = l["pos"]
-        o.rotation_euler = (Vector(l.get("target", [0, 0, 1.4])) - o.location).to_track_quat("-Z", "Y").to_euler()
-        o.visible_camera = False
-        sc.collection.objects.link(o)
-    wd = bpy.data.worlds.new("w")
-    sc.world = wd
-    if not wd.node_tree:
-        wd.use_nodes = True
-    bg = wd.node_tree.nodes.get("Background") or wd.node_tree.nodes.new("ShaderNodeBackground")
-    bg.inputs[0].default_value = [*look.get("world", [0.02, 0.025, 0.035]), 1]
-    cam = bpy.data.objects.new("cam", bpy.data.cameras.new("cam"))
-    sc.collection.objects.link(cam)
-    sc.camera = cam
-    return sc
 
 
 if __name__ == "__main__":

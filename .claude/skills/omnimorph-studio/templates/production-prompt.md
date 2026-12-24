@@ -31,4 +31,5 @@ Exemplo de verbo físico: *the upper terminal of the S narrows into a snout whil
 - Ferramentas sem campo negativo: converta `[AVOID]` em afirmação ("one continuous solid body, feet planted").
 - Logotipo e texto entram na composição, nunca pela geração.
 - Estime o custo e peça autorização antes de gastar créditos.
+- Pessoa real só com autorização de uso de imagem, sem alterar rosto ou corpo.
 - Resultado passa por `audit_frames.py` (`ffmpeg -i v.mp4 q/%05d.png`), como qualquer render.

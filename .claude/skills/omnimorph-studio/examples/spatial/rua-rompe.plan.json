@@ -1,0 +1,230 @@
+{
+ "meta": {
+  "title": "RUA rompe o asfalto",
+  "origin": "asfalto vazio ao anoitecer",
+  "destination": "palavra RUA em concreto",
+  "style": [
+   "cinema hollywoodiano",
+   "brutalista"
+  ],
+  "fps": 24,
+  "duration": 6,
+  "resolution": [1280, 720],
+  "samples": 32,
+  "motion_blur": 0.5
+ },
+ "concept": "A palavra já estava debaixo da rua: o asfalto só cede. O que comunica é o peso.",
+ "method": {
+  "primary": "spatial",
+  "secondary": [
+   "physics"
+  ],
+  "why": "o texto precisa pertencer ao chão: mesma malha, mesma luz, chão que estufa e racha",
+  "rejected": [
+   {
+    "method": "letters",
+    "why": "letra solta subindo atravessaria o asfalto sem deformá-lo"
+   }
+  ]
+ },
+ "identity": {
+  "preserve": [
+   "contorno exato da Inter Bold no topo das letras",
+   "acabamento de concreto constante"
+  ]
+ },
+ "correspondences": [
+  {
+   "from": "fissuras do asfalto",
+   "to": "borda das letras",
+   "why": "o asfalto cede primeiro onde a letra empurra"
+  },
+  {
+   "from": "lascas do asfalto",
+   "to": "entulho no pé das letras",
+   "why": "o material deslocado não some"
+  },
+  {
+   "from": "solo estufado",
+   "to": "berma em volta das letras",
+   "why": "o volume que sobe empurra o asfalto para os lados"
+  }
+ ],
+ "phases": [
+  {
+   "name": "Silêncio",
+   "start": 0,
+   "end": 0.1,
+   "what": "rua vazia, luz rasante",
+   "driver": "espera"
+  },
+  {
+   "name": "Fissura",
+   "start": 0.08,
+   "end": 0.34,
+   "what": "rachaduras correm do centro para fora",
+   "driver": "pressão por baixo"
+  },
+  {
+   "name": "Ruptura",
+   "start": 0.28,
+   "end": 0.74,
+   "what": "R, U e A sobem uma a uma; o chão estufa e solta lascas",
+   "driver": "empuxo vertical"
+  },
+  {
+   "name": "Leitura",
+   "start": 0.72,
+   "end": 1,
+   "what": "a câmera sobe e a palavra se lê inteira; o entulho assenta",
+   "driver": "câmera"
+  }
+ ],
+ "impacts": [
+  {
+   "t": 0.33,
+   "amount": 0.03
+  },
+  {
+   "t": 0.44,
+   "amount": 0.025
+  },
+  {
+   "t": 0.55,
+   "amount": 0.025
+  }
+ ],
+ "camera": [
+  {
+   "t": 0,
+   "pos": [-3.6, -5.6, 0.42],
+   "target": [0.1, 0.4, 0.2],
+   "lens": 27,
+   "fstop": 5.6,
+   "move": "rasante parado",
+   "why": "a escala da rua antes do evento"
+  },
+  {
+   "t": 0.3,
+   "pos": [-3.0, -5.5, 0.55],
+   "target": [-0.1, 0.2, 0.25],
+   "lens": 27,
+   "fstop": 5.6,
+   "move": "dolly lento",
+   "why": "acompanha a fissura"
+  },
+  {
+   "t": 0.62,
+   "pos": [-0.7, -5.9, 1.5],
+   "target": [0.0, 0, 0.4],
+   "lens": 28,
+   "fstop": 8,
+   "move": "arco lateral com subida",
+   "why": "passa rente às letras enquanto elas sobem"
+  },
+  {
+   "t": 0.88,
+   "pos": [0.5, -5.9, 4.2],
+   "target": [0, 0.1, 0.2],
+   "lens": 32,
+   "fstop": 11,
+   "move": "crane",
+   "why": "a altura transforma blocos em palavra"
+  },
+  {
+   "t": 1,
+   "pos": [0.5, -6, 4.35],
+   "target": [0, 0.1, 0.2],
+   "lens": 32,
+   "fstop": 11,
+   "move": "assentamento",
+   "why": "tempo de ler"
+  }
+ ],
+ "font": "/usr/share/fonts/opentype/inter/Inter-Bold.otf",
+ "materials": {
+  "asphalt": {
+   "color": [0.05, 0.05, 0.055],
+   "roughness": 0.72,
+   "feel": "stone"
+  },
+  "concrete": {
+   "color": [0.5, 0.48, 0.45],
+   "roughness": 0.8,
+   "feel": "stone"
+  }
+ },
+ "surfaces": [
+  {
+   "id": "street",
+   "kind": "asphalt",
+   "material": "asphalt",
+   "size": [26, 22],
+   "at": [0, 5, 0],
+   "facing": "up",
+   "res": 220,
+   "seed": 4,
+   "texts": [
+    {
+     "text": "RUA",
+     "mode": "extruded",
+     "height": 2.1,
+     "depth": 0.8,
+     "bevel": 0.018,
+     "center": [0, -5],
+     "material": "concrete",
+     "window": [0.28, 0.74],
+     "stagger": 0.55,
+     "wear": 0.35,
+     "heave": {
+      "amount": 0.13,
+      "reach": 0.3
+     },
+     "debris": {
+      "count": 420,
+      "size": 0.032,
+      "speed": 1.7
+     },
+     "cracks": {
+      "window": [0.08, 0.34],
+      "width": 0.022,
+      "depth": 0.04
+     },
+     "dust": 0.9,
+     "read_at": 1
+    }
+   ]
+  }
+ ],
+ "look": {
+  "exposure": 0.25,
+  "world": [0.055, 0.075, 0.12],
+  "floor": false,
+  "lights": [
+   {
+    "pos": [-6, 4.5, 2.6],
+    "power": 900,
+    "size": [2, 2],
+    "color": [1, 0.72, 0.45],
+    "target": [0, 0, 0.2],
+    "role": "sol rasante, desenha a fissura"
+   },
+   {
+    "pos": [6, -5, 5],
+    "power": 260,
+    "size": [5, 5],
+    "color": [0.55, 0.72, 1],
+    "target": [0, 0, 0.3],
+    "role": "céu"
+   },
+   {
+    "pos": [0, 6, 3],
+    "power": 200,
+    "size": [8, 1],
+    "color": [1, 0.8, 0.6],
+    "target": [0, 0, 0.6],
+    "role": "contraluz"
+   }
+  ]
+ }
+}

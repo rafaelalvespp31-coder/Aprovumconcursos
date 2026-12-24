@@ -1,0 +1,105 @@
+{
+ "meta": {
+  "title": "Casa vira barco",
+  "fps": 24,
+  "duration": 5,
+  "resolution": [1280, 720],
+  "bg": "#fbf7ee",
+  "blur": 1,
+  "on_twos": true
+ },
+ "concept": "A casa sempre teve casco: basta a água subir.",
+ "correspondences": [
+  {
+   "from": "telhado",
+   "to": "vela",
+   "why": "mesmo triângulo, mesma altura"
+  },
+  {
+   "from": "alicerce",
+   "to": "casco",
+   "why": "a base que apoia passa a flutuar"
+  },
+  {
+   "from": "porta",
+   "to": "quilha",
+   "why": "o vão se fecha por baixo quando a água chega"
+  }
+ ],
+ "style": {
+  "mode": "sketch",
+  "stroke": 7,
+  "jitter": 2.2,
+  "tint": "#d9e4ea"
+ },
+ "font": "/usr/share/fonts/opentype/inter/Inter-Bold.otf",
+ "actors": [
+  {
+   "id": "obj",
+   "stages": [
+    {
+     "shape": {
+      "loops": [
+       [[0, 40], [50, 0], [100, 40], [88, 40], [88, 100], [62, 100], [62, 66], [40, 66], [40, 100], [12, 100], [12, 40]]
+      ],
+      "smooth": false
+     },
+     "at": [640, 350],
+     "height": 300,
+     "color": "#2a2a33"
+    },
+    {
+     "shape": {
+      "loops": [
+       [[0, 66], [46, 66], [46, 56], [10, 56], [46, 2], [50, 2], [88, 56], [50, 56], [50, 66], [106, 66], [98, 82], [88, 92], [76, 97], [60, 99], [40, 99], [26, 97], [15, 90], [6, 80]]
+      ],
+      "smooth": false
+     },
+     "at": [640, 330],
+     "height": 320,
+     "color": "#1f4e79"
+    }
+   ],
+   "moves": [
+    {
+     "window": [0.36, 0.62],
+     "direction": "up",
+     "stagger": 0.45,
+     "arc": [0, -30]
+    }
+   ],
+   "acts": [
+    {
+     "type": "draw",
+     "window": [0.02, 0.2]
+    },
+    {
+     "type": "hop",
+     "window": [0.28, 0.36],
+     "height": 26
+    },
+    {
+     "type": "wave",
+     "window": [0.6, 1],
+     "amp": 5,
+     "length": 260,
+     "cycles": 2
+    }
+   ]
+  }
+ ],
+ "camera": [
+  {
+   "t": 0,
+   "center": [640, 360],
+   "zoom": 1,
+   "why": "ler a casa"
+  },
+  {
+   "t": 1,
+   "center": [660, 350],
+   "zoom": 1.06,
+   "why": "acompanhar a partida"
+  }
+ ]
+}

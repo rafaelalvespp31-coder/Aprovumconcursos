@@ -4,8 +4,9 @@
 2. **Monte o casamento do primeiro quadro:** a silhueta 3D vista pela câmera inicial coincide com o desenho. Lente longa (85 mm ou mais) ou ortográfica.
 3. **Projete o desenho** na malha a partir da câmera inicial (textura de projeção). Ele só se deforma quando a câmera sai do eixo: esse é o efeito.
 4. **Escolha como o volume nasce:**
-   - *inflar*: profundidade a partir da distância à borda da silhueta (bom para ícones e cartoon);
-   - *extrudar* e chanfrar (tipografia, marca);
+   - *inflar*: `volumes` com `profile: "inflate"` (bom para ícones e cartoon);
+   - *extrudar* e chanfrar: `letters` com `shape` (tipografia, marca, contorno exato);
+   - *relevo que sai do papel*: `surfaces` com `mode: "extruded"`;
    - *camadas* em parallax que ganham espessura (cenários);
    - *esculpir*: malha pronta emerge do papel.
    Com MCP de imagem para 3D disponível, gere a malha, confira custo e topologia, e alinhe-a ao desenho.

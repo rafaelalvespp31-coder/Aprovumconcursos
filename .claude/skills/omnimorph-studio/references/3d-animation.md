@@ -1,12 +1,16 @@
 # Morph 3D
 
-## Motor de traços: `scripts/strand_morph.py`
+`scripts/morph3d.py` lê um plano e junta na mesma cena, com a mesma câmera e luz, o que ele pedir: `rig` (traços), `volumes` (massas e líquidos), `grains` (grãos) e tipografia espacial (`surfaces`, `blocks`, `letters`, `projections`: ver `spatial-typography.md`). Materiais em `materials` no topo do plano (ou em `rig.materials`); fonte em `font` (ou `rig.font`).
+
+`meta.motion_blur` (obturador, 0,5 = 180°) liga o desfoque real de câmera e de objeto. Em `volumes` a malha é refeita a cada quadro, então ali só a câmera borra.
+
+## Rodar
 ```bash
-PY=venv/bin/python   # com bpy; ou: blender -b --python strand_morph.py -- <argumentos>
-$PY scripts/strand_morph.py plano.json --check                                  # malha inválida, saltos, chão
-$PY scripts/strand_morph.py plano.json --out stills --frames 0,60,110,191 --scale .35 --samples 8
-$PY scripts/strand_morph.py plano.json --out quadros --shard 0/4 --threads 1    # um processo por núcleo; retoma sozinho
-$PY scripts/strand_morph.py plano.json --blend estado.blend --frames 120        # abrir e retocar no Blender
+PY=venv/bin/python   # com bpy; ou: blender -b --python morph3d.py -- <argumentos>
+$PY scripts/morph3d.py plano.json --check                                  # malha inválida, saltos, chão
+$PY scripts/morph3d.py plano.json --out stills --frames 0,60,110,191 --scale .35 --samples 8
+$PY scripts/morph3d.py plano.json --out quadros --shard 0/4 --threads 1    # um processo por núcleo; retoma sozinho
+$PY scripts/morph3d.py plano.json --blend estado.blend --frames 120        # abrir e retocar no Blender
 ffmpeg -framerate 24 -i quadros/%05d.png -pix_fmt yuv420p -crf 16 video.mp4
 ```
 Referência medida (4 CPUs, sem GPU, 220 mil vértices): 7 s por quadro em 384×216 com 8 amostras, 1 thread. Estime o total com uma prévia antes de lançar o render. Quadros existentes são pulados: após mudar o plano, use outra pasta.
@@ -20,12 +24,13 @@ A ordem importa: o pai vem antes do filho.
 |---|---|
 | `id`, `rings`, `sides` | nome e resolução (corpo com escamas ~1100×180; membro 60×24) |
 | `source` | nasce de um traço real: `shape` (`glyph:S` ou imagem), `stroke` (índice, ver `analyze_shapes --overlay`), `start` (`left/right/top/bottom`: ponta onde u=0), `height`, `depth`, `square` (12 = seção quase retangular), `x`, `y` |
+| `target` | destino que também é traço de uma forma (`shape`, `stroke`, `start`, `height`, `x`, `y`…) ou curva livre (`path`, `radius`); `source` aceita os mesmos dois formatos. Serve para letra → letra e fio → letra |
 | `attach` | brota de outro: `to`, `u` (posição no pai), `n` (−1 ventre a 1 dorso), `b` (lateral) |
 | `path` | linha central final. Com `source`: absoluta. Com `attach`: relativa à raiz |
 | `fold` | forma recolhida de onde o membro se desdobra |
 | `radius` | `[u, dorsal, ventral, lateral]` por seção. **É aqui que se esculpe anatomia** |
 | `landmarks` | `[[u_origem, u_destino], ...]`: as correspondências, em números |
-| `window`, `stagger`, `direction`, `overshoot`, `anchor` | janela 0..1, atraso ao longo do traço, sentido, ultrapassagem, ponto que guia a posição |
+| `window`, `stagger`, `direction`, `overshoot`, `feel`, `ease`, `anchor` | janela 0..1, atraso ao longo do traço, sentido, ultrapassagem, ponto que guia a posição |
 | `mirror`, `repeat` | par simétrico em Y; fileira (`count`, `u`, `size`, `delay`) para cristas e dentes |
 | `ground` | altura do pé: o membro se comprime ou estica para tocar o chão |
 | `squash`, `bulge`, `life` | antecipação, onda de volume, movimento contínuo após a forma pronta |
@@ -45,14 +50,26 @@ A ordem importa: o pai vem antes do filho.
 7. Superfície por último, sempre atrás da frente de onda.
 
 ### Fidelidade da letra
-O motor respeita o corte real dos terminais, mas arredonda quinas internas ao traço (B, M, logotipos angulosos). Marca com quinas vivas: quadros de repouso com o vetor extrudado original, e o rig só a partir da antecipação. Renderize o quadro 0 e compare antes de seguir.
+O motor corta traços nas quinas vivas e respeita o corte real dos terminais, mas não é o vetor original (números em `typography-engine.md`). Marca: quadros de repouso com `letters` ou o vetor extrudado, e o rig só a partir da antecipação. Renderize o quadro 0 e compare antes de seguir.
 
-### Quando não serve
-Rosto humano, carro, produto maciço: use a receita volumétrica ou mecânica.
+## Volumes: `volumes[]`
+Massas de qualquer topologia, líquidos, malhas externas, quantos estágios quiser. **O volume é conservado por construção**: nada murcha no meio.
+```json
+{"id": "v", "res": 96,
+ "stages": [{"shape": "glyph:A", "height": 3, "depth": 0.7, "at": [0,0,1.6], "bevel": 0.05, "material": "laca"},
+            {"sphere": 1.1, "at": [0,0,1.6], "material": "mercurio"},
+            {"mesh": "busto.glb", "height": 3, "at": [0,0,1.6], "material": "bronze"}],
+ "moves": [{"window": [0.1, 0.45], "front": "down", "stagger": 0.5, "liquid": {"ripple": 0.05, "drops": 6, "reach": 0.8}},
+           {"window": [0.5, 0.9], "front": "up", "stagger": 0.4}]}
+```
+`profile`: `extrude` ou `inflate` (almofadado, a partir da silhueta). `front`: de que lado a mudança avança. Malhas: OBJ, STL, PLY, FBX, GLB. Detalhe menor que `altura / res` some; `res` 128 custa bem mais que 96. Textura fina não migra: use material uniforme.
+
+## Grãos: `grains[]`
+`source` e `target` em `shape`, `box` ou `sphere`; `count`, `size`, `window`, `stagger`, `front`, `swirl`, `gravity`, `drift`, `fade`, `vanish`, `material_from`, `material`. Caminho em forma fechada, sem colisão. Sem `target`, são poeira do ambiente.
 
 ## Malhas prontas (GLB, OBJ, FBX)
 - **Mesma topologia:** shape keys, ou `morphTargets` no three.js.
-- **Topologias diferentes:** envolva uma na outra (Shrinkwrap com marcos, ou NICP) até ter a mesma malha; ou vá pelo volumétrico.
+- **Topologias diferentes:** `volumes` (perde textura), ou envolva uma na outra (Shrinkwrap com marcos, ou NICP) até ter a mesma malha.
 - Morph target linear encolhe rotações: acima de ~40° use osso ou alvo intermediário.
 
 ## Outras ferramentas

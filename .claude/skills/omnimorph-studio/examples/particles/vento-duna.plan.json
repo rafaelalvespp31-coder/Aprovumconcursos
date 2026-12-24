@@ -1,0 +1,195 @@
+{
+ "meta": {
+  "title": "O vento escreve DUNA",
+  "origin": "areia solta no vento",
+  "destination": "palavra DUNA em grãos sobre a duna",
+  "style": [
+   "CGI"
+  ],
+  "fps": 24,
+  "duration": 5,
+  "resolution": [1280, 720],
+  "samples": 32,
+  "motion_blur": 0.5
+ },
+ "concept": "A duna é o que o vento escreveu.",
+ "method": {
+  "primary": "particles",
+  "secondary": [],
+  "why": "areia é grão: a partícula aqui é o assunto, não o efeito",
+  "rejected": [
+   {
+    "method": "spatial",
+    "why": "letra esculpida na duna não teria vento"
+   }
+  ]
+ },
+ "identity": {
+  "preserve": [
+   "cor da areia igual no ar, na letra e no chão"
+  ]
+ },
+ "correspondences": [
+  {
+   "from": "rajada da esquerda",
+   "to": "haste do D",
+   "why": "primeiro grão a chegar, primeira letra a ler"
+  },
+  {
+   "from": "grãos altos",
+   "to": "topo das letras",
+   "why": "caem menos, assentam em cima"
+  },
+  {
+   "from": "grãos rasteiros",
+   "to": "base das letras",
+   "why": "continuidade com o chão de areia"
+  }
+ ],
+ "phases": [
+  {
+   "name": "Vento",
+   "start": 0,
+   "end": 0.2,
+   "what": "grãos correm baixos sobre a duna",
+   "driver": "vento"
+  },
+  {
+   "name": "Curva",
+   "start": 0.16,
+   "end": 0.45,
+   "what": "a corrente gira e perde velocidade",
+   "driver": "vento que cai"
+  },
+  {
+   "name": "Escrita",
+   "start": 0.35,
+   "end": 0.82,
+   "what": "grãos encaixam da esquerda para a direita",
+   "driver": "gravidade e atrito"
+  },
+  {
+   "name": "Leitura",
+   "start": 0.8,
+   "end": 1,
+   "what": "DUNA parada, luz rasante",
+   "driver": "repouso"
+  }
+ ],
+ "camera": [
+  {
+   "t": 0,
+   "pos": [-2.4, -7.4, 0.9],
+   "target": [-0.6, 0, 0.95],
+   "lens": 32,
+   "fstop": 5.6,
+   "move": "tracking baixo",
+   "why": "correr com o vento"
+  },
+  {
+   "t": 0.6,
+   "pos": [0.6, -8.4, 1.6],
+   "target": [0, 0, 0.7],
+   "lens": 38,
+   "fstop": 8,
+   "move": "recuo lateral",
+   "why": "abrir para a palavra"
+  },
+  {
+   "t": 1,
+   "pos": [0, -8.8, 1.7],
+   "target": [0, 0, 0.65],
+   "lens": 40,
+   "fstop": 8,
+   "move": "assentamento",
+   "why": "ler"
+  }
+ ],
+ "font": "/usr/share/fonts/opentype/inter/Inter-Bold.otf",
+ "materials": {
+  "sand": {
+   "color": [0.62, 0.42, 0.24],
+   "roughness": 0.95,
+   "feel": "sand"
+  },
+  "grain": {
+   "color": [0.8, 0.52, 0.27],
+   "roughness": 0.9,
+   "feel": "sand"
+  }
+ },
+ "surfaces": [
+  {
+   "id": "dune",
+   "kind": "sand",
+   "material": "sand",
+   "size": [26, 18],
+   "at": [0, 3, 0],
+   "facing": "up",
+   "res": 240,
+   "hills": {
+    "amount": 0.5,
+    "scale": 6,
+    "bias": -0.4
+   }
+  }
+ ],
+ "grains": [
+  {
+   "id": "word",
+   "count": 14000,
+   "size": 0.02,
+   "source": {
+    "box": [[-9, -1.6, -0.1], [-3.4, 1.6, 1.1]]
+   },
+   "target": {
+    "shape": "glyph:DUNA",
+    "height": 1.7,
+    "depth": 0.35,
+    "at": [0, 0, 0.42]
+   },
+   "window": [0.06, 0.84],
+   "stagger": 0.6,
+   "front": "right",
+   "swirl": 0.5,
+   "gravity": 0.25,
+   "material_from": "sand",
+   "material": "grain"
+  },
+  {
+   "id": "air",
+   "count": 500,
+   "size": 0.01,
+   "source": {
+    "box": [[-6, -3, 0.1], [6, 3, 2.5]]
+   },
+   "window": [0, 1],
+   "drift": 0.8,
+   "vanish": [0.7, 0.95],
+   "material": "grain"
+  }
+ ],
+ "look": {
+  "exposure": 0.2,
+  "world": [0.13, 0.15, 0.2],
+  "floor": false,
+  "lights": [
+   {
+    "pos": [-7, -2, 3],
+    "power": 1100,
+    "size": [2, 2],
+    "color": [1, 0.8, 0.55],
+    "target": [0, 0, 1],
+    "role": "sol baixo"
+   },
+   {
+    "pos": [6, -5, 4],
+    "power": 250,
+    "size": [5, 5],
+    "color": [0.6, 0.72, 1],
+    "target": [0, 0, 1],
+    "role": "céu"
+   }
+  ]
+ }
+}

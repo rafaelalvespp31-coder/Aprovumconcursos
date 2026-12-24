@@ -1,0 +1,224 @@
+{
+ "meta": {
+  "title": "Cidade que se lê",
+  "origin": "cidade à noite vista da rua",
+  "destination": "palavra METRO vista do alto",
+  "style": [
+   "futurista",
+   "publicitária premium"
+  ],
+  "fps": 24,
+  "duration": 6,
+  "resolution": [1280, 720],
+  "samples": 32,
+  "motion_blur": 0.5
+ },
+ "concept": "Da rua, prédios; do alto, uma palavra. A cidade se arruma para ser lida.",
+ "method": {
+  "primary": "blocks",
+  "secondary": [
+   "camera"
+  ],
+  "why": "prédio é bloco com altura: mudar alturas transforma cidade em palavra sem trocar nenhuma peça",
+  "rejected": [
+   {
+    "method": "particles",
+    "why": "perderia a ideia de cidade habitada"
+   }
+  ]
+ },
+ "identity": {
+  "preserve": [
+   "os mesmos prédios do início ao fim",
+   "ruas sempre no mesmo lugar"
+  ]
+ },
+ "correspondences": [
+  {
+   "from": "prédios sobre as hastes",
+   "to": "letras",
+   "why": "crescem e acendem"
+  },
+  {
+   "from": "demais prédios",
+   "to": "tecido baixo da cidade",
+   "why": "baixam para dar contraste"
+  },
+  {
+   "from": "ruas",
+   "to": "contorno interno das letras",
+   "why": "a malha viária já é a grade em que a palavra se escreve"
+  }
+ ],
+ "phases": [
+  {
+   "name": "Rua",
+   "start": 0,
+   "end": 0.3,
+   "what": "câmera corre baixa diante dos prédios",
+   "driver": "avanço"
+  },
+  {
+   "name": "Subida",
+   "start": 0.25,
+   "end": 0.7,
+   "what": "a câmera sobe; prédios fora das letras afundam, os de dentro igualam a altura",
+   "driver": "câmera e pistões"
+  },
+  {
+   "name": "Encaixe",
+   "start": 0.6,
+   "end": 0.84,
+   "what": "as bordas da palavra se completam do centro para fora",
+   "driver": "pistões"
+  },
+  {
+   "name": "Leitura",
+   "start": 0.8,
+   "end": 1,
+   "what": "METRO acesa na malha urbana, câmera quase parada",
+   "driver": "luz"
+  }
+ ],
+ "camera": [
+  {
+   "t": 0,
+   "pos": [-1.6, -5.3, 0.28],
+   "target": [0.2, 0, 1.0],
+   "lens": 24,
+   "fstop": 11,
+   "move": "tracking baixo na orla da cidade",
+   "why": "escala humana, nada se lê"
+  },
+  {
+   "t": 0.28,
+   "pos": [-0.5, -4.9, 0.8],
+   "target": [0.1, 0, 0.9],
+   "lens": 24,
+   "fstop": 11,
+   "move": "tracking com subida",
+   "why": "profundidade entre fachadas"
+  },
+  {
+   "t": 0.55,
+   "pos": [-0.1, -5.0, 3.6],
+   "target": [0.05, -0.1, 0.4],
+   "lens": 26,
+   "fstop": 11,
+   "move": "recuo com crane",
+   "why": "a palavra começa a aparecer pela altura"
+  },
+  {
+   "t": 0.84,
+   "pos": [0, -3.6, 8.0],
+   "target": [0, 0.05, 0.3],
+   "lens": 30,
+   "fstop": 11,
+   "move": "crane até o alto",
+   "why": "o ângulo desfaz a perspectiva e a palavra se lê"
+  },
+  {
+   "t": 1,
+   "pos": [0, -3.5, 8.2],
+   "target": [0, 0.05, 0.3],
+   "lens": 30,
+   "fstop": 11,
+   "move": "assentamento",
+   "why": "tempo de ler"
+  }
+ ],
+ "font": "/usr/share/fonts/opentype/inter/Inter-Bold.otf",
+ "materials": {
+  "tower": {
+   "color": [0.09, 0.12, 0.17],
+   "roughness": 0.3,
+   "metallic": 0.3,
+   "feel": "metal"
+  },
+  "lit": {
+   "color": [1, 0.4, 0.09],
+   "roughness": 0.35,
+   "glow": 0.55,
+   "feel": "metal"
+  },
+  "ground": {
+   "color": [0.02, 0.023, 0.03],
+   "roughness": 0.4
+  }
+ },
+ "surfaces": [
+  {
+   "id": "ground",
+   "kind": "asphalt",
+   "material": "ground",
+   "size": [30, 30],
+   "at": [0, 4, 0],
+   "facing": "up",
+   "res": 40
+  }
+ ],
+ "blocks": [
+  {
+   "id": "city",
+   "kind": "metal",
+   "size": [10.56, 6.24],
+   "cell": [0.12, 0.12],
+   "gap": 0.035,
+   "vary": 0.18,
+   "at": [0, 0, 0],
+   "facing": "up",
+   "seed": 7,
+   "stages": [
+    {
+     "outside": {
+      "depth": [0.12, 1.5],
+      "material": "tower"
+     }
+    },
+    {
+     "text": "METRO",
+     "height": 1.75,
+     "outside": {
+      "depth": [0.04, 0.16],
+      "material": "tower"
+     },
+     "inside": {
+      "depth": [0.62, 0.7],
+      "material": "lit"
+     },
+     "read_at": 1
+    }
+   ],
+   "moves": [
+    {
+     "window": [0.3, 0.82],
+     "front": "center",
+     "stagger": 0.55
+    }
+   ]
+  }
+ ],
+ "look": {
+  "exposure": 0.3,
+  "world": [0.03, 0.045, 0.08],
+  "floor": false,
+  "lights": [
+   {
+    "pos": [-7, -6, 5],
+    "power": 1500,
+    "size": [4, 4],
+    "color": [0.55, 0.7, 1],
+    "target": [0, 0, 0],
+    "role": "lua"
+   },
+   {
+    "pos": [5, 6, 3],
+    "power": 1100,
+    "size": [3, 3],
+    "color": [1, 0.6, 0.35],
+    "target": [0, 0, 0.4],
+    "role": "horizonte quente"
+   }
+  ]
+ }
+}

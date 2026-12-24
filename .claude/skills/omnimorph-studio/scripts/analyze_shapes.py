@@ -56,7 +56,7 @@ score = {
 rank = sorted(score.items(), key=lambda kv: -kv[1][0])
 print(json.dumps({"origem": A, "destino": B, "sobreposicao_iou": round(same, 2),
                   "metodos": [{"metodo": k, "nota": round(v[0], 2), "por_que": v[1]} for k, v in rank],
-                  "aviso": "Nota puramente geométrica. mechanical, liquid e environment dependem de material e narrativa: decida em references/morphing-techniques.md."},
+                  "aviso": "Nota puramente geométrica. mechanical, liquid e environment dependem de material e narrativa: decida em references/universal-morphing.md."},
                  ensure_ascii=False, indent=1))
 if a.overlay:
     W = Image.new("RGB", (ma.shape[1] + mb.shape[1] + 20, max(ma.shape[0], mb.shape[0])), (18, 20, 26))

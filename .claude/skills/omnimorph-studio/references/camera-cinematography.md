@@ -1,4 +1,4 @@
-# Câmera
+# Câmera e cinematografia
 
 A câmera é personagem: ela sabe o que vai acontecer e revela na hora certa. Cada quadro-chave do plano tem `why`; se o motivo for "ficar dinâmico", corte o movimento.
 
@@ -28,6 +28,23 @@ A câmera é personagem: ela sabe o que vai acontecer e revela na hora certa. Ca
 - Mantenha a parte que lidera em um terço do quadro e preveja o espaço que o destino vai ocupar (asas, torres).
 - Impacto físico pode tremer a câmera: `impacts` no plano, amplitude pequena e queda em menos de 0,5 s.
 - Não corte durante a transformação principal: o corte levanta a suspeita de troca. Corte antes ou depois.
+
+- A trajetória tem aceleração contínua e não freia nos quadros-chave; `handheld`, ritmo e limites em `natural-motion.md`.
+
+## Jornada contínua
+Descreva cada movimento por oito valores (`templates/camera-plan.md`): intenção, partida, trajetória, velocidade, aceleração, desaceleração, profundidade atravessada, chegada. Na prática:
+- **Um só gesto.** Encadeie até 4 movimentos em 10 s, e cada um nasce da inércia do anterior.
+- **Freie só onde há algo para ler.** Entre leituras, a velocidade não cai a zero.
+- **Atravessar** exige: vão maior que o plano próximo da lente, eixo reto 0,5 s antes e depois, e algo a ver do outro lado já visível pelo vão.
+- **Rente à superfície:** altura da câmera de 5 a 15% da altura da letra, lente de 20 a 28 mm, alvo longe, nunca no chão logo à frente.
+- **Densidade:** passe objetos próximos nas bordas; é a paralaxe que conta a velocidade.
+
+## Transformação conduzida pela câmera
+A câmera é a causa quando a forma só faz sentido de um lugar:
+- **Alinhamento:** peças soltas em profundidades diferentes que, de um ponto, formam a palavra. Posicione cada peça na reta câmera → letra e escale pela distância.
+- **Altura:** cidade vira palavra ao subir (`examples/spatial/cidade-palavra.plan.json`).
+- **Travessia:** o anel que se abre era a letra (`examples/cinematic/fios-one-shot.plan.json`).
+- **Aproximação:** `reveal: {"near": 3, "far": 7}` no texto espacial: ele responde à distância da lente.
 
 ## No plano
 ```json

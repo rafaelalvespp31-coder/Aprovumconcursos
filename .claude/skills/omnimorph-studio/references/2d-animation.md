@@ -1,6 +1,8 @@
-# Morph 2D
+# Animação 2D
 
-## Motor
+Para várias letras ou personagens que interagem, com câmera e golpes, use `sequence2d.py` (`typography-engine.md`). Este motor cobre um par.
+
+## Motor: `morph2d.py`
 ```bash
 python3 scripts/morph2d.py glyph:A peixe.png --font F.otf --out quadros2d --seconds 3 \
   --colors "#1d2a6b,#e2671c" --bg "#ffffff" --stagger 0.35 --direction right --svg caminhos.json

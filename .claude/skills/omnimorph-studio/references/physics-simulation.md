@@ -1,5 +1,7 @@
 # Física e simulação
 
+Curvas, molas por material, queda, corpo rígido e auditoria: `natural-motion.md`. Aqui ficam os princípios e o que cada motor realmente simula.
+
 ## Peso em cinco perguntas
 1. **Quanto pesa?** Define a duração da aceleração. Pesado demora a sair e demora a parar.
 2. **Onde se apoia?** Nada sobe sem empurrar algo para baixo.
@@ -29,4 +31,12 @@
 - **Simular** o secundário: poeira, respingo, tecido.
 - **Híbrido:** simule livremente e, nos 15 a 20% finais, misture com o alvo. O motor de partículas já faz isso com uma mola que assume aos poucos.
 
-Seja preciso ao relatar: `strand_morph` é movimento procedural com regras de peso, não simulação. `particles` integra forças, sem colisão entre grãos.
+Seja preciso ao relatar:
+| Motor | O que é |
+|---|---|
+| `morph3d` (traços, volumes, blocos, letras) | movimento procedural com regras de peso; volume conservado em `volumes` |
+| `letters[].physics` | corpo rígido simulado (Bullet): colisão, atrito, torque; letras contra letras, chão e caixas fixas |
+| `debris` | balística exata com um quique e repouso; colide com um plano, não com letras nem entre si |
+| `grains` | caminho em forma fechada, sem colisão |
+| `particles.py` | integra forças; sem colisão entre grãos |
+| líquido | tensão superficial imitada por união suave; não é fluido simulado |
