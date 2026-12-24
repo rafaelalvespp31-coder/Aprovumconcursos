@@ -13,7 +13,7 @@ class Piece:
     """Um pedaço de matéria gráfica: contornos externos, furos, cor. `spine`: linha central e largura, quando é traço."""
     def __init__(s, o, h=(), col=(0, 0, 0), el="", word="", i=0, z=0.0, depth=1.0, spine=None, line=0):
         s.o, s.h, s.col, s.el, s.word, s.i, s.z, s.depth, s.spine, s.line = list(o), list(h), tuple(col), el, word, i, z, depth, spine, line
-        s.clip, s.ord, s.tag = None, 0, None
+        s.clip, s.ord, s.tag, s.rank = None, 0, None, None
 
     def like(s, o, h, col=None):
         q = Piece(o, h, s.col if col is None else col, s.el, s.word, s.i, s.z, s.depth, None, s.line)
@@ -29,8 +29,10 @@ class Piece:
         return (a + b) / 2
 
 
-def nest(o, h):
-    """Ordem de pintura: do maior contorno para o menor, porque pode haver ilha dentro de furo."""
+def nest(o, h, rank=None):
+    """Ordem de pintura: do maior contorno para o menor, porque pode haver ilha dentro de furo. `rank`: ordem fixa durante uma transformação."""
+    if rank is not None and len(rank) == len(o) + len(h):
+        return [c for _, c in sorted(zip(rank, [(q, 255) for q in o] + [(q, 0) for q in h]), key=lambda x: x[0])]
     return sorted([(q, 255) for q in o] + [(q, 0) for q in h], key=lambda c: -abs(ol.area(c[0])))
 
 

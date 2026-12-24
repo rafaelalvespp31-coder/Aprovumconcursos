@@ -192,6 +192,58 @@ def bond(A, B):
     return a, b, _bond(key)
 
 
+def steady(prs):
+    """Ordem de pintura que serve na origem e no destino. Se a área decidisse a cada quadro, dois anéis que se cruzam trocariam de lugar num piscar."""
+    if len(prs) < 3:
+        return None
+    A = np.array([[abs(ol.area(p)), abs(ol.area(q))] for p, q, _ in prs])
+    for a, b in ((1, 0), (0, 1)):
+        r = np.lexsort((-A[:, b], -A[:, a]))
+        v = A[r, b][A[r, b] > 1e-3 * A[:, b].max()]
+        if (np.diff(v) <= 0).all():
+            pos = np.empty(len(r), int)
+            pos[r] = range(len(r))
+            return [int(pos[i]) for hole in (False, True) for i, p in enumerate(prs) if bool(p[2]) == hole]
+    return None
+
+
+def leftover(p, polys, px=360):
+    """O que os traços não cobrem do desenho da letra (pontas, junções): pontos colados à borda do traço vizinho, que somem dentro dele."""
+    a, b = p.box()
+    k = px / max((b - a).max(), 1e-6)
+    size = tuple(int(v) + 12 for v in (b - a) * k)
+
+    def mask(cs):
+        im = Image.new("L", size)
+        d = ImageDraw.Draw(im)
+        for q, v in cs:
+            d.polygon([tuple(x) for x in (q - a) * k + 6], fill=v)
+        return np.asarray(im) > 127
+    full, got = mask(g2.nest(p.o, p.h)), mask([(q, 255) for q in polys])
+    m = full & ~got
+    grow = lambda x: x | np.roll(x, 1, 0) | np.roll(x, -1, 0) | np.roll(x, 1, 1) | np.roll(x, -1, 1)
+    if m.any():
+        m = grow(grow(m)) & full  # invade um fio do traço, para não abrir fresta
+    rim, trim = np.vstack([ol.resample(q, 400, True) for q in p.o + p.h]), []
+    for q in polys:  # ponto do traço que sobra para fora da letra começa na borda dela
+        x, y = np.clip(np.round((q - a) * k + 6).astype(int), 0, np.array(size) - 1).T
+        off = ~grow(grow(full))[y, x]
+        d = np.zeros_like(q)
+        if off.any():
+            d[off] = rim[((q[off][:, None] - rim[None]) ** 2).sum(-1).argmin(1)] - q[off]
+        trim.append(d)
+    polys, out = [q + d for q, d in zip(polys, trim)], []
+    for c in ol.contours(m) if m.any() else []:
+        if abs(ol.area(c)) < 6:
+            continue
+        q = ol.resample((c - 5.5) / k + a, 48, True)
+        far = [((q[:, None] - e[None]) ** 2).sum(-1) for e in polys]
+        j = int(np.argmin([f.min(1).mean() for f in far]))
+        n = far[j].argmin(1)
+        out.append((j, n, q - polys[j][n]))
+    return out, trim
+
+
 # ---------- traços ----------
 @functools.lru_cache(512)
 def _strands(key):
@@ -329,6 +381,7 @@ class Part:
         s.few, s.join = few, big is S
         s.ph = s.order([a.mid() for a, _ in s.items])
         s.bonds = [bond(a, b) for a, b in s.items]
+        s.rank = [steady(prs) for _, _, prs in s.bonds]
         C = np.array([(x + y) / 2 for x, y, _ in s.bonds])
         s.piv = np.array(s.d.get("pivot", C.mean(0)), float)
 
@@ -362,7 +415,7 @@ class Part:
         out, whole = [], {}
         for b, ph in zip(s.grp, s.ph):  # enquanto nenhum pedaço saiu (ou quando todos chegaram), vale a peça inteira, sem emendas
             ks = s.k(t, ph * (1 - q) + q * np.linspace(0, 1, 5))
-            whole.setdefault(b, []).append(bool((ks >= .9995).all() and t >= s.a + (s.b - s.a) * .5) if s.join else bool((ks <= .0005).all()))
+            whole.setdefault(b, []).append(bool((abs(ks - 1) <= .0005).all()) if s.join else bool((abs(ks) <= .0005).all()))
         whole = {b for b, v in whole.items() if all(v)} if t < s.b else set(s.grp)
         if t >= s.b:
             return list(s.T)
@@ -372,7 +425,7 @@ class Part:
                 continue
             kc = float(s.k(t, ph * (1 - q) + q * .5))
             ks = s.k(t, ph * (1 - q) + q * np.linspace(0, 1, 5))
-            if (ks <= .0005).all() or (ks >= .9995).all() and t > (s.a + s.b) / 2:
+            if (abs(ks) <= .0005).all() or (abs(ks - 1) <= .0005).all():  # passar do alvo (elástico) não é ter chegado
                 z = (A if ks[0] < .5 else B)
                 z = z.like(z.o, z.h)
                 z.tag = i
@@ -386,7 +439,7 @@ class Part:
                 (h if hole else o).append(s.spin(p * (1 - k) + r * k, kc, i) + c)
             kk = float(np.clip(kc, 0, 1))
             z = A.like(o, h, mix(A.col, B.col, float(ol.smooth(kk))))
-            z.ord = (A if kk < .5 else B).ord
+            z.ord, z.rank = (A if kk < .5 else B).ord, s.rank[i]
             z.z, z.depth, z.tag = max(A.z, B.z), A.depth + (B.depth - A.depth) * kk, i
             out.append(z)
         return out
@@ -419,8 +472,15 @@ class Part:
                 take = lambda e: np.stack([np.interp(u, np.arange(96), e[:, x]) for x in (0, 1)], 1)
                 s.items.append((src[i][0], p, Thread(src[i][1], (take(L), take(R)))))
         s.flip, s.ph = flip, s.order([x.a[5] if not flip else x.b[5] for _, _, x in s.items])
-        s.whole = (S, T)
+        s.whole, s.rests, s.trims = (S, T), {}, {}
         s.heads = heads
+        for p in S:
+            if not p.spine:
+                mine = [i for i, (A, _, _) in enumerate(s.items) if A is p]
+                more, trim = leftover(p, [s.items[i][2].at(0) + s.items[i][2].a[5] for i in mine])
+                s.trims.update(zip(mine, trim))
+                for j, n, d in more:
+                    s.rests.setdefault(mine[j], []).append((n, d))
         s.piv = np.mean([(x.a[5] + x.b[5]) / 2 for _, _, x in s.items], 0)
 
     def at_thread(s, t):
@@ -433,13 +493,15 @@ class Part:
         for (A, _, _), k in zip(s.items, ks):
             busy[id(A)] = max(busy.get(id(A), 0), k)
         for i, ((A, B, x), k) in enumerate(zip(s.items, ks)):
-            if busy[id(A)] < .03:  # até começar a se mover, vale o desenho original da fonte
+            if busy[id(A)] < .002:  # até começar a se mover, vale o desenho original da fonte
                 if busy[id(A)] >= 0:
                     out.append(A)
                     busy[id(A)] = -1
                 continue
             c = s.road(i, x.a[5], x.b[5], k)
-            z = A.like([s.spin(x.at(k), k, i) + c], [], mix(A.col, B.col, float(np.clip(k, 0, 1))))
+            left = max(0, 1 - max(k, 0) / .35)
+            body = s.spin(x.at(k), k, i) + c + s.trims.get(i, 0) * left
+            z = A.like([body] + [body[n] + d * left for n, d in s.rests.get(i, []) if left > 0], [], mix(A.col, B.col, float(np.clip(k, 0, 1))))
             z.z, z.ord = max(A.z, B.z), (A if k < .5 else B).ord
             out.append(z)
         for p in s.heads:  # a ponta da seta brota quando a linha chega
@@ -926,9 +988,13 @@ class Film:
             if x and x["d"].get("follow") is not None and x["a"] < t < x["b"]:
                 u = (t - x["a"]) / (x["b"] - x["a"])
                 e = float(ol.smooth(min(u, 1 - u) / .35))
-                ps = [p for p in x["parts"][x["d"]["follow"]].at(t) if p.o]
-                if ps:
-                    c += (np.mean([p.mid() for p in ps], 0) - c) * e
+                q, C = x["parts"][x["d"]["follow"]], []
+                for w in np.linspace(-.12, .12, 7):  # centro da caixa, com folga no tempo: a média das peças pula quando o número delas muda
+                    ps = [p for p in q.at(min(max(t + w, x["a"]), x["b"])) if p.o]
+                    if ps:
+                        C.append(sum(g2.bounds(ps)) / 2)
+                if C:
+                    c += (np.mean(C, 0) - c) * e
         return c, z, r
 
     # quadro --------------------------------------------------------------
@@ -1036,7 +1102,7 @@ class Film:
                 continue
             m = Image.new("L", tuple(int(v) for v in b - a))
             md = ImageDraw.Draw(m)
-            for q, v in g2.nest(o, h):
+            for q, v in g2.nest(o, h, p.rank):
                 md.polygon([tuple(x) for x in q - a], fill=v)
             if p.clip:
                 k = Image.new("L", m.size)

@@ -84,6 +84,7 @@ python3 scripts/kinetic2d.py filme.json --out quadros --shard 0/4   # um process
 O auditor não julga se a imagem explica a frase. Teste: tape a narração e veja se a passagem ainda diz a relação (dividir, faltar, crescer, entrar).
 
 ## Limites
+- Peças de cores diferentes que se cruzam trocam de ordem no meio da passagem. Se o auditor acusar salto ali, fixe quem fica por cima com `z`.
 - Interpretar a narração é trabalho seu; `narrate.py` acha relações por padrões do português e erra em ironia, metáfora e frase longa.
 - Sem áudio, os tempos são estimados por sílabas. O motor não gera voz nem mistura som.
 - Fonte variável: aceita `axes`, mas nenhuma estava instalada para testar. Peso leve → pesado entre arquivos funciona como `morph`.

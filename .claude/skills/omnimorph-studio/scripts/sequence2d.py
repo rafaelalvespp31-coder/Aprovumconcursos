@@ -264,7 +264,7 @@ def pour(im, q, by, masks, X, t, zS):
     box = (max(0, box[0] - pad), max(0, box[1] - pad), min(size[0], box[2] + pad), min(size[1], box[3] + pad))
     crop = lambda m: m.crop(box)
     area = sum(np.asarray(crop(m), np.float32).sum() for m, _ in lay) / 255
-    if sig < .6:
+    if sig < .35:
         for m, c in lay + fly:
             im.paste(tuple(int(v) for v in c), mask=m)
         mk = np.max([np.asarray(crop(m), np.float32) for m, _ in lay + fly], 0) / 255
@@ -274,7 +274,7 @@ def pour(im, q, by, masks, X, t, zS):
         f = sum(B)
         k = int(np.clip(area, 1, f.size - 1))
         cut = float(np.clip(np.partition(f.ravel(), f.size - k)[f.size - k], .2, .8))  # nível que devolve a área original
-        mk = np.clip((f - cut) * 2.5 * sig + .5, 0, 1)
+        mk = np.clip((f - cut) * max(2.5 * sig, .55 / min(cut, 1 - cut)) + .5, 0, 1)  # fora do líquido a máscara tem de ser zero exato
         rgb = sum(x[..., None] * c for x, (_, c) in zip(B, lay + fly)) / np.maximum(f, 1e-4)[..., None]
         reg = np.asarray(im.crop(box), np.float32)
         im.paste(Image.fromarray((reg * (1 - mk[..., None]) + rgb * mk[..., None]).astype(np.uint8)), box[:2])

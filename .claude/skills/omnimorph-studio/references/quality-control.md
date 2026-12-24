@@ -32,10 +32,12 @@ Animação concluída não é animação aprovada: o arquivo existir não conta 
 |---|---|
 | Leitura | tempo menor que o necessário, texto < 2% da altura, contraste < 4,5:1 (3:1 se grande), fora da margem |
 | Correspondência | peça sem par; menos de 35% da matéria continua, sem `via.why` |
-| Fidelidade | algo muda de uma vez no começo ou no fim da passagem |
+| Saltos | algo muda de uma vez no começo, no fim **ou no meio** da passagem; o auditor corta o intervalo entre dois quadros em 64 para separar salto de movimento rápido |
 | Movimento | tranco; peça a mais de 7,5% da tela por quadro sem `fast_why` |
 | Sincronia | ancorado a mais de 0,4 s antes ou 0,35 s depois da palavra |
 | Repetição | cena ≥ 45% igual à vizinha ou 58% a outra, sem `repeat_why` |
+
+`audit_frames.py` nesse tipo de filme acusa "quadros congelados" (é a pausa de leitura) e "cintilação" (peças rápidas): confira os quadros citados em vez de forçar zero.
 
 Só a olho: a imagem explica a frase? O meio da passagem é um bom desenho? A cena surpreende e ainda se entende?
 

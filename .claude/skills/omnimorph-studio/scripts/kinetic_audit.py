@@ -114,6 +114,55 @@ def fidelity(F, warn):
     return round(worst, 3)
 
 
+def jumps(F, warn, box=60):
+    """Salto no meio do caminho: a mudança de um quadro que continua inteira mesmo cortando o intervalo em 64."""
+    fps, S = F.me["fps"], 180 / F.H
+    step = [q for v in F.via if v for q in v["parts"] if q.how in ("count", "type")]  # troca de algarismo e de letra é salto de propósito: durante a medida, texto inteiro
+    keep = [(q, q.at) for q in step]
+    for q in step:
+        q.at = lambda t, q=q: list(q.T) if q.T and t >= q.a else list(q.S) if q.S and t < q.b else []
+
+    def pic(t):
+        return np.asarray(F.frame(t, S), np.int16)
+
+    def gap(a, b):
+        d = np.abs(a - b).max(2) > box
+        if d.any():  # 1 px é arredondamento do traçador
+            d = np.min([np.abs(a - np.roll(b, (y, x), (0, 1))).max(2) for y in (-1, 0, 1) for x in (-1, 0, 1)], 0) > box
+        return float(d.mean() * 100)
+    T = np.arange(round(F.me["duration"] * fps)) / fps
+    live = [n for n in range(len(T) - 1) if any(v and v["a"] - 1 / fps <= T[n] <= v["b"] for v in F.via)]
+    P = {}
+    D = {}
+    for n in live:
+        for k in (n, n + 1):
+            if k not in P:
+                P[k] = pic(T[k])
+        D[n] = gap(P[n], P[n + 1])
+        P.pop(n - 1, None)
+    hits = []
+    for n, d in D.items():
+        near = [D[k] for k in (n - 2, n - 1, n + 1, n + 2) if k in D]
+        if d < .25 or near and d < 1.25 * np.median(near):
+            continue
+        a, b = T[n], T[n + 1]
+        A, B = pic(a), pic(b)
+        for _ in range(6):
+            m = (a + b) / 2
+            M = pic(m)
+            if gap(A, M) >= gap(M, B):
+                b, B = m, M
+            else:
+                a, A = m, M
+        if gap(A, B) > max(.15, .2 * d) and not any(abs(b - e) < 1 / fps for q in step for e in (q.a, q.b)):
+            hits.append((float(b), gap(A, B)))
+    for q, f in keep:
+        q.at = f
+    for t, r in hits:
+        warn.append(f"salto: {r:.2f}% da tela muda de uma vez em {t:.2f}s (quadro {int(t * fps)}), no meio do movimento; se são cores que trocam de ordem, fixe com `z`")
+    return len(hits)
+
+
 def octant(v):
     return "parado" if np.hypot(*v) < 40 else ["direita", "baixo-dir", "baixo", "baixo-esq", "esquerda", "cima-esq", "cima", "cima-dir"][int(round(math.atan2(v[1], v[0]) / math.pi * 4)) % 8]
 
@@ -281,6 +330,7 @@ def main():
         if not st.get("why"):
             warn.append(f"narrativa: estado {i + 1} não diz por que existe (`why`)")
     rep = {"estados": len(F.states), "leitura": reading(F, warn), "materia_que_continua": bonds(F, warn), "salto_maximo_%": fidelity(F, warn)}
+    rep["saltos_no_meio"] = jumps(F, warn)
     mot = motion(F, warn)
     rep["pico_%_tela_por_quadro"] = [m and m["pico"] for m in mot]
     rep["sincronia"] = sync(F, warn)
