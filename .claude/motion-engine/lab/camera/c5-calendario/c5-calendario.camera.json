@@ -1,0 +1,85 @@
+{
+ "nome": "c5-calendario",
+ "duracao_s": 6.25,
+ "quadros": 150,
+ "intencao": "o ano inteiro passa voando, menos um dia",
+ "declarado": [
+  "dolly",
+  "orbita",
+  "zoom",
+  "roll"
+ ],
+ "medido": [
+  "zoom",
+  "dolly",
+  "orbita",
+  "roll"
+ ],
+ "totais": {
+  "zoom_x": 1.25,
+  "dolly_x": 1.977,
+  "dolly_m": 1.443,
+  "orbita_graus": 112.3,
+  "lateral_m": 0.019,
+  "panoramica_graus": 4.843,
+  "roll_max_graus": 4.999,
+  "percurso_m": 4.124,
+  "paralaxe_acumulada": 0.341,
+  "assunto_cresce_x": 3.467,
+  "ampliacao_total_x": 3.467
+ },
+ "zoom": {
+  "focal_mm": [
+   28.0,
+   35.0
+  ],
+  "muda_perspectiva": false
+ },
+ "dolly": {
+  "distancia_m": [
+   1.334,
+   3.7
+  ],
+  "paralaxe": 0.341,
+  "muda_perspectiva": true
+ },
+ "suavidade": {
+  "maior_salto_de_velocidade": 0.075,
+  "quadro_s": 2.21,
+  "variacao_de_velocidade": 0.87,
+  "entrada": 0.001,
+  "saida": 0.0
+ },
+ "velocidade_max_m_s": 1.67,
+ "roll_max_graus": 5.0,
+ "tempo": {
+  "ritmo_min": 0.03,
+  "ritmo_max": 1.7,
+  "camera_lenta": "renderizada"
+ },
+ "foco": {
+  "possivel_com_lente_real": true,
+  "assunto_no_foco_pct": 100.0,
+  "profundidade_final_mm": 131.058,
+  "fstop": [
+   1.5,
+   2.2
+  ]
+ },
+ "video": {
+  "quadros": 150,
+  "fluxo_pct_da_largura": {
+   "media": 2.69,
+   "pico": 14.06,
+   "pico_s": 6.21
+  },
+  "saltos_s": [],
+  "nitidez": {
+   "inicio": 51.6,
+   "fim": 3.9,
+   "minima": 3.1,
+   "minima_s": 5.88
+  }
+ },
+ "pontos_a_conferir": []
+}

@@ -1,0 +1,88 @@
+{
+ "nome": "c2-balanca",
+ "duracao_s": 6.0,
+ "quadros": 144,
+ "intencao": "de perfil os dois pratos se alinham e viram um: livros e tempo são o mesmo peso",
+ "declarado": [
+  "orbita",
+  "dolly"
+ ],
+ "medido": [
+  "dolly",
+  "orbita"
+ ],
+ "totais": {
+  "zoom_x": 1.0,
+  "dolly_x": 1.224,
+  "dolly_m": 1.271,
+  "orbita_graus": 355.161,
+  "lateral_m": 0.0,
+  "panoramica_graus": 0.0,
+  "roll_max_graus": 0.0,
+  "percurso_m": 8.89,
+  "paralaxe_acumulada": 0.45,
+  "assunto_cresce_x": 1.254,
+  "ampliacao_total_x": 1.254
+ },
+ "zoom": {
+  "focal_mm": [
+   48.0,
+   48.0
+  ],
+  "muda_perspectiva": false
+ },
+ "dolly": {
+  "distancia_m": [
+   1.26,
+   1.58
+  ],
+  "paralaxe": 0.45,
+  "muda_perspectiva": true
+ },
+ "suavidade": {
+  "maior_salto_de_velocidade": 0.047,
+  "quadro_s": 0.08,
+  "variacao_de_velocidade": 0.04,
+  "entrada": 0.933,
+  "saida": 0.917
+ },
+ "velocidade_max_m_s": 1.58,
+ "roll_max_graus": 0.0,
+ "tempo": {
+  "ritmo_min": 1.0,
+  "ritmo_max": 1.0,
+  "camera_lenta": null
+ },
+ "foco": {
+  "possivel_com_lente_real": true,
+  "assunto_no_foco_pct": 100.0,
+  "profundidade_final_mm": 201.324,
+  "fstop": [
+   3.2,
+   3.2
+  ]
+ },
+ "video": {
+  "quadros": 144,
+  "fluxo_pct_da_largura": {
+   "media": 4.92,
+   "pico": 15.42,
+   "pico_s": 3.75
+  },
+  "saltos_s": [],
+  "nitidez": {
+   "inicio": 204.2,
+   "fim": 258.7,
+   "minima": 137.4,
+   "minima_s": 1.17
+  }
+ },
+ "folga": {
+  "folga_minima_m": 0.9369,
+  "no_quadro": 17,
+  "objeto": "mesa",
+  "travessias": [],
+  "permitidas": []
+ },
+ "pontos_a_conferir": []
+}

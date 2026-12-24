@@ -1,0 +1,89 @@
+{
+ "projeto": "camera-c8-carimbo",
+ "avaliador": "auto",
+ "dimensoes": {
+  "originalidade": {
+   "nota": 8.5,
+   "evidencia": [
+    "arquivo:c8-carimbo.sheet.jpg"
+   ],
+   "obs": "a palavra só existe depois que o carimbo sobe"
+  },
+  "direcao_de_arte": {
+   "nota": 8.8,
+   "evidencia": [
+    "arquivo:c8-carimbo.sheet.jpg"
+   ],
+   "obs": "madeira envernizada, latão e papel; um vermelho"
+  },
+  "cinematografia": {
+   "nota": 8.8,
+   "evidencia": [
+    "arquivo:c8-carimbo.sheet.jpg",
+    "arquivo:c8-carimbo.camera.json",
+    "arquivo:c8-carimbo.curvas.png"
+   ],
+   "obs": "queda, choque a 0,045x e órbita pelo estrago; folga mínima de 3 cm"
+  },
+  "transicoes": {
+   "nota": null,
+   "evidencia": [],
+   "obs": "não se aplica"
+  },
+  "tipografia": {
+   "nota": null,
+   "evidencia": [],
+   "obs": "não se aplica"
+  },
+  "animacao": {
+   "nota": 8.8,
+   "evidencia": [
+    "arquivo:c8-carimbo.sheet.jpg",
+    "arquivo:c8-carimbo.camera.json",
+    "arquivo:c8-carimbo.curvas.png"
+   ],
+   "obs": "tremor único e amortecido, com causa"
+  },
+  "iluminacao": {
+   "nota": 8.8,
+   "evidencia": [
+    "arquivo:c8-carimbo.sheet.jpg"
+   ],
+   "obs": "contraluz no cabo, papel sem estourar (0% de branco)"
+  },
+  "sound_design": {
+   "nota": null,
+   "evidencia": [],
+   "obs": "medido, não ouvido"
+  },
+  "composicao": {
+   "nota": 8.6,
+   "evidencia": [
+    "arquivo:c8-carimbo.sheet.jpg"
+   ],
+   "obs": "no choque o carimbo ocupa a largura inteira"
+  },
+  "clareza_narrativa": {
+   "nota": 9,
+   "evidencia": [
+    "arquivo:c8-carimbo.sheet.jpg"
+   ],
+   "obs": "espera, golpe, resposta"
+  },
+  "qualidade_tecnica": {
+   "nota": 8.6,
+   "evidencia": [
+    "arquivo:c8-carimbo.sheet.jpg",
+    "arquivo:c8-carimbo.audit.json"
+   ],
+   "obs": "poeira discreta; sem travessia"
+  },
+  "consistencia_visual": {
+   "nota": 8.8,
+   "evidencia": [
+    "arquivo:c8-carimbo.sheet.jpg"
+   ],
+   "obs": ""
+  }
+ }
+}

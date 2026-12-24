@@ -1,0 +1,91 @@
+{
+ "projeto": "camera-c9-hiperzoom",
+ "avaliador": "auto",
+ "dimensoes": {
+  "originalidade": {
+   "nota": 8.7,
+   "evidencia": [
+    "arquivo:c9-hiperzoom.sheet.jpg"
+   ],
+   "obs": "o hiper zoom é recurso conhecido; o que é próprio é o destino: uma palavra da lei"
+  },
+  "direcao_de_arte": {
+   "nota": 8.9,
+   "evidencia": [
+    "arquivo:c9-hiperzoom.sheet.jpg"
+   ],
+   "obs": ""
+  },
+  "cinematografia": {
+   "nota": 9.1,
+   "evidencia": [
+    "arquivo:c9-hiperzoom.sheet.jpg",
+    "arquivo:c9-hiperzoom.camera.json",
+    "arquivo:c9-hiperzoom.curvas.png"
+   ],
+   "obs": "1.197x só de lente, câmera imóvel, sem salto"
+  },
+  "transicoes": {
+   "nota": null,
+   "evidencia": [],
+   "obs": "não se aplica"
+  },
+  "tipografia": {
+   "nota": 9,
+   "evidencia": [
+    "arquivo:c9-hiperzoom.sheet.jpg"
+   ],
+   "obs": "a página é composta de verdade e continua legível em todas as escalas"
+  },
+  "animacao": {
+   "nota": 9,
+   "evidencia": [
+    "arquivo:c9-hiperzoom.sheet.jpg",
+    "arquivo:c9-hiperzoom.camera.json",
+    "arquivo:c9-hiperzoom.curvas.png"
+   ],
+   "obs": "arrancada, freada longa e mais de 1 s de leitura"
+  },
+  "iluminacao": {
+   "nota": 8.7,
+   "evidencia": [
+    "arquivo:c9-hiperzoom.sheet.jpg"
+   ],
+   "obs": "luz rasante mostra a fibra; salão com luminárias e claraboia"
+  },
+  "sound_design": {
+   "nota": null,
+   "evidencia": [],
+   "obs": "medido, não ouvido"
+  },
+  "composicao": {
+   "nota": 8.8,
+   "evidencia": [
+    "arquivo:c9-hiperzoom.sheet.jpg"
+   ],
+   "obs": "o livro fica fora do centro exato; a palavra termina com o grifo inteiro no quadro"
+  },
+  "clareza_narrativa": {
+   "nota": 9.2,
+   "evidencia": [
+    "arquivo:c9-hiperzoom.sheet.jpg"
+   ],
+   "obs": "de milhares de livros a uma palavra"
+  },
+  "qualidade_tecnica": {
+   "nota": 9.1,
+   "evidencia": [
+    "arquivo:c9-hiperzoom.sheet.jpg",
+    "arquivo:c9-hiperzoom.audit.json"
+   ],
+   "obs": "4K a 60 qps, ampliação visível de no máximo 1,17x, encaixe de até 0,18 px"
+  },
+  "consistencia_visual": {
+   "nota": 8.8,
+   "evidencia": [
+    "arquivo:c9-hiperzoom.sheet.jpg"
+   ],
+   "obs": "cor varia até 1,65% entre níveis e é igualada na montagem"
+  }
+ }
+}

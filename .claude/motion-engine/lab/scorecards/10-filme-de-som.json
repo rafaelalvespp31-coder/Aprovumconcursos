@@ -1,0 +1,84 @@
+{
+ "projeto": "10-filme-de-som",
+ "avaliador": "auto",
+ "dimensoes": {
+  "originalidade": {
+   "nota": 9.3,
+   "evidencia": [
+    "arquivo:../audits/10-filme-de-som.sheet.jpg"
+   ],
+   "obs": ""
+  },
+  "direcao_de_arte": {
+   "nota": 8.8,
+   "evidencia": [
+    "arquivo:../audits/10-filme-de-som.sheet.jpg"
+   ],
+   "obs": ""
+  },
+  "cinematografia": {
+   "nota": null,
+   "evidencia": [],
+   "obs": "não se aplica"
+  },
+  "transicoes": {
+   "nota": 8.7,
+   "evidencia": [
+    "arquivo:../audits/10-filme-de-som.sheet.jpg"
+   ],
+   "obs": ""
+  },
+  "tipografia": {
+   "nota": null,
+   "evidencia": [],
+   "obs": "não se aplica"
+  },
+  "animacao": {
+   "nota": 8.8,
+   "evidencia": [
+    "arquivo:../audits/10-filme-de-som.sheet.jpg",
+    "arquivo:../audits/10-filme-de-som.audit.json"
+   ],
+   "obs": ""
+  },
+  "iluminacao": {
+   "nota": null,
+   "evidencia": [],
+   "obs": "não se aplica"
+  },
+  "sound_design": {
+   "nota": null,
+   "evidencia": [],
+   "obs": "medido, não ouvido"
+  },
+  "composicao": {
+   "nota": 8.8,
+   "evidencia": [
+    "arquivo:../audits/10-filme-de-som.sheet.jpg"
+   ],
+   "obs": ""
+  },
+  "clareza_narrativa": {
+   "nota": 8.6,
+   "evidencia": [
+    "arquivo:../audits/10-filme-de-som.sheet.jpg"
+   ],
+   "obs": ""
+  },
+  "qualidade_tecnica": {
+   "nota": 9,
+   "evidencia": [
+    "arquivo:../audits/10-filme-de-som.sheet.jpg",
+    "arquivo:../audits/10-filme-de-som.audit.json"
+   ],
+   "obs": ""
+  },
+  "consistencia_visual": {
+   "nota": 9.2,
+   "evidencia": [
+    "arquivo:../audits/10-filme-de-som.sheet.jpg"
+   ],
+   "obs": ""
+  }
+ }
+}

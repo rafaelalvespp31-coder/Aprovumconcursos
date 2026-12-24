@@ -1,0 +1,91 @@
+{
+ "projeto": "camera-c7-pagina-porta",
+ "avaliador": "auto",
+ "dimensoes": {
+  "originalidade": {
+   "nota": 9,
+   "evidencia": [
+    "arquivo:c7-pagina-porta.sheet.jpg"
+   ],
+   "obs": "a página é a porta: mesma dobradiça, mesmo giro"
+  },
+  "direcao_de_arte": {
+   "nota": 8.6,
+   "evidencia": [
+    "arquivo:c7-pagina-porta.sheet.jpg"
+   ],
+   "obs": "do livro escuro ao corredor claro; um vermelho liga os dois"
+  },
+  "cinematografia": {
+   "nota": 8.7,
+   "evidencia": [
+    "arquivo:c7-pagina-porta.sheet.jpg",
+    "arquivo:c7-pagina-porta.camera.json",
+    "arquivo:c7-pagina-porta.curvas.png"
+   ],
+   "obs": "dolly 16x com abertura de 42 para 26 mm; folga mínima de 6 cm"
+  },
+  "transicoes": {
+   "nota": 8.7,
+   "evidencia": [
+    "arquivo:c7-pagina-porta.sheet.jpg"
+   ],
+   "obs": "sem corte e sem travessia de malha; a página varre o quadro em cerca de 5 quadros, rápido"
+  },
+  "tipografia": {
+   "nota": null,
+   "evidencia": [],
+   "obs": "não se aplica"
+  },
+  "animacao": {
+   "nota": 8.5,
+   "evidencia": [
+    "arquivo:c7-pagina-porta.sheet.jpg",
+    "arquivo:c7-pagina-porta.camera.json",
+    "arquivo:c7-pagina-porta.curvas.png"
+   ],
+   "obs": ""
+  },
+  "iluminacao": {
+   "nota": 8.6,
+   "evidencia": [
+    "arquivo:c7-pagina-porta.sheet.jpg"
+   ],
+   "obs": "do escuro ao claro sem estourar (0% de branco)"
+  },
+  "sound_design": {
+   "nota": null,
+   "evidencia": [],
+   "obs": "medido, não ouvido"
+  },
+  "composicao": {
+   "nota": 8.7,
+   "evidencia": [
+    "arquivo:c7-pagina-porta.sheet.jpg"
+   ],
+   "obs": "chegada simétrica na mesa"
+  },
+  "clareza_narrativa": {
+   "nota": 8.8,
+   "evidencia": [
+    "arquivo:c7-pagina-porta.sheet.jpg"
+   ],
+   "obs": "art. 37 leva à repartição"
+  },
+  "qualidade_tecnica": {
+   "nota": 8.5,
+   "evidencia": [
+    "arquivo:c7-pagina-porta.sheet.jpg",
+    "arquivo:c7-pagina-porta.audit.json"
+   ],
+   "obs": "v2: fresta preta e canto da janela corrigidos; trechos emendados sem salto de luz"
+  },
+  "consistencia_visual": {
+   "nota": 8.6,
+   "evidencia": [
+    "arquivo:c7-pagina-porta.sheet.jpg"
+   ],
+   "obs": ""
+  }
+ }
+}

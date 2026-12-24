@@ -1,0 +1,70 @@
+{
+ "nome": "c6-gabarito",
+ "duracao_s": 7.5,
+ "quadros": 180,
+ "intencao": "um ponto de grafite, visto de longe, é uma pessoa; e o salão é um gabarito",
+ "declarado": [
+  "dolly"
+ ],
+ "medido": [
+  "dolly"
+ ],
+ "totais": {
+  "zoom_x": 1.0,
+  "dolly_x": 14943.956,
+  "dolly_m": 54.0,
+  "orbita_graus": 0.0,
+  "lateral_m": 0.0,
+  "panoramica_graus": 0.0,
+  "roll_max_graus": 0.0,
+  "percurso_m": 54.0,
+  "paralaxe_acumulada": 4.806,
+  "assunto_cresce_x": 15000.979,
+  "ampliacao_total_x": 15000.979
+ },
+ "zoom": {
+  "focal_mm": [
+   35.0,
+   35.0
+  ],
+  "muda_perspectiva": false
+ },
+ "dolly": {
+  "distancia_m": [
+   0.0036,
+   54.004
+  ],
+  "paralaxe": 4.806,
+  "muda_perspectiva": true
+ },
+ "suavidade": {
+  "maior_salto_de_velocidade": 0.048,
+  "quadro_s": 0.46,
+  "variacao_de_velocidade": 0.5,
+  "entrada": 0.0,
+  "saida": 0.0
+ },
+ "velocidade_max_m_s": 36.51,
+ "roll_max_graus": 0.0,
+ "tempo": {
+  "ritmo_min": 1.0,
+  "ritmo_max": 1.0,
+  "camera_lenta": null
+ },
+ "video": {
+  "quadros": 180,
+  "fluxo_pct_da_largura": {
+   "media": 1.97,
+   "pico": 4.77,
+   "pico_s": 6.38
+  },
+  "saltos_s": [],
+  "nitidez": {
+   "inicio": 520.1,
+   "fim": 474.3,
+   "minima": 56.3,
+   "minima_s": 3.88
+  }
+ },
+ "pontos_a_conferir": []
+}

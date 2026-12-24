@@ -1,0 +1,92 @@
+{
+ "nome": "c8-carimbo",
+ "duracao_s": 4.833,
+ "quadros": 116,
+ "intencao": "o instante que decide tudo dura um piscar de olhos; aqui dura um segundo e meio",
+ "declarado": [
+  "dolly",
+  "zoom",
+  "orbita",
+  "lateral"
+ ],
+ "medido": [
+  "zoom",
+  "dolly",
+  "orbita",
+  "lateral"
+ ],
+ "totais": {
+  "zoom_x": 1.381,
+  "dolly_x": 2.69,
+  "dolly_m": 0.33,
+  "orbita_graus": 112.395,
+  "lateral_m": 0.037,
+  "panoramica_graus": 6.132,
+  "roll_max_graus": 0.0,
+  "percurso_m": 0.638,
+  "paralaxe_acumulada": 0.676,
+  "assunto_cresce_x": 3.775,
+  "ampliacao_total_x": 3.775
+ },
+ "zoom": {
+  "focal_mm": [
+   42.0,
+   58.0
+  ],
+  "muda_perspectiva": false
+ },
+ "dolly": {
+  "distancia_m": [
+   0.15235,
+   0.417
+  ],
+  "paralaxe": 0.676,
+  "muda_perspectiva": true
+ },
+ "suavidade": {
+  "maior_salto_de_velocidade": 0.594,
+  "quadro_s": 1.25,
+  "variacao_de_velocidade": 1.12,
+  "entrada": 0.0,
+  "saida": 0.0
+ },
+ "velocidade_max_m_s": 0.81,
+ "roll_max_graus": 0.0,
+ "tempo": {
+  "ritmo_min": 0.045,
+  "ritmo_max": 1.0,
+  "camera_lenta": "renderizada"
+ },
+ "foco": {
+  "possivel_com_lente_real": true,
+  "assunto_no_foco_pct": 100.0,
+  "profundidade_final_mm": 12.427,
+  "fstop": [
+   9.24,
+   12.32
+  ]
+ },
+ "video": {
+  "quadros": 116,
+  "fluxo_pct_da_largura": {
+   "media": 1.83,
+   "pico": 17.06,
+   "pico_s": 3.17
+  },
+  "saltos_s": [],
+  "nitidez": {
+   "inicio": 147.8,
+   "fim": 301.1,
+   "minima": 25.2,
+   "minima_s": 1.29
+  }
+ },
+ "folga": {
+  "folga_minima_m": 0.0302,
+  "no_quadro": 35,
+  "objeto": "mesa",
+  "travessias": [],
+  "permitidas": []
+ },
+ "pontos_a_conferir": []
+}

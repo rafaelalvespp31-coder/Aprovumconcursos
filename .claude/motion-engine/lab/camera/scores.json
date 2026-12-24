@@ -1,0 +1,548 @@
+{
+ "c1-caneta": {
+  "notas": {
+   "originalidade": [
+    8.6,
+    "a chegada é a esfera que escreve a prova"
+   ],
+   "direcao_de_arte": [
+    8.8,
+    ""
+   ],
+   "cinematografia": [
+    9.2,
+    "dolly de 80,9x com focal fixa e assunto em foco em 100% dos quadros"
+   ],
+   "animacao": [
+    8.9,
+    "sem salto; calma, pico e freada"
+   ],
+   "iluminacao": [
+    8.8,
+    "reflexos longos desenham o latão"
+   ],
+   "composicao": [
+    8.7,
+    ""
+   ],
+   "clareza_narrativa": [
+    8.7,
+    ""
+   ],
+   "qualidade_tecnica": [
+    8.8,
+    "960x540; detalhe final é geometria"
+   ],
+   "consistencia_visual": [
+    8.8,
+    ""
+   ]
+  },
+  "registro": {
+   "conceito": "tudo o que se estudou passa por uma esfera de 0,7 mm",
+   "familia": "escala",
+   "tecnica": "Cycles, dolly em log com abertura proporcional",
+   "camera": "aproximação extrema 81x",
+   "transicoes": [],
+   "tipografia": "cartão-resposta",
+   "paleta": "branco, preto, latão, vermelho",
+   "som": "ar pela velocidade, tom que sobe com a escala, metal na chegada",
+   "problemas": "câmera virtual: nenhuma lente real focaliza a 4,6 mm",
+   "aprovadas": [
+    "abertura proporcional à distância mantém o macro legível"
+   ],
+   "reprovadas": [
+    "f fixo: no macro tudo vira borrão"
+   ]
+  }
+ },
+ "c5-calendario": {
+  "notas": {
+   "originalidade": [
+    8.7,
+    ""
+   ],
+   "direcao_de_arte": [
+    8.6,
+    ""
+   ],
+   "cinematografia": [
+    8.9,
+    "tempo a 0,03x com câmera em órbita contínua"
+   ],
+   "tipografia": [
+    8.6,
+    "PROVA legível por 2 s"
+   ],
+   "animacao": [
+    8.8,
+    "freada de 1,7x a 0,03x em 0,65 s"
+   ],
+   "iluminacao": [
+    8.5,
+    "rasterizada, sem luz indireta"
+   ],
+   "composicao": [
+    8.6,
+    "v2: abertura mais próxima"
+   ],
+   "clareza_narrativa": [
+    9,
+    ""
+   ],
+   "qualidade_tecnica": [
+    8.6,
+    "v2: 72 instantes na saída eliminam degraus"
+   ],
+   "consistencia_visual": [
+    8.7,
+    ""
+   ]
+  },
+  "registro": {
+   "conceito": "o ano passa voando, menos um dia",
+   "familia": "camera-experimental",
+   "tecnica": "Three.js, dois relógios, lente por acumulação",
+   "camera": "dolly e órbita com a cena quase parada",
+   "transicoes": [
+    "folha cobre a lente"
+   ],
+   "tipografia": "Barlow Condensed em folha",
+   "paleta": "petróleo, papel, vermelho",
+   "som": "papel no relógio da cena, coração no trecho lento",
+   "problemas": "cenário simples; sem luz indireta",
+   "aprovadas": [
+    "câmera e cena em relógios separados"
+   ],
+   "reprovadas": [
+    "26 amostras em movimento extremo: desfoque em degraus"
+   ]
+  }
+ },
+ "c6-gabarito": {
+  "notas": {
+   "originalidade": [
+    9.2,
+    "o salão é o próprio gabarito"
+   ],
+   "direcao_de_arte": [
+    8.8,
+    ""
+   ],
+   "cinematografia": [
+    9.1,
+    "15 000x sem corte e sem zoom"
+   ],
+   "tipografia": [
+    8.5,
+    ""
+   ],
+   "animacao": [
+    8.8,
+    "razão de escala constante"
+   ],
+   "iluminacao": [
+    8.5,
+    "luz chapada por escolha gráfica"
+   ],
+   "composicao": [
+    9,
+    "o fim repete o desenho do meio"
+   ],
+   "clareza_narrativa": [
+    9.2,
+    ""
+   ],
+   "qualidade_tecnica": [
+    8.6,
+    "três níveis redesenhados; nenhum pixel ampliado"
+   ],
+   "consistencia_visual": [
+    8.8,
+    ""
+   ]
+  },
+  "registro": {
+   "conceito": "um ponto de grafite é uma pessoa",
+   "familia": "escala",
+   "tecnica": "Three.js, dolly logarítmico, texturas por nível de escala",
+   "camera": "recuo zenital de 3,6 mm a 54 m",
+   "transicoes": [
+    "mudança de escala"
+   ],
+   "tipografia": "Barlow Condensed impressa",
+   "paleta": "papel, vermelho de gabarito, grafite",
+   "som": "grafite, tom descendente infinito, sala ao longe",
+   "problemas": "pessoas e móveis estilizados",
+   "aprovadas": [
+    "redesenhar a textura em cada escala"
+   ],
+   "reprovadas": [
+    "trama de grafite clara demais lia-se como mancha"
+   ]
+  }
+ },
+ "c2-balanca": {
+  "notas": {
+   "originalidade": [
+    8.5,
+    "objeto conhecido; o achado é a ilusão de desequilíbrio"
+   ],
+   "direcao_de_arte": [
+    9,
+    ""
+   ],
+   "cinematografia": [
+    9,
+    "volta completa com paralaxe das colunas; luz e sombra fixas"
+   ],
+   "animacao": [
+    8.8,
+    "emenda do loop igual à diferença entre quadros vizinhos"
+   ],
+   "iluminacao": [
+    9.1,
+    "contraluz quente no latão"
+   ],
+   "composicao": [
+    8.8,
+    ""
+   ],
+   "clareza_narrativa": [
+    8.5,
+    "a leitura depende de assistir à volta inteira"
+   ],
+   "qualidade_tecnica": [
+    8.8,
+    ""
+   ],
+   "consistencia_visual": [
+    9,
+    ""
+   ]
+  },
+  "registro": {
+   "conceito": "de cada ângulo a balança parece pender; a volta mostra o equilíbrio",
+   "familia": "perspectiva",
+   "tecnica": "Cycles, órbita periódica em loop",
+   "camera": "órbita de 360° com raio e altura respirando",
+   "transicoes": [
+    "loop"
+   ],
+   "tipografia": "nenhum",
+   "paleta": "latão, madeira, pedra, vermelho e verde",
+   "som": "tique alternado que gira com a câmera",
+   "problemas": "mensagem sutil sem texto",
+   "aprovadas": [
+    "variar raio e altura duas vezes por volta tira o aspecto de vitrine"
+   ],
+   "reprovadas": [
+    "fundo liso anula a órbita"
+   ]
+  }
+ },
+ "c4-dois-lados": {
+  "notas": {
+   "originalidade": [
+    8.5,
+    "a parede cortada é a própria passagem"
+   ],
+   "direcao_de_arte": [
+    8.7,
+    "noite azul e âmbar, dia neutro; caneca e mesa iguais"
+   ],
+   "cinematografia": [
+    8.8,
+    "4,6 m de lateral contínua, sem corte"
+   ],
+   "transicoes": [
+    9,
+    "tijolo cobre 100% do quadro por oclusão real"
+   ],
+   "animacao": [
+    8.7,
+    ""
+   ],
+   "iluminacao": [
+    8.7,
+    "v2: encosto não esconde mais o livro"
+   ],
+   "composicao": [
+    8.5,
+    "cadeira ainda cobre parte da mesa"
+   ],
+   "clareza_narrativa": [
+    8.7,
+    "crachá responde ao livro"
+   ],
+   "qualidade_tecnica": [
+    8.6,
+    ""
+   ],
+   "consistencia_visual": [
+    8.8,
+    ""
+   ]
+  },
+  "registro": {
+   "conceito": "quem estuda de noite e quem trabalha de dia é a mesma pessoa",
+   "familia": "travessia-espacial",
+   "tecnica": "Cycles, dois quartos reais lado a lado",
+   "camera": "travelling lateral em trilho",
+   "transicoes": [
+    "oclusão pela parede cortada"
+   ],
+   "tipografia": "nenhum",
+   "paleta": "azul-noite e âmbar para bege claro, vermelho em comum",
+   "som": "cada quarto tem seu ar; a parede corta um e abre o outro",
+   "problemas": "janela do dia sem paisagem",
+   "aprovadas": [
+    "mostrar o material do corte: tijolo e reboco"
+   ],
+   "reprovadas": [
+    "corte preto parece falha de render"
+   ]
+  }
+ },
+ "c3-voo-na-sala": {
+  "notas": {
+   "originalidade": [
+    8.6,
+    "o voo procura uma pessoa ausente"
+   ],
+   "direcao_de_arte": [
+    8.5,
+    "sala limpa; paredes lisas demais no meio do voo"
+   ],
+   "cinematografia": [
+    9,
+    "26 m, 6,6 m/s, inclinação de 24° derivada da curva; assunto não se perde na órbita"
+   ],
+   "animacao": [
+    8.9,
+    "freia antes da curva e na chegada"
+   ],
+   "iluminacao": [
+    8.7,
+    "sol rasante pelas janelas"
+   ],
+   "composicao": [
+    8.6,
+    ""
+   ],
+   "clareza_narrativa": [
+    8.8,
+    "a única cadeira vermelha"
+   ],
+   "qualidade_tecnica": [
+    8.6,
+    "v2: sem travessia de carteira nem panorâmica trepidante"
+   ],
+   "consistencia_visual": [
+    8.8,
+    ""
+   ]
+  },
+  "registro": {
+   "conceito": "entre carteiras iguais, uma é a sua",
+   "familia": "travessia-espacial",
+   "tecnica": "Cycles, trajetória C2 com inclinação física",
+   "camera": "FPV por dentro de uma sala",
+   "transicoes": [],
+   "tipografia": "nenhum",
+   "paleta": "areia, azul-escolar, um vermelho",
+   "som": "motores pela velocidade, sopro nas passagens próximas",
+   "problemas": "paredes nuas no trecho central",
+   "aprovadas": [
+    "travar o olhar no assunto assim que ele aparece: a panorâmica vira órbita"
+   ],
+   "reprovadas": [
+    "olhar só para a frente até o fim: giro de 134 graus por segundo"
+   ]
+  }
+ },
+ "c8-carimbo": {
+  "notas": {
+   "originalidade": [
+    8.5,
+    "a palavra só existe depois que o carimbo sobe"
+   ],
+   "direcao_de_arte": [
+    8.8,
+    "madeira envernizada, latão e papel; um vermelho"
+   ],
+   "cinematografia": [
+    8.8,
+    "queda, choque a 0,045x e órbita pelo estrago; folga mínima de 3 cm"
+   ],
+   "animacao": [
+    8.8,
+    "tremor único e amortecido, com causa"
+   ],
+   "iluminacao": [
+    8.8,
+    "contraluz no cabo, papel sem estourar (0% de branco)"
+   ],
+   "composicao": [
+    8.6,
+    "no choque o carimbo ocupa a largura inteira"
+   ],
+   "clareza_narrativa": [
+    9,
+    "espera, golpe, resposta"
+   ],
+   "qualidade_tecnica": [
+    8.6,
+    "poeira discreta; sem travessia"
+   ],
+   "consistencia_visual": [
+    8.8,
+    ""
+   ]
+  },
+  "registro": {
+   "conceito": "meses de espera terminam num golpe",
+   "familia": "interacao-objetos",
+   "tecnica": "Cycles, dois relógios, partículas balísticas analíticas",
+   "camera": "queda acompanhando o objeto, impacto e órbita lenta",
+   "transicoes": [],
+   "tipografia": "carimbo APROVADO com falhas de tinta",
+   "paleta": "nogueira, latão, papel, vermelho",
+   "som": "sopro que sobe, golpe grave, clipes no relógio da cena",
+   "problemas": "poeira pouco visível contra a madeira",
+   "aprovadas": [
+    "esconder a palavra sob o objeto que a cria"
+   ],
+   "reprovadas": []
+  }
+ },
+ "c7-pagina-porta": {
+  "notas": {
+   "originalidade": [
+    9,
+    "a página é a porta: mesma dobradiça, mesmo giro"
+   ],
+   "direcao_de_arte": [
+    8.6,
+    "do livro escuro ao corredor claro; um vermelho liga os dois"
+   ],
+   "cinematografia": [
+    8.7,
+    "dolly 16x com abertura de 42 para 26 mm; folga mínima de 6 cm"
+   ],
+   "transicoes": [
+    8.7,
+    "sem corte e sem travessia de malha; a página varre o quadro em cerca de 5 quadros, rápido"
+   ],
+   "animacao": [
+    8.5,
+    ""
+   ],
+   "iluminacao": [
+    8.6,
+    "do escuro ao claro sem estourar (0% de branco)"
+   ],
+   "composicao": [
+    8.7,
+    "chegada simétrica na mesa"
+   ],
+   "clareza_narrativa": [
+    8.8,
+    "art. 37 leva à repartição"
+   ],
+   "qualidade_tecnica": [
+    8.5,
+    "v2: fresta preta e canto da janela corrigidos; trechos emendados sem salto de luz"
+   ],
+   "consistencia_visual": [
+    8.6,
+    ""
+   ]
+  },
+  "registro": {
+   "conceito": "estudar abre a porta",
+   "familia": "travessia-espacial",
+   "tecnica": "Cycles, corredor em escala 1:12 dentro do livro",
+   "camera": "dolly com abertura de lente pelo vão da página",
+   "transicoes": [
+    "a página gira na lombada como porta na dobradiça"
+   ],
+   "tipografia": "art. 37 impresso",
+   "paleta": "papel, nogueira, vermelho",
+   "som": "papel que range como dobradiça, sala que se abre",
+   "problemas": "a página varre o quadro em cerca de 5 quadros",
+   "aprovadas": [
+    "o objeto da primeira cena é a passagem para a segunda"
+   ],
+   "reprovadas": [
+    "renderizar tudo antes de conferir o último quadro em tamanho real"
+   ]
+  }
+ },
+ "c9-hiperzoom": {
+  "notas": {
+   "originalidade": [
+    8.7,
+    "o hiper zoom é recurso conhecido; o que é próprio é o destino: uma palavra da lei"
+   ],
+   "direcao_de_arte": [
+    8.9,
+    ""
+   ],
+   "cinematografia": [
+    9.1,
+    "1.197x só de lente, câmera imóvel, sem salto"
+   ],
+   "tipografia": [
+    9,
+    "a página é composta de verdade e continua legível em todas as escalas"
+   ],
+   "animacao": [
+    9,
+    "arrancada, freada longa e mais de 1 s de leitura"
+   ],
+   "iluminacao": [
+    8.7,
+    "luz rasante mostra a fibra; salão com luminárias e claraboia"
+   ],
+   "composicao": [
+    8.8,
+    "o livro fica fora do centro exato; a palavra termina com o grifo inteiro no quadro"
+   ],
+   "clareza_narrativa": [
+    9.2,
+    "de milhares de livros a uma palavra"
+   ],
+   "qualidade_tecnica": [
+    9.1,
+    "4K a 60 qps, ampliação visível de no máximo 1,17x, encaixe de até 0,18 px"
+   ],
+   "consistencia_visual": [
+    8.8,
+    "cor varia até 1,65% entre níveis e é igualada na montagem"
+   ]
+  },
+  "registro": {
+   "conceito": "entre milhares de livros, a palavra que importa é iguais",
+   "familia": "escala",
+   "tecnica": "Blender Cycles, 12 níveis em 4K e 16 bits, montagem por camera/hyperzoom.py",
+   "camera": "zoom puro de 32 mm a 38.000 mm, câmera imóvel",
+   "transicoes": [
+    "escala contínua por níveis encaixados"
+   ],
+   "tipografia": "serifada de livro impressa no papel",
+   "paleta": "madeira escura, papel, verde de luminária, lápis vermelho",
+   "som": "ar de salão que some, vento e tom que sobem com o zoom, fibras de papel na chegada, impacto curto com nota de sino",
+   "problemas": "livros da estante são blocos sem título; a lente de 38.000 mm não existe",
+   "aprovadas": [
+    "renderizar um nível por escala em vez de ampliar",
+    "texturas de 36, 110 e 330 px/mm",
+    "quadro-chave da compressão só em movimento"
+   ],
+   "reprovadas": [
+    "refletor espelhado no piso",
+    "luz frontal, que apaga o relevo do papel"
+   ]
+  }
+ }
+}

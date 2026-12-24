@@ -1,0 +1,96 @@
+{
+ "nome": "c3-voo-na-sala",
+ "duracao_s": 6.5,
+ "quadros": 156,
+ "intencao": "54 carteiras iguais, uma com o seu nome no lugar: o voo procura e, quando acha, para",
+ "declarado": [
+  "dolly",
+  "orbita",
+  "lateral",
+  "panoramica",
+  "roll",
+  "zoom"
+ ],
+ "medido": [
+  "zoom",
+  "dolly",
+  "orbita",
+  "lateral",
+  "panoramica",
+  "roll"
+ ],
+ "totais": {
+  "zoom_x": 1.412,
+  "dolly_x": 16.564,
+  "dolly_m": 18.047,
+  "orbita_graus": 203.048,
+  "lateral_m": 2.119,
+  "panoramica_graus": 164.172,
+  "roll_max_graus": 23.969,
+  "percurso_m": 25.97,
+  "paralaxe_acumulada": 1.571,
+  "assunto_cresce_x": 23.397,
+  "ampliacao_total_x": 23.397
+ },
+ "zoom": {
+  "focal_mm": [
+   17.0,
+   24.0
+  ],
+  "muda_perspectiva": false
+ },
+ "dolly": {
+  "distancia_m": [
+   1.1039,
+   18.295
+  ],
+  "paralaxe": 1.571,
+  "muda_perspectiva": true
+ },
+ "suavidade": {
+  "maior_salto_de_velocidade": 0.227,
+  "quadro_s": 4.83,
+  "variacao_de_velocidade": 0.49,
+  "entrada": 0.067,
+  "saida": 0.001
+ },
+ "velocidade_max_m_s": 6.59,
+ "roll_max_graus": 24.0,
+ "tempo": {
+  "ritmo_min": 1.0,
+  "ritmo_max": 1.0,
+  "camera_lenta": null
+ },
+ "foco": {
+  "possivel_com_lente_real": true,
+  "assunto_no_foco_pct": 100.0,
+  "profundidade_final_mm": 536.105,
+  "fstop": [
+   4.0,
+   4.0
+  ]
+ },
+ "video": {
+  "quadros": 156,
+  "fluxo_pct_da_largura": {
+   "media": 3.1,
+   "pico": 7.35,
+   "pico_s": 0.79
+  },
+  "saltos_s": [],
+  "nitidez": {
+   "inicio": 85.1,
+   "fim": 194.6,
+   "minima": 19.4,
+   "minima_s": 3.12
+  }
+ },
+ "folga": {
+  "folga_minima_m": 0.3456,
+  "no_quadro": 59,
+  "objeto": "carteira.012",
+  "travessias": [],
+  "permitidas": []
+ },
+ "pontos_a_conferir": []
+}

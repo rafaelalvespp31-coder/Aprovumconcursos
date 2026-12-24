@@ -1,0 +1,49 @@
+<!doctype html><meta charset="utf-8"><title>Ponto de vista</title>
+<style>html,body{margin:0;background:#ece8e1;overflow:hidden}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"../../node_modules/three/build/three.module.js"}}</script>
+<script type="module">
+// Escultura anamórfica: as mesmas peças leem ERRO de um lado e ACERTO a 90°.
+// Para cada linha y, cada cubo recebe um x que pertence a ERRO e um z que pertence a ACERTO.
+import * as THREE from 'three';
+import { quintic, ramp } from '../../camera/camera.js';
+const W = 1280, H = 720, ROWS = 26;
+await document.fonts.ready;
+function glyphRows(word, font) {
+  const c = document.createElement('canvas'); c.width = 900; c.height = 160; const g = c.getContext('2d', { willReadFrequently: true });
+  const S = 8, px = ROWS; g.font = `${font.replace('SZ', px * S / .728 / 4 + 'px')}`;            // altura de caixa alta = ROWS*S/4
+  g.textBaseline = 'alphabetic'; g.fillText(word, 20, 120); const cap = ROWS * S / 4, cell = S / 4, d = g.getImageData(0, 0, 900, 160).data, w = g.measureText(word).width;
+  const cols = Math.ceil(w / cell), rows = [];
+  for (let r = 0; r < ROWS; r++) { const row = []; for (let k = 0; k < cols; k++) { const x = Math.round(20 + (k + .5) * cell), y = Math.round(120 - (r + .5) * cell); if (d[(y * 900 + x) * 4 + 3] > 110) row.push(k - (cols - 1) / 2); } rows.push(row); }
+  return { rows, cols };
+}
+const A = glyphRows('ERRO', '900 SZ "Inter Display"'), B = glyphRows('ACERTO', '800 SZ "Inter"');
+let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const shuf = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const P = []; let empty = 0;
+for (let r = 0; r < ROWS; r++) { const a = A.rows[r], b = B.rows[r]; if (!a.length || !b.length) { empty++; continue; }
+  const n = Math.max(a.length, b.length), fill = (s) => { let o = []; while (o.length < n) o = o.concat(shuf(s)); return o.slice(0, n); }; const x = fill(a), z = fill(b); for (let i = 0; i < n; i++) P.push([x[i], r - (ROWS - 1) / 2, -z[i]]); }
+const ren = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); ren.setSize(W, H); document.body.append(ren.domElement);
+const scene = new THREE.Scene(); scene.background = new THREE.Color('#ece8e1');
+const mat = new THREE.ShaderMaterial({ uniforms: { k: { value: 0 }, near: { value: 0 }, far: { value: 1 } },
+  vertexShader: `varying vec3 n; varying float d; void main(){ n=normal; vec4 m=modelViewMatrix*instanceMatrix*vec4(position,1.); d=-m.z; gl_Position=projectionMatrix*m; }`,
+  fragmentShader: `varying vec3 n; varying float d; uniform float k,near,far;
+   void main(){ vec3 c = abs(n.x)>.5 ? vec3(.80,.045,.03) : abs(n.z)>.5 ? vec3(.012,.013,.018) : vec3(.97,.95,.92);
+     float light = abs(n.y)>.5 ? (n.y>0.?1.:.45) : 1.; c*=light; float f=clamp((d-near)/(far-near),0.,1.);
+     c = mix(c, mix(c, vec3(.925,.91,.882), .72*f), k); gl_FragColor=vec4(c,1.);
+#include <colorspace_fragment>
+
+   }` });
+const mesh = new THREE.InstancedMesh(new THREE.BoxGeometry(1.03, 1.03, 1.03), mat, P.length); const m4 = new THREE.Matrix4(); P.forEach((p, i) => mesh.setMatrixAt(i, m4.makeTranslation(...p))); scene.add(mesh);
+const cam = new THREE.PerspectiveCamera(1, W / H, 1, 20000);
+window.info = { cubos: P.length, linhasVazias: empty, colunasERRO: A.cols, colunasACERTO: B.cols };
+function seek(t) {
+  const u = ramp(t, 1.0, 4.9), off = Math.sin(Math.PI * u);                                     // 0 nas duas leituras, 1 no meio do voo
+  const az = u * Math.PI / 2, el = .62 * off * off, width = (1 - u) * (A.cols + 16) + u * (B.cols + 14) + 8 * off;
+  const settle = 1 - .05 * ramp(t, 5.0, 7.0, (x) => 1 - (1 - x) ** 3) * (t > 5 ? 1 : 0), fov = .55 + 46 * off ** 1.6;   // dolly zoom: teleobjetiva nas leituras, grande-angular no voo
+  const vw = width * settle * (1 + .06 * (1 - ramp(t, -.6, 2.2))), D = vw / (W / H) / (2 * Math.tan(THREE.MathUtils.degToRad(fov) / 2));
+  cam.fov = fov; cam.near = Math.max(.5, D - 200); cam.far = D + 400; cam.updateProjectionMatrix();
+  cam.position.set(Math.sin(az) * Math.cos(el) * D, Math.sin(el) * D, Math.cos(az) * Math.cos(el) * D); cam.up.set(0, 1, 0); cam.lookAt(0, 0, 0); cam.rotateZ(-.10 * Math.sin(2 * Math.PI * u) * off);
+  mat.uniforms.k.value = Math.min(1, off * 2.2); mat.uniforms.near.value = D - 45; mat.uniforms.far.value = D + 60; ren.render(scene, cam);
+}
+window.scene = { width: W, height: H, fps: 30, duration: 7, seek };
+</script>

@@ -1,0 +1,86 @@
+{
+ "nome": "c4-dois-lados",
+ "duracao_s": 5.5,
+ "quadros": 132,
+ "intencao": "quem estuda à noite e quem trabalha de dia são a mesma pessoa, na mesma mesa: falta atravessar a parede",
+ "declarado": [
+  "lateral"
+ ],
+ "medido": [
+  "lateral"
+ ],
+ "totais": {
+  "zoom_x": 1.0,
+  "dolly_x": 1.078,
+  "dolly_m": 0.439,
+  "orbita_graus": 0.002,
+  "lateral_m": 4.56,
+  "panoramica_graus": 0.408,
+  "roll_max_graus": 0.0,
+  "percurso_m": 4.586,
+  "paralaxe_acumulada": 0.075,
+  "assunto_cresce_x": 1.078,
+  "ampliacao_total_x": 1.078
+ },
+ "zoom": {
+  "focal_mm": [
+   36.0,
+   36.0
+  ],
+  "muda_perspectiva": false
+ },
+ "dolly": {
+  "distancia_m": [
+   2.83356,
+   3.053
+  ],
+  "paralaxe": 0.075,
+  "muda_perspectiva": true
+ },
+ "suavidade": {
+  "maior_salto_de_velocidade": 0.036,
+  "quadro_s": 1.54,
+  "variacao_de_velocidade": 0.76,
+  "entrada": 0.0,
+  "saida": 0.0
+ },
+ "velocidade_max_m_s": 1.64,
+ "roll_max_graus": 0.0,
+ "tempo": {
+  "ritmo_min": 1.0,
+  "ritmo_max": 1.0,
+  "camera_lenta": null
+ },
+ "foco": {
+  "possivel_com_lente_real": true,
+  "assunto_no_foco_pct": 100.0,
+  "profundidade_final_mm": 1876.269,
+  "fstop": [
+   4.0,
+   4.0
+  ]
+ },
+ "video": {
+  "quadros": 132,
+  "fluxo_pct_da_largura": {
+   "media": 1.87,
+   "pico": 21.17,
+   "pico_s": 2.83
+  },
+  "saltos_s": [],
+  "nitidez": {
+   "inicio": 86.3,
+   "fim": 98.2,
+   "minima": 2.0,
+   "minima_s": 2.75
+  }
+ },
+ "folga": {
+  "folga_minima_m": 0.2371,
+  "no_quadro": 69,
+  "objeto": "reboco.001",
+  "travessias": [],
+  "permitidas": []
+ },
+ "pontos_a_conferir": []
+}

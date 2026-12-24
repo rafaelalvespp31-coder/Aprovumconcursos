@@ -1,0 +1,92 @@
+{
+ "nome": "c1-caneta",
+ "duracao_s": 5.0,
+ "quadros": 120,
+ "intencao": "o edital exige uma caneta; a prova inteira passa por uma esfera de 0,7 mm",
+ "declarado": [
+  "dolly",
+  "orbita",
+  "panoramica",
+  "lateral"
+ ],
+ "medido": [
+  "dolly",
+  "orbita",
+  "lateral",
+  "panoramica"
+ ],
+ "totais": {
+  "zoom_x": 1.0,
+  "dolly_x": 80.871,
+  "dolly_m": 0.382,
+  "orbita_graus": 57.323,
+  "lateral_m": 0.044,
+  "panoramica_graus": 15.336,
+  "roll_max_graus": 0.002,
+  "percurso_m": 0.406,
+  "paralaxe_acumulada": 2.196,
+  "assunto_cresce_x": 84.467,
+  "ampliacao_total_x": 84.467
+ },
+ "zoom": {
+  "focal_mm": [
+   60.0,
+   60.0
+  ],
+  "muda_perspectiva": false
+ },
+ "dolly": {
+  "distancia_m": [
+   0.0046,
+   0.389
+  ],
+  "paralaxe": 2.196,
+  "muda_perspectiva": true
+ },
+ "suavidade": {
+  "maior_salto_de_velocidade": 0.053,
+  "quadro_s": 2.71,
+  "variacao_de_velocidade": 0.85,
+  "entrada": 0.0,
+  "saida": 0.0
+ },
+ "velocidade_max_m_s": 0.32,
+ "roll_max_graus": 0.0,
+ "tempo": {
+  "ritmo_min": 1.0,
+  "ritmo_max": 1.0,
+  "camera_lenta": null
+ },
+ "foco": {
+  "possivel_com_lente_real": false,
+  "assunto_no_foco_pct": 100.0,
+  "profundidade_final_mm": 0.153,
+  "fstop": [
+   5.0,
+   434.78
+  ]
+ },
+ "video": {
+  "quadros": 120,
+  "fluxo_pct_da_largura": {
+   "media": 1.65,
+   "pico": 6.28,
+   "pico_s": 2.38
+  },
+  "saltos_s": [],
+  "nitidez": {
+   "inicio": 242.0,
+   "fim": 55.7,
+   "minima": 20.7,
+   "minima_s": 2.62
+  }
+ },
+ "folga": {
+  "folga_minima_m": 0.0065,
+  "no_quadro": 115,
+  "objeto": "folha",
+  "travessias": [],
+  "permitidas": []
+ },
+ "pontos_a_conferir": []
+}

@@ -1,0 +1,88 @@
+{
+ "projeto": "06-ponto-de-vista",
+ "avaliador": "auto",
+ "dimensoes": {
+  "originalidade": {
+   "nota": 9,
+   "evidencia": [
+    "arquivo:../audits/06-ponto-de-vista.sheet.jpg"
+   ],
+   "obs": ""
+  },
+  "direcao_de_arte": {
+   "nota": 8.6,
+   "evidencia": [
+    "arquivo:../audits/06-ponto-de-vista.sheet.jpg"
+   ],
+   "obs": ""
+  },
+  "cinematografia": {
+   "nota": 9,
+   "evidencia": [
+    "arquivo:../audits/06-ponto-de-vista.sheet.jpg"
+   ],
+   "obs": ""
+  },
+  "transicoes": {
+   "nota": 9.3,
+   "evidencia": [
+    "arquivo:../audits/06-ponto-de-vista.sheet.jpg"
+   ],
+   "obs": ""
+  },
+  "tipografia": {
+   "nota": 8.8,
+   "evidencia": [
+    "arquivo:../audits/06-ponto-de-vista.sheet.jpg"
+   ],
+   "obs": ""
+  },
+  "animacao": {
+   "nota": 8.8,
+   "evidencia": [
+    "arquivo:../audits/06-ponto-de-vista.sheet.jpg",
+    "arquivo:../audits/06-ponto-de-vista.audit.json"
+   ],
+   "obs": ""
+  },
+  "iluminacao": {
+   "nota": null,
+   "evidencia": [],
+   "obs": "não se aplica"
+  },
+  "sound_design": {
+   "nota": null,
+   "evidencia": [],
+   "obs": "medido, não ouvido"
+  },
+  "composicao": {
+   "nota": 8.6,
+   "evidencia": [
+    "arquivo:../audits/06-ponto-de-vista.sheet.jpg"
+   ],
+   "obs": ""
+  },
+  "clareza_narrativa": {
+   "nota": 9.3,
+   "evidencia": [
+    "arquivo:../audits/06-ponto-de-vista.sheet.jpg"
+   ],
+   "obs": ""
+  },
+  "qualidade_tecnica": {
+   "nota": 8.7,
+   "evidencia": [
+    "arquivo:../audits/06-ponto-de-vista.sheet.jpg",
+    "arquivo:../audits/06-ponto-de-vista.audit.json"
+   ],
+   "obs": ""
+  },
+  "consistencia_visual": {
+   "nota": 8.8,
+   "evidencia": [
+    "arquivo:../audits/06-ponto-de-vista.sheet.jpg"
+   ],
+   "obs": ""
+  }
+ }
+}

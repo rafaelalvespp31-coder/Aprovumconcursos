@@ -1,0 +1,91 @@
+{
+ "projeto": "camera-c5-calendario",
+ "avaliador": "auto",
+ "dimensoes": {
+  "originalidade": {
+   "nota": 8.7,
+   "evidencia": [
+    "arquivo:c5-calendario.sheet.jpg"
+   ],
+   "obs": ""
+  },
+  "direcao_de_arte": {
+   "nota": 8.6,
+   "evidencia": [
+    "arquivo:c5-calendario.sheet.jpg"
+   ],
+   "obs": ""
+  },
+  "cinematografia": {
+   "nota": 8.9,
+   "evidencia": [
+    "arquivo:c5-calendario.sheet.jpg",
+    "arquivo:c5-calendario.camera.json",
+    "arquivo:c5-calendario.curvas.png"
+   ],
+   "obs": "tempo a 0,03x com câmera em órbita contínua"
+  },
+  "transicoes": {
+   "nota": null,
+   "evidencia": [],
+   "obs": "não se aplica"
+  },
+  "tipografia": {
+   "nota": 8.6,
+   "evidencia": [
+    "arquivo:c5-calendario.sheet.jpg"
+   ],
+   "obs": "PROVA legível por 2 s"
+  },
+  "animacao": {
+   "nota": 8.8,
+   "evidencia": [
+    "arquivo:c5-calendario.sheet.jpg",
+    "arquivo:c5-calendario.camera.json",
+    "arquivo:c5-calendario.curvas.png"
+   ],
+   "obs": "freada de 1,7x a 0,03x em 0,65 s"
+  },
+  "iluminacao": {
+   "nota": 8.5,
+   "evidencia": [
+    "arquivo:c5-calendario.sheet.jpg"
+   ],
+   "obs": "rasterizada, sem luz indireta"
+  },
+  "sound_design": {
+   "nota": null,
+   "evidencia": [],
+   "obs": "medido, não ouvido"
+  },
+  "composicao": {
+   "nota": 8.6,
+   "evidencia": [
+    "arquivo:c5-calendario.sheet.jpg"
+   ],
+   "obs": "v2: abertura mais próxima"
+  },
+  "clareza_narrativa": {
+   "nota": 9,
+   "evidencia": [
+    "arquivo:c5-calendario.sheet.jpg"
+   ],
+   "obs": ""
+  },
+  "qualidade_tecnica": {
+   "nota": 8.6,
+   "evidencia": [
+    "arquivo:c5-calendario.sheet.jpg",
+    "arquivo:c5-calendario.audit.json"
+   ],
+   "obs": "v2: 72 instantes na saída eliminam degraus"
+  },
+  "consistencia_visual": {
+   "nota": 8.7,
+   "evidencia": [
+    "arquivo:c5-calendario.sheet.jpg"
+   ],
+   "obs": ""
+  }
+ }
+}

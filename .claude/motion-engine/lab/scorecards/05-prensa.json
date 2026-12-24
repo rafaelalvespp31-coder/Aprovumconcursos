@@ -1,0 +1,88 @@
+{
+ "projeto": "05-prensa",
+ "avaliador": "auto",
+ "dimensoes": {
+  "originalidade": {
+   "nota": 8.6,
+   "evidencia": [
+    "arquivo:../audits/05-prensa.sheet.jpg"
+   ],
+   "obs": ""
+  },
+  "direcao_de_arte": {
+   "nota": 8.8,
+   "evidencia": [
+    "arquivo:../audits/05-prensa.sheet.jpg"
+   ],
+   "obs": ""
+  },
+  "cinematografia": {
+   "nota": 8.7,
+   "evidencia": [
+    "arquivo:../audits/05-prensa.sheet.jpg"
+   ],
+   "obs": ""
+  },
+  "transicoes": {
+   "nota": 8.8,
+   "evidencia": [
+    "arquivo:../audits/05-prensa.sheet.jpg"
+   ],
+   "obs": ""
+  },
+  "tipografia": {
+   "nota": null,
+   "evidencia": [],
+   "obs": "não se aplica"
+  },
+  "animacao": {
+   "nota": 8.7,
+   "evidencia": [
+    "arquivo:../audits/05-prensa.sheet.jpg",
+    "arquivo:../audits/05-prensa.audit.json"
+   ],
+   "obs": ""
+  },
+  "iluminacao": {
+   "nota": 8.7,
+   "evidencia": [
+    "arquivo:../audits/05-prensa.sheet.jpg"
+   ],
+   "obs": ""
+  },
+  "sound_design": {
+   "nota": null,
+   "evidencia": [],
+   "obs": "medido, não ouvido"
+  },
+  "composicao": {
+   "nota": 8.7,
+   "evidencia": [
+    "arquivo:../audits/05-prensa.sheet.jpg"
+   ],
+   "obs": ""
+  },
+  "clareza_narrativa": {
+   "nota": 9.2,
+   "evidencia": [
+    "arquivo:../audits/05-prensa.sheet.jpg"
+   ],
+   "obs": ""
+  },
+  "qualidade_tecnica": {
+   "nota": 8.6,
+   "evidencia": [
+    "arquivo:../audits/05-prensa.sheet.jpg",
+    "arquivo:../audits/05-prensa.audit.json"
+   ],
+   "obs": ""
+  },
+  "consistencia_visual": {
+   "nota": 8.8,
+   "evidencia": [
+    "arquivo:../audits/05-prensa.sheet.jpg"
+   ],
+   "obs": ""
+  }
+ }
+}

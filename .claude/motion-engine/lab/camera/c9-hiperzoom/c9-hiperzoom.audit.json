@@ -1,0 +1,63 @@
+{
+ "formato": {
+  "largura": 1920,
+  "altura": 1080,
+  "fps": 60.0,
+  "duracao": 7.5,
+  "quadros": 450,
+  "codec": "h264",
+  "pix_fmt": "yuv420p",
+  "mb": 13.65
+ },
+ "quadros_pretos": [],
+ "congelado": [
+  [
+   6.5,
+   7.48
+  ]
+ ],
+ "saltos_s": [],
+ "flashes_por_s_max": 0.0,
+ "movimento": {
+  "media": 6.31,
+  "pico": 16.7,
+  "pico_em_s": 4.37,
+  "curva_por_meio_segundo": [
+   0.6,
+   2.4,
+   10.5,
+   11.7,
+   9.2,
+   9.4,
+   7.1,
+   8.5,
+   13.8,
+   10.8,
+   7.7,
+   2.5,
+   0.2,
+   0.0,
+   0.0
+  ]
+ },
+ "exposicao": {
+  "preto_estourado_pct": 1.5,
+  "branco_estourado_pct": 0.0
+ },
+ "audio": {
+  "lufs": -15.0,
+  "pico_real_dbfs": -4.3,
+  "duracao": 7.509,
+  "ataques_s": [
+   0.32,
+   0.42,
+   0.45,
+   0.87,
+   6.12
+  ],
+  "silencio_pct": 0.0
+ },
+ "pontos_a_conferir": [
+  "imagem congelada: [[6.5, 7.48]] (confira se é intencional)"
+ ]
+}

@@ -1,0 +1,91 @@
+{
+ "projeto": "camera-c6-gabarito",
+ "avaliador": "auto",
+ "dimensoes": {
+  "originalidade": {
+   "nota": 9.2,
+   "evidencia": [
+    "arquivo:c6-gabarito.sheet.jpg"
+   ],
+   "obs": "o salão é o próprio gabarito"
+  },
+  "direcao_de_arte": {
+   "nota": 8.8,
+   "evidencia": [
+    "arquivo:c6-gabarito.sheet.jpg"
+   ],
+   "obs": ""
+  },
+  "cinematografia": {
+   "nota": 9.1,
+   "evidencia": [
+    "arquivo:c6-gabarito.sheet.jpg",
+    "arquivo:c6-gabarito.camera.json",
+    "arquivo:c6-gabarito.curvas.png"
+   ],
+   "obs": "15 000x sem corte e sem zoom"
+  },
+  "transicoes": {
+   "nota": null,
+   "evidencia": [],
+   "obs": "não se aplica"
+  },
+  "tipografia": {
+   "nota": 8.5,
+   "evidencia": [
+    "arquivo:c6-gabarito.sheet.jpg"
+   ],
+   "obs": ""
+  },
+  "animacao": {
+   "nota": 8.8,
+   "evidencia": [
+    "arquivo:c6-gabarito.sheet.jpg",
+    "arquivo:c6-gabarito.camera.json",
+    "arquivo:c6-gabarito.curvas.png"
+   ],
+   "obs": "razão de escala constante"
+  },
+  "iluminacao": {
+   "nota": 8.5,
+   "evidencia": [
+    "arquivo:c6-gabarito.sheet.jpg"
+   ],
+   "obs": "luz chapada por escolha gráfica"
+  },
+  "sound_design": {
+   "nota": null,
+   "evidencia": [],
+   "obs": "medido, não ouvido"
+  },
+  "composicao": {
+   "nota": 9,
+   "evidencia": [
+    "arquivo:c6-gabarito.sheet.jpg"
+   ],
+   "obs": "o fim repete o desenho do meio"
+  },
+  "clareza_narrativa": {
+   "nota": 9.2,
+   "evidencia": [
+    "arquivo:c6-gabarito.sheet.jpg"
+   ],
+   "obs": ""
+  },
+  "qualidade_tecnica": {
+   "nota": 8.6,
+   "evidencia": [
+    "arquivo:c6-gabarito.sheet.jpg",
+    "arquivo:c6-gabarito.audit.json"
+   ],
+   "obs": "três níveis redesenhados; nenhum pixel ampliado"
+  },
+  "consistencia_visual": {
+   "nota": 8.8,
+   "evidencia": [
+    "arquivo:c6-gabarito.sheet.jpg"
+   ],
+   "obs": ""
+  }
+ }
+}

@@ -1,0 +1,86 @@
+{
+ "projeto": "07-cadeira-invisivel",
+ "avaliador": "auto",
+ "dimensoes": {
+  "originalidade": {
+   "nota": 8.8,
+   "evidencia": [
+    "arquivo:../audits/07-cadeira-invisivel.sheet.jpg"
+   ],
+   "obs": ""
+  },
+  "direcao_de_arte": {
+   "nota": 8.6,
+   "evidencia": [
+    "arquivo:../audits/07-cadeira-invisivel.sheet.jpg"
+   ],
+   "obs": ""
+  },
+  "cinematografia": {
+   "nota": 8.5,
+   "evidencia": [
+    "arquivo:../audits/07-cadeira-invisivel.sheet.jpg"
+   ],
+   "obs": ""
+  },
+  "transicoes": {
+   "nota": null,
+   "evidencia": [],
+   "obs": "não se aplica"
+  },
+  "tipografia": {
+   "nota": null,
+   "evidencia": [],
+   "obs": "não se aplica"
+  },
+  "animacao": {
+   "nota": 8.9,
+   "evidencia": [
+    "arquivo:../audits/07-cadeira-invisivel.sheet.jpg",
+    "arquivo:../audits/07-cadeira-invisivel.audit.json"
+   ],
+   "obs": ""
+  },
+  "iluminacao": {
+   "nota": 8.5,
+   "evidencia": [
+    "arquivo:../audits/07-cadeira-invisivel.sheet.jpg"
+   ],
+   "obs": ""
+  },
+  "sound_design": {
+   "nota": null,
+   "evidencia": [],
+   "obs": "medido, não ouvido"
+  },
+  "composicao": {
+   "nota": 8.6,
+   "evidencia": [
+    "arquivo:../audits/07-cadeira-invisivel.sheet.jpg"
+   ],
+   "obs": ""
+  },
+  "clareza_narrativa": {
+   "nota": 8.8,
+   "evidencia": [
+    "arquivo:../audits/07-cadeira-invisivel.sheet.jpg"
+   ],
+   "obs": ""
+  },
+  "qualidade_tecnica": {
+   "nota": 8.6,
+   "evidencia": [
+    "arquivo:../audits/07-cadeira-invisivel.sheet.jpg",
+    "arquivo:../audits/07-cadeira-invisivel.audit.json"
+   ],
+   "obs": ""
+  },
+  "consistencia_visual": {
+   "nota": 8.7,
+   "evidencia": [
+    "arquivo:../audits/07-cadeira-invisivel.sheet.jpg"
+   ],
+   "obs": ""
+  }
+ }
+}

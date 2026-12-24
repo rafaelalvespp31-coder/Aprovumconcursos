@@ -1,0 +1,89 @@
+{
+ "projeto": "camera-c3-voo-na-sala",
+ "avaliador": "auto",
+ "dimensoes": {
+  "originalidade": {
+   "nota": 8.6,
+   "evidencia": [
+    "arquivo:c3-voo-na-sala.sheet.jpg"
+   ],
+   "obs": "o voo procura uma pessoa ausente"
+  },
+  "direcao_de_arte": {
+   "nota": 8.5,
+   "evidencia": [
+    "arquivo:c3-voo-na-sala.sheet.jpg"
+   ],
+   "obs": "sala limpa; paredes lisas demais no meio do voo"
+  },
+  "cinematografia": {
+   "nota": 9,
+   "evidencia": [
+    "arquivo:c3-voo-na-sala.sheet.jpg",
+    "arquivo:c3-voo-na-sala.camera.json",
+    "arquivo:c3-voo-na-sala.curvas.png"
+   ],
+   "obs": "26 m, 6,6 m/s, inclinação de 24° derivada da curva; assunto não se perde na órbita"
+  },
+  "transicoes": {
+   "nota": null,
+   "evidencia": [],
+   "obs": "não se aplica"
+  },
+  "tipografia": {
+   "nota": null,
+   "evidencia": [],
+   "obs": "não se aplica"
+  },
+  "animacao": {
+   "nota": 8.9,
+   "evidencia": [
+    "arquivo:c3-voo-na-sala.sheet.jpg",
+    "arquivo:c3-voo-na-sala.camera.json",
+    "arquivo:c3-voo-na-sala.curvas.png"
+   ],
+   "obs": "freia antes da curva e na chegada"
+  },
+  "iluminacao": {
+   "nota": 8.7,
+   "evidencia": [
+    "arquivo:c3-voo-na-sala.sheet.jpg"
+   ],
+   "obs": "sol rasante pelas janelas"
+  },
+  "sound_design": {
+   "nota": null,
+   "evidencia": [],
+   "obs": "medido, não ouvido"
+  },
+  "composicao": {
+   "nota": 8.6,
+   "evidencia": [
+    "arquivo:c3-voo-na-sala.sheet.jpg"
+   ],
+   "obs": ""
+  },
+  "clareza_narrativa": {
+   "nota": 8.8,
+   "evidencia": [
+    "arquivo:c3-voo-na-sala.sheet.jpg"
+   ],
+   "obs": "a única cadeira vermelha"
+  },
+  "qualidade_tecnica": {
+   "nota": 8.6,
+   "evidencia": [
+    "arquivo:c3-voo-na-sala.sheet.jpg",
+    "arquivo:c3-voo-na-sala.audit.json"
+   ],
+   "obs": "v2: sem travessia de carteira nem panorâmica trepidante"
+  },
+  "consistencia_visual": {
+   "nota": 8.8,
+   "evidencia": [
+    "arquivo:c3-voo-na-sala.sheet.jpg"
+   ],
+   "obs": ""
+  }
+ }
+}

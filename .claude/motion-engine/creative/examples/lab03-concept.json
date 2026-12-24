@@ -1,0 +1,103 @@
+{
+ "sequencia": "Lab 03: por que revisar",
+ "mensagem": "Revisar em intervalos faz esquecer cada vez mais devagar",
+ "emocao": "da ansiedade ao controle",
+ "propostas": [
+  {
+   "nome": "Cultura viva",
+   "ideia": "A palavra LEMBRAR é um organismo que definha sem revisão e volta mais resistente",
+   "familia": "tipografia-narrativa",
+   "por_que_este_conteudo": "A curva do esquecimento é um processo de decaimento e recuperação: o organismo faz exatamente isso",
+   "notas": {
+    "originalidade": 9,
+    "coerencia_narrativa": 10,
+    "impacto_visual": 8,
+    "sofisticacao": 9,
+    "viabilidade_tecnica": 8,
+    "clareza": 9,
+    "continuidade": 8,
+    "surpresa": 9
+   }
+  },
+  {
+   "nome": "Areia na mão",
+   "ideia": "A palavra feita de areia escorre; cada revisão umedece os grãos",
+   "familia": "transformacao-fisica",
+   "por_que_este_conteudo": "Areia úmida guarda a forma por mais tempo, como a memória revisada",
+   "notas": {
+    "originalidade": 7,
+    "coerencia_narrativa": 8,
+    "impacto_visual": 8,
+    "sofisticacao": 7,
+    "viabilidade_tecnica": 5,
+    "clareza": 8,
+    "continuidade": 7,
+    "surpresa": 6
+   }
+  },
+  {
+   "nome": "Trilha no mato",
+   "ideia": "Um caminho pisado some sob a grama; cada passagem o fixa",
+   "familia": "travessia-espacial",
+   "por_que_este_conteudo": "Trilha só existe pelo uso repetido, como a memória",
+   "notas": {
+    "originalidade": 7,
+    "coerencia_narrativa": 9,
+    "impacto_visual": 7,
+    "sofisticacao": 7,
+    "viabilidade_tecnica": 4,
+    "clareza": 8,
+    "continuidade": 8,
+    "surpresa": 6
+   }
+  },
+  {
+   "nome": "Eco",
+   "ideia": "A palavra dita ecoa e some; revisões reforçam a onda parada",
+   "familia": "som-imagem",
+   "por_que_este_conteudo": "O decaimento do eco é uma exponencial, a mesma forma da curva",
+   "notas": {
+    "originalidade": 8,
+    "coerencia_narrativa": 8,
+    "impacto_visual": 6,
+    "sofisticacao": 8,
+    "viabilidade_tecnica": 8,
+    "clareza": 5,
+    "continuidade": 7,
+    "surpresa": 8
+   }
+  },
+  {
+   "nome": "Foto ao sol",
+   "ideia": "A foto da página desbota; cada revisão a fixa como revelação química",
+   "familia": "metamorfose",
+   "por_que_este_conteudo": "Revelação e fixação são termos da fotografia e da memória",
+   "notas": {
+    "originalidade": 7,
+    "coerencia_narrativa": 8,
+    "impacto_visual": 7,
+    "sofisticacao": 7,
+    "viabilidade_tecnica": 7,
+    "clareza": 7,
+    "continuidade": 7,
+    "surpresa": 6
+   }
+  },
+  {
+   "nome": "Partículas que formam um cérebro",
+   "ideia": "Partículas azuis surgem e formam um cérebro luminoso",
+   "familia": "procedural",
+   "por_que_este_conteudo": "É a imagem que todos usam quando falam de memória e estudo",
+   "notas": {
+    "originalidade": 2,
+    "coerencia_narrativa": 4,
+    "impacto_visual": 6,
+    "sofisticacao": 4,
+    "viabilidade_tecnica": 9,
+    "clareza": 6,
+    "continuidade": 5,
+    "surpresa": 1
+   }
+  }
+ ]
+}
