@@ -7,14 +7,14 @@ import { FUNDO_F, PLACA_F, TELA_V } from "./shaders";
  * A placa segue o retângulo REAL do card em HTML; os campos continuam sendo HTML comum por cima.
  */
 export type Liquido = {
-  /** grupo 0 = e-mail, 1 = senha, 2 = entrar: solta uma onda no líquido a partir daquele campo. */
-  sinal: (grupo: 0 | 1 | 2) => void;
+  /** Solta uma onda no líquido a partir daquele elemento. */
+  sinal: (de: Element) => void;
   toque: (x: number, y: number) => void;
   ocupado: (sim: boolean) => void;
   redesenhar: () => void;
   parar: () => void;
 };
-type Alvos = { card: HTMLElement; campos: [HTMLElement, HTMLElement, HTMLElement] };
+type Alvos = { card: HTMLElement };
 
 class Mola { // mola amortecida, passo fixo
   v = 0;
@@ -97,7 +97,7 @@ export async function iniciarLiquido(tela: HTMLCanvasElement, alvos: Alvos, quan
     const mole = Math.min(7, (Math.abs(mx.v) + Math.abs(mh.v)) * .012);
 
     for (const o of ondas) if (o[2]! >= 0) { o[2]! += dt; if (o[2]! > 4) o[2] = -1; }
-    if (ocup && T - tUlt > .55) { tUlt = T; const b = alvos.campos[2].getBoundingClientRect(); onda(b.left + b.width / 2, b.top + b.height / 2); }
+    if (ocup && T - tUlt > .55) { tUlt = T; const b = (alvos.card.querySelector("button[type=submit]") ?? alvos.card).getBoundingClientRect(); onda(b.left + b.width / 2, b.top + b.height / 2); }
     if (toque[2]! >= 0) { toque[2]! += dt; if (toque[2]! > 1.6) toque[2] = -1; }
 
     // ---- desenho
@@ -138,7 +138,7 @@ export async function iniciarLiquido(tela: HTMLCanvasElement, alvos: Alvos, quan
 
   medir(); quadro(performance.now(), true); quando.pronto(); pedir();
   return {
-    sinal: (g) => { if (calmo) return; const c = alvos.campos[g].getBoundingClientRect(); onda(c.left + c.width * (.15 + Math.random() * .7), c.top + c.height / 2); },
+    sinal: (de) => { if (calmo) return; const c = de.getBoundingClientRect(); onda(c.left + c.width * (.15 + Math.random() * .7), c.top + c.height / 2); },
     toque: (x, y) => { if (!calmo) { toque[0] = x; toque[1] = y; toque[2] = 0; } },
     ocupado: (s) => { ocup = s; }, redesenhar,
     parar: () => {
