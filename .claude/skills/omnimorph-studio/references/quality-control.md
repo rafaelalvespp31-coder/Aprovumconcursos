@@ -38,4 +38,4 @@ Logotipo ou texto: **fidelidade tem de ser 5**.
 | Cintilação | poucas amostras | mais amostras, ou reduzir brilhos pequenos |
 
 ## Limites da medição
-`audit_frames.py` não julga beleza, anatomia ou reconhecimento. "Sem pendências" significa ausência de defeito mensurável, e nada além disso. O `iou` cai com sombra e perspectiva: use para comparar versões e confirme a olho.
+`audit_frames.py` não julga beleza, anatomia ou reconhecimento. "Sem pendências" significa ausência de defeito mensurável, e nada além disso. O `iou` só é calculado sobre fundo uniforme; em cena com chão ou luz no fundo a comparação é a olho. Ele cai com sombra e perspectiva: use para comparar versões e confirme a olho.

@@ -127,12 +127,21 @@
   },
   {
    "t": 0.14,
-   "pos": [0.05, -9.6, 1.55],
+   "pos": [0.05, -10.0, 1.55],
    "target": [0, 0, 1.5],
    "lens": 60,
    "fstop": 8,
    "move": "dolly in lento",
    "why": "a aproximação avisa que algo vai acontecer"
+  },
+  {
+   "t": 0.25,
+   "pos": [1.6, -10.2, 1.8],
+   "target": [0.1, 0, 1.5],
+   "lens": 55,
+   "fstop": 7,
+   "move": "início do orbit, recuando",
+   "why": "a letra ainda precisa caber inteira enquanto a lateral aparece"
   },
   {
    "t": 0.36,

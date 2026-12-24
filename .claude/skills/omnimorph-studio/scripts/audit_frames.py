@@ -83,6 +83,10 @@ def sil(i):
 
 for key, spec, i in (("origem", a.source, 0), ("destino", a.target, -1)):
     if spec:
+        side = np.asarray(Image.open(fs[i]).convert("RGB").resize((64, 64)), float)[:, [0, 1, 62, 63]]
+        if side.std((0, 1)).max() > 6:  # chão, horizonte ou luz no fundo: a extração automática mentiria
+            out[f"iou_{key}"] = "não medido: fundo não uniforme, compare a olho"
+            continue
         v = ol.iou(sil(i), ol.load_shape(spec, a.font))
         out[f"iou_{key}"] = round(v, 3)
         if v < 0.8:
