@@ -28,6 +28,7 @@ python3 scripts/sequence2d.py cena.json --out quadros [--scale .5] [--frames 0,4
  "camera": [{"t": 0, "center": [960, 540], "zoom": 1, "why": "ler a palavra"}]}
 ```
 - **Forma** (`shape`): `glyph:X`, imagem, `{"loops": [...]}` (contorno desenhado por você), `{"ribbon": [...], "width": [...]}` (fita com espessura) ou `{"points": [...]}`. `font` por estágio permite fonte → fonte.
+- **Palavra** no lugar da forma: `{"word": "LAGO", "letter": 0, "at": [1140, 595], "height": 330}`. Tamanho, base e kerning saem da fonte; `at` é o centro da palavra e `height` a altura das maiúsculas. Use em toda letra que se lê junto de outra. Vale também em `rig` (`target`/`source` com `word`, `letter`, `x`, `z`).
 - **Movimento** (`moves`): um a menos que `stages`. `"ease": "strike"` chega em velocidade máxima: use quando o ator vai bater em algo. `feel` e as outras curvas: `natural-motion.md`.
 - **Atuação** (`acts`): `bend` (dobra a partir de um pivô: cauda, pescoço, haste), `squash`, `spin`, `wave`, `hop`, `draw` (traço que se escreve, trim path). O recuo de quem apanha é gerado pelos `hits`.
 - **Golpe** (`hits`): escolha primeiro o instante, depois acerte a trajetória até `--check` dar `ok` nos dois testes: longe 6 quadros antes, encostado no impacto. Golpe que não encosta é a falha mais visível desta técnica.
@@ -36,7 +37,7 @@ python3 scripts/sequence2d.py cena.json --out quadros [--scale .5] [--frames 0,4
 ## Leitura da palavra
 1. **Uma protagonista por vez.** As vizinhas são chão, alvo ou plateia.
 2. Repouso: 0,6 s na origem, 0,8 s no destino; palavras acima de 8 letras, 1,2 s.
-3. O kerning original vale até a antecipação e volta exato no fim. Na palavra final, `at` de cada letra sai da métrica da fonte, não do olho.
+3. O kerning original vale até a antecipação e volta exato no fim. Na palavra final, a posição de cada letra sai da fonte (`word` + `letter`), não do olho.
 4. Nunca passe por uma letra errada: se o meio de A → R parecer P, o público lê P. Olhe os quadros do meio.
 5. Acento, cedilha e pingo são parte da letra: diga para onde vão.
 

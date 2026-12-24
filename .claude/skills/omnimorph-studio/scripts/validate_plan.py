@@ -81,8 +81,8 @@ if r:
     for s in r.get("strands", []):
         for side in ("source", "target"):
             q = s.get(side) or {}
-            if "shape" in q:
-                used.setdefault((side, q["shape"], q.get("font") or r.get("font") or p.get("font"), q.get("x", 0)), set()).add(q.get("stroke", 0))
+            if "shape" in q or "word" in q:
+                used.setdefault((side, q.get("shape") or "glyph:" + q["word"][q.get("letter", 0)], q.get("font") or r.get("font") or p.get("font"), q.get("x", 0)), set()).add(q.get("stroke", 0))
     for (side, shape, font, _), got in used.items():  # traço esquecido muda a letra: F sem a barra vira outra coisa
         try:
             import os

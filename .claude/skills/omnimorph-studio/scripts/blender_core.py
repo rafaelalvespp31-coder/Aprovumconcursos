@@ -141,6 +141,8 @@ def put_mesh(bpy, ob, part, fresh):
     if fresh:
         me.update(calc_edges=True)
         me.shade_smooth()
+        if part.get("flat_caps"):  # tampa do traço não entorta a luz das laterais
+            me.polygons.foreach_set("use_smooth", np.r_[np.ones(len(q), bool), np.zeros(len(tr), bool)])
     if part.get("sharp"):  # arestas vivas recalculadas: a letra pode nascer de uma parede lisa
         me.update()
         me.set_sharp_from_angle(angle=math.radians(part["sharp"]))

@@ -109,6 +109,9 @@ class Strand:
 
     def stroke(s, src, font, us, dense, at):
         """Traço real de um glifo ou imagem, em unidades de cena: (centro, raios, quadratura, inclinação do corte)."""
+        if "word" in src:  # letra de uma palavra: x, base e altura saem da fonte; `x` e `z` são o centro e a linha de base da palavra
+            w = ol.typeset({**src, "height": src.get("height", 3.0), "at": [src.get("x", 0), 0]}, font)
+            src = {**w, "x": w["at"][0], "z": src.get("z", 0) + src.get("height", 3.0) / 2 - w["at"][1] - w["height"] / 2}
         g = np.linspace(0, 1, dense)
         mask = ol.load_shape(src["shape"], font)
         st = ol.strands(mask)[src.get("stroke", 0)]
@@ -417,7 +420,7 @@ class Scene:
             out.update(m.parts(t))
         if s.rig:
             for p, (V, C, A, G) in zip(s.rig.parts, s.rig.at(t).values()):
-                out[p.id] = dict(V=V, C=C, A=A[:, :3], G=G, X=A[:, 3] if A.shape[1] > 3 else np.zeros(len(V)), faces=p.faces(),
+                out[p.id] = dict(V=V, C=C, A=A[:, :3], G=G, X=A[:, 3] if A.shape[1] > 3 else np.zeros(len(V)), faces=p.faces(), flat_caps=isinstance(p, Strand),
                                  shader="omni_membrane" if isinstance(p, Membrane) else "omni")
         for m in s.more:
             out[m.id] = m.at(t)

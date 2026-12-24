@@ -72,6 +72,7 @@ Letra dobra só se o material dobra. Metal gira, bate e cai; borracha estica; te
 python scripts/motion_audit.py plano.json              # antes do render, segundos
 python scripts/motion_audit.py plano.json --fix novo.json --curves curvas.png
 python scripts/audit_frames.py quadros --sheet folha.jpg   # depois: cintilação, quadro repetido, salto; vale para vídeo de IA
+# desenho animado em 12 por segundo: acrescente --on-twos
 ```
 | Aviso | Significa | Faça |
 |---|---|---|

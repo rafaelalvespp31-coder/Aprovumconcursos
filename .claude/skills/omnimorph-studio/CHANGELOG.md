@@ -6,6 +6,8 @@
 - `rigid.py`: colisão real entre letras, com volta à pose exata ou fita reversa.
 - `motion_audit.py`: mede o movimento antes do render e corrige o que é seguro corrigir. `audit_frames.py` passa a medir cintilação e quadro repetido.
 - `morph2d.py --feel`: contorno 2D com comportamento de material.
+- `word` + `letter` em 2D e em traços 3D: a palavra sai com o kerning e a base da fonte (erro medido: até 0,8% da altura).
+- Corrigido: risco na emenda de letras em anel (O, 0) e luz torta na ponta dos traços 3D.
 - Corrigido: tremor em `volumes` (a grade andava com o objeto), pé que saltava ao apoiar, `mesh` sem `size`, estilo 2D no nível da cena ignorado.
 
 ## 2.0.0

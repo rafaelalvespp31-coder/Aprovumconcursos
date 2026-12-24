@@ -38,6 +38,24 @@ def glyph_mask(text, font, px=420):
     return np.asarray(im) > 127
 
 
+def typeset(e, font):
+    """{"word": "LAGO", "letter": 0, "at": centro da palavra, "height": altura do H}: posição e tamanho exatos da fonte, com kerning."""
+    f, w, i = ImageFont.truetype(e.get("font", font), 1000), e["word"], e["letter"]
+    cap = f.getbbox("H", anchor="ls")
+    k = e["height"] / (cap[3] - cap[1])
+    x0 = f.getlength(w[:i + 1]) - f.getlength(w[i])  # avanço até a letra, já com o kerning do par
+
+    def ink(txt):  # getbbox inclui o espaço lateral da fonte; aqui só a tinta conta
+        im = Image.new("L", (int(f.getlength(txt)) + 1000, 2400))
+        ImageDraw.Draw(im).text((500, 1500), txt, font=f, fill=255, anchor="ls")
+        q = im.point(lambda v: 255 * (v > 127)).getbbox()
+        return q[0] - 500, q[1] - 1500, q[2] - 500, q[3] - 1500
+
+    b, all_ = ink(w[i]), ink(w)
+    return {**e, "shape": "glyph:" + w[i], "height": (b[3] - b[1]) * k,
+            "at": [e["at"][0] + (x0 + (b[0] + b[2]) / 2 - (all_[0] + all_[2]) / 2) * k, e["at"][1] + ((b[1] + b[3]) / 2 - (cap[1] + cap[3]) / 2) * k]}
+
+
 def image_mask(path, px=420):
     im = Image.open(path)
     has_alpha = "A" in im.getbands() and np.asarray(im.getchannel("A")).min() < 128

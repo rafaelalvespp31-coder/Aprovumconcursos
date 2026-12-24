@@ -134,8 +134,8 @@
   },
   {
    "t": 0.7,
-   "pos": [0.15, -1.6, 1.5],
-   "target": [0.15, 8, 1.5],
+   "pos": [0.39, -1.6, 1.5],
+   "target": [0.39, 8, 1.5],
    "lens": 24,
    "fstop": 11,
    "roll": 0,
@@ -153,7 +153,7 @@
   },
   {
    "t": 1,
-   "pos": [0, -10.2, 1.55],
+   "pos": [0, -11.42, 1.55],
    "target": [0, 2, 1.5],
    "lens": 36,
    "fstop": 11,
@@ -276,11 +276,11 @@
      "radius": [[0, 0.012, 0.012, 0.012], [0.5, 0.035, 0.035, 0.035], [1, 0.012, 0.012, 0.012]]
     },
     "target": {
-     "shape": "glyph:F",
+     "word": "FIOS", "letter": 0, "shape": "glyph:F",
      "stroke": 0,
      "start": "left",
      "height": 3.0,
-     "x": -3.3,
+     "x": 0,
      "depth": 0.55,
      "square": 12
     },
@@ -301,11 +301,11 @@
      "radius": [[0, 0.012, 0.012, 0.012], [0.5, 0.035, 0.035, 0.035], [1, 0.012, 0.012, 0.012]]
     },
     "target": {
-     "shape": "glyph:F",
+     "word": "FIOS", "letter": 0, "shape": "glyph:F",
      "stroke": 1,
      "start": "top",
      "height": 3.0,
-     "x": -3.3,
+     "x": 0,
      "depth": 0.55,
      "square": 12
     },
@@ -326,11 +326,11 @@
      "radius": [[0, 0.012, 0.012, 0.012], [0.5, 0.035, 0.035, 0.035], [1, 0.012, 0.012, 0.012]]
     },
     "target": {
-     "shape": "glyph:F",
+     "word": "FIOS", "letter": 0, "shape": "glyph:F",
      "stroke": 2,
      "start": "top",
      "height": 3.0,
-     "x": -3.3,
+     "x": 0,
      "depth": 0.55,
      "square": 12
     },
@@ -351,11 +351,11 @@
      "radius": [[0, 0.012, 0.012, 0.012], [0.5, 0.035, 0.035, 0.035], [1, 0.012, 0.012, 0.012]]
     },
     "target": {
-     "shape": "glyph:F",
+     "word": "FIOS", "letter": 0, "shape": "glyph:F",
      "stroke": 3,
      "start": "left",
      "height": 3.0,
-     "x": -3.3,
+     "x": 0,
      "depth": 0.55,
      "square": 12
     },
@@ -376,11 +376,11 @@
      "radius": [[0, 0.012, 0.012, 0.012], [0.5, 0.035, 0.035, 0.035], [1, 0.012, 0.012, 0.012]]
     },
     "target": {
-     "shape": "glyph:I",
+     "word": "FIOS", "letter": 1, "shape": "glyph:I",
      "stroke": 0,
      "start": "top",
      "height": 3.0,
-     "x": -1.86,
+     "x": 0,
      "depth": 0.55,
      "square": 12
     },
@@ -401,11 +401,11 @@
      "radius": [[0, 0.012, 0.012, 0.012], [0.5, 0.035, 0.035, 0.035], [1, 0.012, 0.012, 0.012]]
     },
     "target": {
-     "shape": "glyph:O",
+     "word": "FIOS", "letter": 2, "shape": "glyph:O",
      "stroke": 0,
      "start": "top",
      "height": 3.0,
-     "x": 0.15,
+     "x": 0,
      "depth": 0.55,
      "square": 12
     },
@@ -426,11 +426,11 @@
      "radius": [[0, 0.012, 0.012, 0.012], [0.5, 0.035, 0.035, 0.035], [1, 0.012, 0.012, 0.012]]
     },
     "target": {
-     "shape": "glyph:S",
+     "word": "FIOS", "letter": 3, "shape": "glyph:S",
      "stroke": 0,
      "start": "top",
      "height": 3.0,
-     "x": 2.98,
+     "x": 0,
      "depth": 0.55,
      "square": 12
     },

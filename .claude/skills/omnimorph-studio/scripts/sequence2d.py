@@ -68,7 +68,8 @@ def point_in(poly, p):
 
 class Actor:
     def __init__(s, d, cfg):
-        s.d, s.id, s.st, s.mv = d, d["id"], d["stages"], d.get("moves", [])
+        s.d, s.id, s.mv = d, d["id"], d.get("moves", [])
+        s.st = [ol.typeset(e, cfg.get("font")) if "word" in e else e for e in d["stages"]]
         if len(s.mv) != len(s.st) - 1:
             raise ValueError(f"ator {s.id}: {len(s.st)} estágios pedem {len(s.st) - 1} moves")
         f = lambda e: tuple([c * e["height"] for c in g] for g in loops(e["shape"], e.get("font", cfg.get("font"))))
@@ -249,7 +250,7 @@ def gap(a, b):
     return float(np.sqrt(((P[:, None] - Q[None]) ** 2).sum(-1)).min())
 
 
-KNOWN = {"cena": "meta font materials style actors hits camera concept correspondences method identity phases notes", "ator": "id stages moves acts style z feel", "estágio": "shape font at height color", "move": "window direction stagger overshoot arc ease feel bounce why"}
+KNOWN = {"cena": "meta font materials style actors hits camera concept correspondences method identity phases notes", "ator": "id stages moves acts style z feel", "estágio": "shape word letter font at height color", "move": "window direction stagger overshoot arc ease feel bounce why"}
 ACTS = "draw hop wave recoil squash spin bend"
 
 
