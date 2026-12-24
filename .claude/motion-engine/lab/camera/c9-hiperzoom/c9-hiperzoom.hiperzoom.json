@@ -1,0 +1,82 @@
+{
+ "saida": [
+  3840,
+  2160
+ ],
+ "fps": 60.0,
+ "quadros": 450,
+ "zoom_total": 1197.2,
+ "niveis": 12,
+ "densidade_minima": 0.5,
+ "ampliacao_visivel_max": 1.169,
+ "quadros_amolecidos": 0,
+ "desfoque_borda_px_max": 31.2,
+ "encaixes": [
+  {
+   "encaixe": "0>1",
+   "cor_pct": 0.32,
+   "desvio_px_saida": 0.13,
+   "confianca": 1.04
+  },
+  {
+   "encaixe": "1>2",
+   "cor_pct": 0.43,
+   "desvio_px_saida": 0.11,
+   "confianca": 0.97
+  },
+  {
+   "encaixe": "2>3",
+   "cor_pct": 0.31,
+   "desvio_px_saida": 0.09,
+   "confianca": 0.96
+  },
+  {
+   "encaixe": "3>4",
+   "cor_pct": 0.4,
+   "desvio_px_saida": 0.06,
+   "confianca": 0.95
+  },
+  {
+   "encaixe": "4>5",
+   "cor_pct": 0.84,
+   "desvio_px_saida": 0.11,
+   "confianca": 1.02
+  },
+  {
+   "encaixe": "5>6",
+   "cor_pct": 0.47,
+   "desvio_px_saida": 0.09,
+   "confianca": 1.02
+  },
+  {
+   "encaixe": "6>7",
+   "cor_pct": 0.37,
+   "desvio_px_saida": 0.04,
+   "confianca": 1.03
+  },
+  {
+   "encaixe": "7>8",
+   "cor_pct": 1.37,
+   "desvio_px_saida": 0.04,
+   "confianca": 1.04
+  },
+  {
+   "encaixe": "8>9",
+   "cor_pct": 1.65,
+   "desvio_px_saida": 0.14,
+   "confianca": 1.08
+  },
+  {
+   "encaixe": "9>10",
+   "cor_pct": 1.22,
+   "desvio_px_saida": 0.18,
+   "confianca": 1.02
+  },
+  {
+   "encaixe": "10>11",
+   "cor_pct": 0.11,
+   "desvio_px_saida": 0.05,
+   "confianca": 1.03
+  }
+ ]
+}

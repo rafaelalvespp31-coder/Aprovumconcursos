@@ -1,0 +1,79 @@
+{
+ "nome": "c9-hiperzoom",
+ "duracao_s": 7.5,
+ "quadros": 450,
+ "intencao": "entre milhares de livros diferentes, a palavra que importa é iguais",
+ "declarado": [
+  "zoom"
+ ],
+ "medido": [
+  "zoom"
+ ],
+ "totais": {
+  "zoom_x": 1197.183,
+  "dolly_x": 1.0,
+  "dolly_m": 0.0,
+  "orbita_graus": 0.0,
+  "lateral_m": 0.0,
+  "panoramica_graus": 0.0,
+  "roll_max_graus": 0.0,
+  "percurso_m": 0.0,
+  "paralaxe_acumulada": 0.0,
+  "assunto_cresce_x": 1197.183,
+  "ampliacao_total_x": 1197.183
+ },
+ "zoom": {
+  "focal_mm": [
+   31.76,
+   38028.17
+  ],
+  "muda_perspectiva": false
+ },
+ "dolly": {
+  "distancia_m": [
+   15.0,
+   15.0
+  ],
+  "paralaxe": 0.0,
+  "muda_perspectiva": false
+ },
+ "suavidade": {
+  "maior_salto_de_velocidade": 0.021,
+  "quadro_s": 1.27,
+  "variacao_de_velocidade": 0.88,
+  "entrada": 0.0,
+  "saida": 0.0
+ },
+ "velocidade_max_m_s": 0.0,
+ "roll_max_graus": 0.0,
+ "tempo": {
+  "ritmo_min": 1.0,
+  "ritmo_max": 1.0,
+  "camera_lenta": null
+ },
+ "foco": {
+  "possivel_com_lente_real": false,
+  "assunto_no_foco_pct": 100.0,
+  "profundidade_final_mm": 5.917,
+  "fstop": [
+   0.53,
+   633.8
+  ]
+ },
+ "video": {
+  "quadros": 450,
+  "fluxo_pct_da_largura": {
+   "media": 0.68,
+   "pico": 4.46,
+   "pico_s": 3.47
+  },
+  "saltos_s": [],
+  "nitidez": {
+   "inicio": 835.0,
+   "fim": 3241.0,
+   "minima": 49.3,
+   "minima_s": 2.32
+  }
+ },
+ "pontos_a_conferir": []
+}
