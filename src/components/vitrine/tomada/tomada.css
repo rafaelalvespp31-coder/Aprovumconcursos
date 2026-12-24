@@ -25,7 +25,7 @@ html:has(.en),body:has(.en){background:#f4f4f5}
 .en-l{display:block;overflow:hidden;padding:.05em 0 .13em;margin-bottom:-.18em}
 .en-l>span{display:block;white-space:nowrap}
 .en-sempre{font-size:1.5em;line-height:.9;color:var(--marca);font-stretch:calc(var(--wd,125)*1%);letter-spacing:-.055em}
-.en-vaga{width:100%;max-width:calc(33svh*1.918);margin:auto;padding:14px 0}
+.en-vaga{width:100%;max-width:calc(33svh*2.105);margin:auto;padding:14px 0}
 .en-vaga img{display:block;width:100%;height:auto;filter:drop-shadow(0 22px 24px rgba(12,12,14,.24))}
 .en-on .en-vaga img{visibility:hidden}
 .en-inclui{color:var(--cinza);font-size:16px;line-height:1.4;text-wrap:balance}.en-inclui b{color:var(--tinta)}
@@ -43,7 +43,7 @@ html:has(.en),body:has(.en){background:#f4f4f5}
 .tm{position:relative;z-index:2}
 .tm-palco{display:grid;gap:56px;padding:64px 20px;max-width:760px;margin:0 auto}
 .tm-lente3d{display:grid;gap:40px}
-.tm-chao,.tm-cartao,.tm-verso,.tm-orbe,.tm-dobra s,.tm-bl-som{display:none}
+.tm-chao,.tm-cartao,.tm-verso,.tm-orbe,.tm-dobra s,.tm-bl-som,.tm-vidro{display:none}
 .tm-mundo{display:grid;gap:40px;justify-items:center}
 .tm-folha{position:relative;width:640px;height:912px;zoom:.54}
 .tm-chapa{--y:112px}
@@ -106,14 +106,26 @@ html:has(.en),body:has(.en){background:#f4f4f5}
 .tm-on .tm-lente3d{position:absolute;left:50%;top:50%;width:0;height:0;display:block;perspective-origin:0 0}
 .tm-on .tm-mundo,.tm-on .tm-peca,.tm-on .tm-folha,.tm-on .tm-dobra,.tm-on .tm-blocos{position:absolute;left:0;top:0;width:0;height:0;display:block;transform-style:preserve-3d;will-change:transform}
 .tm-on .tm-chao{display:block;position:absolute;left:-460px;top:-600px;width:920px;height:1200px;transform:translateZ(-70px);background:radial-gradient(closest-side,rgba(12,12,14,.2),rgba(12,12,14,.07) 55%,transparent)}
-.tm-on .tm-cartao{display:block;position:absolute;left:-320px;top:-167px;width:640px;height:334px;max-width:none;backface-visibility:hidden;-webkit-backface-visibility:hidden;transform:translateZ(1px)}
+.tm-on .tm-cartao{display:block;position:absolute;left:-320px;top:-152px;width:640px;height:304px;max-width:none;backface-visibility:hidden;-webkit-backface-visibility:hidden;transform:translateZ(1px)}
 .tm-on .tm-folha{zoom:1;transform:rotateY(180deg)}
 .tm-on .tm-dobra{left:-320px;width:640px;height:304px}
 .tm-on [data-p=cima]{top:-456px;transform-origin:50% 100%}.tm-on [data-p=meio]{top:-152px}.tm-on [data-p=baixo]{top:152px;transform-origin:50% 0}
 .tm-on .tm-face,.tm-on .tm-verso{backface-visibility:hidden;-webkit-backface-visibility:hidden}
 .tm-on .tm-verso{display:grid;place-items:center;position:absolute;inset:0;background:linear-gradient(180deg,#fdfdfc,#efefed);transform:rotateX(180deg) translateZ(.4px);font-family:var(--serif);text-align:center}
 .tm-on [data-p=cima] .tm-face{transform:translateZ(-.8px)}.tm-on [data-p=baixo] .tm-face{transform:translateZ(-1.6px)}
-.tm-verso small{display:block;font-size:20px}.tm-verso b{display:block;margin:4px 0 2px;font-size:84px;line-height:1;font-weight:700;letter-spacing:-.03em}.tm-verso span{font-size:26px}
+/* placa de vidro líquido, com a arte da PCMG como fundo */
+.tm-on .tm-vidro{display:block;position:absolute;left:-320px;top:-152px;width:640px;height:304px;transform-style:preserve-3d}
+.tm-vidro i,.tm-verso i{position:absolute;inset:0;border-radius:44px;font-style:normal}
+.tm-vd-fundo{transform:translateZ(-18px);background:rgba(20,6,8,.28);box-shadow:0 44px 60px -22px rgba(12,12,14,.4),inset 0 0 0 2px rgba(255,255,255,.55)}
+.tm-vd-corpo{-webkit-backdrop-filter:blur(5px) saturate(180%);backdrop-filter:blur(5px) saturate(180%)}
+html[data-leve] .tm-vd-corpo{-webkit-backdrop-filter:blur(5px) saturate(180%)!important;backdrop-filter:blur(5px) saturate(180%)!important} /* uma peça só, por um instante: o modo leve mantém o vidro */
+.tm-av-vd{overflow:hidden;transform:translateZ(.5px)}
+.tm-vd-tinta{background:url(/vitrine/pcmg-metal.webp) 50%/100% 100%;opacity:.68}
+.tm-vd-arte{background:url(/vitrine/pcmg-relevo.webp) 50%/100% 100%;filter:drop-shadow(0 7px 7px rgba(0,0,0,.45))}
+.tm-vd-luz{overflow:hidden;background:linear-gradient(165deg,rgba(255,255,255,.34),rgba(255,255,255,.05) 34%,transparent 60%);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.75),inset 3px 4px 6px rgba(255,255,255,.7),inset -3px -4px 7px rgba(255,255,255,.45),inset 0 -30px 36px -26px rgba(255,255,255,.5)}
+.tm-vd-luz u{position:absolute;top:-20%;bottom:-20%;left:0;width:30%;transform:translateX(-130%);background:linear-gradient(90deg,transparent,rgba(255,255,255,.5),transparent);rotate:14deg}
+.tm-on .tm-verso{border-radius:44px;background:linear-gradient(145deg,#fdfdfd,#efeff1);box-shadow:inset 0 0 0 1.5px #fff,0 0 0 1px rgba(12,12,14,.07)}
+.tm-on [data-p=cima] .tm-face{border-radius:44px 44px 0 0}.tm-on [data-p=baixo] .tm-face{border-radius:0 0 44px 44px}
 .tm-on .tm-dobra s{display:block;position:absolute;inset:0;background:linear-gradient(180deg,rgba(12,12,14,.34),rgba(12,12,14,.05))}
 .tm-on .tm-chapa{left:-346px;top:-456px;transform:translate3d(0,var(--y),6px) scaleX(var(--sx,1));transform-origin:100% 50%;will-change:transform}
 .tm-on .tm-bl{position:absolute;left:-292px;width:584px;height:88px;margin-top:-44px;--bloco:0;will-change:transform}
@@ -161,7 +173,7 @@ html:has(.en),body:has(.en){background:#f4f4f5}
 .en h1{grid-column:1/-1;font-size:min(7.5vw,16svh);display:grid;grid-template-columns:auto 1fr;column-gap:.24em;align-items:end}
 .en-l:nth-child(1){grid-column:1/-1}
 .en-sempre{font-size:1em;line-height:.94}
-.en-vaga{max-width:min(100%,calc(44svh*1.918));margin:0;padding:0;align-self:center}
+.en-vaga{max-width:min(100%,calc(44svh*2.105));margin:0;padding:0;align-self:center}
 .en-oferta{align-self:center;max-width:460px}
 .en-inclui{font-size:19px}
 .pr{font-size:clamp(84px,16svh,150px)}.pr-g{font-size:min(23vw,42svh)}

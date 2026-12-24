@@ -72,7 +72,8 @@ function montar(raiz: HTMLElement): () => void {
     gsap.set(dobra("cima"), { rotationX: -180 });
     gsap.set(dobra("baixo"), { rotationX: 180 });
     gsap.set(elChapa, { "--sx": 0 });
-    gsap.set(".tm-folha", { rotationX: 0, rotation: 0, rotationY: 180 });
+    gsap.set(".tm-folha", { rotationX: 0, rotation: 0, rotationY: 180, autoAlpha: 0 });
+    gsap.set(".tm-vidro", { autoAlpha: 0 });
     gsap.set(".tm-cap", { autoAlpha: 0 });
     gsap.set(".tm-bl", { autoAlpha: 0 });
     gsap.set(".tm-chao", { opacity: 0 });
@@ -80,14 +81,24 @@ function montar(raiz: HTMLElement): () => void {
     const tl = gsap.timeline({ defaults: { ease: "power2.inOut", duration: 1 } });
 
     // ---------- 1. o cartão se solta da página e vira; no verso, o edital dobrado
-    tl.to(c, { ox: cel ? 0 : 0.21, oy: cel ? 0.1 : 0, duration: 0.95 }, 0.02)
+    tl.to(c, { ox: cel ? 0 : 0.21, duration: cel ? 0.4 : 0.36 }, 0.02)
+      .to(c, { oy: cel ? -0.09 : -0.17, duration: 0.4 }, 0.04).to(c, { oy: cel ? 0.1 : 0, duration: 0.48, ease: "sine.inOut" }, 0.6)
       .to(c, { ls: L(cel ? (W * 0.8) / G.W : sFolha * 1.12), duration: 0.95 }, 0.02)
       .to(c, { rx: -13, rz: -5, duration: 0.5, ease: "sine.inOut" }, 0.05).to(c, { rx: 6, rz: 0, duration: 0.6, ease: "sine.inOut" }, 0.55)
-      .to(peca, { rotationY: 180, duration: 1, ease: "power2.inOut" }, 0.12)
-      .to(".tm-chao", { opacity: 1, duration: 0.5 }, 0.3);
+      // meia volta: a frente é o cartão opaco; o que chega do outro lado é a mesma arte, agora em vidro líquido
+      .to(peca, { rotationY: 90, duration: 0.17, ease: "power1.in" }, 0.04)
+      .set(peca, { rotationY: 180 }, 0.215)
+      .set(".tm-vidro", { autoAlpha: 1 }, 0.21)
+      .fromTo(".tm-vidro", { rotationY: -90 }, { rotationY: 0, duration: 0.3, ease: "power2.out" }, 0.21)
+      .fromTo(".tm-vidro .tm-vd-luz u", { xPercent: -130 }, { xPercent: 330, duration: 0.62, ease: "sine.inOut" }, 0.3)
+      .to(".tm-chao", { opacity: 0.6, duration: 0.5 }, 1.2);
 
     // ---------- 2. a folha se abre em três
-    tl.to(dobra("baixo"), { rotationX: 0, duration: 0.42, ease: "power2.inOut" }, 1.16)
+    tl.set(".tm-folha", { autoAlpha: 1 }, 1.13).fromTo("[data-p=baixo] .tm-verso", { opacity: 0 }, { opacity: 1, duration: 0.1, ease: "none" }, 1.13)
+      .to(".tm-vidro", { opacity: 0, duration: 0.1, ease: "none" }, 1.14).set(".tm-vidro", { autoAlpha: 0 }, 1.245)
+      .fromTo([dobra("meio"), dobra("cima")], { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.14, ease: "none" }, 1.18)
+      .fromTo("[data-p=meio] .tm-face", { borderRadius: 44 }, { borderRadius: 0, duration: 0.12, ease: "none" }, 1.44)
+      .to(dobra("baixo"), { rotationX: 0, duration: 0.42, ease: "power2.inOut" }, 1.16)
       .to(dobra("cima"), { rotationX: 0, duration: 0.42, ease: "power2.inOut" }, 1.38)
       .fromTo(".tm-dobra s", { opacity: 0.5 }, { opacity: 0, duration: 0.6, ease: "power1.in" }, 1.18)
       .to(c, { ls: L(sFolha), rx: 14, oy: cel ? 0.17 : 0, duration: 0.7 }, 1.12);
@@ -126,6 +137,7 @@ function montar(raiz: HTMLElement): () => void {
       .to(c, { ox: cel ? 0 : -0.2, oy: cel ? abaixo(2, 40, 0.88).oy : 0, duration: 0.7 }, T4)
       .to(dobra("cima"), { rotationX: -180, duration: 0.32, ease: "power2.in" }, T4 + 0.16)
       .to(dobra("baixo"), { rotationX: 180, duration: 0.32, ease: "power2.in" }, T4 + 0.26)
+      .to("[data-p=meio] .tm-face", { borderRadius: 44, duration: 0.08, ease: "none" }, T4 + 0.3)
       .to(".tm-dobra s", { opacity: 0.4, duration: 0.3 }, T4 + 0.2);
     tiras.forEach((el, i) => {
       const b = BLOCOS[i]!, t = T4 + 0.02 + i * 0.07;

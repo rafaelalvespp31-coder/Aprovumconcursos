@@ -5,6 +5,11 @@ import { BLOCOS, FONTE, G, TOTAL, yBloco, yLinha } from "./dados";
 import { Folha } from "./folha";
 import { dirigir } from "./direcao";
 
+/** O cartão da PCMG em vidro: a mesma chapa grafite, agora translúcida, com o relevo de metal nítido por cima e os reflexos da borda. */
+function ArteEmVidro() {
+  return <i className="tm-av-vd"><i className="tm-vd-tinta" /><i className="tm-vd-arte" /><i className="tm-vd-luz"><u /></i></i>;
+}
+
 /**
  * Uma tomada só, do edital ao dia de estudo. O cartão da PCMG vira e no verso está o edital dobrado; a folha se abre, a esfera passa o
  * Raio X, os assuntos marcados se soltam e viram os blocos do plano; o Mentor responde. Sem JS ou com movimento reduzido, tudo aparece
@@ -56,16 +61,20 @@ export function Tomada() {
             <div className="tm-chao" aria-hidden="true" />
             <div className="tm-peca" aria-hidden="true">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img className="tm-cartao" src="/vitrine/pcmg-card.webp" alt="" width={1500} height={782} decoding="async" />
+              <img className="tm-cartao" src="/vitrine/pcmg-metal.webp" alt="" width={1600} height={760} decoding="async" />
               <div className="tm-folha">
                 {["cima", "meio", "baixo"].map((p, i) => (
                   <div key={p} className="tm-dobra" data-p={p}>
                     <div className="tm-face"><div style={{ transform: `translateY(${-i * G.PAINEL}px)` }}><Folha /></div><s /></div>
-                    <div className="tm-verso">{p === "baixo" && <p><small>Polícia Civil de Minas Gerais</small><b>Edital</b><span>nº 04/2024</span></p>}</div>
+                    <div className="tm-verso">{p === "baixo" && <ArteEmVidro />}</div>
                   </div>
                 ))}
                 <div className="tm-chapa"><div className="tm-chapa-in"><Folha raio /></div></div>
               </div>
+            </div>
+            {/* o cartão, ao descer, vira esta placa de vidro líquido com a própria arte da PCMG como fundo */}
+            <div className="tm-vidro" aria-hidden="true">
+              <i className="tm-vd-fundo" /><i className="tm-vd-corpo" /><ArteEmVidro />
             </div>
             <ul className="tm-blocos">
               {BLOCOS.map((b, i) => (
