@@ -29,7 +29,7 @@ export function Vitrine({ publicKey = null, refCupom = null }: { publicKey?: str
   return (
     <AssinarProvider publicKey={publicKey} refCupom={refCupom}>
       <main id="conteudo" className="en">
-        <link rel="preload" as="image" href="/vitrine/pcmg-metal.webp" />
+        <link rel="preload" as="image" href="/vitrine/pcmg-cartao.webp" />
         {promoAtiva() && (
           <BotaoAssinar className="en-faixa"><span>Promoção acaba em</span><Contagem ate={PROMO_ATE} className="en-tempo" /></BotaoAssinar>
         )}
@@ -42,7 +42,7 @@ export function Vitrine({ publicKey = null, refCupom = null }: { publicKey?: str
           <h1 id="en-t"><span className="en-l"><span>Pague uma vez.</span></span><span className="en-l"><span>Estude para</span></span><span className="en-l"><span className="en-sempre">sempre.</span></span></h1>
           <div className="en-vaga">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/vitrine/pcmg-metal.webp" alt="Concurso autorizado: Polícia Civil de Minas Gerais, PCMG" width={1600} height={760} fetchPriority="high" />
+            <img src="/vitrine/pcmg-cartao.webp" alt="Concurso autorizado: Polícia Civil de Minas Gerais, PCMG" width={1600} height={760} fetchPriority="high" />
           </div>
           <div className="en-oferta">
             <p className="en-inclui"><b>Curso completo</b> com Mentoria, Plano de estudo e Raio X.</p>

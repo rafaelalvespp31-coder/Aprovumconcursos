@@ -120,8 +120,8 @@ html:has(.en),body:has(.en){background:#f4f4f5}
 .tm-vd-corpo{-webkit-backdrop-filter:blur(5px) saturate(180%);backdrop-filter:blur(5px) saturate(180%)}
 html[data-leve] .tm-vd-corpo{-webkit-backdrop-filter:blur(5px) saturate(180%)!important;backdrop-filter:blur(5px) saturate(180%)!important} /* uma peça só, por um instante: o modo leve mantém o vidro */
 .tm-av-vd{overflow:hidden;transform:translateZ(.5px)}
-.tm-vd-tinta{background:url(/vitrine/pcmg-metal.webp) 50%/100% 100%;opacity:.68}
-.tm-vd-arte{background:url(/vitrine/pcmg-relevo.webp) 50%/100% 100%;filter:drop-shadow(0 7px 7px rgba(0,0,0,.45))}
+.tm-vd-tinta{background:url(/vitrine/pcmg-cartao.webp) 50%/100% 100%;opacity:.68}
+.tm-vd-arte{background:url(/vitrine/pcmg-cartao-relevo.webp) 50%/100% 100%;filter:drop-shadow(0 7px 7px rgba(0,0,0,.45))}
 .tm-vd-luz{overflow:hidden;background:linear-gradient(165deg,rgba(255,255,255,.34),rgba(255,255,255,.05) 34%,transparent 60%);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.75),inset 3px 4px 6px rgba(255,255,255,.7),inset -3px -4px 7px rgba(255,255,255,.45),inset 0 -30px 36px -26px rgba(255,255,255,.5)}
 .tm-vd-luz u{position:absolute;top:-20%;bottom:-20%;left:0;width:30%;transform:translateX(-130%);background:linear-gradient(90deg,transparent,rgba(255,255,255,.5),transparent);rotate:14deg}
 .tm-on .tm-verso{border-radius:44px;background:linear-gradient(145deg,#fdfdfd,#efeff1);box-shadow:inset 0 0 0 1.5px #fff,0 0 0 1px rgba(12,12,14,.07)}

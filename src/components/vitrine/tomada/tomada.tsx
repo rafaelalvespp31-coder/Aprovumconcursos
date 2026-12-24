@@ -61,7 +61,7 @@ export function Tomada() {
             <div className="tm-chao" aria-hidden="true" />
             <div className="tm-peca" aria-hidden="true">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img className="tm-cartao" src="/vitrine/pcmg-metal.webp" alt="" width={1600} height={760} decoding="async" />
+              <img className="tm-cartao" src="/vitrine/pcmg-cartao.webp" alt="" width={1600} height={760} decoding="async" />
               <div className="tm-folha">
                 {["cima", "meio", "baixo"].map((p, i) => (
                   <div key={p} className="tm-dobra" data-p={p}>
