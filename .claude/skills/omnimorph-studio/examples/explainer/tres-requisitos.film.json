@@ -1,0 +1,877 @@
+{
+ "meta": {
+  "fps": 30,
+  "duration": 17.2,
+  "resolution": [
+   1920,
+   1080
+  ],
+  "bg": "paper",
+  "blur": 5
+ },
+ "concept": "O número três não é dito, é feito: ele se parte nos três requisitos. Quando um cai, a linha se rompe. Quando os três fecham, viram a porta aberta.",
+ "look": {
+  "palette": {
+   "paper": "#f4efe6",
+   "ink": "#1a2140",
+   "accent": "#e2462f",
+   "sun": "#f5b82e",
+   "sea": "#2f6df0",
+   "deep": "#141a33",
+   "white": "#ffffff"
+  },
+  "type": {
+   "title": "institucional",
+   "text": "institucional",
+   "num": "impacto"
+  }
+ },
+ "narration": {
+  "text": "O candidato precisa identificar os três requisitos: idade mínima, escolaridade e prazo de inscrição. Quando falta um, a inscrição é negada. Com os três, ele está dentro.",
+  "timing": "estimado por sílabas",
+  "words": [
+   [
+    "O",
+    0.4,
+    0.6
+   ],
+   [
+    "candidato",
+    0.63,
+    1.43
+   ],
+   [
+    "precisa",
+    1.46,
+    2.06
+   ],
+   [
+    "identificar",
+    2.09,
+    3.09
+   ],
+   [
+    "os",
+    3.12,
+    3.32
+   ],
+   [
+    "três",
+    3.35,
+    3.55
+   ],
+   [
+    "requisitos:",
+    3.58,
+    4.38
+   ],
+   [
+    "idade",
+    4.73,
+    5.33
+   ],
+   [
+    "mínima,",
+    5.36,
+    5.96
+   ],
+   [
+    "escolaridade",
+    6.18,
+    7.38
+   ],
+   [
+    "e",
+    7.41,
+    7.61
+   ],
+   [
+    "prazo",
+    7.64,
+    8.04
+   ],
+   [
+    "de",
+    8.07,
+    8.27
+   ],
+   [
+    "inscrição.",
+    8.3,
+    8.9
+   ],
+   [
+    "Quando",
+    9.5,
+    9.9
+   ],
+   [
+    "falta",
+    9.93,
+    10.33
+   ],
+   [
+    "um,",
+    10.36,
+    10.56
+   ],
+   [
+    "a",
+    10.78,
+    10.98
+   ],
+   [
+    "inscrição",
+    11.01,
+    11.61
+   ],
+   [
+    "é",
+    11.64,
+    11.84
+   ],
+   [
+    "negada.",
+    11.87,
+    12.47
+   ],
+   [
+    "Com",
+    13.07,
+    13.27
+   ],
+   [
+    "os",
+    13.3,
+    13.5
+   ],
+   [
+    "três,",
+    13.53,
+    13.73
+   ],
+   [
+    "ele",
+    13.95,
+    14.35
+   ],
+   [
+    "está",
+    14.38,
+    14.78
+   ],
+   [
+    "dentro.",
+    14.81,
+    15.21
+   ]
+  ]
+ },
+ "states": [
+  {
+   "id": "frase",
+   "says": "O candidato precisa identificar os três requisitos",
+   "why": "dizer a regra no ritmo da voz",
+   "via": {
+    "window": [
+     0.1,
+     3.95
+    ],
+    "parts": [
+     {
+      "to": "t/o,t/candidato",
+      "how": "rise",
+      "cue": "candidato",
+      "dur": 0.55,
+      "lag": 0.25,
+      "unit": "word",
+      "order": "reading"
+     },
+     {
+      "to": "t/precisa",
+      "how": "wipe",
+      "cue": "precisa",
+      "dur": 0.4,
+      "lag": 0.2,
+      "unit": "word"
+     },
+     {
+      "to": "t/identificar",
+      "how": "type",
+      "cue": "identificar",
+      "dur": 0.6,
+      "lag": 0.35,
+      "order": "left",
+      "ease": "linear"
+     },
+     {
+      "to": "t/os,t/três,t/requisitos",
+      "how": "slice",
+      "cue": "três",
+      "dur": 0.5,
+      "lag": 0.3,
+      "unit": "word",
+      "angle": 0,
+      "order": "reading"
+     }
+    ]
+   },
+   "elements": [
+    {
+     "id": "t",
+     "text": "O candidato precisa\nidentificar os três\nrequisitos",
+     "at": [
+      210,
+      540
+     ],
+     "anchor": "left",
+     "align": "left",
+     "height": 118,
+     "leading": 1.3,
+     "words": {
+      "três": "accent"
+     }
+    }
+   ]
+  },
+  {
+   "id": "cards",
+   "says": "idade mínima, escolaridade e prazo de inscrição",
+   "why": "o três se parte em três; cada parte recebe o nome quando ele é dito",
+   "via": {
+    "window": [
+     4.05,
+     8.95
+    ],
+    "why": "só o três vira matéria; o resto da frase vira o fio que liga os requisitos",
+    "parts": [
+     {
+      "from": "t/três",
+      "to": "c1,c2,c3",
+      "how": "morph",
+      "win": [
+       0,
+       0.21
+      ],
+      "cut": "columns",
+      "feel": "plastic",
+      "stagger": 0.15,
+      "arc": 70
+     },
+     {
+      "from": "t",
+      "to": "w1,w2",
+      "how": "thread",
+      "z": -2,
+      "win": [
+       0,
+       0.3
+      ],
+      "order": "random",
+      "feel": "honey",
+      "seed": 3
+     },
+     {
+      "to": "i1",
+      "how": "grow",
+      "cue": "idade",
+      "dur": 0.45,
+      "lag": 0.3,
+      "feel": "rubber"
+     },
+     {
+      "to": "k1",
+      "how": "rise",
+      "cue": "idade",
+      "dur": 0.45,
+      "lag": 0.35,
+      "unit": "line"
+     },
+     {
+      "to": "i2",
+      "how": "grow",
+      "cue": "escolaridade",
+      "dur": 0.45,
+      "lag": 0.1,
+      "feel": "rubber"
+     },
+     {
+      "to": "k2",
+      "how": "rise",
+      "cue": "escolaridade",
+      "dur": 0.5,
+      "lag": 0.25,
+      "unit": "line"
+     },
+     {
+      "to": "i3",
+      "how": "grow",
+      "cue": "prazo",
+      "dur": 0.45,
+      "lag": 0.1,
+      "feel": "rubber"
+     },
+     {
+      "to": "k3",
+      "how": "rise",
+      "cue": "prazo",
+      "dur": 0.5,
+      "lag": 0.25,
+      "unit": "line"
+     }
+    ]
+   },
+   "layout": [
+    {
+     "row": [
+      "c1",
+      "c2",
+      "c3"
+     ],
+     "box": [
+      960,
+      540,
+      1560,
+      470
+     ],
+     "gap": 120
+    }
+   ],
+   "elements": [
+    {
+     "id": "w1",
+     "line": [
+      [
+       0,
+       0
+      ],
+      [
+       160,
+       0
+      ]
+     ],
+     "width": 16,
+     "at": [
+      620,
+      540
+     ],
+     "color": "ink",
+     "z": -1
+    },
+    {
+     "id": "w2",
+     "line": [
+      [
+       0,
+       0
+      ],
+      [
+       160,
+       0
+      ]
+     ],
+     "width": 16,
+     "at": [
+      1180,
+      540
+     ],
+     "color": "ink",
+     "z": -1
+    },
+    {
+     "id": "c1",
+     "card": "fill",
+     "radius": 34,
+     "color": "sea"
+    },
+    {
+     "id": "c2",
+     "card": "fill",
+     "radius": 34,
+     "color": "sea"
+    },
+    {
+     "id": "c3",
+     "card": "fill",
+     "radius": 34,
+     "color": "sea"
+    },
+    {
+     "id": "i1",
+     "icon": "person",
+     "size": 150,
+     "on": "c1",
+     "offset": [
+      0,
+      -80
+     ],
+     "color": "white"
+    },
+    {
+     "id": "i2",
+     "icon": "book",
+     "size": 160,
+     "on": "c2",
+     "offset": [
+      0,
+      -80
+     ],
+     "color": "white"
+    },
+    {
+     "id": "i3",
+     "icon": "calendar",
+     "size": 150,
+     "on": "c3",
+     "offset": [
+      0,
+      -80
+     ],
+     "color": "white"
+    },
+    {
+     "id": "k1",
+     "text": "Idade mínima",
+     "role": "text",
+     "on": "c1",
+     "offset": [
+      0,
+      120
+     ],
+     "height": 40,
+     "color": "white"
+    },
+    {
+     "id": "k2",
+     "text": "Escolaridade",
+     "role": "text",
+     "on": "c2",
+     "offset": [
+      0,
+      120
+     ],
+     "height": 40,
+     "color": "white"
+    },
+    {
+     "id": "k3",
+     "text": "Prazo de\ninscrição",
+     "role": "text",
+     "on": "c3",
+     "offset": [
+      0,
+      120
+     ],
+     "height": 40,
+     "color": "white"
+    }
+   ]
+  },
+  {
+   "id": "falta",
+   "says": "Quando falta um",
+   "why": "um requisito se solta: o vão no lugar dele é a informação",
+   "via": {
+    "window": [
+     9.55,
+     10.55
+    ],
+    "why": "o terceiro card cai porque falta; os outros dois seguram o lugar",
+    "parts": [
+     {
+      "from": "c3",
+      "to": "c3",
+      "how": "tween",
+      "feel": "stone",
+      "stagger": 0,
+      "arc": 0
+     },
+     {
+      "from": "i3",
+      "to": "i3",
+      "how": "morph",
+      "feel": "stone",
+      "stagger": 0,
+      "flow": 0
+     },
+     {
+      "from": "k3",
+      "to": "k3",
+      "how": "tween",
+      "feel": "stone",
+      "stagger": 0
+     },
+     {
+      "from": "w2",
+      "to": "w2",
+      "how": "tween",
+      "win": [
+       0,
+       0.45
+      ],
+      "feel": "wood"
+     }
+    ]
+   },
+   "elements": [
+    {
+     "id": "w1",
+     "line": [
+      [
+       0,
+       0
+      ],
+      [
+       160,
+       0
+      ]
+     ],
+     "width": 16,
+     "at": [
+      620,
+      540
+     ],
+     "color": "ink",
+     "z": -1
+    },
+    {
+     "id": "w2",
+     "line": [
+      [
+       0,
+       0
+      ],
+      [
+       78,
+       70
+      ]
+     ],
+     "width": 16,
+     "at": [
+      1180,
+      540
+     ],
+     "color": "ink",
+     "z": -1
+    },
+    {
+     "id": "c1",
+     "card": [
+      440,
+      470
+     ],
+     "radius": 34,
+     "color": "sea",
+     "at": [
+      400,
+      540
+     ]
+    },
+    {
+     "id": "c2",
+     "card": [
+      440,
+      470
+     ],
+     "radius": 34,
+     "color": "sea",
+     "at": [
+      960,
+      540
+     ]
+    },
+    {
+     "id": "c3",
+     "card": [
+      440,
+      470
+     ],
+     "radius": 34,
+     "color": "#8b90a3",
+     "at": [
+      1540,
+      800
+     ],
+     "rotate": -14
+    },
+    {
+     "id": "i1",
+     "icon": "person",
+     "size": 150,
+     "at": [
+      400,
+      460
+     ],
+     "z": 1,
+     "color": "white"
+    },
+    {
+     "id": "i2",
+     "icon": "book",
+     "size": 160,
+     "at": [
+      960,
+      460
+     ],
+     "z": 1,
+     "color": "white"
+    },
+    {
+     "id": "i3",
+     "icon": "warning",
+     "size": 150,
+     "at": [
+      1521,
+      722
+     ],
+     "rotate": -14,
+     "z": 1,
+     "color": "white"
+    },
+    {
+     "id": "k1",
+     "text": "Idade mínima",
+     "role": "text",
+     "at": [
+      400,
+      660
+     ],
+     "height": 40,
+     "z": 1,
+     "color": "white"
+    },
+    {
+     "id": "k2",
+     "text": "Escolaridade",
+     "role": "text",
+     "at": [
+      960,
+      660
+     ],
+     "height": 40,
+     "z": 1,
+     "color": "white"
+    },
+    {
+     "id": "k3",
+     "text": "Prazo de\ninscrição",
+     "role": "text",
+     "at": [
+      1569,
+      916
+     ],
+     "height": 40,
+     "z": 1,
+     "color": "white",
+     "rotate": -14
+    }
+   ],
+   "cam_to": {
+    "center": [
+     1010,
+     560
+    ],
+    "zoom": 1.03,
+    "roll": -1.2
+   }
+  },
+  {
+   "id": "negada",
+   "says": "a inscrição é negada.",
+   "why": "consequência: o que sobrou vira a recusa",
+   "via": {
+    "cue": "negada",
+    "dur": 1.32,
+    "lag": 0.3,
+    "parts": [
+     {
+      "from": "c1,c2,c3,i1,i2,i3,k1,k2,k3",
+      "to": "n",
+      "how": "morph",
+      "cut": "voronoi",
+      "order": "center",
+      "match": "order",
+      "feel": "flesh",
+      "stagger": 0.3
+     },
+     {
+      "from": "w1,w2",
+      "to": "r",
+      "how": "thread",
+      "win": [
+       0.35,
+       1
+      ],
+      "feel": "metal"
+     }
+    ]
+   },
+   "bg": "deep",
+   "elements": [
+    {
+     "id": "n",
+     "text": "NEGADA",
+     "role": "num",
+     "at": [
+      960,
+      540
+     ],
+     "height": 300,
+     "color": "accent"
+    },
+    {
+     "id": "r",
+     "line": [
+      [
+       -760,
+       60
+      ],
+      [
+       760,
+       -60
+      ]
+     ],
+     "width": 30,
+     "at": [
+      960,
+      540
+     ],
+     "color": "white",
+     "z": 3
+    }
+   ],
+   "cam_to": {
+    "zoom": 1.08
+   }
+  },
+  {
+   "id": "tres",
+   "says": "Com os três,",
+   "why": "o risco da recusa se parte e refaz os três, agora fechados",
+   "via": {
+    "cue": "três:2",
+    "dur": 1.0,
+    "lag": 0,
+    "parts": [
+     {
+      "from": "n",
+      "to": "c1,c2,c3",
+      "how": "morph",
+      "cut": "fan",
+      "order": "edges",
+      "spin": 0,
+      "feel": "water",
+      "blend": 46,
+      "shine": 0.5
+     },
+     {
+      "from": "r",
+      "to": "v1,v2,v3",
+      "how": "morph",
+      "cut": "columns",
+      "win": [
+       0.1,
+       0.95
+      ],
+      "feel": "wood"
+     }
+    ]
+   },
+   "bg": "deep",
+   "elements": [
+    {
+     "id": "c1",
+     "card": [
+      330,
+      330
+     ],
+     "radius": 165,
+     "color": "sun",
+     "at": [
+      480,
+      540
+     ]
+    },
+    {
+     "id": "c2",
+     "card": [
+      330,
+      330
+     ],
+     "radius": 165,
+     "color": "sun",
+     "at": [
+      960,
+      540
+     ]
+    },
+    {
+     "id": "c3",
+     "card": [
+      330,
+      330
+     ],
+     "radius": 165,
+     "color": "sun",
+     "at": [
+      1440,
+      540
+     ]
+    },
+    {
+     "id": "v1",
+     "icon": "check",
+     "size": 170,
+     "on": "c1",
+     "color": "deep"
+    },
+    {
+     "id": "v2",
+     "icon": "check",
+     "size": 170,
+     "on": "c2",
+     "color": "deep"
+    },
+    {
+     "id": "v3",
+     "icon": "check",
+     "size": 170,
+     "on": "c3",
+     "color": "deep"
+    }
+   ],
+   "cam": {
+    "zoom": 1.0
+   }
+  },
+  {
+   "id": "dentro",
+   "says": "ele está dentro.",
+   "why": "dentro é um lugar: a câmera entra pelo requisito cumprido",
+   "via": {
+    "cue": "dentro",
+    "dur": 1.25,
+    "lag": 0.3,
+    "through": "c2",
+    "mode": "shape"
+   },
+   "bg": "sea",
+   "elements": [
+    {
+     "id": "d",
+     "text": "dentro.",
+     "role": "title",
+     "at": [
+      960,
+      540
+     ],
+     "height": 270,
+     "color": "white"
+    }
+   ],
+   "cam_to": {
+    "zoom": 1.06
+   }
+  }
+ ]
+}

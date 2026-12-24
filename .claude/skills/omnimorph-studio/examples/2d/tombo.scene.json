@@ -1,0 +1,181 @@
+{
+ "meta": {
+  "title": "TOMBO",
+  "fps": 24,
+  "duration": 6,
+  "resolution": [1920, 1080],
+  "bg": "#f4ecdc",
+  "blur": 4
+ },
+ "concept": "A palavra sofre o que ela diz.",
+ "correspondences": [
+  {
+   "from": "bola",
+   "to": "T",
+   "why": "a causa entra em cena antes do efeito"
+  },
+  {
+   "from": "letra caída",
+   "to": "mesma letra de pé",
+   "why": "quem cai se levanta"
+  }
+ ],
+ "font": "/usr/share/fonts/opentype/inter/Inter-Bold.otf",
+ "world": {
+  "floor": 823,
+  "gravity": 2600
+ },
+ "actors": [
+  {
+   "id": "L0",
+   "feel": "wood",
+   "stages": [
+    {
+     "word": "TOMBO",
+     "letter": 0,
+     "at": [860, 700],
+     "height": 240,
+     "color": "#1d2433"
+    }
+   ],
+   "physics": {
+    "window": [0.3, 0.64],
+    "return": [0.65, 0.9],
+    "lift": 60
+   }
+  },
+  {
+   "id": "L1",
+   "feel": "wood",
+   "stages": [
+    {
+     "word": "TOMBO",
+     "letter": 1,
+     "at": [860, 700],
+     "height": 240,
+     "color": "#1d2433"
+    }
+   ],
+   "physics": {
+    "window": [0.3, 0.64],
+    "return": [0.65, 0.9],
+    "lift": 60
+   }
+  },
+  {
+   "id": "L2",
+   "feel": "wood",
+   "stages": [
+    {
+     "word": "TOMBO",
+     "letter": 2,
+     "at": [860, 700],
+     "height": 240,
+     "color": "#1d2433"
+    }
+   ],
+   "physics": {
+    "window": [0.3, 0.64],
+    "return": [0.65, 0.9],
+    "lift": 60
+   }
+  },
+  {
+   "id": "L3",
+   "feel": "wood",
+   "stages": [
+    {
+     "word": "TOMBO",
+     "letter": 3,
+     "at": [860, 700],
+     "height": 240,
+     "color": "#1d2433"
+    }
+   ],
+   "physics": {
+    "window": [0.3, 0.64],
+    "return": [0.65, 0.9],
+    "lift": 60
+   }
+  },
+  {
+   "id": "L4",
+   "feel": "wood",
+   "stages": [
+    {
+     "word": "TOMBO",
+     "letter": 4,
+     "at": [860, 700],
+     "height": 240,
+     "color": "#1d2433"
+    }
+   ],
+   "physics": {
+    "window": [0.3, 0.64],
+    "return": [0.65, 0.9],
+    "lift": 60
+   }
+  },
+  {
+   "id": "ball",
+   "feel": "plastic",
+   "stages": [
+    {
+     "shape": {
+      "points": [[1.0, 0.0], [0.9659, 0.2588], [0.866, 0.5], [0.7071, 0.7071], [0.5, 0.866], [0.2588, 0.9659], [0.0, 1.0], [-0.2588, 0.9659], [-0.5, 0.866], [-0.7071, 0.7071], [-0.866, 0.5], [-0.9659, 0.2588], [-1.0, 0.0], [-0.9659, -0.2588], [-0.866, -0.5], [-0.7071, -0.7071], [-0.5, -0.866], [-0.2588, -0.9659], [-0.0, -1.0], [0.2588, -0.9659], [0.5, -0.866], [0.7071, -0.7071], [0.866, -0.5], [0.9659, -0.2588]]
+     },
+     "at": [-160, 380],
+     "height": 200,
+     "color": "#e2533a"
+    },
+    {
+     "shape": {
+      "points": [[1.0, 0.0], [0.9659, 0.2588], [0.866, 0.5], [0.7071, 0.7071], [0.5, 0.866], [0.2588, 0.9659], [0.0, 1.0], [-0.2588, 0.9659], [-0.5, 0.866], [-0.7071, 0.7071], [-0.866, 0.5], [-0.9659, 0.2588], [-1.0, 0.0], [-0.9659, -0.2588], [-0.866, -0.5], [-0.7071, -0.7071], [-0.5, -0.866], [-0.2588, -0.9659], [-0.0, -1.0], [0.2588, -0.9659], [0.5, -0.866], [0.7071, -0.7071], [0.866, -0.5], [0.9659, -0.2588]]
+     },
+     "at": [1526, 792],
+     "height": 56,
+     "color": "#e2533a"
+    }
+   ],
+   "moves": [
+    {
+     "window": [0.68, 0.92],
+     "stagger": 0,
+     "arc": [0, -430],
+     "ease": "quint"
+    }
+   ],
+   "motion_why": "volta de fora da tela, com desfoque",
+   "physics": {
+    "window": [0.05, 0.34],
+    "kick": [2400, -300],
+    "return": [0.68, 0.92],
+    "stagger": 0,
+    "lift": 0
+   }
+  },
+  {
+   "id": "floor",
+   "z": -1,
+   "stages": [
+    {
+     "shape": {
+      "points": [[0, 0], [100, 0], [100, 20], [0, 20]],
+      "smooth": false
+     },
+     "at": [960, 1023],
+     "height": 400,
+     "color": "#dccfb8"
+    }
+   ]
+  }
+ ],
+ "camera": [
+  {
+   "t": 0,
+   "center": [960, 540],
+   "zoom": 1,
+   "why": "ver o tombo inteiro"
+  }
+ ]
+}

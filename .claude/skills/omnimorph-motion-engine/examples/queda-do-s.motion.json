@@ -1,0 +1,36 @@
+{
+ "meta": {"title": "A queda do S", "fps": 24, "resolution": [1280, 720], "samples": 20},
+ "concept": "Um S plano cai com peso de ouro; o impacto lhe dá volume e o que estava dobrado na curva acorda.",
+ "audio": {"file": "queda.wav", "why": "trilha sintética de make_track.py"},
+ "shots": [
+  {"id": "queda", "source": "letra-s.scene.json", "until": "bar:1",
+   "channels": {
+    "voo": {"throw": {"at": [0.04, "beat:1"], "from": [-60, -760], "to": [0, 0], "bounce": 0.4, "friction": 1}, "why": "cai no primeiro tempo e quica como metal"},
+    "giro": {"spring": {"keys": [[0, -16], ["beat:1", 0, "in"]]}, "hz": 2.4, "zeta": 0.22, "why": "a inércia continua depois do chão"},
+    "perto": {"sum": [1, {"of": "voo", "axis": 1, "gain": 0.0011}], "why": "a sombra cresce com a proximidade"}
+   },
+   "layers": [
+    {"on": "S", "pivot": "base", "move": "voo", "turn": "giro"},
+    {"on": "sombra", "scale": "perto"}
+   ],
+   "camera": {"add": {"y": {"kick": {"at": "voo.hit", "amount": 9, "hz": 9, "decay": 8}}}},
+   "join": {"type": "match", "from": "S", "to": "body", "settle": 1.6, "why": "a mesma letra, agora com espessura"}},
+  {"id": "dragao", "source": "$STUDIO/examples/3d/s-to-dragon.plan.json", "until": "beat:20", "set": {"look.floor.wrap": 270},
+   "clock": [
+    {"at": 0, "v": 0.9},
+    {"at": "bar:3", "v": "impact1", "why": "os pés assentam no golpe grave"},
+    {"at": "beat:14", "v": 5.62},
+    {"at": "beat:17", "v": 5.95, "why": "o som respira, o tempo quase para e só a câmera anda"},
+    {"at": "end", "v": 7.95}
+   ],
+   "camera": {"frame": [
+     {"at": 0, "on": "*", "fill": 0.68, "azimuth": 0, "elevation": 2, "lens": 60, "why": "ler a letra"},
+     {"at": "beat:10", "azimuth": -22, "elevation": 5, "lens": 45, "fill": 0.72, "why": "a lateral mostra a coluna nascendo"},
+     {"at": "beat:14", "azimuth": -14, "elevation": 3, "fill": 0.76},
+     {"at": "beat:17", "azimuth": 50, "elevation": 1, "lens": 35, "fill": 0.8, "why": "a volta em tempo quase parado prova o volume das asas"},
+     {"at": "end", "azimuth": 58, "elevation": 0, "lens": 32, "fill": 0.84}
+    ],
+    "handheld": 0.08,
+    "add": {"tilt": {"kick": {"at": "impact1", "amount": 0.35, "hz": 7, "decay": 6}}}}}
+ ]
+}

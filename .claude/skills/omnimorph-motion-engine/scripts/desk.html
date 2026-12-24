@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mesa de animação</title>
+<style>
+:root{--bg:#15171c;--panel:#1d2027;--line:#333845;--ink:#e9ebf0;--dim:#9aa1b1;--key:#ffb84d;--curve:#7cc4ff;--head:#ff6b5e}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,sans-serif}
+main{max-width:1180px;margin:0 auto;padding:16px}
+h1{font-size:19px;margin:0 0 2px}
+p{margin:0;color:var(--dim)}
+.top{display:grid;grid-template-columns:minmax(0,600px) minmax(220px,1fr);gap:16px;margin:14px 0}
+.film{background:#000;border-radius:6px;overflow:hidden;position:relative}
+.film img{display:block;width:100%}
+.old{position:absolute;left:10px;top:10px;background:#000b;color:var(--key);padding:4px 10px;border-radius:4px;font-size:13px}
+.bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0}
+button,select{font:inherit;color:var(--ink);background:#2a2e38;border:1px solid var(--line);border-radius:6px;padding:7px 13px;min-height:38px;cursor:pointer}
+button:hover{background:#353a47}
+:focus-visible{outline:2px solid var(--key);outline-offset:2px}
+.time{font-variant-numeric:tabular-nums;margin-left:auto}
+canvas{display:block;width:100%;background:var(--panel);border-radius:6px;touch-action:none}
+.list{max-height:340px;overflow:auto;background:var(--panel);border-radius:6px;padding:6px}
+.list button{display:block;width:100%;text-align:left;background:none;border:0;padding:6px 10px;min-height:32px}
+.list button[aria-pressed=true]{background:#343a49}
+.list h2{font-size:13px;color:var(--dim);font-weight:600;margin:8px 10px 2px}
+.note{min-height:24px;margin-top:8px;color:var(--dim)}
+[hidden]{display:none}
+@media(max-width:760px){.top{grid-template-columns:1fr}.list{max-height:180px}}
+</style>
+</head>
+<body>
+<main>
+<h1 id="title"></h1><p id="concept"></p>
+<div class="top">
+ <div>
+  <div class="film"><img id="im" alt="Quadro do filme"><span class="old" id="old" hidden>Imagem da versão anterior: renderize de novo</span></div>
+  <div class="bar"><button id="play">Tocar</button><button id="prev" aria-label="Quadro anterior">◀</button><button id="next" aria-label="Próximo quadro">▶</button>
+  <button id="save">Baixar filme.json</button><button id="undo">Desfazer</button><span class="time" id="time"></span></div>
+ </div>
+ <div class="list" id="list" aria-label="Curvas"></div>
+</div>
+<canvas id="cv" height="320" tabindex="0" aria-label="Curva escolhida, com quadros-chave"></canvas>
+<p class="note" id="note"></p>
+</main>
+<script id="data" type="application/json">/*DATA*/</script>
+<script>
+"use strict";
+const D = JSON.parse(document.getElementById("data").textContent), $ = i => document.getElementById(i);
+// ---- mesma matemática do motor (motion.py, channels.py) ----
+const smooth = x => (x = Math.min(1, Math.max(0, x)), x * x * x * (x * (6 * x - 15) + 10));
+const EASE = {linear: x => x, smoothstep: x => x * x * (3 - 2 * x), quint: smooth, in: x => x ** 3, out: x => 1 - (1 - x) ** 3,
+  "in-out": x => x < .5 ? 4 * x ** 3 : 1 - (2 - 2 * x) ** 3 / 2, strike: x => x ** 2.4};
+function bezier([a, b, c, d]) {
+  const f = (p, q, s) => 3 * (1 - s) ** 2 * s * p + 3 * (1 - s) * s * s * q + s ** 3;
+  return x => { let l = 0, h = 1; for (let i = 0; i < 40; i++) { const m = (l + h) / 2; f(a, c, m) < x ? l = m : h = m; } return f(b, d, (l + h) / 2); };
+}
+function path(T, V, t, sp) {
+  const n = T.length, h = [], d = [], m = Array(n).fill(0), c = Array(n).fill(0);
+  for (let i = 0; i < n - 1; i++) { h[i] = T[i + 1] - T[i]; d[i] = (V[i + 1] - V[i]) / h[i]; }
+  for (let i = 1; i < n - 1; i++) if (d[i - 1] * d[i] > 0) { const a = 2 * h[i] + h[i - 1], b = h[i] + 2 * h[i - 1]; m[i] = (a + b) / (a / d[i - 1] + b / d[i]); }
+  for (const k in sp) m[k] = sp[k];
+  for (let i = 1; i < n - 1; i++) if (d[i - 1] && d[i]) c[i] = ((2 * m[i - 1] + 4 * m[i] - 6 * d[i - 1]) / h[i - 1] + (6 * d[i] - 4 * m[i] - 2 * m[i + 1]) / h[i]) / 2;
+  let i = 0; while (i < n - 2 && t >= T[i + 1]) i++;
+  const H = h[i], x = Math.min(1, Math.max(0, (t - T[i]) / H)), p = V[i], E = V[i + 1] - p, a = m[i] * H, b = m[i + 1] * H, u = c[i] * H * H, w = c[i + 1] * H * H;
+  return p + a * x + u / 2 * x ** 2 + (10 * E - 6 * a - 4 * b - 1.5 * u + .5 * w) * x ** 3 + (-15 * E + 8 * a + 7 * b + 1.5 * u - w) * x ** 4 + (6 * E - 3 * (a + b) - .5 * (u - w)) * x ** 5;
+}
+function curve(ks, free) {
+  const T = ks.map(k => k.t), V = ks.map(k => k.v), n = ks.length, own = ks.map(k => k.ease != null || k.hold || k.feel != null), seg = {};
+  for (let i = 1, a = 0; i <= n; i++) if (i === n || own[i]) {
+    if (i - 1 > a) {
+      const sp = {}; for (let j = a; j < i; j++) if (ks[j].speed != null) sp[j - a] = ks[j].speed;
+      if (free) { if (!a && sp[0] == null) sp[0] = (V[1] - V[0]) / (T[1] - T[0]); if (i === n && sp[i - 1 - a] == null) sp[i - 1 - a] = (V[i - 1] - V[i - 2]) / (T[i - 1] - T[i - 2]); }
+      for (let j = a; j < i - 1; j++) seg[j] = [T.slice(a, i), V.slice(a, i), sp];
+    }
+    a = i;
+  }
+  return t => {
+    if (t <= T[0]) return V[0]; if (t >= T[n - 1]) return V[n - 1];
+    let i = 0; while (t >= T[i + 1]) i++;
+    if (seg[i]) return path(seg[i][0], seg[i][1], t, seg[i][2]);
+    const k = ks[i + 1], x = (t - T[i]) / (T[i + 1] - T[i]);
+    if (k.hold) return V[i];
+    const f = Array.isArray(k.ease) ? bezier(k.ease) : EASE[k.ease];
+    return f ? V[i] + (V[i + 1] - V[i]) * f(x) : NaN; // mola e material: só o motor integra
+  };
+}
+window.deskCurve = curve;
+// ---- mesa ----
+let cur = 0, f = 0, playing = null, past = [], hot = null, drag = null, dirty = false;
+const cv = $("cv"), g = cv.getContext("2d"), au = D.audio ? new Audio(D.audio) : null, fps = D.fps, N = D.frames;
+$("title").textContent = D.film.meta.title || "Mesa de animação"; $("concept").textContent = D.film.concept || "";
+const shotAt = q => D.shots.findLast(s => q >= s.f0) || D.shots[0];
+let head = null;
+D.curves.forEach((c, i) => {
+  if (c.shot !== head) { const h = document.createElement("h2"); h.textContent = head = c.shot; $("list").append(h); }
+  const b = document.createElement("button"); b.textContent = c.label + (c.keys ? "" : " (calculada)"); b.onclick = () => pick(i); $("list").append(b); c.btn = b;
+});
+function pick(i) { cur = i; hot = null; D.curves.forEach((c, j) => c.btn.setAttribute("aria-pressed", j === i)); const s = D.shots.find(s => s.id === D.curves[i].shot); if (f < s.f0 || f >= s.f0 + s.n) go(s.f0); say(); draw(); }
+function say(t) { const c = D.curves[cur]; $("note").textContent = t || (c.keys ? "Arraste um quadro-chave: lados mudam o tempo, cima e baixo mudam o valor. Com a curva em foco, Tab escolhe o quadro-chave e as setas o movem. Cadeado: instante ou valor preso a uma batida ou evento." : "Esta curva é resultado de física ou de enquadramento automático: mude o que a gera no filme.json."); }
+function go(q) { f = Math.min(N - 1, Math.max(0, Math.round(q))); $("im").src = D.stills[Math.min(D.stills.length - 1, Math.floor(f / D.step))]; const s = shotAt(f); $("time").textContent = `${(f / fps).toFixed(2)} s · quadro ${f} · ${s.id}`; draw(); }
+function range(c) { const s = D.shots.find(s => s.id === c.shot); let v = c.values.slice(); if (c.keys) { const F = curve(c.keys, c.free); v = v.concat(c.keys.map(k => k.v)); for (let i = 0; i <= 60; i++) { const y = F(i / 60 * s.dur); if (!isNaN(y)) v.push(y); } }
+  let a = Math.min(...v), b = Math.max(...v); if (drag) [a, b] = drag.range; else { const p = (b - a) * .12 || Math.abs(a) * .1 || 1; a -= p; b += p; } return {s, a, b}; }
+function geo(c) { const {s, a, b} = range(c), W = cv.width, H = cv.height, r = devicePixelRatio || 1, L = 62 * r, R = 16 * r, T = 18 * r, B = 30 * r;
+  return {s, a, b, r, L, W, H, X: t => L + t / s.dur * (W - L - R), Y: v => H - B - (v - a) / (b - a) * (H - T - B), t: x => (x - L) / (W - L - R) * s.dur, v: y => a + (H - B - y) / (H - T - B) * (b - a)}; }
+function draw() {
+  const r = devicePixelRatio || 1; cv.width = cv.clientWidth * r; cv.height = 320 * r;
+  const c = D.curves[cur], G = geo(c), {s, X, Y} = G; g.clearRect(0, 0, cv.width, cv.height); g.font = `${12 * r}px system-ui`; g.lineWidth = r;
+  for (const b of D.beats) { const t = b.t - s.f0 / fps; if (t < -.01 || t > s.dur) continue; g.strokeStyle = b.i % 4 ? "#2b303b" : "#4a5162"; line(X(t), 0, X(t), G.H - 24 * r); if (!(b.i % 4)) { g.fillStyle = "#9aa1b1"; g.fillText("bar " + b.i / 4, X(t) + 4 * r, 13 * r); } }
+  g.fillStyle = "#9aa1b1"; for (let i = 0; i <= 4; i++) { const v = G.a + (G.b - G.a) * i / 4; g.fillText(Number(v.toPrecision(3)), 6 * r, Y(v) + 4 * r); }
+  for (let t = 0; t <= s.dur + 1e-6; t += s.dur > 6 ? 1 : .5) g.fillText(t.toFixed(1) + " s", X(t) - 10 * r, G.H - 8 * r);
+  const F = c.keys ? curve(c.keys, c.free) : null;
+  g.lineWidth = 2 * r; g.strokeStyle = c.keys && dirty ? "#56657a" : "#7cc4ff"; trace(c.values.map((v, i) => [X(i / fps), Y(v)]));
+  if (F && dirty) { g.strokeStyle = "#7cc4ff"; const P = []; for (let i = 0; i <= 400; i++) { const t = i / 400 * s.dur, y = F(t); P.push(isNaN(y) ? null : [X(t), Y(y)]); } trace(P); }
+  if (c.keys) c.keys.forEach((k, i) => { const x = X(k.t), y = Y(k.v), q = (i === hot ? 8 : 6) * r; g.fillStyle = i === hot ? "#fff" : "#ffb84d"; g.beginPath(); g.moveTo(x, y - q); g.lineTo(x + q, y); g.lineTo(x, y + q); g.lineTo(x - q, y); g.fill(); if (k.lockT || k.lockV) { g.fillStyle = "#e9ebf0"; g.fillText("🔒 " + [k.lockT, k.lockV].filter(Boolean).join(" · "), Math.min(x + 10 * r, G.W - 170 * r), Math.max(y - 9 * r, 26 * r)); } });
+  const t = f / fps - s.f0 / fps; if (t >= 0 && t <= s.dur) { g.strokeStyle = "#ff6b5e"; line(X(t), 0, X(t), G.H - 24 * r); }
+}
+function line(a, b, c, d) { g.beginPath(); g.moveTo(a, b); g.lineTo(c, d); g.stroke(); }
+function trace(P) { g.beginPath(); let up = true; for (const p of P) { if (!p) { up = true; continue; } up ? g.moveTo(...p) : g.lineTo(...p); up = false; } g.stroke(); }
+const put = (o, way, v) => { for (const k of way.slice(0, -1)) o = o[k]; o[way.at(-1)] = v; };
+function move(i, t, v) {
+  const c = D.curves[cur], ks = c.keys, k = ks[i], s = D.shots.find(s => s.id === c.shot), e = 1 / fps;
+  if (!k.lockT && t != null) { k.t = Math.min((ks[i + 1]?.t ?? s.dur + e) - e, Math.max((ks[i - 1]?.t ?? -e) + e, Math.round(t * fps) / fps)); put(D.film, k.at, +k.t.toFixed(4)); D.curves.forEach(o => o !== c && o.keys?.forEach(q => { if (String(q.at) === String(k.at)) q.t = k.t; })); }
+  if (!k.lockV && v != null) { k.v = c.clock ? Math.min(c.max, Math.max(0, v)) : v; put(D.film, k.val, +k.v.toFixed(4)); }
+  dirty = true; $("old").hidden = false; say(`${c.label}, quadro-chave ${i + 1}: ${k.t.toFixed(3)} s → ${Number(k.v.toPrecision(4))}`); draw();
+}
+const snap = () => past.push(JSON.stringify([D.film, D.curves.map(c => c.keys)]));
+const at = e => { const b = cv.getBoundingClientRect(), r = cv.width / b.width; return [(e.clientX - b.left) * r, (e.clientY - b.top) * r]; };
+cv.onpointerdown = e => { const c = D.curves[cur], G = geo(c), [x, y] = at(e); let i = -1, best = 22 * G.r; (c.keys || []).forEach((k, j) => { const d = Math.hypot(G.X(k.t) - x, G.Y(k.v) - y); if (d < best) { best = d; i = j; } });
+  cv.setPointerCapture(e.pointerId); if (i < 0) { hot = null; drag = {scrub: true, range: [G.a, G.b]}; go(G.s.f0 + G.t(x) * fps); } else { snap(); hot = i; drag = {i, range: [G.a, G.b]}; draw(); } };
+cv.onpointermove = e => { if (!drag) return; const G = geo(D.curves[cur]), [x, y] = at(e); drag.scrub ? go(G.s.f0 + Math.min(G.s.dur - 1 / fps, Math.max(0, G.t(x))) * fps) : move(drag.i, G.t(x), G.v(y)); };
+cv.onpointerup = cv.onpointercancel = () => { drag = null; draw(); };
+cv.onkeydown = e => { const c = D.curves[cur], G = geo(c); if (e.key === "Tab" && c.keys) { const n = hot == null ? (e.shiftKey ? c.keys.length - 1 : 0) : hot + (e.shiftKey ? -1 : 1); if (n < 0 || n >= c.keys.length) { hot = null; draw(); return; } hot = n; e.preventDefault(); say(`Quadro-chave ${n + 1} de ${c.keys.length}`); draw(); return; }
+  const d = {ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1]}[e.key]; if (!d) return; e.preventDefault(); e.stopPropagation();
+  if (hot == null) return go(f + d[0]); snap(); const k = c.keys[hot]; move(hot, d[0] ? k.t + d[0] / fps : null, d[1] ? k.v + d[1] * (G.b - G.a) / 100 : null); };
+function stop() { cancelAnimationFrame(playing); playing = null; au?.pause(); $("play").textContent = "Tocar"; }
+$("play").onclick = () => { if (playing) return stop(); if (f >= N - 1) f = 0; const t0 = performance.now() - f / fps * 1000; if (au) { au.currentTime = f / fps + (D.offset || 0); au.play().catch(() => {}); } $("play").textContent = "Parar";
+  const tick = () => { const q = Math.floor((performance.now() - t0) / 1000 * fps); if (q >= N) { go(N - 1); return stop(); } if (q !== f) go(q); playing = requestAnimationFrame(tick); }; playing = requestAnimationFrame(tick); };
+$("prev").onclick = () => { stop(); go(f - 1); }; $("next").onclick = () => { stop(); go(f + 1); };
+$("undo").onclick = () => { const p = past.pop(); if (!p) return say("Nada a desfazer."); const [film, ks] = JSON.parse(p); D.film = film; D.curves.forEach((c, i) => c.keys = ks[i]); dirty = past.length > 0; $("old").hidden = !dirty; hot = null; say(); draw(); };
+$("save").onclick = () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(D.film, null, 1)], {type: "application/json"})); a.download = D.name; a.click(); say("Baixado. Coloque no lugar do filme original e rode check e render: só os planos alterados são refeitos."); };
+addEventListener("keydown", e => { if (e.key === " " && e.target.tagName !== "BUTTON") { e.preventDefault(); $("play").click(); } });
+addEventListener("resize", draw); window.desk = {D, move, go, pick};
+pick(0); go(0);
+</script>
+</body>
+</html>

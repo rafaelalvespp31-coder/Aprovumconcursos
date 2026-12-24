@@ -1,0 +1,190 @@
+{
+ "meta": {
+  "title": "RAIZ rompe o chão",
+  "fps": 24,
+  "duration": 6,
+  "resolution": [1920, 1080],
+  "bg": "#efe3cb",
+  "blur": 4
+ },
+ "concept": "O que cresce por baixo um dia levanta a calçada.",
+ "correspondences": [
+  {
+   "from": "terra intacta",
+   "to": "placas soltas",
+   "why": "a mesma crosta, agora em pedaços"
+  },
+  {
+   "from": "subsolo",
+   "to": "letra de pé",
+   "why": "o que estava escondido sustenta"
+  }
+ ],
+ "font": "/usr/share/fonts/opentype/inter/Inter-Bold.otf",
+ "world": {
+  "gravity": 2600
+ },
+ "actors": [
+  {
+   "id": "L0",
+   "feel": "stone",
+   "physics": "push",
+   "stages": [
+    {
+     "word": "RAIZ",
+     "letter": 0,
+     "at": [960, 1010],
+     "height": 330,
+     "color": "#7fb069"
+    },
+    {
+     "word": "RAIZ",
+     "letter": 0,
+     "at": [960, 620],
+     "height": 330,
+     "color": "#7fb069"
+    }
+   ],
+   "moves": [
+    {
+     "window": [0.2, 0.42],
+     "stagger": 0,
+     "ease": "out"
+    }
+   ]
+  },
+  {
+   "id": "L1",
+   "feel": "stone",
+   "physics": "push",
+   "stages": [
+    {
+     "word": "RAIZ",
+     "letter": 1,
+     "at": [960, 1010],
+     "height": 330,
+     "color": "#7fb069"
+    },
+    {
+     "word": "RAIZ",
+     "letter": 1,
+     "at": [960, 620],
+     "height": 330,
+     "color": "#7fb069"
+    }
+   ],
+   "moves": [
+    {
+     "window": [0.3, 0.52],
+     "stagger": 0,
+     "ease": "out"
+    }
+   ]
+  },
+  {
+   "id": "L2",
+   "feel": "stone",
+   "physics": "push",
+   "stages": [
+    {
+     "word": "RAIZ",
+     "letter": 2,
+     "at": [960, 1010],
+     "height": 330,
+     "color": "#7fb069"
+    },
+    {
+     "word": "RAIZ",
+     "letter": 2,
+     "at": [960, 620],
+     "height": 330,
+     "color": "#7fb069"
+    }
+   ],
+   "moves": [
+    {
+     "window": [0.38, 0.58],
+     "stagger": 0,
+     "ease": "out"
+    }
+   ]
+  },
+  {
+   "id": "L3",
+   "feel": "stone",
+   "physics": "push",
+   "stages": [
+    {
+     "word": "RAIZ",
+     "letter": 3,
+     "at": [960, 1010],
+     "height": 330,
+     "color": "#7fb069"
+    },
+    {
+     "word": "RAIZ",
+     "letter": 3,
+     "at": [960, 620],
+     "height": 330,
+     "color": "#7fb069"
+    }
+   ],
+   "moves": [
+    {
+     "window": [0.46, 0.68],
+     "stagger": 0,
+     "ease": "out"
+    }
+   ]
+  }
+ ],
+ "ground": {
+  "y": 760,
+  "thickness": 56,
+  "chunk": 62,
+  "color": "#8a5a3c",
+  "soil": "#4a2c1e",
+  "breaks": [
+   {
+    "by": "L0",
+    "crack": [0.08, 0.2],
+    "burst": 330
+   },
+   {
+    "by": "L1",
+    "crack": [0.18, 0.3],
+    "burst": 330
+   },
+   {
+    "by": "L2",
+    "crack": [0.26, 0.38],
+    "burst": 330
+   },
+   {
+    "by": "L3",
+    "crack": [0.34, 0.46],
+    "burst": 330
+   }
+  ]
+ },
+ "camera": [
+  {
+   "t": 0,
+   "center": [960, 640],
+   "zoom": 1.05,
+   "why": "o chão ainda inteiro"
+  },
+  {
+   "t": 0.7,
+   "center": [960, 560],
+   "zoom": 1,
+   "why": "abrir espaço para a palavra"
+  },
+  {
+   "t": 1,
+   "center": [960, 560],
+   "zoom": 1,
+   "why": "ler"
+  }
+ ]
+}

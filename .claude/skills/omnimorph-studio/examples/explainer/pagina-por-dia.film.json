@@ -1,0 +1,813 @@
+{
+ "meta": {
+  "fps": 30,
+  "duration": 21,
+  "resolution": [
+   1920,
+   1080
+  ],
+  "bg": "paper",
+  "blur": 5
+ },
+ "concept": "Uma página por dia: a frase é a página, a página vira o ano, o ano vira a conta, a conta pede foco, o foco vira ação.",
+ "look": {
+  "palette": {
+   "paper": "#f3ecdd",
+   "ink": "#16232e",
+   "accent": "#d9482b",
+   "sun": "#f2b134",
+   "sea": "#1f6f78",
+   "white": "#fffdf8"
+  },
+  "type": {
+   "title": "editorial",
+   "text": "institucional",
+   "num": "impacto"
+  }
+ },
+ "states": [
+  {
+   "id": "frase",
+   "why": "ler a promessa",
+   "elements": [
+    {
+     "id": "t",
+     "text": "Uma página por dia.",
+     "at": [
+      960,
+      540
+     ],
+     "height": 120,
+     "words": {
+      "página": "accent"
+     }
+    }
+   ]
+  },
+  {
+   "id": "card",
+   "why": "a frase é a página: o texto se junta e vira o papel",
+   "via": {
+    "window": [
+     1.6,
+     3.0
+    ],
+    "parts": [
+     {
+      "from": "t",
+      "to": "p",
+      "how": "morph",
+      "cut": "voronoi",
+      "order": "reading",
+      "feel": "plastic",
+      "spin": 40,
+      "alternate": true,
+      "arc": 60
+     },
+     {
+      "to": "d",
+      "how": "grow",
+      "win": [
+       0.72,
+       1
+      ],
+      "feel": "rubber",
+      "stagger": 0
+     },
+     {
+      "to": "l*",
+      "how": "trim",
+      "win": [
+       0.6,
+       1
+      ],
+      "order": "up",
+      "feel": "honey"
+     }
+    ]
+   },
+   "bg": "sea",
+   "elements": [
+    {
+     "id": "p",
+     "card": [
+      520,
+      700
+     ],
+     "radius": 18,
+     "color": "white",
+     "at": [
+      960,
+      540
+     ]
+    },
+    {
+     "id": "d",
+     "text": "1",
+     "role": "num",
+     "at": [
+      960,
+      450
+     ],
+     "height": 300,
+     "color": "accent",
+     "z": 2
+    },
+    {
+     "id": "l1",
+     "line": [
+      [
+       -170,
+       0
+      ],
+      [
+       170,
+       0
+      ]
+     ],
+     "width": 14,
+     "at": [
+      960,
+      690
+     ],
+     "color": "ink",
+     "z": 2
+    },
+    {
+     "id": "l2",
+     "line": [
+      [
+       -170,
+       0
+      ],
+      [
+       170,
+       0
+      ]
+     ],
+     "width": 14,
+     "at": [
+      960,
+      740
+     ],
+     "color": "ink",
+     "z": 2
+    },
+    {
+     "id": "l3",
+     "line": [
+      [
+       -170,
+       0
+      ],
+      [
+       60,
+       0
+      ]
+     ],
+     "width": 14,
+     "at": [
+      960,
+      790
+     ],
+     "color": "ink",
+     "z": 2
+    }
+   ]
+  },
+  {
+   "id": "ano",
+   "why": "a página se abre em leque e escreve o resultado do ano",
+   "via": {
+    "window": [
+     4.0,
+     5.6
+    ],
+    "parts": [
+     {
+      "from": "d",
+      "to": "t/365",
+      "how": "morph",
+      "feel": "wood",
+      "cut": "rows",
+      "stagger": 0.2,
+      "win": [
+       0.1,
+       0.9
+      ]
+     },
+     {
+      "from": "p",
+      "to": "t/em,t/um,t/ano,t/páginas",
+      "how": "morph",
+      "cut": "fan",
+      "order": "center",
+      "orbit": 0.2,
+      "feel": "paper"
+     },
+     {
+      "from": "l*",
+      "how": "trim",
+      "win": [
+       0,
+       0.3
+      ]
+     }
+    ]
+   },
+   "bg": "sea",
+   "cam_to": {
+    "zoom": 1.05
+   },
+   "elements": [
+    {
+     "id": "t",
+     "text": "Em um ano,\n365 páginas",
+     "at": [
+      960,
+      540
+     ],
+     "height": 150,
+     "color": "white",
+     "leading": 1.45,
+     "words": {
+      "365": "sun"
+     }
+    }
+   ]
+  },
+  {
+   "id": "conta",
+   "why": "as letras empilham como páginas: 30, 182, 365",
+   "via": {
+    "window": [
+     6.8,
+     8.4
+    ],
+    "follow": 0,
+    "parts": [
+     {
+      "from": "t/365",
+      "to": "n3",
+      "how": "morph",
+      "feel": "stone",
+      "arc": -120
+     },
+     {
+      "from": "t/em,t/um,t/ano,t/páginas",
+      "to": "b",
+      "how": "morph",
+      "cut": "rows",
+      "order": "left",
+      "feel": "stone",
+      "arc": 160,
+      "win": [
+       0,
+       0.85
+      ]
+     },
+     {
+      "to": "n1,n2",
+      "how": "rise",
+      "win": [
+       0.6,
+       1
+      ],
+      "unit": "word"
+     },
+     {
+      "to": "x*",
+      "how": "wipe",
+      "win": [
+       0.7,
+       1
+      ],
+      "unit": "all",
+      "order": "left"
+     },
+     {
+      "to": "base",
+      "how": "trim",
+      "win": [
+       0,
+       0.5
+      ]
+     }
+    ]
+   },
+   "bg": "paper",
+   "elements": [
+    {
+     "id": "b",
+     "bars": [
+      0.082,
+      0.499,
+      1
+     ],
+     "size": [
+      1100,
+      560
+     ],
+     "gap": 0.5,
+     "at": [
+      960,
+      560
+     ],
+     "color": "sea",
+     "accent": "accent",
+     "highlight": 2
+    },
+    {
+     "id": "base",
+     "line": [
+      [
+       -640,
+       0
+      ],
+      [
+       640,
+       0
+      ]
+     ],
+     "width": 6,
+     "at": [
+      960,
+      843
+     ]
+    },
+    {
+     "id": "n1",
+     "text": "30",
+     "role": "num",
+     "at": [
+      554,
+      740
+     ],
+     "height": 56,
+     "color": "ink"
+    },
+    {
+     "id": "n2",
+     "text": "182",
+     "role": "num",
+     "at": [
+      960,
+      505
+     ],
+     "height": 56,
+     "color": "ink"
+    },
+    {
+     "id": "n3",
+     "text": "365",
+     "role": "num",
+     "at": [
+      1366,
+      205
+     ],
+     "height": 84,
+     "color": "accent"
+    },
+    {
+     "id": "x1",
+     "text": "1 mês",
+     "role": "text",
+     "at": [
+      554,
+      905
+     ],
+     "height": 32
+    },
+    {
+     "id": "x2",
+     "text": "6 meses",
+     "role": "text",
+     "at": [
+      960,
+      905
+     ],
+     "height": 32
+    },
+    {
+     "id": "x3",
+     "text": "1 ano",
+     "role": "text",
+     "at": [
+      1366,
+      905
+     ],
+     "height": 32
+    }
+   ]
+  },
+  {
+   "id": "foco",
+   "why": "as três barras são o que sustenta a palavra",
+   "via": {
+    "window": [
+     9.6,
+     10.9
+    ],
+    "parts": [
+     {
+      "from": "b",
+      "to": "w",
+      "how": "morph",
+      "cut": "columns",
+      "order": "random",
+      "feel": "gel",
+      "seed": 4,
+      "stagger": 0.3
+     },
+     {
+      "from": "n*",
+      "how": "slice",
+      "win": [
+       0,
+       0.35
+      ],
+      "unit": "word",
+      "angle": 0
+     },
+     {
+      "from": "x*",
+      "how": "rise",
+      "win": [
+       0,
+       0.3
+      ],
+      "unit": "word"
+     },
+     {
+      "from": "base",
+      "how": "trim",
+      "win": [
+       0.2,
+       0.7
+      ]
+     }
+    ]
+   },
+   "elements": [
+    {
+     "id": "w",
+     "text": "FOCO",
+     "role": "num",
+     "at": [
+      960,
+      540
+     ],
+     "height": 360,
+     "tracking": 0.02
+    }
+   ],
+   "cam": {
+    "zoom": 1.12
+   },
+   "cam_to": {
+    "zoom": 1.0
+   }
+  },
+  {
+   "id": "alvo",
+   "why": "o O já é um alvo; as outras letras saem da frente",
+   "via": {
+    "window": [
+     11.7,
+     13.1
+    ],
+    "why": "só o O interessa: as outras letras saem da frente de propósito",
+    "parts": [
+     {
+      "from": "w#3",
+      "to": "a",
+      "how": "morph",
+      "feel": "plastic"
+     },
+     {
+      "from": "w#0-2",
+      "how": "slice",
+      "win": [
+       0,
+       0.5
+      ],
+      "angle": 70,
+      "order": "right"
+     }
+    ]
+   },
+   "elements": [
+    {
+     "id": "a",
+     "icon": "target",
+     "size": 640,
+     "at": [
+      960,
+      540
+     ],
+     "color": "accent"
+    }
+   ],
+   "cam": {
+    "zoom": 1
+   },
+   "cam_to": {
+    "zoom": 1.1,
+    "roll": 4
+   }
+  },
+  {
+   "id": "comece",
+   "why": "o centro do alvo é a entrada da próxima cena",
+   "via": {
+    "window": [
+     13.9,
+     15.2
+    ],
+    "through": "a",
+    "mode": "core"
+   },
+   "bg": "accent",
+   "elements": [
+    {
+     "id": "c",
+     "text": "Começar",
+     "role": "text",
+     "at": [
+      960,
+      540
+     ],
+     "height": 190,
+     "color": "paper"
+    }
+   ]
+  },
+  {
+   "id": "botao",
+   "why": "a palavra vira a coisa que se aperta",
+   "via": {
+    "window": [
+     16.0,
+     17.5
+    ],
+    "parts": [
+     {
+      "from": "c",
+      "to": "rim",
+      "how": "thread",
+      "order": "left",
+      "feel": "wood"
+     },
+     {
+      "to": "fill",
+      "how": "unfold",
+      "axis": "x",
+      "win": [
+       0.6,
+       1
+      ],
+      "feel": "plastic"
+     },
+     {
+      "to": "lb",
+      "how": "type",
+      "win": [
+       0.7,
+       1
+      ],
+      "order": "left",
+      "ease": "linear"
+     }
+    ]
+   },
+   "bg": "accent",
+   "elements": [
+    {
+     "id": "fill",
+     "card": [
+      640,
+      190
+     ],
+     "radius": 95,
+     "color": "paper",
+     "at": [
+      960,
+      540
+     ]
+    },
+    {
+     "id": "rim",
+     "line": [
+      [
+       -230,
+       -90
+      ],
+      [
+       -115.0,
+       -90
+      ],
+      [
+       0,
+       -90
+      ],
+      [
+       115.0,
+       -90
+      ],
+      [
+       230,
+       -90
+      ],
+      [
+       253.3,
+       -86.9
+      ],
+      [
+       275.0,
+       -77.9
+      ],
+      [
+       293.6,
+       -63.6
+      ],
+      [
+       307.9,
+       -45.0
+      ],
+      [
+       316.9,
+       -23.3
+      ],
+      [
+       320.0,
+       -0.0
+      ],
+      [
+       316.9,
+       23.3
+      ],
+      [
+       307.9,
+       45.0
+      ],
+      [
+       293.6,
+       63.6
+      ],
+      [
+       275.0,
+       77.9
+      ],
+      [
+       253.3,
+       86.9
+      ],
+      [
+       230,
+       90
+      ],
+      [
+       115.0,
+       90
+      ],
+      [
+       0,
+       90
+      ],
+      [
+       -115.0,
+       90
+      ],
+      [
+       -230,
+       90
+      ],
+      [
+       -253.3,
+       86.9
+      ],
+      [
+       -275.0,
+       77.9
+      ],
+      [
+       -293.6,
+       63.6
+      ],
+      [
+       -307.9,
+       45.0
+      ],
+      [
+       -316.9,
+       23.3
+      ],
+      [
+       -320.0,
+       0.0
+      ],
+      [
+       -316.9,
+       -23.3
+      ],
+      [
+       -307.9,
+       -45.0
+      ],
+      [
+       -293.6,
+       -63.6
+      ],
+      [
+       -275.0,
+       -77.9
+      ],
+      [
+       -253.3,
+       -86.9
+      ],
+      [
+       -230,
+       -90
+      ]
+     ],
+     "width": 10,
+     "color": "paper",
+     "at": [
+      960,
+      540
+     ],
+     "z": 1
+    },
+    {
+     "id": "lb",
+     "text": "Começar",
+     "role": "text",
+     "on": "fill",
+     "fit": [
+      380,
+      70
+     ],
+     "color": "accent",
+     "z": 3
+    }
+   ],
+   "cam": {
+    "zoom": 1.7
+   }
+  },
+  {
+   "id": "fim",
+   "why": "o toque: o botão ocupa a tela e devolve a frase",
+   "via": {
+    "window": [
+     18.3,
+     19.6
+    ],
+    "parts": [
+     {
+      "from": "fill",
+      "to": "@screen",
+      "how": "morph",
+      "ease": "in-out",
+      "flow": 0
+     },
+     {
+      "from": "rim",
+      "how": "trim",
+      "win": [
+       0,
+       0.25
+      ]
+     },
+     {
+      "from": "lb",
+      "to": "t",
+      "how": "morph",
+      "feel": "water",
+      "order": "left",
+      "win": [
+       0.15,
+       1
+      ]
+     }
+    ]
+   },
+   "bg": "paper",
+   "elements": [
+    {
+     "id": "t",
+     "text": "Uma página por dia.",
+     "at": [
+      960,
+      540
+     ],
+     "height": 120,
+     "words": {
+      "página": "accent"
+     }
+    }
+   ]
+  }
+ ]
+}

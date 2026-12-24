@@ -1,0 +1,11 @@
+{
+ "meta": {"title": "OLHO: da palavra ao planeta", "fps": 24, "duration": 12, "resolution": [1280, 720], "blur": 3},
+ "concept": "A palavra OLHO enxerga: dentro da letra há um olho, dentro do olho há um céu.",
+ "worlds": [
+  {"image": "worlds/1-palavra.png", "portal": {"x": 0.1891, "y": 0.5, "w": 0.1, "reveal": "dark", "wake": 0.1}, "why": "o vão do O é o único vazio com forma de olho"},
+  {"image": "worlds/2-olho.png", "portal": {"x": 0.5, "y": 0.5, "w": 0.11, "reveal": "dark", "shape": "ellipse", "soft": 0.4, "wake": 0.15}, "why": "a pupila já é preta como o espaço"},
+  {"image": "worlds/3-galaxia.png", "portal": {"x": 0.655, "y": 0.36, "w": 0.03, "shape": "circle", "soft": 0.3, "wake": 0.1}, "why": "uma estrela do braço, não o centro: o olhar escolhe"},
+  {"image": "worlds/4-planeta.png", "why": "chegada: volta à forma redonda da letra"}
+ ],
+ "pace": [[0, 0], [0.08, 0.02], [0.36, 1.05], [0.62, 2.02], [0.93, 2.99], [1, 3]]
+}
