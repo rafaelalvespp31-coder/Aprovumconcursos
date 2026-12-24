@@ -1,5 +1,11 @@
 # Histórico
 
+## 2.3.0: par com a OMNIMORPH MOTION ENGINE
+- A skill `omnimorph-motion-engine` monta filmes com as cenas daqui: relógio, câmera, física de canal, som e emendas medidas.
+- `motion.path` aceita a velocidade em cada quadro-chave (`speeds`).
+- `look.floor.wrap`: fundo de estúdio que dá a volta, para a câmera orbitar.
+- Corrigido: membrana que falhava em certos instantes entre quadros; reflexo falso no líquido cortado pela borda do quadro.
+
 ## 2.2.0: tipografia inteligente 2D e anti-repetição
 - `kinetic2d.py` e `graphics2d.py`: texto, cards, botões, etiquetas, ícones, barras, rosca, tabela e linhas feitos da mesma matéria, que se transformam nos dois sentidos; travessia por letras, câmera 2D, ênfases, fonte escolhida pelo tom.
 - `narrate.py`: fala, SRT, VTT ou JSON em momentos, relações e tempos, com rascunho tocável.

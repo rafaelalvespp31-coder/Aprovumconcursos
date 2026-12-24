@@ -22,7 +22,7 @@ Três emendas honestas, da melhor para a pior:
 - **Oclusão motivada:** algo que pertence à cena passa rente à lente e cobre o quadro por 3 a 8 quadros.
 - **Portal** (`infinite_zoom.py`): o próximo segmento já aparece dentro do anterior.
 
-Dissolve não é emenda.
+Dissolve não é emenda. Com a skill `omnimorph-motion-engine` instalada, `match`, `whip`, `dive` e `cover` resolvem e medem esse contrato entre motores diferentes.
 
 ## Conferir
 ```bash

@@ -84,6 +84,9 @@ Colisão real entre letras existe em 3D (`letters[].physics`) e em 2D (`actors[]
 - **Custo:** geração paga exige estimativa e autorização antes.
 - **Pessoas reais:** não altere de modo realista rosto, corpo ou ações, nem para degradar. Proponha versão estilizada sem identidade.
 
+## Depois da cena
+Vários planos num filme só, câmera lenta, sincronia com música, câmera refeita sem mexer na cena, 2D emendado em 3D: `omnimorph-motion-engine`, se estiver instalada ao lado.
+
 ## Referências
 | Preciso de | Arquivo em `references/` |
 |---|---|

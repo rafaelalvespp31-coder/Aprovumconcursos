@@ -248,7 +248,7 @@ class Volume:
                 h, r = 2 * math.pi * rnd[2], liq.get("reach", 0.5)
                 p0 = np.array([math.cos(h) * 0.35, 0, rnd[3] - 0.5]) * size
                 off = np.array([math.cos(h), math.sin(h) * 0.5, 0.7]) * r * 4 * u * (1 - u)
-                rad = (0.05 + 0.06 * rnd[4]) * size.max() * 0.5 * math.sin(math.pi * u) ** 0.5
+                rad = (0.05 + 0.06 * rnd[4]) * size.max() * 0.5 * max(math.sin(math.pi * u), 0) ** 0.5
                 dr = np.sqrt(sum((e - v) ** 2 for e, v in zip(ax, p0 + off))) - rad
                 w = 0.05 * size.max()
                 h_ = np.clip(0.5 + 0.5 * (f - dr) / w, 0, 1)

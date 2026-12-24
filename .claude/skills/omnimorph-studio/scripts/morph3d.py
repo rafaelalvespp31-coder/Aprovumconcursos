@@ -304,7 +304,7 @@ class Membrane:
             # a pele só alcança o trilho vizinho à medida que este traço se abre
             reach = float(ol.smooth(a["k"].mean()))
             for v in np.linspace(0, 1, s.nv) * reach:
-                u = g * (1 - s.d.get("scallop", 0.2) * math.sin(math.pi * v) ** 0.8)
+                u = g * (1 - s.d.get("scallop", 0.2) * max(math.sin(math.pi * v), 0) ** 0.8)
                 p = at(a, ra, u) * (1 - v) + at(b, rb, u) * v
                 gap = np.linalg.norm(at(a, ra, u) - at(b, rb, u), axis=1)[:, None]
                 p = p + np.array(s.d.get("billow", [0, 0, 0.1])) * gap * math.sin(math.pi * v) * np.array([1, s.side, 1])

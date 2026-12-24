@@ -85,8 +85,17 @@ def setup(bpy, plan, a):
     pr = [(-s, 0)] + [(8, 0)] + [(8 + 6 * math.sin(x), 6 - 6 * math.cos(x)) for x in np.linspace(0.1, math.pi / 2, 14)] + [(14, 40)]
     vs = [(x, y, z) for x in (-s, s) for y, z in pr]
     n = len(pr)
+    fs = [(i, i + n, i + n + 1, i + 1) for i in range(n - 1)]
+    if fl.get("wrap"):  # fundo que dá a volta: a câmera pode orbitar sem ver onde ele acaba
+        pr = [(0, 0), (16, 0)] + [(16 + 6 * math.sin(x), 6 - 6 * math.cos(x)) for x in np.linspace(0.1, math.pi / 2, 14)] + [(22, 40)]
+        n, th = len(pr), np.radians(np.linspace(-fl["wrap"] / 2, fl["wrap"] / 2, 97))
+        vs = [(r * math.sin(a), r * math.cos(a), z) for a in th for r, z in pr]
+        fs = [(j * n + i, (j + 1) * n + i, (j + 1) * n + i + 1, j * n + i + 1) for j in range(96) for i in range(1, n - 1)]
+        k = len(vs)  # o chão é um plano só, por baixo da curva
+        vs += [(-s, -s, 0), (s, -s, 0), (s, s, 0), (-s, s, 0)]
+        fs.append((k, k + 1, k + 2, k + 3))
     me = bpy.data.meshes.new("floor")
-    me.from_pydata(vs, [], [(i, i + n, i + n + 1, i + 1) for i in range(n - 1)])
+    me.from_pydata(vs, [], fs)
     me.shade_smooth()
     me.materials.append(bpy.data.materials["omni_floor"])
     if look.get("floor") is not False:

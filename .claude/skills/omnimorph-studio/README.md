@@ -51,4 +51,6 @@ Para usar todos os núcleos: rode `morph3d.py` N vezes em paralelo com `--shard 
 - After Effects, Cinema 4D, Houdini, Unreal, COLMAP e vídeo por IA entram como orientação, sem teste nesta skill.
 
 ## Extensão
+**Filmes com vários planos, ritmo, som e câmera própria:** skill `omnimorph-motion-engine`, instalada ao lado desta.
+
 O plano JSON é o contrato entre direção e motores. Movimento entra por `feel`, `ease`, `window`, `stagger` e `physics`; tempos normalizados em 0..1 sobre `meta.duration`. Um comportamento novo é uma linha em `FEEL` (`scripts/motion.py`).

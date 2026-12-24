@@ -284,7 +284,9 @@ def pour(im, q, by, masks, X, t, zS):
         core = np.asarray(M.filter(ImageFilter.GaussianBlur(r)), np.float32) / 255
         core = Image.fromarray((np.clip((core - .86) * 9 + .5, 0, 1) * 255).astype(np.uint8))
         lx, ly = q.get("light", [-.7, -.7])
-        moved = ImageChops.offset(core, int(-lx * r * .9), int(-ly * r * .9))
+        dx, dy = int(-lx * r * .9), int(-ly * r * .9)
+        g = np.pad(np.asarray(core), ((abs(dy),) * 2, (abs(dx),) * 2), "edge")  # líquido cortado pela borda do quadro continua lá fora: ali não há reflexo
+        moved = g[abs(dy) - dy:abs(dy) - dy + core.height, abs(dx) - dx:abs(dx) - dx + core.width]
         half = np.clip(np.asarray(core, np.float32) - np.asarray(moved, np.float32), 0, 255) / 255
         half = np.asarray(Image.fromarray((half * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(r * .12)), np.float32) / 255
         im.paste(tuple(ImageColor.getrgb(q.get("shine_color", "#ffffff"))), box[:2], Image.fromarray((half * 255 * q["shine"] * e).astype(np.uint8)))

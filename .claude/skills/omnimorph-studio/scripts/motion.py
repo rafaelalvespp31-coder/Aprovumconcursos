@@ -172,8 +172,9 @@ def inherit(plan):
 
 
 # ---------- trajetória com aceleração contínua ----------
-def path(T, val, t):
-    """Hermite quíntica: passa em cada quadro-chave, sem parada no meio, sem salto de velocidade ou de aceleração."""
+def path(T, val, t, speeds=None):
+    """Hermite quíntica: passa em cada quadro-chave, sem parada no meio, sem salto de velocidade ou de aceleração.
+    speeds: {índice: velocidade} impõe a velocidade naquele quadro-chave (as pontas param, se nada for dito)."""
     if len(T) == 1:
         return val[0].copy()
     h, d = np.diff(T)[:, None], np.diff(val, axis=0) / np.diff(T)[:, None]
@@ -181,6 +182,8 @@ def path(T, val, t):
     with np.errstate(divide="ignore", invalid="ignore"):
         w1, w2 = 2 * h[1:] + h[:-1], h[1:] + 2 * h[:-1]
         m[1:-1] = np.where(d[:-1] * d[1:] > 0, (w1 + w2) / (w1 / d[:-1] + w2 / d[1:]), 0)  # nunca ultrapassa o quadro-chave
+    for i, v in (speeds or {}).items():
+        m[i] = v
     left = (2 * m[:-1] + 4 * m[1:] - 6 * d) / h  # aceleração de cada lado do quadro-chave
     right = (6 * d - 4 * m[:-1] - 2 * m[1:]) / h
     c[1:-1] = np.where((d[:-1] == 0) | (d[1:] == 0), 0, (left[:-1] + right[1:]) / 2)

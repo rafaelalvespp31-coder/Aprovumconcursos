@@ -1,0 +1,46 @@
+{
+ "meta": {"title": "Travessia", "fps": 24, "resolution": [1280, 720]},
+ "concept": "O tombo solta a bola, a bola é a lua, a lua puxa o mar, o mar leva a casa, e a vela chega em terra: nada acaba, tudo muda de forma.",
+ "audio": {"file": "travessia.wav", "why": "trilha sintética de make_track.py"},
+ "shots": [
+  {"id": "tombo", "source": "$STUDIO/examples/2d/tombo.scene.json", "until": "beat:6",
+   "set": {"actors.6.stages.0": {"shape": {"points": [[-150, 0], [250, 0], [250, 60], [-150, 60]], "smooth": false}, "at": [960, 1423], "height": 1200, "color": "#dccfb8"}},
+   "clock": [
+    {"at": 0, "v": 0.3},
+    {"at": "beat:2", "v": 0.76, "why": "a bola acerta o M na batida"},
+    {"at": "end", "v": 1.46}
+   ],
+   "camera": {"smooth": 0.35, "frame": [
+     {"at": 0, "on": "L*", "fill": 0.72, "why": "ler TOMBO"},
+     {"at": "beat:2", "on": "L*", "fill": 0.76},
+     {"at": "beat:5", "on": "ball", "fill": 0.44, "why": "larga a palavra e vai com a bola"}]},
+   "join": {"type": "match", "from": "ball", "to": "*", "settle": 1.4, "why": "mesma curva, mesmo lugar: a bola já era a lua"}},
+  {"id": "noite", "source": "$STUDIO/examples/2d/lua-mar.scene.json", "until": "beat:12",
+   "set": {"camera": null, "actors.0.stages.1.at": [930, 528], "actors.1.stages.1.at": [960, 506], "actors.2.stages.1.at": [990, 528]},
+   "clock": [
+    {"at": 0, "v": 2.8},
+    {"at": "beat:8", "v": "a.move2.start"},
+    {"at": "beat:11", "v": 5.05},
+    {"at": "end", "v": 5.4}
+   ],
+   "join": {"type": "dive", "into": "a", "seconds": 1.0, "settle": 1.1, "why": "entrar na água do M"}},
+  {"id": "barco", "source": "$STUDIO/examples/2d/casa-barco.scene.json", "until": "beat:18",
+   "set": {"meta.bg": "#2f6fb3", "style.tint": "#4585c6", "actors.0.stages.0.color": "#fbf1da", "actors.0.stages.1.color": "#fbf1da"},
+   "clock": [
+    {"at": 0, "v": 0.34},
+    {"at": "beat:15", "v": "obj.move1.start", "why": "a água chega na batida"},
+    {"at": "end", "v": 4.4}
+   ],
+   "camera": {"frame": [{"at": 0, "on": "obj", "fill": 0.6, "live": false}, {"at": "end", "fill": 0.68, "live": true, "why": "aproxima da partida"}]},
+   "join": {"type": "cover", "shape": "glyph:▲", "font": "/usr/share/fonts/opentype/inter/Inter-Bold.otf", "color": "#fbf1da", "dir": "right", "seconds": 0.9, "why": "outra vela cruza rente à lente"}},
+  {"id": "terra", "source": "$STUDIO/examples/2d/raiz.scene.json", "until": "beat:24",
+   "clock": [
+    {"at": 0, "v": 0.5},
+    {"at": "beat:19", "v": "L0.move1.start", "why": "uma letra por batida"},
+    {"at": "beat:20", "v": "L1.move1.start"},
+    {"at": "beat:21", "v": "L2.move1.start"},
+    {"at": "beat:22", "v": "L3.move1.start"},
+    {"at": "end", "v": 4.6}
+   ]}
+ ]
+}

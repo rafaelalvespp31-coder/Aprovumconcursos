@@ -1,0 +1,19 @@
+{
+ "meta": {"title": "", "fps": 24, "resolution": [1280, 720], "samples": 24},
+ "concept": "uma frase: o que liga o primeiro quadro ao último",
+ "audio": {"file": "musica.mp3"},
+ "shots": [
+  {"id": "um", "source": "cena-2d.scene.json", "until": "bar:2",
+   "clock": [{"at": 0, "v": 0}, {"at": "beat:4", "v": "ator.move1.start", "why": ""}, {"at": "end", "v": "end"}],
+   "channels": {"voo": {"throw": {"at": [0, "beat:1"], "from": [0, -600], "to": [0, 0], "feel": "metal"}},
+                "giro": {"spring": {"keys": [[0, -12], ["beat:1", 0, "in"]]}, "hz": 2.4, "zeta": 0.25}},
+   "layers": [{"on": "ator", "pivot": "base", "move": "voo", "turn": "giro"}],
+   "camera": {"add": {"y": {"kick": {"at": "voo.hit", "amount": 8, "hz": 9, "decay": 8}}}},
+   "join": {"type": "match", "from": "ator", "to": "*", "settle": 1.4, "why": ""}},
+  {"id": "dois", "source": "cena-3d.plan.json", "until": "bar:5",
+   "clock": [{"at": 0, "v": 0}, {"at": "bar:4", "v": "impact1", "why": ""}, {"at": "end", "v": "end"}],
+   "camera": {"frame": [{"at": 0, "on": "*", "fill": 0.68, "azimuth": 0, "elevation": 3, "lens": 60, "why": ""},
+                        {"at": "end", "azimuth": 40, "lens": 40, "fill": 0.78, "why": ""}],
+              "handheld": 0.08, "add": {"tilt": {"kick": {"at": "impact1", "amount": 0.3, "hz": 7, "decay": 6}}}}}
+ ]
+}

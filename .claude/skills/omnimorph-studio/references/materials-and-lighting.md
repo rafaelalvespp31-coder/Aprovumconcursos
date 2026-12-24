@@ -15,6 +15,8 @@ Ordem crível: **forma → rugosidade e relevo → cor → detalhe fino**. Emiss
 
 Transparência (`transmission`) pede `meta.bounces` 8 ou mais e algo atrás para refratar. Índice em `look.ior`.
 
+O fundo de estúdio é uma parede curva atrás da cena. Se a câmera passar de uns 40° para o lado, use `look.floor.wrap: 270` (graus): ele dá a volta e a borda não aparece.
+
 ## Valores de partida (PBR)
 | Material | metallic | roughness | Observação |
 |---|---|---|---|
