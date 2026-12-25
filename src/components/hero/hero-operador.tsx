@@ -6,7 +6,6 @@ import type { Bands } from "@/components/mentor/skull-orb-fx";
 import { releaseStaleScrollLock, watchStuckScroll } from "@/lib/scroll-lock";
 import { Acessos, type AgoraDoAluno } from "./inicio/acessos";
 import { FundoArte } from "@/components/fundo/fundo-arte";
-import { estadoIris } from "./inicio/fundo-iris";
 import { ART, LAY } from "./hero-layout";
 import "./hero-operador.css";
 import "./hero-esfera.css";
@@ -14,15 +13,12 @@ import "@fontsource-variable/archivo/wdth.css";
 import "./inicio/inicio.css";
 
 /**
- * Página inicial. Capa: caveira, esfera do Mentor (botão de voz), logo e título em camadas. O fundo é uma parede curva de porcelana e um palco de laca preta
+ * Página inicial. Capa: caveira, esfera do Mentor (botão de voz), logo e título em camadas. O fundo é um estúdio liso e um palco de laca preta
  * sob a esfera, em 3D (WebGL, só redesenha ao rolar ou com voz). Abaixo, os três acessos.
  * Celular: arte 941x1672. Desktop (≥1000px): arte 1672x941.
  */
 const IMG = "/hero/n/";
 const PRE = [`${IMG}caveira.webp`, "/mentor-esfera/esfera-recortada.webp", `${IMG}logo-nome.webp`, `${IMG}logo-simbolo.webp`];
-
-/** Os cartões de vidro redesenham junto com o fundo. */
-const avisarVidro = () => estadoIris.aviso?.();
 
 const AVISO: Partial<Record<EstadoVoz["fase"], string>> = {
   plano: "Mentor por voz: planos pagos",
@@ -148,7 +144,7 @@ function Hero({ desk, dados }: { desk: boolean; dados: Promise<AgoraDoAluno> }) 
 
   return (
     <main className="ho in" data-m={k}>
-      <FundoArte arte="palco" centro="[data-esfera]" voz={voz} falando={aoVivo} aoDesenhar={avisarVidro} />
+      <FundoArte arte="estudio" centro="[data-esfera]" voz={voz} falando={aoVivo} />
       {PRE.map((n) => <link key={n} rel="preload" as="image" href={n} />)}
       <div className="ho-hero" data-m={k} ref={wrap} data-voz={aoVivo ? (mentorFala ? "fala" : "ouve") : conectando ? "con" : undefined}>
         <div className="hx" style={{ aspectRatio: `${W} / ${desk ? 800 : 1448}` }}>

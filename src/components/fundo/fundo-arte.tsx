@@ -7,7 +7,7 @@ import "./fundo-arte.css";
 /**
  * Fundo de página com arte 3D própria. Cada arte é uma imagem de porcelana com luz vermelha e um mapa de profundidade: o shader separa a
  * luz do resto, então a mesma imagem serve ao tema claro, ao escuro e à cor de cada pasta. Ao rolar, a câmera entra na cena: o que está
- * perto se abre mais do que o que está longe. Só redesenha ao rolar, trocar o tema ou haver voz.
+ * perto se abre mais do que o que está longe. Arte solta (`solto`): não há câmera; a cena rola com a página, presa ao elemento do centro. Só redesenha ao rolar, trocar o tema ou haver voz.
  */
 const FRAG = `#version 300 es
 precision highp float; uniform vec2 uTela, uAlvo, uFuga; uniform float uAsp, uEntra, uEscuro, uVoz, uVida, uPreto; uniform vec3 uCor; uniform sampler2D uArte, uProf; out vec4 o;
@@ -16,13 +16,13 @@ void main(){
   vec2 p = vec2(gl_FragCoord.x, uTela.y - gl_FragCoord.y)/uTela; float ac = uTela.x/uTela.y;
   // cobre a tela com o ponto de fuga da arte sobre o ponto pedido da página
   vec2 e = ac > uAsp ? vec2(1., uAsp/ac) : vec2(ac/uAsp, 1.); vec2 a = clamp(uAlvo, .02, .98), f = clamp(uFuga, .02, .98);
-  float k = min(1., min(min(f.x/(a.x*e.x), (1. - f.x)/((1. - a.x)*e.x)), min(f.y/(a.y*e.y), (1. - f.y)/((1. - a.y)*e.y)))); e *= k;
+  float k = min(1., min(min(f.x/(a.x*e.x), (1. - f.x)/((1. - a.x)*e.x)), min(f.y/(a.y*e.y), (1. - f.y)/((1. - a.y)*e.y)))); e *= mix(k, 1., uPreto); // estúdio liso: a parede continua além da imagem
   vec2 b = f + (p - a)*e, w = b;
   for (int i = 0; i < 4; i++) { float z = texture(uProf, w).r; w = f + (b - f)/(1. + uEntra*z); }
   vec3 v = texture(uArte, clamp(w, .001, .999)).rgb; float z = texture(uProf, w).r;
   float n = min(v.g, v.b), r = max(v.r - n, 0.);
   // claro: porcelana, sem descer a ponto de atrapalhar a leitura. escuro: a mesma sala com as luzes apagadas
-  float cl = mix(mix(.60, 1.0, smoothstep(.34, .97, n)), n*1.04*smoothstep(-.12, .72, n), uPreto), es = .034 + .20*pow(smoothstep(.25, .98, n), 2.2)*(.35 + .65*z);
+  float cl = mix(mix(.60, 1.0, smoothstep(.34, .97, n)), n*1.04*smoothstep(.10, .80, n), uPreto), es = .034 + .20*pow(smoothstep(.25, .98, n), 2.2)*(.35 + .65*z);
   vec3 base = mix(vec3(cl, cl, cl + .006), vec3(es, es, es*1.12), uEscuro);
   r = mix(max(r - .105, 0.)*1.16, r, uEscuro); // no claro, a luz fica nas linhas; o rosado espalhado sai
   float luz = r*(1. + uVoz*.9); vec3 c = mix(mix(base, uCor*mix(base*1.05, vec3(1.02), uPreto), clamp(luz*1.55, 0., .92)), base + uCor*luz*1.45 + vec3(.9)*pow(luz, 3.)*.5, uEscuro);
@@ -31,7 +31,7 @@ void main(){
   c += (gr(gl_FragCoord.xy) - .5)/170.; o = vec4(mix(mix(vec3(.93), vec3(.05), uEscuro), c, uVida), 1.);
 }`;
 
-const ARTES: Record<string, { par?: boolean; fuga: [number, number]; preto?: number }> = { inicio: { par: true, fuga: [0.5, 0.5] }, estudo: { par: true, fuga: [0.5, 0.47] }, palco: { par: true, fuga: [0.5, 0.594], preto: 1 } };
+const ARTES: Record<string, { par?: boolean; fuga: [number, number]; preto?: number; solto?: boolean }> = { inicio: { par: true, fuga: [0.5, 0.5] }, estudo: { par: true, fuga: [0.5, 0.47] }, estudio: { par: true, fuga: [0.5, 0.594], preto: 1, solto: true } };
 type Pecas = { p: Prog | null; tex: Map<string, WebGLTexture> };
 const pecas = new WeakMap<WebGL2RenderingContext, Pecas>();
 const baixar = (src: string) => new Promise<HTMLImageElement>((ok, ruim) => { const i = new Image(); i.onload = () => ok(i); i.onerror = ruim; i.src = src; });
@@ -54,7 +54,7 @@ export function FundoArte({ arte, cor = "#ea0d06", centro, voz, falando = false,
   useEffect(() => { vivo.current = { falando, aoDesenhar }; pedirRef.current(); });
   useEffect(() => {
     const c = cv.current; if (!c || !ligar()) return;
-    const info = ARTES[arte] ?? { fuga: [0.5, 0.42] as [number, number], preto: 0 }, calmo = semMovimento() || document.documentElement.hasAttribute("data-leve"), rgb = corGL(cor);
+    const info = ARTES[arte] ?? { fuga: [0.5, 0.42] as [number, number], preto: 0, solto: false }, calmo = !!info.solto || semMovimento() || document.documentElement.hasAttribute("data-leve"), rgb = corGL(cor);
     let raf = 0, morto = false, atual = calmo ? 0 : window.scrollY, nv = 0, alvo: [number, number] = [0.5, 0.42], nome = "", imgs: [HTMLImageElement, HTMLImageElement] | null = null, vida = 0;
     const textura = (gl: WebGL2RenderingContext, g: Pecas, id: string, im: HTMLImageElement) => {
       let t = g.tex.get(id);
@@ -80,7 +80,7 @@ export function FundoArte({ arte, cor = "#ea0d06", centro, voz, falando = false,
     const medir = () => {
       // a arte é macia: 1,25× no celular e 1× no computador já saem nítidos, e o quadro fica leve
       const S = c.clientWidth > 900 ? 1 : Math.min(1.25, window.devicePixelRatio || 1), w = Math.round(c.clientWidth * S), h = Math.round(c.clientHeight * S); if (!w) return;
-      const e = centro ? document.querySelector(centro) : null, r = c.getBoundingClientRect(); if (e && r.width) { const q = e.getBoundingClientRect(); alvo = [(q.left + q.width / 2 - r.left) / r.width, (q.top + window.scrollY + q.height / 2) / r.height]; }
+      const e = centro ? document.querySelector(centro) : null, r = c.getBoundingClientRect(); if (e && r.width) { const q = e.getBoundingClientRect(); alvo = [(q.left + q.width / 2 - r.left) / r.width, (q.top + (info.solto ? -r.top : window.scrollY) + q.height / 2) / r.height]; }
       if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
       const novo = info.par ? `${arte}-${w > h ? "d" : "m"}` : arte;
       if (novo !== nome) { nome = novo; void Promise.all([baixar(`/fundos/${novo}.webp`), baixar(`/fundos/${novo}-z.webp`)]).then((p) => { if (!morto && nome === novo) { imgs = p; pedir(); } }, () => {}); }
@@ -94,6 +94,6 @@ export function FundoArte({ arte, cor = "#ea0d06", centro, voz, falando = false,
       const m = ligar(), g = m && pecas.get(m.gl); if (m && g) { g.tex.forEach((t) => m.gl.deleteTexture(t)); g.tex.clear(); } // só a arte da página aberta ocupa memória de vídeo
     };
   }, [arte, cor, centro, voz]);
-  const par = ARTES[arte]?.par;
-  return <div className="fundo-arte" style={{ "--arte-m": `url(/fundos/${arte}${par ? "-m" : ""}.webp)`, "--arte-d": `url(/fundos/${arte}${par ? "-d" : ""}.webp)` } as React.CSSProperties} aria-hidden="true"><canvas ref={cv} /></div>;
+  const par = ARTES[arte]?.par, solto = ARTES[arte]?.solto;
+  return <div className="fundo-arte" data-solto={solto ? "" : undefined} style={{ "--arte-m": `url(/fundos/${arte}${par ? "-m" : ""}.webp)`, "--arte-d": `url(/fundos/${arte}${par ? "-d" : ""}.webp)` } as React.CSSProperties} aria-hidden="true"><canvas ref={cv} /></div>;
 }

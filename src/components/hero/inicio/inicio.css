@@ -38,18 +38,26 @@ html[data-tema="escuro"] .in-descer{background:rgba(60,61,70,.6);box-shadow:inse
 .ho-hero[data-ok] .in-falar{animation:in-sobe .7s .75s cubic-bezier(.2,.9,.2,1) both}.ho-hero[data-ok] .in-descer{animation:in-sobe .7s 1.05s cubic-bezier(.2,.9,.2,1) both}
 @keyframes in-sobe{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
 
-/* ---------- agora e os destinos: quatro células de uma peça só de vidro (desenhada em vidro-gl.ts) ---------- */
+/* ---------- agora e os destinos: quatro placas de laca preta, a mesma da esfera e do palco ---------- */
 .in-acessos{width:min(100%,520px);padding:26px 14px 0;scroll-margin-top:12px}
 .in-acessos h2{padding:0 8px;font-size:clamp(23px,6.500vw,31px);font-weight:400;font-stretch:106%;line-height:1.06;letter-spacing:-.05em;color:var(--tinta);text-wrap:balance}
 .in-acessos h2 b{display:block;font-weight:760;font-stretch:108%}
 .in-espera{visibility:hidden}
 .in-grade{position:relative;isolation:isolate;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:18px}
-.in-vidro{position:absolute;z-index:-1;pointer-events:none;max-width:none}
-.in-cel{--tinta:#fff;position:relative;border-radius:28px;color:#fff}
-.in-lente{position:absolute;right:14px;bottom:14px;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;color:#0c0c0e;pointer-events:none}
+.in-cel{--tinta:#fff;position:relative;isolation:isolate;border-radius:24px;color:#fff;background:#0c0c0e;box-shadow:0 1px 1px rgba(12,12,16,.3),0 22px 34px -24px rgba(12,12,16,.75);transition:scale .2s cubic-bezier(.2,.8,.2,1)}
+.in-cel:has(.in-link:active,.in-cobre:active){scale:.985}
+.in-cena{position:absolute;z-index:-1;inset:0;overflow:hidden;border-radius:inherit}
+.in-cena img{display:block;width:100%;height:100%;object-fit:cover;object-position:var(--foco,50% 40%)}
+/* leitura: o preto da laca sobe por trás do texto; a borda tem só o fio de luz do alto */
+.in-cena::after{content:"";position:absolute;inset:0;border-radius:inherit;background:var(--ler,linear-gradient(0deg,rgba(10,10,12,.94) 8%,rgba(10,10,12,.72) 30%,rgba(10,10,12,0) 58%));box-shadow:inset 0 1px 0 rgba(255,255,255,.26),inset 0 0 0 1px rgba(255,255,255,.07)}
+.in-cena i{position:absolute;inset:-20% auto -20% 0;width:46%;transform:translateX(-140%);rotate:14deg;background:linear-gradient(90deg,transparent,rgba(255,255,255,.10) 46%,rgba(255,255,255,.17) 50%,rgba(255,255,255,.05) 54%,transparent)}
+.in-agora{--foco:100% 60%;--ler:linear-gradient(90deg,rgba(10,10,12,.92) 20%,rgba(10,10,12,.5) 56%,rgba(10,10,12,0) 84%)}
+.in-largo .in-cena img{position:absolute;right:0;width:auto;max-width:none;translate:13% 0;-webkit-mask:linear-gradient(90deg,transparent 30%,#000 56%);mask:linear-gradient(90deg,transparent 30%,#000 56%)}@media(min-width:1000px){.in-largo .in-cena img{translate:0 0}}
+.in-largo{--ler:linear-gradient(90deg,rgba(10,10,12,.92) 34%,rgba(10,10,12,.3) 66%,rgba(10,10,12,0) 76%)}
+.in-lente{position:absolute;right:14px;bottom:14px;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;color:#0c0c0e;background:#f4f4f6;pointer-events:none}
 .in-cel h3{font-size:19px;font-weight:720;font-stretch:107%;line-height:1.1;letter-spacing:-.042em}
 .in-cel p,.in-agora-pe{color:#e2e3e8}
-.in-link{color:inherit;text-decoration:none;-webkit-tap-highlight-color:transparent}.in-link::after,.in-cobre{content:"";position:absolute;inset:0;border-radius:28px;-webkit-tap-highlight-color:transparent}
+.in-link{color:inherit;text-decoration:none;-webkit-tap-highlight-color:transparent}.in-link::after,.in-cobre{content:"";position:absolute;inset:0;border-radius:24px;-webkit-tap-highlight-color:transparent}
 .in-link:focus-visible{outline:none}.in-link:focus-visible::after,.in-cobre:focus-visible,.in-extras a:focus-visible{outline:3px solid #fff;outline-offset:-5px;border-radius:26px}.in-extras a:focus-visible{outline-offset:0;border-radius:10px}
 
 .in-agora{grid-column:1/-1;min-height:152px}
@@ -57,9 +65,9 @@ html[data-tema="escuro"] .in-descer{background:rgba(60,61,70,.6);box-shadow:inse
 .in-cel .in-agora-t{max-width:15ch;min-width:min(100%,230px);padding-right:0;font-size:25px;font-weight:740;font-stretch:108%;line-height:1.02;letter-spacing:-.05em;color:var(--tinta)!important;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;padding-bottom:.06em}
 .in-agora-s{margin-top:4px!important;padding-right:64px;font-size:14.5px;line-height:1.35;letter-spacing:-.012em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .in-agora-pe{display:flex;align-items:flex-end;gap:12px;margin-top:auto;padding:12px 66px 0 0;font-size:14px;letter-spacing:-.01em;white-space:nowrap;font-variant-numeric:tabular-nums}
-.in-agora .in-lente{width:52px;height:52px;color:#fff!important}.in-agora .in-lente svg{translate:1px 0}
+.in-agora .in-lente{width:52px;height:52px;color:#fff!important;background:linear-gradient(180deg,#f3150d,#c60500);box-shadow:inset 0 1px 0 rgba(255,255,255,.4)}.in-agora .in-lente svg{translate:1px 0}
 .in-regua{flex:1;display:flex;gap:3px;height:15px}.in-regua i{flex:1 1 0;max-width:12px;border-radius:2.5px;background:rgba(255,255,255,.26)}
-.in-regua i[data-ok]{background:linear-gradient(180deg,#ff3a28,#d20500);box-shadow:0 0 7px rgba(240,20,8,.42)}.in-regua i[data-vez]{background:var(--tinta)}
+.in-regua i[data-ok]{background:linear-gradient(180deg,#ff3a28,#d20500);}.in-regua i[data-vez]{background:var(--tinta)}
 
 .in-q{min-height:164px;padding:0 16px 15px;display:flex;flex-direction:column;justify-content:flex-end}
 .in-q p{margin-top:2px;font-size:14px;line-height:1.3;letter-spacing:-.012em}
@@ -68,14 +76,9 @@ html[data-tema="escuro"] .in-descer{background:rgba(60,61,70,.6);box-shadow:inse
 .in-extras{position:relative;z-index:2;display:flex;flex-wrap:wrap;gap:0 14px}
 .in-extras a{display:inline-flex;align-items:center;min-height:44px;font-size:14px;font-weight:560;letter-spacing:-.016em;color:inherit;text-decoration:underline;text-decoration-color:rgba(255,255,255,.5);text-decoration-thickness:1.5px;text-underline-offset:4px}
 .in-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-/* sem WebGL: a mesma cena, como imagem de fundo */
-.in-grade:not([data-gl]) .in-cel::before{content:"";position:absolute;z-index:-2;inset:0;border-radius:inherit;opacity:0;animation:in-reserva .4s 3.5s both;background:linear-gradient(100deg,rgba(10,10,13,.88),rgba(10,10,13,.15)),var(--cena) 100% 50%/cover #0e0e11;box-shadow:inset 0 1px 0 rgba(255,255,255,.4)}@keyframes in-reserva{to{opacity:1}}
-.in-cel[data-cel="folhas"]{--cena:url(/inicio/cena-folhas.webp)}.in-cel[data-cel="sirene"]{--cena:url(/inicio/cena-sirene.webp)}.in-cel[data-cel="livros"]{--cena:url(/inicio/cena-livros.webp)}.in-cel[data-cel="laminas"]{--cena:url(/inicio/cena-laminas.webp)}
-.in-grade:not([data-gl]) .in-lente{background:#f4f4f6}.in-grade:not([data-gl]) .in-agora .in-lente{background:#e10600}
-
 /* caveira: o alto do capacete se dissolve na luz (a arte tem um borrão ali) */
 /* e o lado direito vai até a borda da tela no celular; no computador, onde há margem, também se dissolve */
-.ho.in{overflow-x:visible}
+.ho.in{overflow-x:visible;position:static}
 .in .hx-el.z1{--fim:#000 100%}@media(min-width:640px){.in .hx-el.z1{--fim:transparent 99%}}
 .in .hx-el.z1>img{-webkit-mask-image:linear-gradient(180deg,transparent 13.5%,rgba(0,0,0,.35) 19%,#000 34%),linear-gradient(90deg,#000 66%,var(--fim))!important;-webkit-mask-composite:source-in!important;mask-image:linear-gradient(180deg,transparent 13.5%,rgba(0,0,0,.35) 19%,#000 34%),linear-gradient(90deg,#000 66%,var(--fim))!important;mask-composite:intersect!important}
 html[data-tema="escuro"] .in .hx-el.z1>img[src*="caveira"]{-webkit-mask-image:linear-gradient(180deg,transparent 13.5%,rgba(0,0,0,.35) 19%,#000 34%,#000 70%,transparent),linear-gradient(90deg,transparent,#000 34%,#000 66%,var(--fim))!important;-webkit-mask-composite:source-in!important;mask-image:linear-gradient(180deg,transparent 13.5%,rgba(0,0,0,.35) 19%,#000 34%,#000 70%,transparent),linear-gradient(90deg,transparent,#000 34%,#000 66%,var(--fim))!important;mask-composite:intersect!important}

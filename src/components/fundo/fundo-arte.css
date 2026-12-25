@@ -7,3 +7,9 @@ html[data-tema="escuro"] .fundo-arte{background:#0d0d10}
 @media(min-aspect-ratio:1/1){.fundo-arte:not(:has(canvas[data-gl]))::before{background-image:linear-gradient(rgba(245,245,248,.35),rgba(245,245,248,.35)),var(--arte-d)}}
 html[data-tema="escuro"] .fundo-arte::before{filter:brightness(.2)}
 @keyframes fundo-arte-r{to{opacity:1}}
+/* arte solta: rola com a página (o palco fica sempre sob a esfera) e se dissolve no piso do estúdio */
+.fundo-arte[data-solto]{position:absolute;inset:0 0 auto;height:100lvh;min-height:0;background:none}
+.fundo-arte[data-solto] canvas{-webkit-mask:linear-gradient(#000 92%,transparent 99.5%);mask:linear-gradient(#000 92%,transparent 99.5%)}
+.fundo-arte[data-solto]::after{content:"";position:fixed;z-index:-1;inset:0;min-height:100lvh;background:var(--piso,#dcdcdf)}
+html[data-tema="escuro"] .fundo-arte[data-solto]::after{--piso:#141417}
+@media(min-width:1000px){.fundo-arte[data-solto]{height:120lvh}}/* o app encolhe no computador (zoom): compensa a altura */

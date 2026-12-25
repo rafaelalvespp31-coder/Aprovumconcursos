@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { Suspense, use, useEffect, useRef, useSyncExternalStore } from "react";
-import { FOLGA, montarVidro } from "./vidro-gl";
+import { montarLaca } from "./laca";
 
 /** O que a página inicial sabe do aluno: o nome e a aula em andamento (null = ainda não começou nenhuma). */
 export interface AgoraDoAluno { nome: string | null; aula: { href: string; titulo: string; estudo: string; feitas: number; total: number; minutos: number } | null }
@@ -37,31 +37,43 @@ function Agora({ dados }: { dados: Promise<AgoraDoAluno> }) {
   );
 }
 
-/** Página inicial abaixo da esfera: primeiro o que fazer agora, depois os três destinos. Tudo em uma peça só de vidro líquido. */
+/** A cena que preenche a placa e o reflexo da luz de estúdio, que corre com a rolagem. */
+const Cena = ({ src }: { src: string }) => (
+  <span className="in-cena" aria-hidden="true">
+    {/* eslint-disable-next-line @next/next/no-img-element -- arte decorativa, já em WebP no tamanho de uso */}
+    <img src={src} alt="" loading="lazy" decoding="async" draggable={false} />
+    <i />
+  </span>
+);
+
+/** Página inicial abaixo da esfera: primeiro o que fazer agora, depois os três destinos. Quatro placas de laca preta, a mesma da esfera e do palco, cada uma com a sua cena. */
 export function Acessos({ dados }: { dados: Promise<AgoraDoAluno> }) {
   const grade = useRef<HTMLDivElement>(null);
-  useEffect(() => (grade.current ? montarVidro(grade.current) : undefined), []);
+  useEffect(() => (grade.current ? montarLaca(grade.current) : undefined), []);
   return (
     <section className="in-acessos" id="acessos" aria-labelledby="in-t">
       <Suspense fallback={<h2 id="in-t" className="in-espera">Olá. <b>Carregando seu estudo.</b></h2>}><Titulo dados={dados} /></Suspense>
       <div ref={grade} className="in-grade">
-        <canvas className="in-vidro" style={{ left: -FOLGA.x, top: -FOLGA.t, width: `calc(100% + ${FOLGA.x * 2}px)`, height: `calc(100% + ${FOLGA.t + FOLGA.b}px)` }} aria-hidden="true" />
-        <article className="in-cel in-agora" data-cel="folhas" data-cena="/inicio/cena-folhas.webp">
+        <article className="in-cel in-agora" data-cel="folhas">
+          <Cena src="/inicio/laca-aula.webp" />
           <div className="in-t in-agora-c"><Suspense fallback={<span className="in-sr" role="status">Carregando sua aula</span>}><Agora dados={dados} /></Suspense></div>
-          <i className="in-lente in-t" data-lente="" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M8 5.200v13.600a1 1 0 0 0 1.530.850l10.900-6.800a1 1 0 0 0 0-1.700L9.530 4.350A1 1 0 0 0 8 5.200z" /></svg></i>
+          <i className="in-lente in-t" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M8 5.200v13.600a1 1 0 0 0 1.530.850l10.900-6.800a1 1 0 0 0 0-1.700L9.530 4.350A1 1 0 0 0 8 5.200z" /></svg></i>
         </article>
-        <article className="in-cel in-q" data-cel="sirene" data-cena="/inicio/cena-sirene.webp">
+        <article className="in-cel in-q" data-cel="sirene">
+          <Cena src="/inicio/laca-sirene.webp" />
           <h3 className="in-t"><Link href="/concursos" className="in-link">Concursos</Link></h3><p className="in-t">Policiais</p>
-          <i className="in-lente in-t" data-lente="" aria-hidden="true"><Seta /></i>
+          <i className="in-lente in-t" aria-hidden="true"><Seta /></i>
         </article>
-        <article className="in-cel in-q" data-cel="livros" data-cena="/inicio/cena-livros.webp">
+        <article className="in-cel in-q" data-cel="livros">
+          <Cena src="/inicio/laca-livros.webp" />
           <h3 className="in-t"><Link href="/materias" className="in-link">Matérias</Link></h3><p className="in-t">Por disciplina</p>
-          <i className="in-lente in-t" data-lente="" aria-hidden="true"><Seta /></i>
+          <i className="in-lente in-t" aria-hidden="true"><Seta /></i>
         </article>
-        <article className="in-cel in-largo" data-cel="laminas" data-cena="/inicio/cena-laminas.webp">
+        <article className="in-cel in-largo" data-cel="laminas">
+          <Cena src="/inicio/laca-pasta.webp" />
           <h3 className="in-t"><Link href="/trilhas" className="in-link">Meu Estudo</Link></h3>
           <div className="in-extras in-t">{EXTRAS.map((x) => <Link key={x.href} href={x.href} aria-label={x.rotulo}>{x.nome}</Link>)}</div>
-          <i className="in-lente in-t" data-lente="" aria-hidden="true"><Seta /></i>
+          <i className="in-lente in-t" aria-hidden="true"><Seta /></i>
         </article>
       </div>
     </section>
