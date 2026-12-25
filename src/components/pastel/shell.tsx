@@ -47,6 +47,7 @@ import "@fontsource/oxanium/latin-800.css";
 import { MenuTatico } from "./menu-tatico";
 import { MenuLateral } from "@/components/menu-lateral/menu-lateral";
 import { MenuApp } from "@/components/menu/menu-app";
+import { AtalhosVidro } from "@/components/vidro/atalhos";
 import { TemaToggle } from "@/components/tema/tema-toggle";
 
 // ---------------------------------------------------------------------------
@@ -348,6 +349,7 @@ export function PastelShell({
         </div>
 
         <TransicaoPagina ordem={items.map((i) => i.href)} />
+        <AtalhosVidro basePath={basePath} />
         {floating}
 
         <div className="pointer-events-none fixed bottom-28 left-1/2 z-[80] flex -translate-x-1/2 flex-col items-center gap-2 lg:bottom-32" aria-live="polite">
