@@ -26,6 +26,9 @@ import { ApostilaMarkdown } from "@/components/aula/apostila-markdown";
 import { secaoCaderno } from "@/domain/content/exemplos-caderno";
 import { ApostilaQuestion } from "@/components/aula/apostila-question";
 import { PracticeCtx, practiceDone, type PracticeProgress, type PracticeState } from "@/components/aula/practice-progress";
+import { iconeAutomatico } from "@/components/meu-estudo/base";
+import "@fontsource-variable/archivo/wdth.css";
+import "./aula.css";
 import { apostilaPages, groupIntoModules, pageKey, type ApostilaPage } from "@/domain/content/apostila";
 
 export interface ReaderSection {
@@ -197,7 +200,7 @@ export function LessonReader(props: ReaderProps) {
   const currentIdx = pages.findIndex((p) => pageKey(p) === pageKey(current));
   useEffect(() => {
     const nav = navRef.current;
-    const el = nav?.querySelector<HTMLElement>('[aria-current="page"]');
+    const el = nav?.querySelector<HTMLElement>('[aria-current="page"]')?.closest<HTMLElement>(".tr-it");
     if (!nav || !el) return;
     nav.scrollTo({ left: Math.max(0, el.offsetLeft - nav.clientWidth / 2 + el.offsetWidth / 2), behavior: "smooth" });
   }, [currentIdx]);
@@ -216,6 +219,16 @@ export function LessonReader(props: ReaderProps) {
     setStoredPage(pageKey(p));
     requestAnimationFrame(() => document.getElementById("apostila")?.scrollIntoView({ behavior: "smooth", block: "start" }));
   };
+  // Troca de página: a folha nova assenta (só opacidade e deslocamento curto; a leitura não espera).
+  const folhaRef = useRef<HTMLDivElement>(null);
+  const folhaPagina = useRef(pageKey(current));
+  useEffect(() => {
+    const k = pageKey(current);
+    if (folhaPagina.current === k) return;
+    folhaPagina.current = k;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    folhaRef.current?.animate([{ opacity: 0, transform: "translateY(14px)" }, { opacity: 1, transform: "none" }], { duration: 320, easing: "cubic-bezier(.2,.8,.2,1)" });
+  }, [current]);
   const goIdx = (i: number) => pages[i] && go(pages[i]!);
 
   // Retomar de onde parou: página/módulo, seções lidas e rolagem ficam gravados neste aparelho e no servidor (vale em qualquer aparelho).
@@ -395,7 +408,10 @@ export function LessonReader(props: ReaderProps) {
             </div>
           </>
         ) : (
-          <div className="ap-banner-arte" data-padrao="1">
+          <div className="ap-banner-arte au-capa">
+            {/* a cena da matéria, a mesma da pasta dela em Meu Estudo */}
+            {/* eslint-disable-next-line @next/next/no-img-element -- arte decorativa, já em WebP no tamanho de uso */}
+            <img src={`/estudo/cenas/${iconeAutomatico(`${props.meta?.subject ?? ""} ${props.meta?.subject ? "" : lesson.trailTitle}`)}.webp`} alt="" width={680} height={470} fetchPriority="high" decoding="async" draggable={false} />
             <div className="ap-banner-texto">
               <p className="ap-kicker ap-kicker-claro">Material de estudo{props.meta?.subject ? ` · ${props.meta.subject}` : ""}</p>
               <h1 className="ap-banner-titulo">{lesson.title}</h1>
@@ -734,7 +750,7 @@ export function LessonReader(props: ReaderProps) {
 
   return (
     <PracticeCtx.Provider value={practiceCtx}>
-    <div className="ap" id="apostila">
+    <div className="ap au" id="apostila">
       {lockMsg && (
         <p role="alert" className="ap-aviso" data-testid="trava-modulo">
           <Icon name="cadeado" className="size-4 shrink-0" /> {lockMsg}
@@ -783,6 +799,9 @@ export function LessonReader(props: ReaderProps) {
                   data-trancada={!livre ? "1" : undefined}
                   title={!livre ? "Conclua o módulo anterior para liberar" : p.kind === "modulo" ? modules[p.index]!.title : undefined}
                 >
+                  <span className="au-marca" aria-hidden>
+                    {feito ? <Icon name="check" className="size-4" /> : !livre ? <Icon name="cadeado" className="size-3.5" /> : <Icon name={inicio ? "livro" : p.kind === "modulo" ? "nota" : p.kind === "questoes" ? "alvo" : "bookmark"} className="size-4" />}
+                  </span>
                   <span className="tr-nome">{pageLabel(p)}</span>
                   {!inicio ? <span className="tr-sub">{atual ? "Atual" : feito ? "Concluído" : !livre ? "Bloqueado" : "Liberado"}</span> : null}
                 </button>
@@ -797,7 +816,7 @@ export function LessonReader(props: ReaderProps) {
         </section>
       </div>
 
-      <div className="ap-folha" data-pagina={pageKey(current)}>
+      <div ref={folhaRef} className="ap-folha" data-pagina={pageKey(current)}>
         {current.kind === "inicio" ? inicio : current.kind === "modulo" ? moduloPage(current.index) : current.kind === "questoes" ? questoesPage : revisaoPage}
         <footer className="ap-rodape">
           <span><b className="text-[#E10600]">{"///"}</b> <b>APROVUM</b> · Preparação de alto desempenho</span>

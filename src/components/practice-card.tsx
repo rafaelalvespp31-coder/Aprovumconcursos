@@ -38,14 +38,13 @@ export function PracticeCard({ cases, onReread, progressKey }: { cases: Practice
       data-testid="na-pratica"
     >
       {/* Cabeçalho */}
-      <header className="relative flex items-center gap-3 overflow-hidden bg-gradient-to-r from-[#FF1E1E] to-[#8a0303] px-4 py-3 text-white sm:px-5">
-        <span className="absolute -right-6 -top-8 size-24 rounded-full bg-white/10" aria-hidden />
-        <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-white/15 ring-1 ring-white/30" aria-hidden>
+      <header className="relative flex items-center gap-3 overflow-hidden bg-[linear-gradient(180deg,#1b1b1f,#0c0c0e)] px-4 py-3.5 text-white shadow-[inset_0_1px_0_rgba(255,255,255,.22)] sm:px-5">
+        <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-[linear-gradient(180deg,#f3150d,#c60500)] shadow-[inset_0_1px_0_rgba(255,255,255,.4)]" aria-hidden>
           <Icon name="lampada" className="size-5" />
         </span>
         <div className="min-w-0 flex-1">
-          <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-white/80">Na prática</p>
-          <p className="truncate text-[15px] font-semibold leading-tight">Veja este tema num caso concreto</p>
+          <p className="text-[13px] font-medium text-white/75">Na prática</p>
+          <p className="text-[16px] font-bold leading-tight">Veja este tema num caso concreto</p>
         </div>
         {cases.length > 1 && (
           <span className="shrink-0 rounded-full bg-white/15 px-2.5 py-1 text-[12px] font-semibold tabular-nums">

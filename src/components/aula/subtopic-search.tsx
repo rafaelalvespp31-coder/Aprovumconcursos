@@ -140,25 +140,25 @@ export function SubtopicJump({ group, items }: { group: { title: string; code: s
   const [open, setOpen] = useState(false);
   const others = items.filter((i) => !i.current).length;
   return (
-    <div className="mt-3" data-testid="atalho-subtopicos">
+    <div data-testid="atalho-subtopicos">
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
-        className="flex min-h-12 w-full items-center gap-3 rounded-[12px] border-2 border-[#B80006] bg-[#E10600] px-4 py-2 text-left text-white shadow-[0_8px_20px_rgba(225,6,0,0.35)] transition hover:bg-[#C70500] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#E10600]/35 aria-expanded:rounded-b-[4px]"
+        className="au-busca"
       >
         <Search className="h-5 w-5 flex-none" aria-hidden />
         <span className="min-w-0 flex-1 leading-tight">
-          <span className="block text-[11px] font-bold uppercase tracking-[0.14em] text-white/80">Buscar subtópico deste tópico</span>
-          <span className="block text-[14.5px] font-bold">
+          <small>Buscar subtópico deste tópico</small>
+          <span className="au-busca-t">
             {group.title}
           </span>
         </span>
-        <span className="flex-none rounded-full bg-white px-2 py-0.5 text-[12px] font-bold text-[#E10600]">{others + 1}</span>
+        <span className="au-busca-n">{others + 1}</span>
         <ChevronDown className={`h-5 w-5 flex-none transition-transform ${open ? "rotate-180" : ""}`} aria-hidden />
       </button>
       {open && (
-        <div className="-mt-px rounded-b-[12px] border-2 border-t-0 border-[#E10600]">
+        <div className="mt-2">
           <SubtopicSearch group={group} items={items} autoFocus hideTitle />
         </div>
       )}
