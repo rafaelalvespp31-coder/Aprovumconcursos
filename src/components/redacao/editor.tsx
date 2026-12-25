@@ -25,7 +25,7 @@ export interface EditorInicial {
   parentId: string | null;
 }
 
-const campo = "w-full rounded-[10px] border border-[#D9DBE0] bg-white px-3 py-2 text-[14px] text-[#08090B] outline-none focus:border-[#E50914] focus:ring-2 focus:ring-[#E50914]/15";
+const campo = "rd-campo";
 
 /** cobrar = plano gratuito (R$ 5,00 por correção); pago = esta redação já tem o PIX aprovado. */
 export function Editor({ inicial, temaDaProposta, cobrar = false, pago = false }: { inicial: EditorInicial; temaDaProposta: boolean; cobrar?: boolean; pago?: boolean }) {
@@ -140,13 +140,13 @@ export function Editor({ inicial, temaDaProposta, cobrar = false, pago = false }
       <section className="pc flex min-w-0 flex-col gap-3 p-4 sm:p-5">
         {s.parentId && <Aviso>Você está reescrevendo uma redação já corrigida. A versão anterior continua guardada no histórico.</Aviso>}
         <label className="block">
-          <span className="mb-1 block text-[12px] font-bold uppercase tracking-[0.05em] text-[#64666D]">Título</span>
+          <span className="mb-1 block text-[14px] font-bold text-[var(--rd-tx2)]">Título</span>
           <input className={campo} value={s.title} maxLength={200} onChange={(e) => mudar({ title: e.target.value })} placeholder="Título da redação (opcional)" data-testid="redacao-titulo" />
         </label>
         <label className="block">
-          <span className="mb-1 flex items-center justify-between text-[12px] font-bold uppercase tracking-[0.05em] text-[#64666D]">
+          <span className="mb-1 flex items-center justify-between text-[14px] font-bold text-[var(--rd-tx2)]">
             <span>Sua redação</span>
-            <span className="font-medium normal-case tracking-normal text-[#8A8C93]">
+            <span className="font-medium normal-case tracking-normal text-[var(--rd-tx3)]">
               {salvo === "salvando" ? "Salvando…" : salvo === "salvo" ? "Rascunho salvo" : salvo === "erro" ? "Falha ao salvar" : "Alterações não salvas"}
             </span>
           </span>
@@ -154,7 +154,7 @@ export function Editor({ inicial, temaDaProposta, cobrar = false, pago = false }
             <textarea
               ref={taRef}
               rows={1}
-              className="block w-full resize-none overflow-hidden border-0 bg-transparent p-0 text-[15px] text-[#08090B] outline-none placeholder:text-[#9A9CA3]"
+              className="block w-full resize-none overflow-hidden border-0 bg-transparent p-0 text-[15px] text-[var(--rd-tx)] outline-none placeholder:text-[var(--rd-tx3)]"
               style={{ lineHeight: `${LINHA_PX}px`, minHeight: LINHA_PX * 24 }}
               value={s.body}
               onChange={(e) => mudar({ body: e.target.value })}
@@ -164,15 +164,15 @@ export function Editor({ inicial, temaDaProposta, cobrar = false, pago = false }
             />
           </Folha>
         </label>
-        <div id="redacao-contagem" className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[12.5px] text-[#3A3C42]" data-testid="redacao-contagem">
+        <div id="redacao-contagem" className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[14.5px] text-[var(--rd-tx2)]" data-testid="redacao-contagem">
           <span><b>{c.words}</b> palavras</span>
           <span><b>{c.chars.toLocaleString("pt-BR")}</b> / {MAX_CHARS.toLocaleString("pt-BR")} caracteres</span>
           <span title="Estimativa: não é a contagem oficial de linhas de nenhuma prova"><b>~{linhas}</b> linhas (estimado)</span>
-          {c.words < MIN_WORDS && <span className="text-[#B45309]">Mínimo de {MIN_WORDS} palavras para corrigir</span>}
+          {c.words < MIN_WORDS && <span className="text-[var(--rd-am)]">Mínimo de {MIN_WORDS} palavras para corrigir</span>}
           {s.lineLimit ? <span>Limite informado: {s.lineLimit} linhas</span> : null}
         </div>
         {msg && <Aviso tom={msg.tom}>{msg.texto}</Aviso>}
-        {cobrar && !pago && <p className="text-[12.5px] text-[#64666D]" data-testid="redacao-aviso-preco">No plano gratuito a correção por IA custa <b>R$ 5,00 por redação</b>, paga por PIX. Escrever e salvar rascunhos continua grátis.</p>}
+        {cobrar && !pago && <p className="text-[14.5px] text-[var(--rd-tx2)]" data-testid="redacao-aviso-preco">No plano gratuito a correção por IA custa <b>R$ 5,00 por redação</b>, paga por PIX. Escrever e salvar rascunhos continua grátis.</p>}
         {pago && <Aviso>Correção já paga. É só enviar.</Aviso>}
         <div className="flex flex-wrap items-center gap-2">
           <button type="button" onClick={enviar} disabled={pend} className="pc-botao" data-testid="redacao-enviar">
@@ -190,10 +190,10 @@ export function Editor({ inicial, temaDaProposta, cobrar = false, pago = false }
               <Trash2 className="h-3.5 w-3.5" aria-hidden /> Limpar texto
             </button>
           ) : (
-            <span className="ml-auto flex items-center gap-2 text-[13px]" role="alertdialog" aria-label="Confirmar limpeza">
+            <span className="ml-auto flex items-center gap-2 text-[15px]" role="alertdialog" aria-label="Confirmar limpeza">
               Apagar todo o texto?
-              <button type="button" className="font-bold text-[#E50914]" onClick={() => { mudar({ body: "" }); setConfirmaLimpar(false); }}>Sim, limpar</button>
-              <button type="button" className="font-semibold text-[#64666D]" onClick={() => setConfirmaLimpar(false)}>Cancelar</button>
+              <button type="button" className="font-bold text-[var(--rd-vm)]" onClick={() => { mudar({ body: "" }); setConfirmaLimpar(false); }}>Sim, limpar</button>
+              <button type="button" className="font-semibold text-[var(--rd-tx2)]" onClick={() => setConfirmaLimpar(false)}>Cancelar</button>
             </span>
           )}
         </div>
@@ -201,7 +201,7 @@ export function Editor({ inicial, temaDaProposta, cobrar = false, pago = false }
 
       <aside className="flex min-w-0 flex-col gap-3">
         <section className="pc p-4">
-          <h2 className="mb-2 text-[13px] font-extrabold text-[#08090B]">Modalidade de avaliação</h2>
+          <h2 className="mb-2 text-[15px] font-extrabold text-[var(--rd-tx)]">Modalidade de avaliação</h2>
           <select className={campo} value={s.modality} onChange={(e) => mudar({ modality: e.target.value })} aria-label="Modalidade" data-testid="redacao-modalidade">
             {MODALIDADES.map((m) => <option key={m.id} value={m.id}>{m.label}</option>)}
           </select>
@@ -213,31 +213,31 @@ export function Editor({ inicial, temaDaProposta, cobrar = false, pago = false }
               </select>
               <input className={campo} value={s.contest ?? ""} maxLength={160} onChange={(e) => mudar({ contest: e.target.value || null })} placeholder="Concurso e cargo (opcional)" />
               <input className={campo} type="number" min={1} max={200} value={s.lineLimit ?? ""} onChange={(e) => mudar({ lineLimit: e.target.value ? Number(e.target.value) : null })} placeholder="Limite de linhas da prova (opcional)" />
-              <details className="rounded-[10px] border border-[#E6E7EB] p-2">
-                <summary className="cursor-pointer text-[12.5px] font-semibold text-[#3A3C42]">Critérios do edital / espelho de correção</summary>
-                <p className="mt-2 text-[12px] text-[#64666D]">Cole os critérios oficiais com a pontuação de cada um. Quando informados, a correção segue o que está escrito ali.</p>
-                <textarea className={`${campo} mt-2 min-h-[120px] text-[13px]`} value={s.criteriaText ?? ""} maxLength={8000} onChange={(e) => mudar({ criteriaText: e.target.value || null })} placeholder="Ex.: Domínio do tema — 10 pontos…" />
+              <details className="rounded-[10px] border border-[var(--rd-fio)] p-2">
+                <summary className="cursor-pointer text-[14.5px] font-semibold text-[var(--rd-tx2)]">Critérios do edital / espelho de correção</summary>
+                <p className="mt-2 text-[14px] text-[var(--rd-tx2)]">Cole os critérios oficiais com a pontuação de cada um. Quando informados, a correção segue o que está escrito ali.</p>
+                <textarea className={`${campo} mt-2 min-h-[120px] text-[15px]`} value={s.criteriaText ?? ""} maxLength={8000} onChange={(e) => mudar({ criteriaText: e.target.value || null })} placeholder="Ex.: Domínio do tema — 10 pontos…" />
               </details>
             </div>
           )}
-          {!enem && !s.criteriaText && <p className="mt-2 text-[12px] text-[#64666D]">Sem os critérios do edital, a nota é uma <b>estimativa pedagógica</b> e pode não reproduzir a correção oficial da banca.</p>}
-          {enem && <p className="mt-2 text-[12px] text-[#64666D]">As 5 competências do ENEM (0 a 200 cada). Nota pedagógica, não a oficial do INEP.</p>}
+          {!enem && !s.criteriaText && <p className="mt-2 text-[14px] text-[var(--rd-tx2)]">Sem os critérios do edital, a nota é uma <b>estimativa pedagógica</b> e pode não reproduzir a correção oficial da banca.</p>}
+          {enem && <p className="mt-2 text-[14px] text-[var(--rd-tx2)]">As 5 competências do ENEM (0 a 200 cada). Nota pedagógica, não a oficial do INEP.</p>}
         </section>
         <section className="pc p-4" data-testid="redacao-tema-box">
-          <h2 className="mb-2 text-[13px] font-extrabold text-[#08090B]">Tema</h2>
+          <h2 className="mb-2 text-[15px] font-extrabold text-[var(--rd-tx)]">Tema</h2>
           {temaDaProposta ? (
             <>
-              <p className="text-[14px] font-bold leading-snug text-[#08090B]">{s.themeTitle}</p>
+              <p className="text-[16px] font-bold leading-snug text-[var(--rd-tx)]">{s.themeTitle}</p>
               <details className="mt-2">
-                <summary className="cursor-pointer text-[12.5px] font-semibold text-[#E50914]">Ler a proposta completa</summary>
-                <p className="mt-2 whitespace-pre-line text-[13px] leading-relaxed text-[#2B2D33]">{s.themeText}</p>
+                <summary className="cursor-pointer text-[14.5px] font-semibold text-[var(--rd-vm)]">Ler a proposta completa</summary>
+                <p className="mt-2 whitespace-pre-line text-[15px] leading-relaxed text-[var(--rd-tx)]">{s.themeText}</p>
               </details>
             </>
           ) : (
             <>
               <input className={campo} value={s.themeTitle ?? ""} maxLength={300} onChange={(e) => mudar({ themeTitle: e.target.value || null })} placeholder="Tema livre (recomendado)" />
-              <textarea className={`${campo} mt-2 min-h-[90px] text-[13px]`} value={s.themeText ?? ""} maxLength={6000} onChange={(e) => mudar({ themeText: e.target.value || null })} placeholder="Cole aqui a proposta/comando da prova, se houver." />
-              <Link href="/redacao/temas" className="mt-2 inline-block text-[12.5px] font-semibold text-[#E50914]">Pedir um tema ao professor →</Link>
+              <textarea className={`${campo} mt-2 min-h-[90px] text-[15px]`} value={s.themeText ?? ""} maxLength={6000} onChange={(e) => mudar({ themeText: e.target.value || null })} placeholder="Cole aqui a proposta/comando da prova, se houver." />
+              <Link href="/redacao/temas" className="mt-2 inline-block text-[14.5px] font-semibold text-[var(--rd-vm)]">Pedir um tema ao professor →</Link>
             </>
           )}
         </section>

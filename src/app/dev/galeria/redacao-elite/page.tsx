@@ -1,4 +1,10 @@
 import { RedacaoHomeElite } from "@/components/redacao/home-elite";
+import { Temas } from "@/components/redacao/temas";
+import { Professor } from "@/components/redacao/professor";
+import { Editor } from "@/components/redacao/editor";
+import { Exercicio } from "@/components/redacao/exercicio";
+import { Acompanhar } from "@/components/redacao/acompanhar";
+import RedacaoLayout from "@/app/(app)/redacao/layout";
 import type { CompetenciaView, HistoryItem } from "@/server/services/redacao";
 
 /** EXEMPLO de interface (galeria de desenvolvimento): notas fictícias só para revisar o layout. Não é resultado real. */
@@ -14,7 +20,16 @@ const hist: HistoryItem[] = [
 ];
 const competencias: CompetenciaView[] = [180, 160, 160, 160, 120].map((score, i) => ({ key: `c${i + 1}`, label: `Competência ${["I", "II", "III", "IV", "V"][i]} — exemplo`, score, max: 200, level: 4, justification: "" }));
 
-export default async function Page({ searchParams }: { searchParams: Promise<{ vazio?: string }> }) {
-  const { vazio } = await searchParams;
-  return <RedacaoHomeElite hist={vazio ? [] : hist} competencias={vazio ? [] : competencias} iaAtiva />;
+const editor = { id: null, themeId: null, themeTitle: null, themeText: null, title: "", body: "A violência urbana é um problema que afeta a sociedade brasileira.\n\nPortanto, é necessário agir.", modality: "concurso", board: null, contest: null, criteriaText: null, lineLimit: null, parentId: null };
+const ex = { id: "x", category: "concordancia", explanation: "Explicação de exemplo.", status: "novo", score: null, max: null, answers: null, feedback: null, createdAt: dia(0), questions: [{ id: "q1", tipo: "multipla_escolha", enunciado: "Qual frase está correta?", alternativas: ["Os jovens são atingidos.", "Os jovem são atingido."] }, { id: "q2", tipo: "reescrita", enunciado: "Reescreva: falta oportunidades." }] } as never;
+
+/** ?vazio=1 · ?rascunho=1 · ?tela=escrever|temas|professor|exercicio|corrigindo */
+export default async function Page({ searchParams }: { searchParams: Promise<{ vazio?: string; rascunho?: string; tela?: string }> }) {
+  const { vazio, rascunho, tela } = await searchParams;
+  const h = vazio ? [] : rascunho ? [item("r", "Segurança pública e tecnologia", "concurso", null, 0, "rascunho"), ...hist] : hist;
+  return (
+    <RedacaoLayout>
+      {tela === "escrever" ? <Editor inicial={editor} temaDaProposta={false} cobrar /> : tela === "temas" ? <Temas categorias={[{ slug: "a", name: "Segurança" }]} temas={[]} iaAtiva /> : tela === "professor" ? <Professor avaliacaoId={null} titulo={null} /> : tela === "exercicio" ? <Exercicio ex={ex} /> : tela === "corrigindo" ? <Acompanhar etapa={null} /> : <RedacaoHomeElite hist={h} competencias={vazio ? [] : competencias} iaAtiva />}
+    </RedacaoLayout>
+  );
 }

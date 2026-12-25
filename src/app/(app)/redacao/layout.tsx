@@ -5,7 +5,7 @@ export const maxDuration = 300;
 
 export default function RedacaoLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="flex flex-col gap-5" data-testid="redacao-elite">
+    <div className="rd" data-testid="redacao-elite">
       <RedacaoNav />
       {children}
     </div>

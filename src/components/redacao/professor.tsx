@@ -32,23 +32,23 @@ export function Professor({ avaliacaoId, titulo }: { avaliacaoId: string | null;
 
   return (
     <section className="pc flex min-h-[460px] flex-col p-4 sm:p-5" data-testid="redacao-professor">
-      <h2 className="text-[15px] font-extrabold text-[#08090B]">Professor de redação</h2>
-      <p className="mb-3 text-[12.5px] text-[#64666D]">{avaliacaoId ? `Conversando sobre a redação corrigida${titulo ? `: ${titulo}` : ""}. O professor conhece sua nota, seus erros e o diagnóstico.` : "Nenhuma redação selecionada: as respostas serão gerais. Abra o relatório de uma redação e toque em “Falar com o professor” para um acompanhamento personalizado."}</p>
+      <h2 className="text-[15px] font-extrabold text-[var(--rd-tx)]">Professor de redação</h2>
+      <p className="mb-3 text-[14.5px] text-[var(--rd-tx2)]">{avaliacaoId ? `Conversando sobre a redação corrigida${titulo ? `: ${titulo}` : ""}. O professor conhece sua nota, seus erros e o diagnóstico.` : "Nenhuma redação selecionada: as respostas serão gerais. Abra o relatório de uma redação e toque em “Falar com o professor” para um acompanhamento personalizado."}</p>
       <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto" aria-live="polite">
         {msgs.length === 0 && (
           <div className="flex flex-wrap gap-1.5">
-            {SUGESTOES.map((s) => <button key={s} type="button" onClick={() => enviar(s)} className="rounded-full border border-[#E6E7EB] px-3 py-1.5 text-[12.5px] font-semibold text-[#3A3C42] hover:border-[#E50914]">{s}</button>)}
+            {SUGESTOES.map((s) => <button key={s} type="button" onClick={() => enviar(s)} className="rd-filtro">{s}</button>)}
           </div>
         )}
         {msgs.map((m, i) => (
-          <div key={i} className={`max-w-[92%] whitespace-pre-wrap rounded-[14px] px-3.5 py-2.5 text-[13.5px] leading-relaxed ${m.role === "user" ? "self-end bg-[#08090B] text-white" : "self-start border border-[#E6E7EB] bg-white text-[#2B2D33]"}`}>{m.content}</div>
+          <div key={i} className={`max-w-[92%] whitespace-pre-wrap rounded-[14px] px-3.5 py-2.5 text-[16px] leading-relaxed ${m.role === "user" ? "self-end rd-laca text-white" : "self-start border border-[var(--rd-fio)] bg-white text-[var(--rd-tx)]"}`}>{m.content}</div>
         ))}
-        {pend && <div className="self-start text-[12.5px] text-[#64666D]">O professor está pensando…</div>}
+        {pend && <div className="self-start text-[14.5px] text-[var(--rd-tx2)]">O professor está pensando…</div>}
         <div ref={fim} />
       </div>
       {erro && <div className="mt-2"><Aviso tom="erro">{erro}</Aviso></div>}
       <form className="mt-3 flex gap-2" onSubmit={(e) => { e.preventDefault(); enviar(txt); }}>
-        <input value={txt} maxLength={1500} onChange={(e) => setTxt(e.target.value)} placeholder="Pergunte ao professor…" aria-label="Sua pergunta" className="min-w-0 flex-1 rounded-[10px] border border-[#D9DBE0] px-3 py-2 text-[14px] outline-none focus:border-[#E50914]" />
+        <input value={txt} maxLength={1500} onChange={(e) => setTxt(e.target.value)} placeholder="Pergunte ao professor…" aria-label="Sua pergunta" className="rd-campo min-w-0 flex-1" />
         <button type="submit" disabled={pend || !txt.trim()} className="pc-botao" aria-label="Enviar"><Send className="h-4 w-4" aria-hidden /></button>
       </form>
     </section>

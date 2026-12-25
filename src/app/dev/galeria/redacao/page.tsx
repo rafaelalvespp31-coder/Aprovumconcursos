@@ -22,7 +22,7 @@ const ev = {
 
 export default function Page() {
   return (
-    <div style={{ background: "#F4F4F6", minHeight: "100vh", padding: 12 }}>
+    <div className="rd">
       <div className="mx-auto flex max-w-5xl flex-col gap-6">
         <Relatorio sub={sub} ev={ev} cmp={null} />
         <div className="pc p-4"><Linha rotulo="exemplo" pontos={[{ x: "01/11", y: 48 }, { x: "08/11", y: 56 }, { x: "15/11", y: 64 }]} /></div>

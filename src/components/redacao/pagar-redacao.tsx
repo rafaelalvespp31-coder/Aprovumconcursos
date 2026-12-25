@@ -18,7 +18,7 @@ interface Pay {
 }
 
 const CPF_KEY = "na:cpf-pix";
-const campo = "w-full rounded-[10px] border border-[#D9DBE0] bg-white px-3 py-2 text-[15px] text-[#08090B] outline-none focus:border-[#E50914] focus:ring-2 focus:ring-[#E50914]/15";
+const campo = "rd-campo";
 let sdkKey: string | null = null;
 const deviceId = () => (typeof window === "undefined" ? undefined : (window as unknown as { MP_DEVICE_SESSION_ID?: string }).MP_DEVICE_SESSION_ID);
 
@@ -156,16 +156,16 @@ export function PagarRedacao({ id, titulo, palavras, jaPaga, disponivel, publicK
   return (
     <section className="pc mx-auto flex w-full max-w-[520px] flex-col gap-4 p-5" data-testid="redacao-pagar">
       <header className="flex flex-col gap-1">
-        <p className="text-[12px] font-bold uppercase tracking-[0.06em] text-[#64666D]">Correção por IA</p>
-        <h1 className="text-[20px] font-extrabold leading-tight text-[#08090B]">{REDACAO_PRICE_TEXT} para corrigir esta redação</h1>
-        <p className="text-[13px] text-[#64666D]"><b className="text-[#2B2D33]">{titulo}</b> · {palavras} palavras. No plano gratuito cada correção é paga por PIX; a liberação é automática.</p>
+        <p className="text-[14px] font-bold text-[var(--rd-tx2)]">Correção por IA</p>
+        <h1 className="text-[20px] font-extrabold leading-tight text-[var(--rd-tx)]">{REDACAO_PRICE_TEXT} para corrigir esta redação</h1>
+        <p className="text-[15px] text-[var(--rd-tx2)]"><b className="text-[var(--rd-tx)]">{titulo}</b> · {palavras} palavras. No plano gratuito cada correção é paga por PIX; a liberação é automática.</p>
       </header>
 
       {!disponivel && <Aviso tom="erro">O pagamento online ainda não está disponível. Tente mais tarde.</Aviso>}
       {erro && <Aviso tom="erro">{erro}</Aviso>}
 
       {aprovado ? (
-        <div className="flex items-center gap-3 rounded-[12px] border border-[#BFE5CC] bg-[#F1FBF5] p-3 text-[14px] font-semibold text-[#0E6B34]" role="status" data-testid="redacao-pago">
+        <div className="flex items-center gap-3 rounded-[12px] border border-transparent bg-[var(--rd-okf)] p-3 text-[16px] font-semibold text-[var(--rd-ok)]" role="status" data-testid="redacao-pago">
           {enviando ? <Loader2 className="h-5 w-5 animate-spin" aria-hidden /> : <Check className="h-5 w-5" aria-hidden />}
           Pagamento confirmado. Enviando sua redação para correção…
         </div>
@@ -173,29 +173,29 @@ export function PagarRedacao({ id, titulo, palavras, jaPaga, disponivel, publicK
         <>
           {!pay && !gerando && disponivel && (
             <label className="block">
-              <span className="mb-1 block text-[12px] font-bold uppercase tracking-[0.05em] text-[#64666D]">CPF do pagador (o QR Code sai assim que você digitar)</span>
+              <span className="mb-1 block text-[14px] font-bold text-[var(--rd-tx2)]">CPF do pagador (o QR Code sai assim que você digitar)</span>
               <input className={campo} inputMode="numeric" autoComplete="off" placeholder="000.000.000-00" value={cpf} maxLength={14} onChange={(e) => digitar(e.target.value)} data-testid="redacao-cpf" aria-invalid={cpf.length === 14 && !isValidCpf(cpf)} />
-              {cpf.length === 14 && !isValidCpf(cpf) && <span className="mt-1 block text-[12px] text-[#B42318]">CPF inválido.</span>}
+              {cpf.length === 14 && !isValidCpf(cpf) && <span className="mt-1 block text-[14px] text-[var(--rd-vm)]">CPF inválido.</span>}
             </label>
           )}
           {gerando && (
-            <p className="flex items-center gap-2 text-[14px] font-semibold text-[#3A3C42]" role="status"><Loader2 className="h-4 w-4 animate-spin" aria-hidden />Gerando o QR Code PIX…</p>
+            <p className="flex items-center gap-2 text-[16px] font-semibold text-[var(--rd-tx2)]" role="status"><Loader2 className="h-4 w-4 animate-spin" aria-hidden />Gerando o QR Code PIX…</p>
           )}
           {pay?.pix && pay.status === "pendente" && !expirou && (
             <div className="flex flex-col items-center gap-3" data-testid="redacao-pix">
               {pay.pix.qrBase64 ? (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={`data:image/png;base64,${pay.pix.qrBase64}`} alt="QR Code do PIX" width={220} height={220} className="rounded-[12px] border border-[#E6E7EB] bg-white p-2" />
+                <img src={`data:image/png;base64,${pay.pix.qrBase64}`} alt="QR Code do PIX" width={220} height={220} className="rounded-[14px] bg-white p-3" />
               ) : (
-                <QrCode className="h-16 w-16 text-[#64666D]" aria-hidden />
+                <QrCode className="h-16 w-16 text-[var(--rd-tx2)]" aria-hidden />
               )}
-              <p className="text-[13px] text-[#3A3C42]">Aponte a câmera do celular ou use o PIX Copia e Cola. Valor: <b>{REDACAO_PRICE_TEXT}</b></p>
-              <textarea readOnly className={`${campo} h-20 resize-none text-[12px]`} value={pay.pix.qrCode} aria-label="PIX Copia e Cola" onFocus={(e) => e.currentTarget.select()} />
+              <p className="text-[15px] text-[var(--rd-tx2)]">Aponte a câmera do celular ou use o PIX Copia e Cola. Valor: <b>{REDACAO_PRICE_TEXT}</b></p>
+              <textarea readOnly className={`${campo} h-20 resize-none text-[14px]`} value={pay.pix.qrCode} aria-label="PIX Copia e Cola" onFocus={(e) => e.currentTarget.select()} />
               <button type="button" className="pc-botao" onClick={copiar} data-testid="redacao-copiar">
                 {copiado ? <><Check className="h-4 w-4" aria-hidden /> Código copiado!</> : <><Copy className="h-4 w-4" aria-hidden /> Copiar código PIX</>}
               </button>
-              {mmss && <p className="text-[12px] text-[#64666D]">QR Code válido por <b>{mmss}</b></p>}
-              <p className="flex items-center gap-2 text-[12.5px] text-[#64666D]" role="status"><Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden />Aguardando a confirmação do pagamento…</p>
+              {mmss && <p className="text-[14px] text-[var(--rd-tx2)]">QR Code válido por <b>{mmss}</b></p>}
+              <p className="flex items-center gap-2 text-[14.5px] text-[var(--rd-tx2)]" role="status"><Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden />Aguardando a confirmação do pagamento…</p>
             </div>
           )}
           {pay && expirou && (
@@ -207,7 +207,7 @@ export function PagarRedacao({ id, titulo, palavras, jaPaga, disponivel, publicK
         </>
       )}
 
-      <Link href={`/redacao/escrever?id=${id}`} className="text-center text-[13px] font-semibold text-[#E50914]">← Voltar para a redação</Link>
+      <Link href={`/redacao/escrever?id=${id}`} className="text-center text-[15px] font-semibold text-[var(--rd-vm)]">← Voltar para a redação</Link>
     </section>
   );
 }

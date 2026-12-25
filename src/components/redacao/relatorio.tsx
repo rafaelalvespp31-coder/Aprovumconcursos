@@ -37,7 +37,7 @@ function Marcado({ texto, erros, selecionado, onSelect }: { texto: string; erros
     });
   }, [texto, erros]);
   return (
-    <Folha minLinhas={12} testId="redacao-folha-corrigida"><p className="whitespace-pre-wrap text-[15px] text-[#08090B] [overflow-wrap:anywhere]" style={{ lineHeight: `${LINHA_PX}px` }} data-testid="redacao-texto-marcado">
+    <Folha minLinhas={12} testId="redacao-folha-corrigida"><p className="whitespace-pre-wrap text-[15px] text-[var(--rd-tx)] [overflow-wrap:anywhere]" style={{ lineHeight: `${LINHA_PX}px` }} data-testid="redacao-texto-marcado">
       {segs.map((s) => {
         const t = texto.slice(s.a, s.b);
         const e = s.cobre[0];
@@ -94,22 +94,22 @@ export function Relatorio({ sub, ev, cmp }: { sub: SubmissionView; ev: Evaluatio
     <div className="flex flex-col gap-4" data-testid="redacao-relatorio">
       {/* A. Resultado geral */}
       <section className="pc overflow-hidden p-0" data-testid="redacao-resultado">
-        <div className="flex flex-wrap items-center gap-5 bg-[#08090B] p-5 text-white">
+        <div className="flex flex-wrap items-center gap-5 rd-laca p-5 text-white sm:p-7">
           <div>
-            <p className="text-[11px] font-bold uppercase tracking-[0.08em] text-white/60">Nota obtida</p>
-            <p className="text-[44px] font-black leading-none tracking-[-0.03em]" data-testid="redacao-nota">
+            <p className="text-[14px] font-bold text-white/60">Nota obtida</p>
+            <p className="rd-numero" data-testid="redacao-nota">
               {ev.score}<span className="text-[20px] font-bold text-white/60"> / {ev.max}</span>
             </p>
           </div>
           <div className="min-w-[160px] flex-1">
-            <p className="text-[13px] font-semibold">{pct}% de aproveitamento · <span className="text-[#FF6B73]">{ev.classification}</span></p>
+            <p className="text-[15px] font-semibold">{pct}% de aproveitamento · <span className="text-[#FF6B73]">{ev.classification}</span></p>
             <span className="pc-barra pc-barra-escura mt-2" role="img" aria-label={`${pct}% de aproveitamento`}><span style={{ width: `${pct}%` }} /></span>
-            <p className="mt-2 text-[12px] text-white/70">{MODALIDADE_LABEL[ev.modality] ?? ev.modality} · {dataBR(ev.createdAt)}{sub.board ? ` · ${sub.board}` : ""}</p>
+            <p className="mt-2 text-[14px] text-white/70">{MODALIDADE_LABEL[ev.modality] ?? ev.modality} · {dataBR(ev.createdAt)}{sub.board ? ` · ${sub.board}` : ""}</p>
           </div>
         </div>
         <div className="flex flex-col gap-2 p-4">
-          <p className="text-[12.5px] text-[#64666D]">
-            <b className="text-[#3A3C42]">{sub.title || sub.themeTitle || "Redação"}</b> · {sub.wordCount} palavras · rubrica <code>{ev.rubricKey}</code> v{ev.rubricVersion}{ev.model ? ` · modelo ${ev.model}` : ""}
+          <p className="text-[14.5px] text-[var(--rd-tx2)]">
+            <b className="text-[var(--rd-tx2)]">{sub.title || sub.themeTitle || "Redação"}</b> · {sub.wordCount} palavras · rubrica <code>{ev.rubricKey}</code> v{ev.rubricVersion}{ev.model ? ` · modelo ${ev.model}` : ""}
           </p>
           {ev.estimated && <Aviso tom="alerta">Avaliação pedagógica <b>estimada</b>: esta metodologia pode não reproduzir a correção oficial da banca. Para uma correção alinhada ao edital, cole os critérios oficiais ao escrever.</Aviso>}
           {ev.rubricKey === "enem" && <Aviso>Nota pedagógica automatizada pelas 5 competências do ENEM. Não é a nota oficial do INEP e não tem precisão de 100%: use como guia de estudo.</Aviso>}
@@ -128,28 +128,28 @@ export function Relatorio({ sub, ev, cmp }: { sub: SubmissionView; ev: Evaluatio
       {cmp && (
         <Secao titulo="Comparação com a versão anterior" id="comparacao">
           <div className="grid gap-3 sm:grid-cols-3" data-testid="redacao-comparacao">
-            <div className="rounded-[12px] border border-[#E6E7EB] p-3"><p className="text-[11px] font-bold uppercase text-[#64666D]">Primeira</p><p className="text-[22px] font-extrabold">{cmp.antes}</p></div>
-            <div className="rounded-[12px] border border-[#E6E7EB] p-3"><p className="text-[11px] font-bold uppercase text-[#64666D]">Esta versão</p><p className="text-[22px] font-extrabold">{cmp.depois}</p></div>
-            <div className="rounded-[12px] border border-[#E6E7EB] p-3"><p className="text-[11px] font-bold uppercase text-[#64666D]">Evolução</p><p className={`text-[22px] font-extrabold ${cmp.delta === null ? "" : cmp.delta >= 0 ? "text-[#047857]" : "text-[#B91C1C]"}`}>{cmp.delta === null ? "—" : `${cmp.delta > 0 ? "+" : ""}${cmp.delta}`}</p></div>
+            <div className="rounded-[12px] border border-[var(--rd-fio)] p-3"><p className="text-[14px] font-bold text-[var(--rd-tx2)]">Primeira</p><p className="text-[22px] font-extrabold">{cmp.antes}</p></div>
+            <div className="rounded-[12px] border border-[var(--rd-fio)] p-3"><p className="text-[14px] font-bold text-[var(--rd-tx2)]">Esta versão</p><p className="text-[22px] font-extrabold">{cmp.depois}</p></div>
+            <div className="rounded-[12px] border border-[var(--rd-fio)] p-3"><p className="text-[14px] font-bold text-[var(--rd-tx2)]">Evolução</p><p className={`text-[22px] font-extrabold ${cmp.delta === null ? "" : cmp.delta >= 0 ? "text-[var(--rd-ok)]" : "text-[var(--rd-vm)]"}`}>{cmp.delta === null ? "—" : `${cmp.delta > 0 ? "+" : ""}${cmp.delta}`}</p></div>
           </div>
-          {!cmp.mesmaEscala && <p className="mt-2 text-[12.5px] text-[#64666D]">As versões usaram escalas de nota diferentes; a diferença não é calculada.</p>}
-          <div className="mt-3 grid gap-2 text-[13px] sm:grid-cols-3">
-            <p><b className="text-[#047857]">{cmp.corrigidos}</b> erro(s) corrigido(s)</p>
-            <p><b className="text-[#B45309]">{cmp.permaneceram}</b> permaneceram</p>
-            <p><b className="text-[#B91C1C]">{cmp.novos}</b> novo(s)</p>
+          {!cmp.mesmaEscala && <p className="mt-2 text-[14.5px] text-[var(--rd-tx2)]">As versões usaram escalas de nota diferentes; a diferença não é calculada.</p>}
+          <div className="mt-3 grid gap-2 text-[15px] sm:grid-cols-3">
+            <p><b className="text-[var(--rd-ok)]">{cmp.corrigidos}</b> erro(s) corrigido(s)</p>
+            <p><b className="text-[var(--rd-am)]">{cmp.permaneceram}</b> permaneceram</p>
+            <p><b className="text-[var(--rd-vm)]">{cmp.novos}</b> novo(s)</p>
           </div>
-          <ul className="mt-3 flex flex-col gap-1 text-[13px]">
+          <ul className="mt-3 flex flex-col gap-1 text-[15px]">
             {cmp.competencias.map((c) => (
-              <li key={c.key} className="flex items-center justify-between gap-3 border-b border-[#ECEDF0] py-1 last:border-0"><span className="min-w-0">{c.label}</span><span className="shrink-0 font-bold">{c.antes} → {c.depois} <span className={c.delta >= 0 ? "text-[#047857]" : "text-[#B91C1C]"}>({c.delta > 0 ? "+" : ""}{c.delta})</span></span></li>
+              <li key={c.key} className="flex items-center justify-between gap-3 border-b border-[var(--rd-fio)] py-1 last:border-0"><span className="min-w-0">{c.label}</span><span className="shrink-0 font-bold">{c.antes} → {c.depois} <span className={c.delta >= 0 ? "text-[var(--rd-ok)]" : "text-[var(--rd-vm)]"}>({c.delta > 0 ? "+" : ""}{c.delta})</span></span></li>
             ))}
           </ul>
           {cmp.narrativa ? (
             <div className="mt-3 flex flex-col gap-2">
-              <p className="text-[14px] leading-relaxed text-[#2B2D33]">{cmp.narrativa.resumo}</p>
-              {cmp.narrativa.melhorou.length > 0 && <div><p className="text-[12px] font-bold uppercase text-[#047857]">Melhorou</p><Lista itens={cmp.narrativa.melhorou} /></div>}
-              {cmp.narrativa.continuaIgual.length > 0 && <div><p className="text-[12px] font-bold uppercase text-[#B45309]">Ainda precisa de trabalho</p><Lista itens={cmp.narrativa.continuaIgual} /></div>}
-              {cmp.narrativa.piorou.length > 0 && <div><p className="text-[12px] font-bold uppercase text-[#B91C1C]">Piorou</p><Lista itens={cmp.narrativa.piorou} /></div>}
-              {cmp.narrativa.proximosPassos.length > 0 && <div><p className="text-[12px] font-bold uppercase text-[#08090B]">Próximos passos</p><Lista itens={cmp.narrativa.proximosPassos} /></div>}
+              <p className="text-[16px] leading-relaxed text-[var(--rd-tx)]">{cmp.narrativa.resumo}</p>
+              {cmp.narrativa.melhorou.length > 0 && <div><p className="text-[14px] font-bold text-[var(--rd-ok)]">Melhorou</p><Lista itens={cmp.narrativa.melhorou} /></div>}
+              {cmp.narrativa.continuaIgual.length > 0 && <div><p className="text-[14px] font-bold text-[var(--rd-am)]">Ainda precisa de trabalho</p><Lista itens={cmp.narrativa.continuaIgual} /></div>}
+              {cmp.narrativa.piorou.length > 0 && <div><p className="text-[14px] font-bold text-[var(--rd-vm)]">Piorou</p><Lista itens={cmp.narrativa.piorou} /></div>}
+              {cmp.narrativa.proximosPassos.length > 0 && <div><p className="text-[14px] font-bold text-[var(--rd-tx)]">Próximos passos</p><Lista itens={cmp.narrativa.proximosPassos} /></div>}
             </div>
           ) : (
             <button type="button" onClick={explicar} disabled={pend} className="mentor-sec mt-3">{pend ? "Gerando…" : "Pedir ao professor a explicação do que mudou"}</button>
@@ -164,28 +164,28 @@ export function Relatorio({ sub, ev, cmp }: { sub: SubmissionView; ev: Evaluatio
             const p = c.max ? Math.round((c.score / c.max) * 100) : 0;
             return (
               <li key={c.key}>
-                <div className="flex items-baseline justify-between gap-3"><p className="text-[13.5px] font-bold text-[#08090B]">{c.label}</p><p className="shrink-0 text-[14px] font-extrabold">{c.score}<span className="text-[#8A8C93]"> / {c.max}</span></p></div>
+                <div className="flex items-baseline justify-between gap-3"><p className="text-[16px] font-bold text-[var(--rd-tx)]">{c.label}</p><p className="shrink-0 text-[16px] font-extrabold">{c.score}<span className="text-[var(--rd-tx3)]"> / {c.max}</span></p></div>
                 <span className="pc-barra mt-1" role="img" aria-label={`${p}%`}><span style={{ width: `${p}%` }} /></span>
-                <p className="mt-1.5 text-[13px] leading-snug text-[#3A3C42]">{c.justification}</p>
+                <p className="mt-1.5 text-[15px] leading-snug text-[var(--rd-tx2)]">{c.justification}</p>
               </li>
             );
           })}
         </ul>
         {ev.notes.length > 0 && (
-          <details className="mt-3 rounded-[10px] border border-[#E6E7EB] p-2.5">
-            <summary className="cursor-pointer text-[12.5px] font-semibold text-[#3A3C42]">Ajustes de consistência aplicados à nota ({ev.notes.length})</summary>
+          <details className="mt-3 rounded-[10px] border border-[var(--rd-fio)] p-2.5">
+            <summary className="cursor-pointer text-[14.5px] font-semibold text-[var(--rd-tx2)]">Ajustes de consistência aplicados à nota ({ev.notes.length})</summary>
             <div className="mt-2"><Lista itens={ev.notes} /></div>
           </details>
         )}
         {auditoria && auditoria.divergencias.length > 0 && (
-          <details className="mt-3 rounded-[10px] border border-[#E6E7EB] p-2.5" data-testid="redacao-dupla-avaliacao">
-            <summary className="cursor-pointer text-[12.5px] font-semibold text-[#3A3C42]">Dupla avaliação e auditoria</summary>
-            <p className="mt-2 text-[12px] text-[#64666D]">Dois avaliadores automáticos pontuam de forma independente (língua portuguesa × banca/argumentação). Só as divergências relevantes passam por auditoria; nunca se faz média cega.</p>
-            <ul className="mt-2 flex flex-col gap-1.5 text-[12.5px]">
+          <details className="mt-3 rounded-[10px] border border-[var(--rd-fio)] p-2.5" data-testid="redacao-dupla-avaliacao">
+            <summary className="cursor-pointer text-[14.5px] font-semibold text-[var(--rd-tx2)]">Dupla avaliação e auditoria</summary>
+            <p className="mt-2 text-[14px] text-[var(--rd-tx2)]">Dois avaliadores automáticos pontuam de forma independente (língua portuguesa × banca/argumentação). Só as divergências relevantes passam por auditoria; nunca se faz média cega.</p>
+            <ul className="mt-2 flex flex-col gap-1.5 text-[14.5px]">
               {auditoria.divergencias.map((d) => (
-                <li key={d.key} className="rounded-[8px] bg-[#FAFAFB] px-2.5 py-1.5">
+                <li key={d.key} className="rounded-[8px] bg-[var(--rd-suave)] px-2.5 py-1.5">
                   <b>{d.label}</b>: avaliador 1 = {d.avaliador1 ?? "—"} · avaliador 2 = {d.avaliador2 ?? "—"} · final = {d.final}
-                  {d.gravidade !== "nenhuma" && <span className="text-[#64666D]"> — {d.motivo}</span>}
+                  {d.gravidade !== "nenhuma" && <span className="text-[var(--rd-tx2)]"> — {d.motivo}</span>}
                 </li>
               ))}
             </ul>
@@ -194,33 +194,33 @@ export function Relatorio({ sub, ev, cmp }: { sub: SubmissionView; ev: Evaluatio
       </Secao>
 
       {/* Correção linha por linha */}
-      <Secao titulo="Correção no seu texto" id="correcao" aside={<span className="text-[12px] text-[#64666D]">{ev.errors.length} marcação(ões)</span>}>
-        <div className="mb-3 flex flex-wrap gap-2 text-[11.5px]" aria-label="Legenda">
+      <Secao titulo="Correção no seu texto" id="correcao" aside={<span className="text-[14px] text-[var(--rd-tx2)]">{ev.errors.length} marcação(ões)</span>}>
+        <div className="mb-3 flex flex-wrap gap-2 text-[14px]" aria-label="Legenda">
           {["erro_objetivo", "problema_construcao", "fragilidade_argumentativa", "oportunidade", "estilistica"].map((k) => (
             <span key={k} className="inline-flex items-center gap-1.5"><span className={`inline-block h-3 w-5 rounded-[3px] ${COR[k]}`} />{tipoLabel(k)}</span>
           ))}
         </div>
         <div className="grid gap-4 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
-          <div className="min-w-0 rounded-[12px] border border-[#E6E7EB] bg-white p-3">
+          <div className="min-w-0 rounded-[12px] border border-[var(--rd-fio)] bg-[var(--rd-folha)] p-3">
             <Marcado texto={sub.body} erros={ev.errors} selecionado={sel} onSelect={escolher} />
-            <p className="mt-3 text-[11.5px] text-[#8A8C93]">Seu texto original não é alterado. Toque em um trecho marcado para ver a explicação.</p>
+            <p className="mt-3 text-[14px] text-[var(--rd-tx3)]">Seu texto original não é alterado. Toque em um trecho marcado para ver a explicação.</p>
           </div>
-          <div ref={painelRef} className="min-w-0 self-start rounded-[12px] border border-[#E6E7EB] bg-[#FAFAFB] p-4 lg:sticky lg:top-4" data-testid="redacao-painel-erro">
+          <div ref={painelRef} className="min-w-0 self-start rounded-[12px] border border-[var(--rd-fio)] bg-[var(--rd-suave)] p-4 lg:sticky lg:top-4" data-testid="redacao-painel-erro">
             {erroSel ? (
-              <div className="flex flex-col gap-2 text-[13.5px]">
-                <p className="text-[11px] font-bold uppercase tracking-[0.06em] text-[#E50914]">{CLASSES_PROBLEMA[classeDoProblema(erroSel.category, erroSel.kind)]} · {tipoLabel(erroSel.kind)} · {categoriaLabel(erroSel.category)} · {GRAVIDADE[erroSel.severity]}</p>
-                <p className="text-[11.5px] text-[#64666D]">Linha ~{linhaDe(sub.body, erroSel.start)} (estimada){erroSel.paragraph ? ` · parágrafo ${erroSel.paragraph}` : ""}</p>
-                <p className="rounded-[8px] bg-white px-2.5 py-1.5 font-semibold [overflow-wrap:anywhere]">“{erroSel.excerpt}”</p>
-                <p className="font-bold text-[#08090B]">{erroSel.issue}</p>
-                <p className="leading-snug text-[#2B2D33]">{erroSel.explanation}</p>
+              <div className="flex flex-col gap-2 text-[16px]">
+                <p className="text-[14px] font-bold text-[var(--rd-vm)]">{CLASSES_PROBLEMA[classeDoProblema(erroSel.category, erroSel.kind)]} · {tipoLabel(erroSel.kind)} · {categoriaLabel(erroSel.category)} · {GRAVIDADE[erroSel.severity]}</p>
+                <p className="text-[14px] text-[var(--rd-tx2)]">Linha ~{linhaDe(sub.body, erroSel.start)} (estimada){erroSel.paragraph ? ` · parágrafo ${erroSel.paragraph}` : ""}</p>
+                <p className="rounded-[8px] bg-[var(--rd-folha)] px-2.5 py-1.5 font-semibold [overflow-wrap:anywhere]">“{erroSel.excerpt}”</p>
+                <p className="font-bold text-[var(--rd-tx)]">{erroSel.issue}</p>
+                <p className="leading-snug text-[var(--rd-tx)]">{erroSel.explanation}</p>
                 {erroSel.rule && <p><b>Regra:</b> {erroSel.rule}</p>}
-                {erroSel.corrected && <p className="rounded-[8px] bg-[#E8F7EE] px-2.5 py-1.5 [overflow-wrap:anywhere]"><b>Versão corrigida:</b> “{erroSel.corrected}”</p>}
+                {erroSel.corrected && <p className="rounded-[8px] bg-[var(--rd-okf)] px-2.5 py-1.5 [overflow-wrap:anywhere]"><b>Versão corrigida:</b> “{erroSel.corrected}”</p>}
                 {erroSel.suggestion && <p><b>Orientação:</b> {erroSel.suggestion}</p>}
                 {erroSel.avoidTip && <p><b>Como evitar:</b> {erroSel.avoidTip}</p>}
-                {erroSel.example && <p className="text-[#3A3C42]"><b>Outro exemplo:</b> {erroSel.example}</p>}
+                {erroSel.example && <p className="text-[var(--rd-tx2)]"><b>Outro exemplo:</b> {erroSel.example}</p>}
                               </div>
             ) : (
-              <p className="text-[13px] text-[#64666D]">{ev.errors.length ? "Selecione um trecho marcado no texto para ler a explicação, a regra e a sugestão de correção." : "Nenhuma marcação relevante neste texto."}</p>
+              <p className="text-[15px] text-[var(--rd-tx2)]">{ev.errors.length ? "Selecione um trecho marcado no texto para ler a explicação, a regra e a sugestão de correção." : "Nenhuma marcação relevante neste texto."}</p>
             )}
           </div>
         </div>
@@ -230,23 +230,23 @@ export function Relatorio({ sub, ev, cmp }: { sub: SubmissionView; ev: Evaluatio
       <Secao titulo="Erros e apontamentos">
         <div className="mb-3 flex flex-wrap gap-1.5">
           {[{ id: "todos", label: `Todos (${ev.errors.length})` }, ...["erro_objetivo", "problema_construcao", "fragilidade_argumentativa", "oportunidade", "estilistica"].map((k) => ({ id: k, label: `${tipoLabel(k)} (${ev.errors.filter((e) => e.kind === k).length})` }))].map((f) => (
-            <button key={f.id} type="button" onClick={() => setFiltro(f.id)} aria-pressed={filtro === f.id} className={`rounded-full border px-3 py-1 text-[12px] font-semibold ${filtro === f.id ? "border-[#08090B] bg-[#08090B] text-white" : "border-[#E6E7EB] bg-white text-[#3A3C42]"}`}>{f.label}</button>
+            <button key={f.id} type="button" onClick={() => setFiltro(f.id)} aria-pressed={filtro === f.id} className="rd-filtro">{f.label}</button>
           ))}
         </div>
-        {lista.length === 0 ? <p className="text-[13px] text-[#64666D]">Nada a mostrar neste filtro.</p> : (
-          <ul className="flex flex-col divide-y divide-[#ECEDF0]">
+        {lista.length === 0 ? <p className="text-[15px] text-[var(--rd-tx2)]">Nada a mostrar neste filtro.</p> : (
+          <ul className="flex flex-col divide-y divide-[var(--rd-fio)]">
             {lista.map((e) => (
               <li key={e.id}>
                 <button type="button" onClick={() => { escolher(e.id); document.getElementById("correcao")?.scrollIntoView({ behavior: "smooth", block: "start" }); }} className="flex w-full flex-col gap-0.5 py-2 text-left">
-                  <span className="text-[11px] font-bold uppercase tracking-[0.05em] text-[#E50914]">{categoriaLabel(e.category)} · {tipoLabel(e.kind)} · {GRAVIDADE[e.severity]}{e.paragraph ? ` · parágrafo ${e.paragraph}` : ""}</span>
-                  <span className="text-[13.5px] font-semibold text-[#08090B] [overflow-wrap:anywhere]">“{e.excerpt}”</span>
-                  <span className="text-[13px] text-[#3A3C42]">{e.issue}</span>
+                  <span className="text-[14px] font-bold text-[var(--rd-vm)]">{categoriaLabel(e.category)} · {tipoLabel(e.kind)} · {GRAVIDADE[e.severity]}{e.paragraph ? ` · parágrafo ${e.paragraph}` : ""}</span>
+                  <span className="text-[16px] font-semibold text-[var(--rd-tx)] [overflow-wrap:anywhere]">“{e.excerpt}”</span>
+                  <span className="text-[15px] text-[var(--rd-tx2)]">{e.issue}</span>
                 </button>
               </li>
             ))}
           </ul>
         )}
-        {porCat.length > 0 && <p className="mt-3 text-[12.5px] text-[#64666D]">Por categoria: {porCat.map(([c, l]) => `${categoriaLabel(c)} (${l.length})`).join(" · ")}</p>}
+        {porCat.length > 0 && <p className="mt-3 text-[14.5px] text-[var(--rd-tx2)]">Por categoria: {porCat.map(([c, l]) => `${categoriaLabel(c)} (${l.length})`).join(" · ")}</p>}
       </Secao>
 
       {analise && (
@@ -254,29 +254,29 @@ export function Relatorio({ sub, ev, cmp }: { sub: SubmissionView; ev: Evaluatio
           <Secao titulo="Análise estrutural">
             <div className="grid gap-3 sm:grid-cols-3">
               {([["Introdução", analise.estrutura.introducao], ["Desenvolvimento", analise.estrutura.desenvolvimento], ["Conclusão", analise.estrutura.conclusao]] as const).map(([n, x]) => (
-                <div key={n} className="rounded-[12px] border border-[#E6E7EB] p-3"><p className="text-[12px] font-bold uppercase text-[#E50914]">{n} · {x.nivel}</p><p className="mt-1 text-[13px] leading-snug text-[#2B2D33]">{x.avaliacao}</p></div>
+                <div key={n} className="rounded-[12px] border border-[var(--rd-fio)] p-3"><p className="text-[14px] font-bold text-[var(--rd-vm)]">{n} · {x.nivel}</p><p className="mt-1 text-[15px] leading-snug text-[var(--rd-tx)]">{x.avaliacao}</p></div>
               ))}
             </div>
-            <p className="mt-3 text-[13px]"><b>Tese:</b> {analise.estrutura.tese.presente ? "presente" : "ausente ou pouco clara"}. {analise.estrutura.tese.observacao}</p>
-            <p className="mt-1 text-[13px]"><b>Tema:</b> {analise.tema.compreensao} <span className="text-[#64666D]">(aderência: {analise.tema.aderencia}; tipo textual: {analise.tema.tipoTextual})</span></p>
-            <p className="mt-1 text-[13px]"><b>Coesão e coerência ({analise.coesaoCoerencia.nivel}):</b> {analise.coesaoCoerencia.avaliacao}</p>
+            <p className="mt-3 text-[15px]"><b>Tese:</b> {analise.estrutura.tese.presente ? "presente" : "ausente ou pouco clara"}. {analise.estrutura.tese.observacao}</p>
+            <p className="mt-1 text-[15px]"><b>Tema:</b> {analise.tema.compreensao} <span className="text-[var(--rd-tx2)]">(aderência: {analise.tema.aderencia}; tipo textual: {analise.tema.tipoTextual})</span></p>
+            <p className="mt-1 text-[15px]"><b>Coesão e coerência ({analise.coesaoCoerencia.nivel}):</b> {analise.coesaoCoerencia.avaliacao}</p>
           </Secao>
           <Secao titulo="Análise argumentativa">
-            <p className="text-[13.5px] leading-snug"><b>({analise.argumentacao.nivel})</b> {analise.argumentacao.avaliacao}</p>
-            <p className="mt-2 text-[13px]"><b>Repertório:</b> {analise.argumentacao.repertorio.presente ? "presente" : "ausente"}. {analise.argumentacao.repertorio.avaliacao}</p>
+            <p className="text-[16px] leading-snug"><b>({analise.argumentacao.nivel})</b> {analise.argumentacao.avaliacao}</p>
+            <p className="mt-2 text-[15px]"><b>Repertório:</b> {analise.argumentacao.repertorio.presente ? "presente" : "ausente"}. {analise.argumentacao.repertorio.avaliacao}</p>
             {analise.argumentacao.argumentosSuperficiais.length > 0 && (
-              <div className="mt-2"><p className="text-[12px] font-bold uppercase text-[#7C3AED]">Argumentos superficiais</p><Lista itens={analise.argumentacao.argumentosSuperficiais.map((a) => `“${a.trecho}” — ${a.motivo}`)} /></div>
+              <div className="mt-2"><p className="text-[14px] font-bold text-[var(--rd-rx)]">Argumentos superficiais</p><Lista itens={analise.argumentacao.argumentosSuperficiais.map((a) => `“${a.trecho}” — ${a.motivo}`)} /></div>
             )}
-            {analise.argumentacao.contradicoes.length > 0 && <div className="mt-2"><p className="text-[12px] font-bold uppercase text-[#B91C1C]">Contradições</p><Lista itens={analise.argumentacao.contradicoes} /></div>}
-            {analise.propostaIntervencao.exigida && <p className="mt-2 text-[13px]"><b>Proposta de intervenção:</b> {analise.propostaIntervencao.observacao}</p>}
+            {analise.argumentacao.contradicoes.length > 0 && <div className="mt-2"><p className="text-[14px] font-bold text-[var(--rd-vm)]">Contradições</p><Lista itens={analise.argumentacao.contradicoes} /></div>}
+            {analise.propostaIntervencao.exigida && <p className="mt-2 text-[15px]"><b>Proposta de intervenção:</b> {analise.propostaIntervencao.observacao}</p>}
           </Secao>
         </>
       )}
       <Secao titulo="Análise linguística">
-        {linguisticos.length === 0 ? <p className="text-[13px] text-[#64666D]">Nenhum problema de norma culta relevante foi apontado.</p> : (
+        {linguisticos.length === 0 ? <p className="text-[15px] text-[var(--rd-tx2)]">Nenhum problema de norma culta relevante foi apontado.</p> : (
           <>
-            <p className="mb-2 text-[13px] text-[#3A3C42]">{linguisticos.length} ocorrência(s): {porCat.filter(([c]) => linguisticos.some((l) => l.category === c)).map(([c, l]) => `${categoriaLabel(c)} ${l.filter((x) => linguisticos.includes(x)).length}`).join(" · ")}.</p>
-            <ul className="flex flex-col gap-1 text-[13px]">
+            <p className="mb-2 text-[15px] text-[var(--rd-tx2)]">{linguisticos.length} ocorrência(s): {porCat.filter(([c]) => linguisticos.some((l) => l.category === c)).map(([c, l]) => `${categoriaLabel(c)} ${l.filter((x) => linguisticos.includes(x)).length}`).join(" · ")}.</p>
+            <ul className="flex flex-col gap-1 text-[15px]">
               {linguisticos.slice(0, 8).map((e) => <li key={e.id} className="[overflow-wrap:anywhere]"><button type="button" className="text-left" onClick={() => { escolher(e.id); document.getElementById("correcao")?.scrollIntoView({ behavior: "smooth" }); }}><b>“{e.excerpt}”</b> → {e.suggestion ?? e.issue}</button></li>)}
             </ul>
           </>
@@ -291,49 +291,49 @@ export function Relatorio({ sub, ev, cmp }: { sub: SubmissionView; ev: Evaluatio
             <Secao titulo="Oportunidades de melhoria"><Lista itens={diag.oportunidades} vazio="Sem oportunidades adicionais." /></Secao>
           </div>
 
-          <section className="pc border-2 border-[#08090B] p-4 sm:p-5" id="diagnostico" data-testid="redacao-diagnostico">
-            <h2 className="text-[17px] font-black tracking-[-0.01em] text-[#08090B]">DIAGNÓSTICO FINAL</h2>
-            <p className="mt-1 text-[14px] leading-relaxed text-[#2B2D33]">{diag.resumo}</p>
+          <section className="pc rd-secao rd-diag" id="diagnostico" data-testid="redacao-diagnostico">
+            <h2>Diagnóstico final</h2>
+            <p className="mt-1 text-[16px] leading-relaxed text-[var(--rd-tx)]">{diag.resumo}</p>
             {diag.semProblemasRelevantes && <div className="mt-2"><Aviso>O professor não encontrou problemas relevantes nesta redação.</Aviso></div>}
             <div className="mt-4 grid gap-4 md:grid-cols-2">
-              <div><h3 className="mb-1 text-[13px] font-extrabold">1. O que você fez bem</h3><Lista itens={diag.fezBem} vazio="—" /></div>
-              <div><h3 className="mb-1 text-[13px] font-extrabold">2. O que você fez mal</h3><Lista itens={diag.fezMal} vazio="—" /></div>
-              <div><h3 className="mb-1 text-[13px] font-extrabold">3. O que precisa melhorar</h3><Lista itens={diag.precisaMelhorar} vazio="—" /></div>
-              <div><h3 className="mb-1 text-[13px] font-extrabold">4. Parágrafos a melhorar</h3><Lista itens={diag.paragrafosMelhorar.map((p) => `Parágrafo ${p.paragrafo}: ${p.motivo}`)} vazio="Nenhum parágrafo específico." /></div>
-              <div><h3 className="mb-1 text-[13px] font-extrabold">5. Frases para reformular</h3><Lista itens={diag.frasesReformular.map((f) => `“${f.trecho}” — ${f.motivo} Sugestão: ${f.sugestao}`)} vazio="Nenhuma frase pede reformulação." /></div>
-              <div><h3 className="mb-1 text-[13px] font-extrabold">6. Argumentos superficiais</h3><Lista itens={diag.argumentosSuperficiais.map((a) => `“${a.trecho}” — ${a.motivo} Como aprofundar: ${a.comoAprofundar}`)} vazio="Nenhum argumento superficial apontado." /></div>
-              <div><h3 className="mb-1 text-[13px] font-extrabold">7. Erros que se repetem</h3><Lista itens={diag.errosRecorrentes.map((e) => `${categoriaLabel(e.categoria)}: ${e.descricao}`)} vazio="Sem erros recorrentes." /></div>
-              <div><h3 className="mb-1 text-[13px] font-extrabold">8. Conteúdo de português para estudar</h3><Lista itens={diag.conteudoEstudar} vazio="—" /></div>
-              <div><h3 className="mb-1 text-[13px] font-extrabold">9. Como melhorar a próxima redação</h3><Lista itens={diag.proximaRedacao} vazio="—" /></div>
-              <div><h3 className="mb-1 text-[13px] font-extrabold">10. Prioridade de evolução</h3><p className="text-[13.5px]">{diag.prioridade}</p></div>
+              <div><h3 className="mb-1 text-[15px] font-extrabold">1. O que você fez bem</h3><Lista itens={diag.fezBem} vazio="—" /></div>
+              <div><h3 className="mb-1 text-[15px] font-extrabold">2. O que você fez mal</h3><Lista itens={diag.fezMal} vazio="—" /></div>
+              <div><h3 className="mb-1 text-[15px] font-extrabold">3. O que precisa melhorar</h3><Lista itens={diag.precisaMelhorar} vazio="—" /></div>
+              <div><h3 className="mb-1 text-[15px] font-extrabold">4. Parágrafos a melhorar</h3><Lista itens={diag.paragrafosMelhorar.map((p) => `Parágrafo ${p.paragrafo}: ${p.motivo}`)} vazio="Nenhum parágrafo específico." /></div>
+              <div><h3 className="mb-1 text-[15px] font-extrabold">5. Frases para reformular</h3><Lista itens={diag.frasesReformular.map((f) => `“${f.trecho}” — ${f.motivo} Sugestão: ${f.sugestao}`)} vazio="Nenhuma frase pede reformulação." /></div>
+              <div><h3 className="mb-1 text-[15px] font-extrabold">6. Argumentos superficiais</h3><Lista itens={diag.argumentosSuperficiais.map((a) => `“${a.trecho}” — ${a.motivo} Como aprofundar: ${a.comoAprofundar}`)} vazio="Nenhum argumento superficial apontado." /></div>
+              <div><h3 className="mb-1 text-[15px] font-extrabold">7. Erros que se repetem</h3><Lista itens={diag.errosRecorrentes.map((e) => `${categoriaLabel(e.categoria)}: ${e.descricao}`)} vazio="Sem erros recorrentes." /></div>
+              <div><h3 className="mb-1 text-[15px] font-extrabold">8. Conteúdo de português para estudar</h3><Lista itens={diag.conteudoEstudar} vazio="—" /></div>
+              <div><h3 className="mb-1 text-[15px] font-extrabold">9. Como melhorar a próxima redação</h3><Lista itens={diag.proximaRedacao} vazio="—" /></div>
+              <div><h3 className="mb-1 text-[15px] font-extrabold">10. Prioridade de evolução</h3><p className="text-[16px]">{diag.prioridade}</p></div>
             </div>
           </section>
 
           <Secao titulo="Onde você precisa melhorar" id="onde-melhorar">
-            {diag.ondeMelhorar.length === 0 ? <p className="text-[13px] text-[#64666D]">Nenhuma deficiência relevante para detalhar.</p> : (
+            {diag.ondeMelhorar.length === 0 ? <p className="text-[15px] text-[var(--rd-tx2)]">Nenhuma deficiência relevante para detalhar.</p> : (
               <ul className="flex flex-col gap-3" data-testid="redacao-onde-melhorar">
                 {diag.ondeMelhorar.map((o, i) => (
-                  <li key={i} className="rounded-[12px] border border-[#E6E7EB] p-3 text-[13.5px]">
-                    <p className="text-[11px] font-bold uppercase tracking-[0.06em] text-[#E50914]">{o.localizacao}</p>
-                    <p className="mt-1 font-bold text-[#08090B]">{o.problema}</p>
+                  <li key={i} className="rounded-[12px] border border-[var(--rd-fio)] p-3 text-[16px]">
+                    <p className="text-[14px] font-bold text-[var(--rd-vm)]">{o.localizacao}</p>
+                    <p className="mt-1 font-bold text-[var(--rd-tx)]">{o.problema}</p>
                     <p className="mt-1"><b>Motivo:</b> {o.motivo}</p>
                     <p className="mt-1"><b>Explicação técnica:</b> {o.explicacaoTecnica}</p>
                     <p className="mt-1"><b>Sugestão:</b> {o.sugestao}</p>
-                    <p className="mt-1 text-[#3A3C42]"><b>Exemplo de como desenvolver melhor:</b> {o.exemplo}</p>
+                    <p className="mt-1 text-[var(--rd-tx2)]"><b>Exemplo de como desenvolver melhor:</b> {o.exemplo}</p>
                   </li>
                 ))}
               </ul>
             )}
           </Secao>
           <Secao titulo="O que você não precisa mudar">
-            {diag.naoMudar.length === 0 ? <p className="text-[13px] text-[#64666D]">Nenhum trecho específico foi destacado como adequado.</p> : <Lista itens={diag.naoMudar.map((n) => `“${n.trecho}” — ${n.motivo}`)} />}
+            {diag.naoMudar.length === 0 ? <p className="text-[15px] text-[var(--rd-tx2)]">Nenhum trecho específico foi destacado como adequado.</p> : <Lista itens={diag.naoMudar.map((n) => `“${n.trecho}” — ${n.motivo}`)} />}
           </Secao>
           <Secao titulo="Plano de evolução personalizado" id="plano">
             <ol className="flex flex-col gap-2" data-testid="redacao-plano">
               {[...diag.plano].sort((a, b) => a.prioridade - b.prioridade).map((p, i) => (
-                <li key={i} className="flex gap-3 rounded-[12px] border border-[#E6E7EB] p-3">
-                  <span className="pc-ico shrink-0 text-[12px] font-black" aria-hidden>{p.prioridade}</span>
-                  <span className="min-w-0 text-[13.5px]"><b className="block text-[#08090B]">{p.acao}</b><span className="text-[#3A3C42]">{p.porque}</span></span>
+                <li key={i} className="flex gap-3 rounded-[12px] border border-[var(--rd-fio)] p-3">
+                  <span className="pc-ico shrink-0 text-[14px] font-black" aria-hidden>{p.prioridade}</span>
+                  <span className="min-w-0 text-[16px]"><b className="block text-[var(--rd-tx)]">{p.acao}</b><span className="text-[var(--rd-tx2)]">{p.porque}</span></span>
                 </li>
               ))}
             </ol>

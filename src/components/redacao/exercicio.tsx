@@ -41,7 +41,7 @@ export function Exercicio({ ex }: { ex: ExerciseView }) {
   return (
     <div className="flex flex-col gap-4" data-testid="redacao-exercicio">
       <Secao titulo={`Exercício: ${categoriaLabel(ex.category)}`}>
-        {ex.explanation && <p className="whitespace-pre-line text-[13.5px] leading-relaxed text-[#2B2D33]">{ex.explanation}</p>}
+        {ex.explanation && <p className="whitespace-pre-line text-[16px] leading-relaxed text-[var(--rd-tx)]">{ex.explanation}</p>}
       </Secao>
       {feito && <Aviso>{ex.feedback!.resumo} Resultado registrado no seu histórico.</Aviso>}
       <ol className="flex flex-col gap-3">
@@ -49,26 +49,26 @@ export function Exercicio({ ex }: { ex: ExerciseView }) {
           const f = ex.feedback?.itens.find((i) => i.id === q.id);
           return (
             <li key={q.id} className="pc p-4">
-              <p className="text-[11px] font-bold uppercase text-[#E50914]">Questão {n + 1}</p>
-              <p className="mt-1 text-[14px] font-semibold text-[#08090B]">{q.enunciado}</p>
+              <p className="text-[14px] font-bold text-[var(--rd-vm)]">Questão {n + 1}</p>
+              <p className="mt-1 text-[16px] font-semibold text-[var(--rd-tx)]">{q.enunciado}</p>
               {q.tipo === "multipla_escolha" ? (
                 <div className="mt-2 flex flex-col gap-1.5" role="radiogroup" aria-label={`Questão ${n + 1}`}>
                   {(q.alternativas ?? []).map((a) => (
-                    <label key={a} className={`flex cursor-pointer items-start gap-2 rounded-[10px] border px-3 py-2 text-[13.5px] ${resp[q.id] === a ? "border-[#08090B] bg-[#F4F4F6]" : "border-[#E6E7EB]"}`}>
+                    <label key={a} className={`flex cursor-pointer items-start gap-2 rounded-[10px] border px-3 py-2 text-[16px] ${resp[q.id] === a ? "rd-laca border-transparent text-white" : "border-transparent bg-[var(--rd-suave)]"}`}>
                       <input type="radio" name={q.id} checked={resp[q.id] === a} disabled={!!feito} onChange={() => setResp((p) => ({ ...p, [q.id]: a }))} className="mt-1" />
                       <span>{a}</span>
                     </label>
                   ))}
                 </div>
               ) : (
-                <textarea className="mt-2 min-h-[90px] w-full rounded-[10px] border border-[#D9DBE0] px-3 py-2 text-[14px] outline-none focus:border-[#E50914]" value={resp[q.id] ?? ""} disabled={!!feito} maxLength={1500} onChange={(e) => setResp((p) => ({ ...p, [q.id]: e.target.value }))} placeholder="Reescreva a frase corrigindo o problema…" />
+                <textarea className="rd-campo mt-2 min-h-[110px]" value={resp[q.id] ?? ""} disabled={!!feito} maxLength={1500} onChange={(e) => setResp((p) => ({ ...p, [q.id]: e.target.value }))} placeholder="Reescreva a frase corrigindo o problema…" />
               )}
               {f && (
-                <div className="mt-2 rounded-[10px] bg-[#F7F7F9] p-3 text-[13px]">
-                  <p className={`font-bold ${f.correta ? "text-[#047857]" : "text-[#B45309]"}`}>{f.correta ? "Correto" : f.pontos > 0 ? "Parcialmente correto" : "Incorreto"}</p>
+                <div className="mt-2 rounded-[10px] bg-[var(--rd-suave)] p-3 text-[15px]">
+                  <p className={`font-bold ${f.correta ? "text-[var(--rd-ok)]" : "text-[var(--rd-am)]"}`}>{f.correta ? "Correto" : f.pontos > 0 ? "Parcialmente correto" : "Incorreto"}</p>
                   <p className="mt-1">{f.comentario}</p>
                   <p className="mt-1"><b>Gabarito:</b> {f.gabarito}</p>
-                  <p className="mt-1 text-[#3A3C42]">{f.explicacao}</p>
+                  <p className="mt-1 text-[var(--rd-tx2)]">{f.explicacao}</p>
                 </div>
               )}
             </li>

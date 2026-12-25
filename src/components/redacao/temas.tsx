@@ -16,7 +16,7 @@ const MODOS = [
   { id: "simulado", nome: "Simulado de concurso", desc: "Proposta no estilo de prova.", Icon: FileText },
 ] as const;
 const NIVEIS = [["basico", "Básico"], ["intermediario", "Intermediário"], ["avancado", "Avançado"], ["especialista", "Especialista"]] as const;
-const campo = "w-full rounded-[10px] border border-[#D9DBE0] bg-white px-3 py-2 text-[14px] outline-none focus:border-[#E50914]";
+const campo = "rd-campo";
 
 export function Temas({ categorias, temas, iaAtiva }: { categorias: { slug: string; name: string }[]; temas: ThemeView[]; iaAtiva: boolean }) {
   const router = useRouter();
@@ -42,10 +42,10 @@ export function Temas({ categorias, temas, iaAtiva }: { categorias: { slug: stri
       <Secao titulo="Desafio de Redação APROVUM">
         <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4" role="radiogroup" aria-label="Modo de seleção">
           {MODOS.map(({ id, nome, desc, Icon }) => (
-            <button key={id} type="button" role="radio" aria-checked={modo === id} onClick={() => setModo(id)} className={`flex flex-col gap-1 rounded-[12px] border p-3 text-left transition-colors ${modo === id ? "border-[#E50914] bg-[#FFF5F5]" : "border-[#E6E7EB] bg-white hover:border-[#B3B5BB]"}`}>
-              <Icon className="h-4 w-4 text-[#E50914]" aria-hidden />
-              <span className="text-[13.5px] font-bold text-[#08090B]">{nome}</span>
-              <span className="text-[12px] text-[#64666D]">{desc}</span>
+            <button key={id} type="button" role="radio" aria-checked={modo === id} onClick={() => setModo(id)} className="rd-modo">
+              <Icon className="h-4 w-4 text-[var(--rd-vm)]" aria-hidden />
+              <span className="text-[16px] font-bold text-[var(--rd-tx)]">{nome}</span>
+              <span className="text-[14px] text-[var(--rd-tx2)]">{desc}</span>
             </button>
           ))}
         </div>
@@ -70,17 +70,17 @@ export function Temas({ categorias, temas, iaAtiva }: { categorias: { slug: stri
         {!iaAtiva && <div className="mt-3"><Aviso tom="alerta">A IA do professor ainda não está ativada neste ambiente; as propostas da equipe abaixo continuam disponíveis.</Aviso></div>}
         {erro && <div className="mt-3"><Aviso tom="erro">{erro}</Aviso></div>}
         <button type="button" onClick={gerar} disabled={pend || !iaAtiva} className="pc-botao mt-3" data-testid="redacao-gerar-tema">{pend ? "Criando a proposta…" : "Gerar proposta e começar a escrever"}</button>
-        <p className="mt-2 text-[12px] text-[#64666D]">A proposta traz textos motivadores originais e comando. O professor nunca entrega a redação pronta.</p>
+        <p className="mt-2 text-[14px] text-[var(--rd-tx2)]">A proposta traz textos motivadores originais e comando. O professor nunca entrega a redação pronta.</p>
       </Secao>
 
       <Secao titulo="Propostas disponíveis para você">
-        {temas.length === 0 ? <p className="text-[13px] text-[#64666D]">Você ainda não gerou propostas e a equipe não cadastrou nenhuma.</p> : (
-          <ul className="flex flex-col divide-y divide-[#ECEDF0]">
+        {temas.length === 0 ? <p className="text-[15px] text-[var(--rd-tx2)]">Você ainda não gerou propostas e a equipe não cadastrou nenhuma.</p> : (
+          <ul className="flex flex-col divide-y divide-[var(--rd-fio)]">
             {temas.map((t) => (
               <li key={t.id} className="flex flex-wrap items-center justify-between gap-2 py-2.5">
                 <span className="min-w-0">
-                  <span className="block text-[14px] font-bold text-[#08090B] [overflow-wrap:anywhere]">{t.title}</span>
-                  <span className="text-[12px] text-[#64666D]">{t.team ? "Proposta da equipe" : "Gerada para você"} · {t.difficulty} · {dataBR(t.createdAt)}{t.mode === "atualidades" ? " · atualidades não verificado" : ""}</span>
+                  <span className="block text-[16px] font-bold text-[var(--rd-tx)] [overflow-wrap:anywhere]">{t.title}</span>
+                  <span className="text-[14px] text-[var(--rd-tx2)]">{t.team ? "Proposta da equipe" : "Gerada para você"} · {t.difficulty} · {dataBR(t.createdAt)}{t.mode === "atualidades" ? " · atualidades não verificado" : ""}</span>
                 </span>
                 <Link href={`/redacao/escrever?tema=${t.id}`} className="pc-vertodas shrink-0">Escrever</Link>
               </li>
