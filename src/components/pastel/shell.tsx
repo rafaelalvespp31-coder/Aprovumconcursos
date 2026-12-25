@@ -45,6 +45,7 @@ import { TopoDesktop } from "@/components/menu/topo-desktop";
 import "@fontsource/oxanium/latin-700.css";
 import "@fontsource/oxanium/latin-800.css";
 import { MenuTatico } from "./menu-tatico";
+import { MenuLateral } from "@/components/menu-lateral/menu-lateral";
 import { MenuApp } from "@/components/menu/menu-app";
 import { TemaToggle } from "@/components/tema/tema-toggle";
 
@@ -324,7 +325,7 @@ export function PastelShell({
                 <span className="flex rounded-full bg-black/55 backdrop-blur-md"><TemaToggle className="tema-vidro" /></span>
               </div>
             )}
-            <MobileMenu menuRef={menuRef} items={items} summary={summary} basePath={basePath} activeId={active?.id ?? null} />
+            <MenuLateral menuRef={menuRef} items={items} summary={summary} basePath={basePath} path={path} activeId={active?.id ?? null} />
             <ConnectivityBanner />
             <main
               id="conteudo"
@@ -472,53 +473,6 @@ function QuickSearch({ inputRef, basePath, items, dark = false }: { inputRef: Re
 }
 
 
-/** Menu do celular (hambúrguer): gaveta lateral com o mesmo menu tático do computador. */
-function MobileMenu({ menuRef, items, summary, basePath, activeId }: { menuRef: React.RefObject<HTMLDialogElement | null>; items: NavItem[]; summary: ShellSummary; basePath: string; activeId: string | null }) {
-  const path = usePathname();
-  const [estudosAberto, setEstudosAberto] = useState(true);
-  const [evolucaoAberta, setEvolucaoAberta] = useState(activeId === "desempenho" || activeId === "revisoes");
-  // Fecha com animação de saída (a gaveta desliza de volta antes do diálogo sumir).
-  const fechar = useCallback(() => {
-    const d = menuRef.current;
-    if (!d?.open || d.dataset.saindo) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return d.close();
-    d.dataset.saindo = "1";
-    setTimeout(() => {
-      delete d.dataset.saindo;
-      d.close();
-    }, 240);
-  }, [menuRef]);
-  return (
-    <dialog
-      ref={menuRef}
-      aria-label="Menu"
-      className="mt-gaveta"
-      onCancel={(e) => {
-        e.preventDefault();
-        fechar();
-      }}
-      onClick={(e) => {
-        if (e.target === e.currentTarget) fechar();
-      }}
-    >
-      <MenuTatico
-        variant="mobile"
-        items={items}
-        summary={summary}
-        basePath={basePath}
-        path={path}
-        activeId={activeId}
-        onClose={fechar}
-        estudosAberto={estudosAberto}
-        onToggleEstudos={() => setEstudosAberto((v) => !v)}
-        evolucaoAberta={evolucaoAberta}
-        onToggleEvolucao={() => setEvolucaoAberta((v) => !v)}
-        isAula={path.includes("/aula")}
-      />
-    </dialog>
-  );
-}
-
 function MenuButton({ menuRef, dark = false, premium = false }: { menuRef: React.RefObject<HTMLDialogElement | null>; dark?: boolean; premium?: boolean }) {
   return (
     <button type="button" onClick={() => menuRef.current?.showModal()} aria-label="Abrir menu" aria-haspopup="dialog" data-testid="abrir-menu" className={premium ? "ph-btn ph-so-mobile" : `flex h-11 w-11 shrink-0 items-center justify-center rounded-[12px] lg:hidden ${dark ? "text-white hover:bg-white/10" : "text-[#0A0A0A] hover:bg-black/[0.05]"}`}>
@@ -560,7 +514,9 @@ function CabMobile({ summary, basePath, menuRef }: { summary: ShellSummary; base
       <button type="button" onClick={() => menuRef.current?.showModal()} aria-label="Abrir menu" aria-haspopup="dialog" className="cl-btn bv"><Menu aria-hidden /></button>
       <Link href={`${basePath}/painel`} aria-label="APROVUM — ir para o painel" className="cl-logo">
         {/* eslint-disable-next-line @next/next/no-img-element -- logo oficial para fundo claro */}
-        <img src="/images/aprovum-logo-novo.png" alt="APROVUM Concursos" width={1000} height={542} decoding="async" />
+        <img className="logo-claro" src="/images/aprovum-logo-novo.png" alt="APROVUM Concursos" width={1000} height={542} decoding="async" />
+        {/* eslint-disable-next-line @next/next/no-img-element -- logo oficial para fundo escuro */}
+        <img className="logo-escuro" src="/images/aprovum-logo-novo-claro.png" alt="" width={1000} height={542} decoding="async" />
       </Link>
       <span className="cl-esp" />
       <TemaToggle className="cl-tema" />

@@ -957,29 +957,35 @@ test("banner das aprovações: saudação reveza com os banners de aprovação a
   await noHorizontalScroll(page);
 });
 
-test("menu Estudos: submenu com as matérias abre os assuntos estudados", async ({ page, isMobile }) => {
-  // No celular o menu completo (hambúrguer) fica no topo da página de Estudos.
-  await page.goto(`${G}/${isMobile ? "trilhas" : "painel"}`);
-  if (isMobile) await page.getByRole("button", { name: "Abrir menu" }).click();
-  else {
-    // Desktop: as matérias começam abertas; o botão do grupo recolhe e abre de novo.
-    await expect(page.getByTestId("submenu-materias-lateral")).toHaveCount(1);
-    await page.getByTestId("estudos-toggle").click();
-    await expect(page.getByTestId("submenu-materias-lateral")).toHaveCount(0);
-    await page.getByTestId("estudos-toggle").click();
-  }
-  const sub = page.getByTestId(isMobile ? "submenu-materias-menu" : "submenu-materias-lateral");
-  await expect(sub.getByRole("button", { name: /Direito Penal/ })).toBeVisible();
-  await expect(sub.getByRole("link", { name: /Homicídio/ })).toHaveCount(0);
+test("menu lateral: Estudos leva às matérias, e a matéria abre os assuntos estudados", async ({ page, isMobile }) => {
+  test.skip(!isMobile, "o menu lateral é do celular; no computador a navegação fica no cabeçalho");
+  await page.goto(`${G}/trilhas`);
+  await page.getByRole("button", { name: "Abrir menu" }).click();
+  await page.getByTestId("estudos-toggle-movel").click();
+  const sub = page.getByTestId("submenu-materias-menu");
   await sub.getByRole("button", { name: /Direito Penal/ }).click();
   await expect(sub.getByRole("button", { name: /Direito Penal/ })).toHaveAttribute("aria-expanded", "true");
-  await expect(sub.getByRole("link", { name: /Homicídio/ })).toBeVisible();
-  // Situação de cada assunto: verde concluído, laranja em andamento, vermelho não iniciado.
-  await expect(sub.getByRole("link", { name: /Teoria do crime.*concluído/ })).toHaveAttribute("data-status", "concluido");
+  await sub.getByRole("button", { name: /Crimes contra a vida/ }).click();
+  await sub.getByRole("button", { name: /Teoria Geral do Crime/ }).click();
   await expect(sub.getByRole("link", { name: /Homicídio.*não iniciado/ })).toHaveAttribute("data-status", "nao_iniciado");
+  await expect(sub.getByRole("link", { name: /Teoria do crime.*concluído/ })).toHaveAttribute("data-status", "concluido");
   await sub.getByRole("link", { name: /Teoria do crime/ }).click();
   await expect(page).toHaveURL(/\/dev\/galeria\/trilha$/);
   await noHorizontalScroll(page);
+});
+
+test("menu lateral: deslizar o dedo muda a área em foco e soltar abre", async ({ page, isMobile }) => {
+  test.skip(!isMobile, "o menu lateral é do celular");
+  await page.goto(`${G}/questoes`);
+  await page.getByRole("button", { name: "Abrir menu" }).click();
+  await page.waitForTimeout(900);
+  const menu = page.getByRole("dialog", { name: "Menu" });
+  const meio = async (nome: RegExp) => { const b = (await menu.getByRole("link", { name: nome }).boundingBox())!; return [b.x + 60, b.y + b.height / 2] as const; };
+  const [x, y] = await meio(/^Questões/), [, y2] = await meio(/^Concursos/);
+  await page.mouse.move(x, y); await page.mouse.down(); await page.mouse.move(x, y2, { steps: 6 });
+  await expect(menu).toContainText("Editais e provas");
+  await page.mouse.up();
+  await expect(page).toHaveURL(/\/dev\/galeria\/concursos$/);
 });
 
 test("escolha seu novo estudo (menu Novo): matéria, tema, filtros e progresso real", async ({ page }) => {
@@ -1168,9 +1174,10 @@ test.describe("aula em formato apostila (igual ao PDF), dividida em módulos", (
     await noHorizontalScroll(page);
   });
 
-  test("árvore de aulas: barra lateral no desktop, menu no celular", async ({ page, isMobile }) => {
+  test("árvore de aulas: no celular, o menu da aula já abre nela", async ({ page, isMobile }) => {
+    test.skip(!isMobile, "o menu lateral é do celular");
     await page.goto(`${G}/aula`);
-    if (isMobile) await page.getByRole("button", { name: "Abrir menu" }).click();
+    await page.getByRole("button", { name: "Abrir menu" }).click();
     const tree = page.getByRole("navigation", { name: "Aulas deste estudo" }).filter({ visible: true });
     await expect(tree).toHaveCount(1);
     await expect(tree.locator('[aria-current="page"]')).toBeVisible();
@@ -1387,25 +1394,13 @@ test("aula: busca leva direto a outro subtópico do mesmo tópico", async ({ pag
 });
 
 test.describe("menu lateral: Depoimentos, Evolução e plano", () => {
-  test("Depoimentos mostra idealizadores e vídeos; sem numeração nos menus; Evolução limpo", async ({ page, isMobile }) => {
-    test.skip(isMobile, "barra lateral só no computador");
+  test("Depoimentos mostra idealizadores e vídeos", async ({ page, isMobile }) => {
+    test.skip(isMobile, "layout do computador");
     await page.setViewportSize({ width: 1366, height: 768 });
     await page.goto(`${G}/depoimentos`);
     await expect(page.getByTestId("idealizador-william")).toBeVisible();
     await expect(page.getByTestId("idealizador-rafael")).toBeVisible();
     await expect(page.getByTestId("depoimento")).toHaveCount(4);
-    const nav = page.getByRole("navigation", { name: "Principal", exact: true });
-    await expect(nav.getByRole("link", { name: /Depoimentos/ })).toHaveAttribute("aria-current", "page");
-    await expect(nav.locator("[aria-label^='atalho']")).toHaveCount(0);
-    await page.getByTestId("evolucao-toggle").click();
-    await expect(nav.getByRole("link", { name: "Desempenho", exact: true })).toBeVisible();
-    await expect(nav.getByText(/respostas/)).toHaveCount(0);
-    // o card do plano fica no fim da lista e é alcançável rolando o menu
-    const plano = page.getByTestId("plano-card");
-    await expect(plano).toContainText("Recruta");
-    await plano.scrollIntoViewIfNeeded();
-    const box = (await plano.boundingBox())!;
-    expect(box.y + box.height).toBeLessThanOrEqual(768);
   });
 
   test("Depoimentos: filtros, player, história e vazio", async ({ page }) => {
