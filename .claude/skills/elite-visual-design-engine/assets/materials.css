@@ -1,0 +1,212 @@
+/*
+ * Materiais de referência. Copie só o que usar, troque os valores pelos tokens do projeto
+ * e renomeie as classes para o prefixo do componente.
+ * A luz vem de cima, à esquerda: mude --m-light e as bordas e reflexos acompanham.
+ */
+:root {
+  --m-light: 160deg;
+  --m-ink: oklch(0.2 0.012 30);
+  --m-accent: #e10600;
+  --m-on-accent: #fff;
+  --m-focus: #b80500;
+  --m-shadow: 25 12 10;
+
+  --m-glass-tint: rgb(255 255 255 / 0.68);
+  --m-glass-solid: rgb(250 249 248 / 0.96);
+  --m-glass-sheen: rgb(255 255 255 / 0.3);
+  --m-edge-hi: rgb(255 255 255 / 0.95);
+  --m-edge-lo: rgb(255 255 255 / 0.5);
+
+  /* Sem motion-spec: valores iniciais. No Aprovum, use --mv-suave. */
+  --m-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+/* .m-on-dark: cena sempre escura (foto, vídeo, 3D), qualquer que seja o tema. */
+:root[data-tema="escuro"],
+.m-on-dark {
+  --m-ink: oklch(0.97 0.004 60);
+  --m-focus: #ff5d54;
+  --m-shadow: 0 0 0;
+  --m-glass-tint: rgb(20 18 20 / 0.62);
+  --m-glass-solid: rgb(24 22 25 / 0.96);
+  --m-glass-sheen: rgb(255 255 255 / 0.1);
+  --m-edge-hi: rgb(255 255 255 / 0.55);
+  --m-edge-lo: rgb(255 255 255 / 0.18);
+}
+
+/* ---------------------------------------------------------------- Fundos */
+
+/* Uma luz principal, um rebote e um véu escuro: três papéis, tamanhos diferentes. */
+.m-atmosphere {
+  background:
+    radial-gradient(min(70rem, 90vw) 60% at 18% -8% in oklab, var(--m-lamp, oklch(0.62 0.2 28 / 0.55)), transparent 72%),
+    radial-gradient(min(44rem, 70vw) 45% at 92% 108% in oklab, var(--m-bounce, oklch(0.55 0.09 50 / 0.35)), transparent 70%),
+    var(--m-base, oklch(0.17 0.014 25));
+}
+
+/* Padrão que se apaga antes da área de texto. */
+.m-dots {
+  background: radial-gradient(circle at center, var(--m-dot, rgb(255 255 255 / 0.22)) 0.8px, transparent 1.2px) 0 0 / 20px 20px;
+  mask-image: linear-gradient(to left, #000, transparent 65%);
+}
+
+/* Grão estático: esconde faixas de gradiente. */
+.m-grain {
+  opacity: var(--m-grain, 0.07);
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 1.6 0 0 0 -.3'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)'/%3E%3C/svg%3E") 0 0 / 200px;
+  mix-blend-mode: overlay;
+}
+
+/* Acetinado: amplitude pequena, borda clara do lado da luz. */
+.m-satin {
+  color: var(--m-ink);
+  background: linear-gradient(var(--m-light) in oklab, oklch(0.985 0.004 60), oklch(0.945 0.008 50));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.9),
+    0 0 0 1px rgb(var(--m-shadow) / 0.07),
+    0 1px 2px rgb(var(--m-shadow) / 0.08),
+    0 18px 32px -20px rgb(var(--m-shadow) / 0.28);
+}
+:root[data-tema="escuro"] .m-satin {
+  background: linear-gradient(var(--m-light) in oklab, oklch(0.27 0.01 30), oklch(0.215 0.01 30));
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.1), 0 0 0 1px rgb(255 255 255 / 0.06), 0 18px 32px -20px rgb(0 0 0 / 0.7);
+}
+
+/* ----------------------------------------------------------------- Vidro */
+
+/*
+ * O filtro fica em ::before para que o elemento não vire backdrop root
+ * e o vidro aninhado continue enxergando a página.
+ */
+.m-glass {
+  --_filter: blur(var(--m-blur, 20px)) saturate(1.6);
+  position: relative;
+  isolation: isolate;
+  color: var(--m-ink);
+  border-radius: var(--m-radius, 24px);
+  box-shadow:
+    0 1px 2px rgb(var(--m-shadow) / 0.14),
+    0 24px 40px -18px rgb(var(--m-shadow) / 0.42);
+}
+.m-glass::before,
+.m-glass::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+}
+/* Corpo: difusão, tint, reflexo e espessura. */
+.m-glass::before {
+  background:
+    linear-gradient(var(--m-light), var(--m-glass-sheen), transparent 42%),
+    var(--m-glass-tint);
+  -webkit-backdrop-filter: var(--_filter);
+  backdrop-filter: var(--_filter);
+  box-shadow:
+    inset 0 10px 18px -14px rgb(255 255 255 / 0.55),
+    inset 0 -12px 20px -16px rgb(var(--m-shadow) / 0.3);
+}
+/* Aresta: forte no lado da luz, some no meio, volta fraca no lado oposto. */
+.m-glass::after {
+  padding: 1px;
+  background: linear-gradient(var(--m-light), var(--m-edge-hi), transparent 38% 66%, var(--m-edge-lo));
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+
+/* Lente: tint baixo e pouco blur. Só para ícones e rótulos curtos. */
+.m-liquid {
+  --m-blur: 4px;
+  --m-glass-tint: rgb(255 255 255 / 0.5);
+  --m-glass-sheen: rgb(255 255 255 / 0.22);
+}
+:root[data-tema="escuro"] .m-liquid,
+.m-on-dark .m-liquid { --m-glass-tint: rgb(16 14 16 / 0.6); --m-glass-sheen: rgb(255 255 255 / 0.08); }
+.m-liquid::before {
+  box-shadow:
+    inset 0 0 0 0.5px rgb(255 255 255 / 0.25),
+    inset 3px 4px 8px -4px rgb(255 255 255 / 0.85),
+    inset -3px -5px 10px -5px rgb(var(--m-shadow) / 0.4),
+    inset -2px -3px 5px -4px rgb(255 255 255 / 0.7);
+}
+.m-liquid::after { padding: 1.25px; }
+/* Ligado por liquid-lens.js, só onde a refração é de fato desenhada. */
+.m-liquid[data-lens] { --_filter: var(--m-lens) blur(var(--m-lens-blur, 1px)) saturate(1.35); }
+
+/* Fallbacks: a legibilidade vem do tint, nunca do blur. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .m-glass::before { background: var(--m-glass-solid); }
+}
+:root[data-leve] .m-glass::before { background: var(--m-glass-solid); -webkit-backdrop-filter: none; backdrop-filter: none; }
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .m-glass::before { background: var(--m-glass-solid); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+@media (prefers-contrast: more) {
+  .m-glass { outline: 1px solid currentColor; }
+}
+@media (forced-colors: active) {
+  .m-glass { border: 1px solid CanvasText; }
+}
+
+/* ----------------------------------------------------------------- Botão */
+
+.m-button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.625rem;
+  min-height: 48px;
+  padding: 0 1.375rem;
+  border: 0;
+  border-radius: var(--m-radius-control, 12px);
+  color: var(--m-on-accent);
+  font: inherit;
+  font-weight: 650;
+  cursor: pointer;
+  isolation: isolate;
+  background: linear-gradient(in oklab, color-mix(in oklab, var(--m-accent) 94%, #fff), color-mix(in oklab, var(--m-accent) 88%, #000));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.32),
+    inset 0 -1px 0 rgb(0 0 0 / 0.22),
+    0 1px 2px rgb(var(--m-shadow) / 0.35);
+  transition: transform 180ms var(--m-ease);
+}
+/* Elevação e luz em camadas próprias: anima opacity, não box-shadow. */
+.m-button::before,
+.m-button::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 180ms var(--m-ease);
+}
+.m-button::before { box-shadow: 0 14px 24px -12px color-mix(in oklab, var(--m-accent) 60%, #000); }
+.m-button::after { background: linear-gradient(rgb(0 0 0 / 0.02), rgb(0 0 0 / 0.16)); }
+@media (hover: hover) and (pointer: fine) {
+  .m-button:hover:not(:disabled) { transform: translateY(-1px); }
+  .m-button:hover:not(:disabled)::before { opacity: 1; }
+}
+.m-button:active:not(:disabled) { transform: translateY(1px); transition-duration: 90ms; }
+.m-button:active:not(:disabled)::before { opacity: 0; }
+.m-button:active:not(:disabled)::after { opacity: 1; transition-duration: 90ms; }
+.m-button:disabled {
+  color: color-mix(in oklab, var(--m-ink) 62%, transparent);
+  background: color-mix(in oklab, var(--m-ink) 12%, transparent);
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+/* Anel duplo: visível sobre claro, escuro e imagem. */
+.m-focus:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 6px var(--m-focus);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .m-button, .m-button:hover:not(:disabled), .m-button:active:not(:disabled) { transform: none; }
+}

@@ -108,7 +108,6 @@ html[data-leve] .sb-plano[data-tier="vitalicio"]{animation:none!important}
 html[data-leve] .st-bar-rotulo{animation:none!important}
 html[data-leve] .st-bar::after{animation:none!important}
 html[data-leve] .tr-it[data-estado="atual"]{animation:none!important}
-html[data-leve] .vc-glow{animation:none!important}
 html[data-leve] html[data-menu-inferior] .mentor-flut .mentor-bolha{animation:none!important}
 html[data-leve] *,html[data-leve] *::before,html[data-leve] *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 html[data-leve] *{scroll-behavior:auto!important}
