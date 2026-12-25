@@ -74,8 +74,11 @@ html[data-tema="escuro"] .in-descer{background:rgba(60,61,70,.6);box-shadow:inse
 .in-grade:not([data-gl]) .in-lente{background:#f4f4f6}.in-grade:not([data-gl]) .in-agora .in-lente{background:#e10600}
 
 /* caveira: o alto do capacete se dissolve na luz (a arte tem um borrão ali) */
-.in .hx-el.z1>img{-webkit-mask:linear-gradient(180deg,transparent 13.5%,rgba(0,0,0,.35) 19%,#000 34%)!important;mask:linear-gradient(180deg,transparent 13.5%,rgba(0,0,0,.35) 19%,#000 34%)!important}
-html[data-tema="escuro"] .in .hx-el.z1>img[src*="caveira"]{-webkit-mask-image:linear-gradient(180deg,transparent 13.5%,rgba(0,0,0,.35) 19%,#000 34%,#000 70%,transparent),linear-gradient(90deg,transparent,#000 34%)!important;-webkit-mask-composite:source-in!important;mask-image:linear-gradient(180deg,transparent 13.5%,rgba(0,0,0,.35) 19%,#000 34%,#000 70%,transparent),linear-gradient(90deg,transparent,#000 34%)!important;mask-composite:intersect!important}
+/* e o lado direito vai até a borda da tela no celular; no computador, onde há margem, também se dissolve */
+.ho.in{overflow-x:visible}
+.in .hx-el.z1{--fim:#000 100%}@media(min-width:640px){.in .hx-el.z1{--fim:transparent 99%}}
+.in .hx-el.z1>img{-webkit-mask-image:linear-gradient(180deg,transparent 13.5%,rgba(0,0,0,.35) 19%,#000 34%),linear-gradient(90deg,#000 66%,var(--fim))!important;-webkit-mask-composite:source-in!important;mask-image:linear-gradient(180deg,transparent 13.5%,rgba(0,0,0,.35) 19%,#000 34%),linear-gradient(90deg,#000 66%,var(--fim))!important;mask-composite:intersect!important}
+html[data-tema="escuro"] .in .hx-el.z1>img[src*="caveira"]{-webkit-mask-image:linear-gradient(180deg,transparent 13.5%,rgba(0,0,0,.35) 19%,#000 34%,#000 70%,transparent),linear-gradient(90deg,transparent,#000 34%,#000 66%,var(--fim))!important;-webkit-mask-composite:source-in!important;mask-image:linear-gradient(180deg,transparent 13.5%,rgba(0,0,0,.35) 19%,#000 34%,#000 70%,transparent),linear-gradient(90deg,transparent,#000 34%,#000 66%,var(--fim))!important;mask-composite:intersect!important}
 body:has(.in) .as-faixa{background:none}
 @media(min-width:640px) and (max-width:999px){.in .hx-el.z1{-webkit-mask:linear-gradient(90deg,#000 62%,transparent);mask:linear-gradient(90deg,#000 62%,transparent)}}
 /* no celular a célula inteira é o toque: só a ação principal tem botão */

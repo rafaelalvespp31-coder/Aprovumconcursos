@@ -10,7 +10,7 @@ import "./fundo-arte.css";
  * perto se abre mais do que o que está longe. Só redesenha ao rolar, trocar o tema ou haver voz.
  */
 const FRAG = `#version 300 es
-precision highp float; uniform vec2 uTela, uAlvo, uFuga; uniform float uAsp, uEntra, uEscuro, uVoz, uVida; uniform vec3 uCor; uniform sampler2D uArte, uProf; out vec4 o;
+precision highp float; uniform vec2 uTela, uAlvo, uFuga; uniform float uAsp, uEntra, uEscuro, uVoz, uVida, uPreto; uniform vec3 uCor; uniform sampler2D uArte, uProf; out vec4 o;
 float gr(vec2 p){ return fract(52.9829189*fract(dot(p, vec2(.06711056,.00583715)))); }
 void main(){
   vec2 p = vec2(gl_FragCoord.x, uTela.y - gl_FragCoord.y)/uTela; float ac = uTela.x/uTela.y;
@@ -22,16 +22,16 @@ void main(){
   vec3 v = texture(uArte, clamp(w, .001, .999)).rgb; float z = texture(uProf, w).r;
   float n = min(v.g, v.b), r = max(v.r - n, 0.);
   // claro: porcelana, sem descer a ponto de atrapalhar a leitura. escuro: a mesma sala com as luzes apagadas
-  float cl = mix(.60, 1.0, smoothstep(.34, .97, n)), es = .034 + .20*pow(smoothstep(.25, .98, n), 2.2)*(.35 + .65*z);
+  float cl = mix(mix(.60, 1.0, smoothstep(.34, .97, n)), n*1.04*smoothstep(-.12, .72, n), uPreto), es = .034 + .20*pow(smoothstep(.25, .98, n), 2.2)*(.35 + .65*z);
   vec3 base = mix(vec3(cl, cl, cl + .006), vec3(es, es, es*1.12), uEscuro);
   r = mix(max(r - .105, 0.)*1.16, r, uEscuro); // no claro, a luz fica nas linhas; o rosado espalhado sai
-  float luz = r*(1. + uVoz*.9); vec3 c = mix(mix(base, base*uCor*1.05, clamp(luz*1.55, 0., .92)), base + uCor*luz*1.45 + vec3(.9)*pow(luz, 3.)*.5, uEscuro);
+  float luz = r*(1. + uVoz*.9); vec3 c = mix(mix(base, uCor*mix(base*1.05, vec3(1.02), uPreto), clamp(luz*1.55, 0., .92)), base + uCor*luz*1.45 + vec3(.9)*pow(luz, 3.)*.5, uEscuro);
   // véu: um pouco mais calmo no meio, onde ficam os textos
   c = mix(c, mix(vec3(.955,.956,.964), vec3(.045,.045,.053), uEscuro), .13);
   c += (gr(gl_FragCoord.xy) - .5)/170.; o = vec4(mix(mix(vec3(.93), vec3(.05), uEscuro), c, uVida), 1.);
 }`;
 
-const ARTES: Record<string, { par?: boolean; fuga: [number, number] }> = { inicio: { par: true, fuga: [0.5, 0.5] }, estudo: { par: true, fuga: [0.5, 0.47] } };
+const ARTES: Record<string, { par?: boolean; fuga: [number, number]; preto?: number }> = { inicio: { par: true, fuga: [0.5, 0.5] }, estudo: { par: true, fuga: [0.5, 0.47] }, palco: { par: true, fuga: [0.5, 0.594], preto: 1 } };
 type Pecas = { p: Prog | null; tex: Map<string, WebGLTexture> };
 const pecas = new WeakMap<WebGL2RenderingContext, Pecas>();
 const baixar = (src: string) => new Promise<HTMLImageElement>((ok, ruim) => { const i = new Image(); i.onload = () => ok(i); i.onerror = ruim; i.src = src; });
@@ -54,7 +54,7 @@ export function FundoArte({ arte, cor = "#ea0d06", centro, voz, falando = false,
   useEffect(() => { vivo.current = { falando, aoDesenhar }; pedirRef.current(); });
   useEffect(() => {
     const c = cv.current; if (!c || !ligar()) return;
-    const info = ARTES[arte] ?? { fuga: [0.5, 0.42] as [number, number] }, calmo = semMovimento() || document.documentElement.hasAttribute("data-leve"), rgb = corGL(cor);
+    const info = ARTES[arte] ?? { fuga: [0.5, 0.42] as [number, number], preto: 0 }, calmo = semMovimento() || document.documentElement.hasAttribute("data-leve"), rgb = corGL(cor);
     let raf = 0, morto = false, atual = calmo ? 0 : window.scrollY, nv = 0, alvo: [number, number] = [0.5, 0.42], nome = "", imgs: [HTMLImageElement, HTMLImageElement] | null = null, vida = 0;
     const textura = (gl: WebGL2RenderingContext, g: Pecas, id: string, im: HTMLImageElement) => {
       let t = g.tex.get(id);
@@ -68,7 +68,7 @@ export function FundoArte({ arte, cor = "#ea0d06", centro, voz, falando = false,
       const u = g.p.u; gl.activeTexture(gl.TEXTURE1); const tz = textura(gl, g, `${nome}-z`, imgs[1]); gl.bindTexture(gl.TEXTURE_2D, tz); gl.activeTexture(gl.TEXTURE0); const ta = textura(gl, g, nome, imgs[0]); gl.bindTexture(gl.TEXTURE_2D, ta);
       gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, w, h); gl.disable(gl.BLEND); gl.useProgram(g.p.p); gl.uniform1i(u("uArte"), 0); gl.uniform1i(u("uProf"), 1);
       gl.uniform2f(u("uTela"), w, h); gl.uniform2f(u("uAlvo"), ...alvo); gl.uniform2f(u("uFuga"), ...info.fuga); gl.uniform1f(u("uAsp"), imgs[0].naturalWidth / imgs[0].naturalHeight);
-      gl.uniform1f(u("uEntra"), 0.9 * (1 - Math.exp(-Math.max(0, atual) / 1500))); gl.uniform1f(u("uEscuro"), document.documentElement.dataset.tema === "escuro" ? 1 : 0); gl.uniform1f(u("uVoz"), nv); gl.uniform1f(u("uVida"), vida); gl.uniform3f(u("uCor"), ...rgb);
+      gl.uniform1f(u("uEntra"), 0.9 * (1 - Math.exp(-Math.max(0, atual) / 1500))); gl.uniform1f(u("uEscuro"), document.documentElement.dataset.tema === "escuro" ? 1 : 0); gl.uniform1f(u("uVoz"), nv); gl.uniform1f(u("uVida"), vida); gl.uniform1f(u("uPreto"), info.preto ?? 0); gl.uniform3f(u("uCor"), ...rgb);
       gl.drawArrays(gl.TRIANGLES, 0, 3); ctx.drawImage(m.cv, 0, m.cv.height - h, w, h, 0, 0, w, h); c.dataset.gl = ""; vivo.current.aoDesenhar?.();
     };
     const quadro = () => {

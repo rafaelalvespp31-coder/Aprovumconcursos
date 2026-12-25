@@ -14,8 +14,8 @@ import "@fontsource-variable/archivo/wdth.css";
 import "./inicio/inicio.css";
 
 /**
- * Página inicial. Capa: caveira, esfera do Mentor (botão de voz), logo e título em camadas. O fundo é uma galeria de arcos em 3D, com a esfera
- * no ponto de fuga (WebGL, só redesenha ao rolar ou com voz). Abaixo, os três acessos.
+ * Página inicial. Capa: caveira, esfera do Mentor (botão de voz), logo e título em camadas. O fundo é uma parede curva de porcelana e um palco de laca preta
+ * sob a esfera, em 3D (WebGL, só redesenha ao rolar ou com voz). Abaixo, os três acessos.
  * Celular: arte 941x1672. Desktop (≥1000px): arte 1672x941.
  */
 const IMG = "/hero/n/";
@@ -148,7 +148,7 @@ function Hero({ desk, dados }: { desk: boolean; dados: Promise<AgoraDoAluno> }) 
 
   return (
     <main className="ho in" data-m={k}>
-      <FundoArte arte="inicio" centro="[data-esfera]" voz={voz} falando={aoVivo} aoDesenhar={avisarVidro} />
+      <FundoArte arte="palco" centro="[data-esfera]" voz={voz} falando={aoVivo} aoDesenhar={avisarVidro} />
       {PRE.map((n) => <link key={n} rel="preload" as="image" href={n} />)}
       <div className="ho-hero" data-m={k} ref={wrap} data-voz={aoVivo ? (mentorFala ? "fala" : "ouve") : conectando ? "con" : undefined}>
         <div className="hx" style={{ aspectRatio: `${W} / ${desk ? 800 : 1448}` }}>
