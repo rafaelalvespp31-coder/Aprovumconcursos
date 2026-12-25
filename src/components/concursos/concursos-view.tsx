@@ -13,7 +13,9 @@ import { FeaturedCard, OpenCard, OutroItem, PrevistoCard } from "./contest-card"
 import { ContestDetail } from "./contest-detail";
 import { FilterFields, ModalDialog } from "./filters";
 import { useConcursosMotion } from "./use-motion";
+import "@fontsource-variable/archivo/wdth.css";
 import "./concursos.css";
+import "./lista.css";
 
 type Toggle = (key: string, on: boolean) => Promise<{ ok: boolean }>;
 const PASSO = 6;
@@ -117,7 +119,7 @@ export function ConcursosView({
       <section className="cx-hero" aria-labelledby="cx-titulo">
         <div className="cx-hero-txt">
           <p className="cx-eyebrow" data-hero><i aria-hidden />Aprovum Concursos</p>
-          <h1 id="cx-titulo" className="cx-h1" data-hero>CONCURSOS</h1>
+          <h1 id="cx-titulo" className="cx-h1" data-hero>Concursos</h1>
           <p className="cx-sub" data-hero>Encontre oportunidades, acompanhe editais e descubra os próximos concursos da sua carreira.</p>
 
           <form className="cx-busca" role="search" data-hero onSubmit={(e) => e.preventDefault()}>
@@ -218,7 +220,7 @@ export function ConcursosView({
           <section className="cx-sec cx-sec-abertos" aria-labelledby="cx-h-abertos" data-testid="secao-abertos">
             <header className="cx-sec-h">
               <div>
-                <h2 id="cx-h-abertos"><i aria-hidden />EDITAIS ABERTOS</h2>
+                <h2 id="cx-h-abertos"><i aria-hidden />Editais abertos</h2>
                 <p>Inscrições abertas agora.</p>
               </div>
               <span className="cx-qtd" data-testid="qtd-abertos">{secoes.abertos.length} {secoes.abertos.length === 1 ? "concurso" : "concursos"}</span>
@@ -245,7 +247,7 @@ export function ConcursosView({
           <section className="cx-sec cx-sec-previstos" aria-labelledby="cx-h-previstos" data-testid="secao-previstos">
             <header className="cx-sec-h">
               <div>
-                <h2 id="cx-h-previstos">EDITAIS PREVISTOS</h2>
+                <h2 id="cx-h-previstos">Editais previstos</h2>
                 <p>Ainda sem inscrições. Previsão não é edital publicado.</p>
               </div>
               <span className="cx-qtd" data-testid="qtd-previstos">{secoes.previstos.length}</span>

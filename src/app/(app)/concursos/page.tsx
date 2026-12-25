@@ -1,6 +1,6 @@
 import { requireUser } from "@/server/auth";
 import { loadAllContests, loadContestPrefs } from "@/server/services/gamification";
-import { Concursos3D } from "@/components/concursos-3d/concursos-3d";
+import { ConcursosPalco } from "@/components/concursos-palco/palco";
 import { toggleFavoriteAction } from "./actions";
 import { podeAcessarConcurso } from "@/server/services/curso-acesso";
 import { naVitrine } from "@/domain/concursos-busca";
@@ -15,7 +15,7 @@ import { abrirConcursoAction } from "@/app/(missao)/painel/actions";
 export const metadata = { title: "Concursos" };
 export const dynamic = "force-dynamic";
 
-/** Concursos em 3D: editais abertos e previstos do catálogo, num carrossel de cartões. */
+/** Concursos em 3D: editais abertos e previstos do catálogo, em placas sobre uma plataforma. */
 export default async function Concursos3DPage() {
   const user = await requireUser("/concursos");
   const today = new Date().toLocaleDateString("en-CA", { timeZone: "America/Sao_Paulo" });
@@ -33,5 +33,5 @@ export default async function Concursos3DPage() {
   const chave = process.env.NEXT_PUBLIC_MERCADO_PAGO_PUBLIC_KEY?.trim();
   const refCupom = normalizeCouponCode((await cookies()).get(PARTNER_COOKIE)?.value);
   const mp = chave && mpConfigured() ? { publicKey: chave, email: user.email ?? null, refCupom } : null;
-  return <Concursos3D mp={mp} semCatalogo={semCatalogo} travados={travados} contests={contests} today={today} favorites={prefs.favorites} toggleFavorite={toggleFavoriteAction} abrirConcurso={abrirConcursoAction} />;
+  return <ConcursosPalco mp={mp} semCatalogo={semCatalogo} travados={travados} contests={contests} today={today} favorites={prefs.favorites} toggleFavorite={toggleFavoriteAction} abrirConcurso={abrirConcursoAction} />;
 }

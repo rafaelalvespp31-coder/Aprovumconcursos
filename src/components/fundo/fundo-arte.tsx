@@ -31,7 +31,7 @@ void main(){
   c += (gr(gl_FragCoord.xy) - .5)/170.; o = vec4(mix(mix(vec3(.93), vec3(.05), uEscuro), c, uVida), 1.);
 }`;
 
-const ARTES: Record<string, { par?: boolean; fuga: [number, number]; preto?: number; ganho?: number; solto?: boolean }> = { inicio: { par: true, fuga: [0.5, 0.5] }, estudo: { par: true, fuga: [0.5, 0.47] }, estudio: { par: true, fuga: [0.5, 0.594], preto: 1, solto: true }, caneta: { par: true, fuga: [0.5, 0.42], preto: 1, ganho: 2.1, solto: true } };
+const ARTES: Record<string, { par?: boolean; fuga: [number, number]; preto?: number; ganho?: number; solto?: boolean }> = { inicio: { par: true, fuga: [0.5, 0.5] }, estudo: { par: true, fuga: [0.5, 0.47] }, estudio: { par: true, fuga: [0.5, 0.594], preto: 1, solto: true }, patio: { par: true, fuga: [0.5, 0.78], preto: 1, solto: true }, caneta: { par: true, fuga: [0.5, 0.42], preto: 1, ganho: 2.1, solto: true } };
 type Pecas = { p: Prog | null; tex: Map<string, WebGLTexture> };
 const pecas = new WeakMap<WebGL2RenderingContext, Pecas>();
 const baixar = (src: string) => new Promise<HTMLImageElement>((ok, ruim) => { const i = new Image(); i.onload = () => ok(i); i.onerror = ruim; i.src = src; });

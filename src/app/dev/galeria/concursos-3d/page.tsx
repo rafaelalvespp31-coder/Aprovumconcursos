@@ -1,10 +1,10 @@
-import { Concursos3D } from "@/components/concursos-3d/concursos-3d";
+import { ConcursosPalco } from "@/components/concursos-palco/palco";
 import type { Contest } from "@/server/services/gamification";
 
 const base = { examDateConfirmed: false, infoConfirmed: false, sourceName: "Exemplo da galeria", sourceUrl: null, infoUpdatedAt: "2026-11-30", imageUrl: null, roleName: null, vacancies: null, salary: null, examDate: null } satisfies Partial<Contest>;
 
-/** Galeria: Concursos 3D com dados de EXEMPLO (`?vazio=1` sem concursos). */
-export default async function Page({ searchParams }: { searchParams: Promise<{ vazio?: string }> }) {
+/** Galeria: Concursos 3D com dados de EXEMPLO (`?vazio=1` sem concursos, `?travado=1` plano gratuito). */
+export default async function Page({ searchParams }: { searchParams: Promise<{ vazio?: string; travado?: string }> }) {
   const sp = await searchParams;
   const contests: Contest[] = sp.vazio
     ? []
@@ -15,5 +15,5 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ v
         { ...base, id: "c4", name: "Exemplo — Guarda Municipal", institution: "Prefeitura de Exemplo", roleName: "Guarda Civil Municipal", status: "previsto", uf: "SP", forecast: true, education: "Médio" },
         { ...base, id: "c5", name: "Exemplo — Investigador", institution: "Polícia Civil de Minas Gerais", roleName: "Investigador de Polícia", status: "autorizado", vacancies: 400, salary: "R$ 9.000,00", uf: "MG", education: "Superior" },
       ];
-  return <Concursos3D contests={contests} today="2026-12-03" />;
+  return <ConcursosPalco contests={contests} today="2026-12-03" travados={sp.travado ? ["c1"] : []} semCatalogo={["c3"]} />;
 }

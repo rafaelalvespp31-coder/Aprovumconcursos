@@ -23,6 +23,7 @@ export interface Item3D {
   edu: string;
   banca: string;
   insc: string;
+  ini: string | null;
   fim: string | null;
   fimBR: string;
   nota: string;
@@ -74,6 +75,7 @@ export function toItems(contests: Contest[], max = 12): Item3D[] {
       edu: c.education?.trim() || NAO,
       banca: c.banca?.trim() || "A definir",
       insc: ini && fim ? `${dm(ini)}–${dm(fim)}` : fim ? `até ${dm(fim)}` : "A definir",
+      ini: ini ? ini.slice(0, 10) : null,
       fim: fim ? fim.slice(0, 10) : null,
       fimBR: fim ? dm(fim) : "",
       nota: cz.label,
