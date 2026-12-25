@@ -33,7 +33,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ v
       trails={vazio ? [] : trails}
       studySeconds={vazio ? 0 : 5 * 3600 + 20 * 60}
       continueHref={vazio ? null : "/dev/galeria/aula"}
-      continueLabel="Continuar estudos"
+      atual={vazio ? null : trails[0]!.id}
       archivedCount={vazio ? 0 : 2}
       tendencia={vazio ? undefined : { aulasSerie: [3, 3, 4, 5, 5, 6, 6, 7], aulasPct30: 17, tempoSemanas: [2400, 5400, 4200, 7200], tempoVariacao: 71 }}
       pastaInicial={pasta ?? null}

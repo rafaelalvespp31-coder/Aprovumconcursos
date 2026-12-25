@@ -76,7 +76,7 @@ export default async function TrailsPage({ searchParams }: { searchParams: Promi
       pastaInicial={pasta ?? null}
       studySeconds={studySeconds}
       continueHref={continueHref}
-      continueLabel="Continuar estudos"
+      atual={home.current?.trailId ?? null}
       archivedCount={archivedCount}
     />
   );
