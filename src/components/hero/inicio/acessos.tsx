@@ -46,22 +46,19 @@ export function Acessos({ dados }: { dados: Promise<AgoraDoAluno> }) {
       <Suspense fallback={<h2 id="in-t" className="in-espera">Olá. <b>Carregando seu estudo.</b></h2>}><Titulo dados={dados} /></Suspense>
       <div ref={grade} className="in-grade">
         <canvas className="in-vidro" style={{ left: -FOLGA.x, top: -FOLGA.t, width: `calc(100% + ${FOLGA.x * 2}px)`, height: `calc(100% + ${FOLGA.t + FOLGA.b}px)` }} aria-hidden="true" />
-        <article className="in-cel in-agora" data-cel="">
+        <article className="in-cel in-agora" data-cel="folhas" data-cena="/inicio/cena-folhas.webp">
           <div className="in-t in-agora-c"><Suspense fallback={<span className="in-sr" role="status">Carregando sua aula</span>}><Agora dados={dados} /></Suspense></div>
           <i className="in-lente in-t" data-lente="" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M8 5.200v13.600a1 1 0 0 0 1.530.850l10.900-6.800a1 1 0 0 0 0-1.700L9.530 4.350A1 1 0 0 0 8 5.200z" /></svg></i>
         </article>
-        <article className="in-cel in-q" data-cel="">
-          <i className="in-obj" data-obj="0" data-src="/inicio/sirene.webp" aria-hidden="true" />
+        <article className="in-cel in-q" data-cel="sirene" data-cena="/inicio/cena-sirene.webp">
           <h3 className="in-t"><Link href="/concursos" className="in-link">Concursos</Link></h3><p className="in-t">Policiais</p>
           <i className="in-lente in-t" data-lente="" aria-hidden="true"><Seta /></i>
         </article>
-        <article className="in-cel in-q" data-cel="">
-          <i className="in-obj" data-obj="1" data-src="/inicio/livros.webp" aria-hidden="true" />
+        <article className="in-cel in-q" data-cel="livros" data-cena="/inicio/cena-livros.webp">
           <h3 className="in-t"><Link href="/materias" className="in-link">Matérias</Link></h3><p className="in-t">Por disciplina</p>
           <i className="in-lente in-t" data-lente="" aria-hidden="true"><Seta /></i>
         </article>
-        <article className="in-cel in-largo" data-cel="">
-          <i className="in-obj" data-obj="2" aria-hidden="true" />
+        <article className="in-cel in-largo" data-cel="laminas" data-cena="/inicio/cena-laminas.webp">
           <h3 className="in-t"><Link href="/trilhas" className="in-link">Meu Estudo</Link></h3>
           <div className="in-extras in-t">{EXTRAS.map((x) => <Link key={x.href} href={x.href} aria-label={x.rotulo}>{x.nome}</Link>)}</div>
           <i className="in-lente in-t" data-lente="" aria-hidden="true"><Seta /></i>

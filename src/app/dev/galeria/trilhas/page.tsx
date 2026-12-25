@@ -11,13 +11,16 @@ const T = (n: number, title: string, folderId: string | null, done: number, tota
   id: `00000000-0000-4000-8100-${String(n).padStart(12, "0")}`, title, subtitle: bancaLabel, status, folderId, progress: { done, total }, banca, bancaLabel, updatedAt: ago(d), lastStudiedAt: done ? ago(d) : null,
 });
 
-export default async function Page({ searchParams }: { searchParams: Promise<{ vazio?: string; soltas?: string; pasta?: string }> }) {
-  const { vazio, soltas, pasta } = await searchParams;
+export default async function Page({ searchParams }: { searchParams: Promise<{ vazio?: string; soltas?: string; pasta?: string; todas?: string }> }) {
+  const { vazio, soltas, pasta, todas } = await searchParams;
   const folders = [
     { id: F(1), name: "Direito Penal", color: "vermelho" },
     { id: F(2), name: "Processo Penal", color: "azul" },
     { id: F(3), name: "Matemática", color: "verde" },
     { id: F(4), name: "Português", color: "amarelo" },
+    // `?todas=1`: uma pasta por cena, para revisar as artes
+    ...(todas ? [["Direito Constitucional", "preto"], ["Direito Administrativo", "vermelho"], ["Informática", "azul"], ["Atualidades", "verde"], ["Legislação Especial", "cinza"]].map(([name, color], i) => ({ id: F(10 + i), name: name!, color: color! })) : []),
+    ...(todas ? [{ id: F(20), name: "Revisão final", color: "vermelho", icon: "alvo" }] : []),
   ];
   const trails = [
     T(1, "Teoria do crime: fato típico", F(1), 7, 12, "cebraspe", "Cebraspe", 1),

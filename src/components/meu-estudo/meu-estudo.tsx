@@ -8,15 +8,15 @@ import { ArrowDownUp, ArrowRight, BookOpen, ChevronDown, CircleCheck, Landmark, 
 import { callAction } from "@/components/safe-action";
 import { isStudied } from "@/app/(app)/trilhas/folder-board";
 import { createFolderAction, deleteFolderAction, renameFolderAction, restyleFolderAction, type FolderResult } from "@/app/(app)/trilhas/folder-actions";
-import { COR, glifoDa, plural, Simbolo, type EstudoFolder, type EstudoTrail } from "./base";
+import { COR, plural, type EstudoFolder, type EstudoTrail } from "./base";
 import { comTransicao, useEncaixe } from "./movimento";
 import { corDaPasta, Palco } from "./palco";
 import { Cores, Icones, Janela } from "./janela";
 import type { AcaoPasta } from "./pasta-card";
-import { PastaVidroCard } from "./pasta-vidro-card";
+import { cenaDa, PastaVidroCard } from "./pasta-vidro-card";
 import { PastaAberta } from "./pasta-aberta";
 import { FundoFolhas } from "./laminas/fundo-folhas";
-import { PastaVidro } from "./laminas/pasta";
+import { CenaVidro } from "./laminas/cena-vidro";
 import { semMovimento } from "./laminas/motor";
 import "@fontsource-variable/archivo/wdth.css";
 import "./laminario.css";
@@ -69,11 +69,17 @@ function Previa({ nome, cor, icone }: { nome: string; cor: string; icone: string
   const main = corDaPasta({ id: "", name: nome, color: cor });
   return (
     <div className="lm-previa" style={{ "--c": COR(cor).main } as React.CSSProperties} data-testid="previa-pasta" aria-label="Pré-visualização da pasta">
-      <PastaVidro feitas={3} total={6} cor={main} estado="repouso" />
-      <b><Simbolo G={glifoDa(nome, icone)} size={18} strokeWidth={2} />{nome}</b>
+      <CenaVidro cena={cenaDa(nome, icone)} cor={main} luz={0.8} />
+      <b>{nome}</b>
     </div>
   );
 }
+
+/** Mosaico: a pasta mais recente abre a grade em tamanho maior e a última completa a linha, para nunca sobrar buraco. */
+const larguras = (n: number, i: number) => ({
+  m: i === 0 || (i === n - 1 && n % 2 === 0),
+  d: n === 1 ? 3 : i === 0 && n % 3 !== 0 ? 2 : i === n - 1 && n % 3 === 1 ? 2 : 1,
+});
 
 const pastaDaUrl = () => new URLSearchParams(window.location.search).get("pasta");
 
@@ -345,7 +351,7 @@ export function MeuEstudo({ folders, trails, studySeconds, continueHref, atual =
 
       {vazio ? (
         <section className="lm-vazio" data-testid="estado-vazio">
-          <PastaVidro feitas={0} total={3} cor="#e10600" estado="perto" />
+          <div className="lm-vazio-cena"><CenaVidro cena="livro" cor="#e10600" luz={0.8} larga /></div>
           <h2>Crie sua primeira pasta</h2>
           <p>Uma para cada matéria. Cada parte de aula vira uma lâmina, e ela acende quando você estuda.</p>
           <div className="lm-acoes">
@@ -393,9 +399,9 @@ export function MeuEstudo({ folders, trails, studySeconds, continueHref, atual =
               <button type="button" onClick={limpar} className="lm-pilula">Limpar filtros</button>
             </div>
           ) : (
-            <div ref={grade} className="lm-grade" data-busca={buscando ? "" : undefined} style={{ "--col": folders.length === 2 || folders.length === 4 ? 2 : 3 } as React.CSSProperties}>
+            <div ref={grade} className="lm-grade" data-busca={buscando ? "" : undefined}>
               {cartoes.map(({ f, aulas, feitas, partes, proxima }, i) => (
-                <PastaVidroCard key={f.id} pasta={f} aulas={aulas} feitas={feitas} partes={partes} proxima={proxima} indice={i} menuAberto={menu === f.id} abrindo={abrindo === f.id} vt={vt === f.id} ganhou={ganhou.has(f.id)} onMenu={setMenu} onAcao={aoAgir} />
+                <PastaVidroCard key={f.id} pasta={f} aulas={aulas} feitas={feitas} partes={partes} proxima={proxima} indice={i} largaM={larguras(cartoes.length, i).m} largaD={larguras(cartoes.length, i).d} menuAberto={menu === f.id} abrindo={abrindo === f.id} vt={vt === f.id} ganhou={ganhou.has(f.id)} onMenu={setMenu} onAcao={aoAgir} />
               ))}
             </div>
           )}

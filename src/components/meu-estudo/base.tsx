@@ -44,14 +44,16 @@ export const ICONES: Record<string, { nome: string; G: Glifo }> = {
 /** Ícone automático pelo nome da pasta (é só ilustração, não é dado). */
 export function iconeAutomatico(nome: string): string {
   const n = nome.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
-  if (/(processo|policia|processual)/.test(n)) return "escudo";
-  if (/(penal|civil|direito|lei|legisl)/.test(n)) return "balanca";
-  if (/(mat|racioc|logic|estat)/.test(n)) return "calculadora";
-  if (/(portugu|redac|lingua|texto)/.test(n)) return "conversa";
+  // do mais específico para o mais geral: "Direito Constitucional" são colunas, não a balança; "Informática" não é matemática
   if (/(constitu|human)/.test(n)) return "colunas";
-  if (/(administr|admin)/.test(n)) return "predio";
-  if (/(inform|tecnolog)/.test(n)) return "monitor";
-  if (/(atualid|geograf|histor)/.test(n)) return "globo";
+  if (/(administr|admin|gestao)/.test(n)) return "predio";
+  if (/(inform|tecnolog|digital)/.test(n)) return "monitor";
+  if (/(processo|polici|processual|criminol|seguranca)/.test(n)) return "escudo";
+  if (/(\bmat|racioc|logic|estat|contab)/.test(n)) return "calculadora";
+  if (/(portugu|redac|lingua|texto|gramat)/.test(n)) return "conversa";
+  if (/(atualid|geograf|geopol|histor)/.test(n)) return "globo";
+  if (/(revis|simulad|meta|foco)/.test(n)) return "alvo";
+  if (/(penal|civil|direito|etica)/.test(n)) return "balanca";
   return "livro";
 }
 export const glifoDa = (nome: string, icon?: string | null): Glifo => (ICONES[icon ?? ""] ?? ICONES[iconeAutomatico(nome)]!).G;
