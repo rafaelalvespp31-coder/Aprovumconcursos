@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties }
 import { MentorVoz, type EstadoVoz } from "@/components/mentor/mentor-voz";
 import type { Bands } from "@/components/mentor/skull-orb-fx";
 import { releaseStaleScrollLock, watchStuckScroll } from "@/lib/scroll-lock";
-import { Acessos } from "./inicio/acessos";
+import { Acessos, type AgoraDoAluno } from "./inicio/acessos";
 import { FundoIris } from "./inicio/fundo-iris";
 import { ART, LAY } from "./hero-layout";
 import "./hero-operador.css";
@@ -31,10 +31,10 @@ type Anim = "fade" | "drop" | "lt" | "pop";
 const vars = (p: { x: number; y: number; w: number }, d: number, extra?: CSSProperties) =>
   ({ "--x": p.x, "--y": p.y, "--w": p.w, "--d": `${d}s`, ...extra }) as CSSProperties;
 
-function Hero({ desk }: { desk: boolean }) {
+function Hero({ desk, dados }: { desk: boolean; dados: Promise<AgoraDoAluno> }) {
   const k = desk ? "d" : "m";
   const P = LAY[k];
-  const { W, H } = ART[k];
+  const { W } = ART[k];
   const wrap = useRef<HTMLDivElement>(null);
   const [falando, setFalando] = useState(false);
   const [est, setEst] = useState<EstadoVoz | null>(null);
@@ -125,7 +125,6 @@ function Hero({ desk }: { desk: boolean }) {
     return () => { document.removeEventListener("scroll", on, true); window.removeEventListener("resize", on); cancelAnimationFrame(raf); };
   }, []);
 
-  const descer = () => document.getElementById("acessos")?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
   const nomeVoz = aoVivo ? "Encerrar conversa com o Mentor IA" : conectando ? "Conectando ao Mentor IA" : "Falar com o Mentor IA";
   // estado real do Mentor: o texto da cápsula acompanha a conversa de voz (ou o motivo de ela não abrir)
   const faseOff = !falando && (est?.fase === "plano" || est?.fase === "esgotado" || est?.fase === "indisponivel" || est?.fase === "erro") ? est.fase : null;
@@ -141,14 +140,14 @@ function Hero({ desk }: { desk: boolean }) {
   );
   const mask = (n: string, sd: number) => ({ "--m": `url(${IMG}${n}.webp)`, "--sd": `${sd}s` }) as CSSProperties;
   // posições da voz e da descida, em unidades de arte
-  const pos = desk ? { voz: { x: 960, y: 640 }, av: 752, seta: { x: 960, y: 806 }, vl: { x: 110, y: 254, w: 143 }, dv: { x: 272, y: 74, h: 80 } } : { voz: { x: 470.5, y: 1252 }, av: 1428, seta: { x: 470.5, y: 1490 }, vl: { x: 75, y: 322, w: 129 }, dv: { x: 219, y: 114, h: 98 } };
+  const pos = desk ? { voz: { x: 960, y: 640 }, av: 748, vl: { x: 110, y: 254, w: 143 }, dv: { x: 272, y: 74, h: 80 } } : { voz: { x: 470.5, y: 1252 }, av: 1412, vl: { x: 75, y: 322, w: 129 }, dv: { x: 219, y: 114, h: 98 } };
 
   return (
     <main className="ho in" data-m={k}>
       <FundoIris voz={voz} falando={aoVivo} />
       {PRE.map((n) => <link key={n} rel="preload" as="image" href={n} />)}
       <div className="ho-hero" data-m={k} ref={wrap} data-voz={aoVivo ? (mentorFala ? "fala" : "ouve") : conectando ? "con" : undefined}>
-        <div className="hx" style={{ aspectRatio: `${W} / ${H}` }}>
+        <div className="hx" style={{ aspectRatio: `${W} / ${desk ? 800 : 1448}` }}>
           {el("caveira", "fade", 0.1, 1)}
           {/* esfera: botão da conversa por voz */}
           {el("esfera", "pop", 0.25, 4, "", (
@@ -187,12 +186,11 @@ function Hero({ desk }: { desk: boolean }) {
             <span><strong>{aoVivo ? "Encerrar conversa" : "Falar com o Mentor"}</strong><small role="status" aria-live="polite">{statusMentor}</small></span>
           </button>
           <p className="in-aviso" style={{ "--y": pos.av } as CSSProperties} role="status" aria-live="polite">{falando ? null : aviso}</p>
-          <button type="button" className="in-descer" onClick={descer} aria-label="Ver os acessos" style={{ "--x": pos.seta.x, "--y": pos.seta.y } as CSSProperties}><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 9.500 6 6 6-6" /></svg></button>
           <h1 className="hx-sr">Seu futuro começa aqui. Estude. Evolua. Conquiste. Fale com seu Mentor IA.</h1>
         </div>
         {falando && <MentorVoz semTela autoStart boasVindas onEstado={estado} onLevel={(fn) => { nivelRef.current = fn; }} />}
       </div>
-      <Acessos />
+      <Acessos dados={dados} />
     </main>
   );
 }
@@ -200,7 +198,7 @@ function Hero({ desk }: { desk: boolean }) {
 const assinarDesk = (f: () => void) => { const m = matchMedia("(min-width:1000px)"); m.addEventListener("change", f); return () => m.removeEventListener("change", f); };
 
 /** Celular: arte vertical. Desktop (≥1000px): arte horizontal, capa em cima e os cartões embaixo. */
-export function HeroOperador() {
+export function HeroOperador({ dados }: { dados: Promise<AgoraDoAluno> }) {
   const desk = useSyncExternalStore(assinarDesk, () => matchMedia("(min-width:1000px)").matches, () => false);
-  return <Hero key={desk ? "d" : "m"} desk={desk} />;
+  return <Hero key={desk ? "d" : "m"} desk={desk} dados={dados} />;
 }

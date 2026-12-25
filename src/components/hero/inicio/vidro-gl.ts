@@ -3,214 +3,195 @@ import { corGL, densidade, desenhar, IRIS_GLSL, ligar, programa, semMovimento, T
 import { estadoIris } from "./fundo-iris";
 
 /**
- * Cartões de vidro líquido da página inicial. Cada cartão tem o seu canvas, que rola junto com o texto. Dois passos por quadro:
- * 1) o que está atrás do vidro (o diafragma do fundo, na posição real, mais o objeto 3D);
- * 2) o vidro: a distância até a borda dobra a imagem, separa as cores, acende a aresta; o botão é uma segunda lente.
+ * O vidro da página inicial: UMA peça líquida para as quatro células. As distâncias das células são fundidas (smooth-min): com `liga` alto
+ * elas são uma gota só; com `liga` em zero, quatro cartões. Nasce como gota e se divide; rolar ou tocar volta a puxar as bordas.
+ * Dois passos: 1) o que está atrás (o diafragma do fundo na posição real + os objetos 3D); 2) o vidro que dobra essa imagem.
  */
-export const FOLGA = { x: 16, t: 20, b: 40 };
+export const FOLGA = { x: 16, t: 18, b: 40 };
+const N = 4, NO = 3;
 
 const CENA = `#version 300 es
-precision highp float; uniform vec2 uTela, uOrig; uniform float uS; uniform sampler2D uObj; uniform vec4 uO; uniform float uGira; uniform vec3 uHalo; out vec4 o;${IRIS_GLSL}
+precision highp float; uniform vec2 uTela, uOrig; uniform float uS; uniform sampler2D uT0, uT1, uT2; uniform vec4 uO[${NO}]; out vec4 o;${IRIS_GLSL}
+void por(inout vec4 c, sampler2D t, vec4 b, vec2 p){
+  if (b.z < 1.) return; float s = sin(b.w), k = cos(b.w); vec2 q = mat2(k, -s, s, k)*(p - b.xy)/b.z + .5;
+  if (q.x > 0. && q.x < 1. && q.y > 0. && q.y < 1.) { vec4 v = texture(t, q); c = vec4(c.rgb*(1. - v.a) + v.rgb, max(c.a, v.a)); }
+}
 void main(){
-  vec2 p = vec2(gl_FragCoord.x, uTela.y - gl_FragCoord.y)/uS; vec3 c = iris(p + uOrig);
-  vec2 q = p - uO.xy; c = mix(c, vec3(1.,.05,.02), uHalo.x*exp(-dot(q, q)/(uO.z*uO.z*.20)));
-  float s = sin(uGira), k = cos(uGira); q = mat2(k, -s, s, k)*q/uO.z + .5; vec4 t = vec4(0.);
-  if (q.x > 0. && q.x < 1. && q.y > 0. && q.y < 1.) t = texture(uObj, q);
-  o = vec4(c*(1. - t.a) + t.rgb, t.a);
+  vec2 p = vec2(gl_FragCoord.x, uTela.y - gl_FragCoord.y)/uS; vec4 c = vec4(iris(p + uOrig), 0.);
+  por(c, uT0, uO[0], p); por(c, uT1, uO[1], p); por(c, uT2, uO[2], p); o = c;
 }`;
 const VIDRO = `#version 300 es
-precision highp float; uniform vec2 uTela; uniform float uS; uniform sampler2D uTex; uniform vec4 uCx, uBt; uniform float uRaio, uMole, uT, uAperta, uVida, uClaro; uniform vec3 uToque, uFiltro, uFundo, uBtCor; uniform vec2 uDens, uLuz; out vec4 o;
+precision highp float; uniform vec2 uTela; uniform float uS; uniform sampler2D uTex; uniform vec4 uCx[${N}], uBt[${N}], uO[${NO}]; uniform vec3 uBtC[${N}]; uniform float uRaio, uLiga, uMole, uT, uVida, uClaro, uLuz; uniform vec3 uToque, uFundo, uFiltro; out vec4 o;
 vec4 am(vec2 p, float l){ return textureLod(uTex, vec2(p.x/uTela.x*uS, 1. - p.y/uTela.y*uS), l + log2(uS)); }
 vec3 fosco(vec2 p, float l){ float e = exp2(l)*.85; return (am(p, l).rgb*2. + am(p + vec2(e, e*.4), l).rgb + am(p + vec2(-e, -e*.4), l).rgb + am(p + vec2(-e*.4, e), l).rgb + am(p + vec2(e*.4, -e), l).rgb)/6.; }
 float cx(vec2 p, vec4 b, float r){ vec2 q = abs(p - b.xy) - b.zw + r; return length(max(q, 0.)) + min(max(q.x, q.y), 0.) - r; }
+float funde(float a, float b, float k){ float h = max(k - abs(a - b), 0.)/k; return min(a, b) - h*h*k*.25; }
 float D(vec2 p){
-  vec2 v = p - uCx.xy; float a = atan(v.y, v.x);
-  return cx(p, uCx, min(uRaio, min(uCx.z, uCx.w))) + uMole*(sin(a*3. + uT*5.)*.6 + sin(a*5. - uT*3.6)*.4);
+  float k = max(uLiga, .01), d = 1e4;
+  for (int i = 0; i < ${N}; i++) d = funde(d, cx(p, uCx[i], min(uRaio, min(uCx[i].z, uCx[i].w))), k);
+  return d + uMole*(sin(p.x*.031 + uT*2.1)*.6 + sin(p.y*.037 - uT*1.7)*.5);
 }
 void main(){
-  vec2 p = vec2(gl_FragCoord.x, uTela.y - gl_FragCoord.y)/uS; vec4 fr = am(p, 0.); float d = D(p);
-  // fora do vidro: só o objeto e a sombra do cartão
-  float ds = D(p - vec2(0., 13.)), sb = (.26*exp(-max(ds, 0.)/9.) + .14*exp(-max(d, 0.)/4.))*uVida;
-  vec2 bo = min(p, uTela/uS - p); sb *= smoothstep(0., 20., min(bo.x, bo.y));
-  vec4 fora = vec4(fr.rgb*fr.a, fr.a); fora.a += (1. - fora.a)*sb*.8;
-  float m = smoothstep(.75, -.75, d)*uVida; vec3 v = vec3(0.);
+  vec2 p = vec2(gl_FragCoord.x, uTela.y - gl_FragCoord.y)/uS; float d = D(p);
+  // sombra curta, e uma claridade logo abaixo: a luz que atravessa o cristal e cai no fundo
+  float ds = D(p - vec2(0., 12.)); vec2 bo = min(p, uTela/uS - p); float bz = smoothstep(0., 18., min(bo.x, bo.y))*uVida;
+  float sb = (.24*exp(-max(ds, 0.)/9.) + .13*exp(-max(d, 0.)/3.5))*bz; vec4 fora = vec4(0., 0., 0., sb);
+  float m = smoothstep(.75, -.75, d)*min(1., uVida*1.6); vec3 v = vec3(0.);
   if (m > 0.) {
     vec2 g = normalize(vec2(D(p + vec2(1.,0.)) - D(p - vec2(1.,0.)), D(p + vec2(0.,1.)) - D(p - vec2(0.,1.))) + 1e-5);
-    float bez = min(24., min(uCx.z, uCx.w)*.8), t = clamp(-d/bez, 0., 1.), k = pow(1. - t, 2.5), y = (p.y - uCx.y)/uCx.w*.5 + .5;
-    vec2 off = -g*k*bez*1.25;
-    vec2 tq = p - uToque.xy; float rt = length(tq), fa = rt - uToque.z*460., on = uToque.z < 0. ? 0. : sin(fa*.05)*exp(-pow(fa/76., 2.))*exp(-uToque.z*2.3);
-    off += tq/max(rt, 1.)*on*30.;
-    // ondulação lenta do líquido: dobra o que está atrás, nunca o texto
-    off += vec2(sin(p.y*.021 + uT*.9), cos(p.x*.019 - uT*.7))*2.6;
-    float ler = smoothstep(.56, .38, (p.x - uCx.x)/uCx.z*.5 + .5), l = mix(.15, 4.3, ler)*smoothstep(.0, .8, t);
-    v.r = fosco(p + off*1.05, l).r; v.g = fosco(p + off, l).g; v.b = fosco(p + off*.95, l).b;
-    // o objeto atravessa o vidro com a cor quase inteira; quem tinge é o que está em volta dele
-    float ob_ = am(p + off, l).a*(1. - ler);
-    float yy = dot(v, vec3(.3,.6,.1)); v = mix(vec3(yy), v, 1.2 + .15*ob_);
-    float de = mix(uDens.x, uDens.y, ler)*(1. - .62*k)*(1. - .85*ob_);
-    v = mix(v*mix(vec3(1.), uFiltro, (.84 + .16*ler)*(1. - .86*ob_)), uFundo, de); v *= 1. + .22*ob_;
-    // volume: claro no alto, sombra interna embaixo, faixa de estúdio que corre com a luz
-    v += mix(.10, .0, uClaro)*(1. - y)*(1. - y); v *= 1. - .16*smoothstep(.72, 1., y)*(1. - uClaro*.6);
-    float fx = (p.x - uCx.x)*.9 + (p.y - uCx.y)*.5 - uLuz.x*uCx.z*2.2; v += .10*exp(-pow(fx/(uCx.z*.34), 2.))*(1. - ler*.6);
-    // o botão: uma lente dentro do vidro
-    float db = cx(p, uBt, uBt.w);
-    if (db < 14.) {
-      vec2 gb = normalize(vec2(cx(p + vec2(1.,0.), uBt, uBt.w) - cx(p - vec2(1.,0.), uBt, uBt.w), cx(p + vec2(0.,1.), uBt, uBt.w) - cx(p - vec2(0.,1.), uBt, uBt.w)) + 1e-5);
-      float mb = smoothstep(.7, -.7, db), tb = clamp(-db/13., 0., 1.), kb = pow(1. - tb, 2.2), lb = dot(gb, uLuz.y < 0. ? normalize(uLuz) : vec2(-.5,-.85));
-      v *= 1. - .30*exp(-max(cx(p - vec2(0., 5.), uBt, uBt.w), 0.)/6.)*(1. - mb);
-      vec3 vb; vec2 ob = -gb*kb*(20. + 10.*uAperta) + off; vb.r = fosco(p + ob*1.12, 2.6).r; vb.g = fosco(p + ob, 2.6).g; vb.b = fosco(p + ob*.88, 2.6).b;
-      vb = mix(vb*mix(vec3(1.), uFiltro, .5), uBtCor, .96 - .20*kb); vb += .10*(1. - (p.y - uBt.y)/uBt.w)*.5;
-      vb += exp(-pow((db + 1.3)/1.05, 2.))*(.80*pow(max(lb, 0.), 1.5) + .42*pow(max(-lb, 0.), 2.4) + .14) + .16*exp(-pow((db + 8.)/4., 2.))*pow(max(lb, 0.), 2.);
+    vec4 b = uCx[0]; float mi = 1e4; for (int i = 0; i < ${N}; i++) { float q = cx(p, uCx[i], 20.); if (q < mi) { mi = q; b = uCx[i]; } }
+    float t = clamp(-d/22., 0., 1.), k = pow(1. - t, 2.5), y = clamp((p.y - b.y)/b.w*.5 + .5, 0., 1.);
+    vec2 off = -g*k*27.;
+    vec2 tq = p - uToque.xy; float rt = length(tq), fa = rt - uToque.z*430., on = uToque.z < 0. ? 0. : sin(fa*.055)*exp(-pow(fa/66., 2.))*exp(-uToque.z*2.2);
+    off += tq/max(rt, 1.)*on*24. + vec2(sin(p.y*.021 + uT*.9), cos(p.x*.019 - uT*.7))*2.2;
+    // vidro limpo em volta dos objetos, fosco no resto (onde está o texto)
+    float limpo = 0.; for (int i = 0; i < ${NO}; i++) { float q = length(p - uO[i].xy)/max(uO[i].z, 1.); limpo = max(limpo, smoothstep(.70, .44, q)); }
+    float l = mix(4.4, .1, limpo)*smoothstep(.0, .8, t);
+    v.r = fosco(p + off*1.06, l).r; v.g = fosco(p + off, l).g; v.b = fosco(p + off*.94, l).b;
+    float ob = am(p + off, l).a*limpo, yy = dot(v, vec3(.3,.6,.1)); v = mix(vec3(yy), v, 1.25);
+    v = mix(v*mix(vec3(1.), uFiltro, 1. - .9*ob), uFundo, mix(.64, .10, limpo)*(1. - .6*k)*(1. - ob));
+    v += mix(.075, .0, uClaro)*(1. - y)*(1. - y); v *= 1. - .055*smoothstep(.35, 1., y)*(1. - ob);
+    // faixa de estúdio única, que atravessa a peça inteira
+    float fx = p.x*.86 + p.y*.5 - (uLuz*.5 + .5)*(uTela.x + uTela.y)/uS*.8; v += mix(.05, .10, uClaro)*exp(-pow(fx/70., 2.))*(1. - .5*uClaro);
+    // botões: lentes redondas
+    for (int i = 0; i < ${N}; i++) {
+      float r = uBt[i].w; if (r < 1.) continue; float db = cx(p, uBt[i], r); if (db > 12.) continue;
+      vec2 gb = normalize(p - vec2(clamp(p.x, uBt[i].x - uBt[i].z + r, uBt[i].x + uBt[i].z - r), uBt[i].y) + 1e-4);
+      float mb = smoothstep(.7, -.7, db), kb = pow(1. - clamp(-db/12., 0., 1.), 2.2), lb = dot(gb, vec2(-.5, -.86));
+      v *= 1. - .26*exp(-max(cx(p - vec2(0., 4.), uBt[i], r), 0.)/5.)*(1. - mb);
+      vec3 vb = mix(fosco(p - gb*kb*20. + off, 2.2), uBtC[i], .95 - .22*kb); vb += .09*(1. - (p.y - uBt[i].y)/uBt[i].w)*.5;
+      vb += exp(-pow((db + 1.2)/1., 2.))*(.72*pow(max(lb, 0.), 1.5) + .34*pow(max(-lb, 0.), 2.4) + .10);
       v = mix(v, vb + on*.05, mb);
     }
-    vec2 L = normalize(vec2(-.55 + uLuz.x*.5, -.84)); float lz = dot(g, L);
-    v += exp(-pow((d + 1.4)/1.1, 2.))*(.92*pow(max(lz, 0.), 1.5) + .55*pow(max(-lz, 0.), 2.4) + .16);
-    v += .24*exp(-pow((d + 11.)/5.5, 2.))*pow(max(lz, 0.), 2.) + vec3(.10,.03,.02)*exp(-pow((d + 20.)/9., 2.))*pow(max(-lz, 0.), 1.4);
-    v *= 1. - .20*exp(-pow((d + 6.)/5., 2.))*pow(max(-lz, 0.), 1.2);
-    v += on*.08;
+    vec2 L = normalize(vec2(-.55 + uLuz*.5, -.84)); float lz = dot(g, L);
+    v += exp(-pow((d + 1.3)/1.05, 2.))*(.92*pow(max(lz, 0.), 1.5) + .55*pow(max(-lz, 0.), 2.4) + .15);
+    v += .20*exp(-pow((d + 9.)/4.5, 2.))*pow(max(lz, 0.), 2.);
+    v *= 1. - mix(.24, .15, uClaro)*exp(-pow((d + 5.)/4.2, 2.))*pow(max(-lz, 0.), 1.1);
+    v += on*.07;
   }
-  o = vec4(mix(fora.rgb, v, m), mix(fora.a, 1., m));
+  o = vec4(v*m, mix(fora.a, 1., m));
 }`;
 
-type RGB = [number, number, number];
-interface Material { filtro: RGB; fundo: RGB; dens: [number, number]; bt: RGB; claro: number; halo: number }
-/** Um só cristal para os três cartões: claro no tema claro, fumê no escuro. O vermelho fica nos objetos. */
-const cristal = (escuro: boolean): Material => (escuro
-  ? { filtro: [0.62, 0.63, 0.70], fundo: [0.085, 0.087, 0.102], dens: [0.10, 0.66], bt: [0.95, 0.95, 0.965], claro: 0, halo: 0 }
-  : { filtro: [1, 1, 1], fundo: [0.985, 0.986, 0.992], dens: [0.14, 0.66], bt: [0.050, 0.050, 0.058], claro: 1, halo: 0 });
-/** tamanho óptico de cada objeto, para os três pesarem igual, e o ajuste fino do centro */
-const OBJETO: Record<string, { t: number; dy: number }> = { concursos: { t: 1, dy: -0.01 }, materias: { t: 1.04, dy: 0.0 }, "meu-estudo": { t: 0.95, dy: 0.0 } };
-
-interface Peca { cena: Prog; vidro: Prog; fbo: WebGLFramebuffer; tex: WebGLTexture; w: number; h: number; objs: Map<string, WebGLTexture> }
+/** tamanho óptico de cada objeto, para os três pesarem igual */
+const PESO = [1, 1.04, 0.98];
+interface Peca { cena: Prog; vidro: Prog; fbo: WebGLFramebuffer; tex: WebGLTexture; w: number; h: number; objs: WebGLTexture[] }
 const pecas = new WeakMap<WebGL2RenderingContext, Peca | null>();
 function pecaDe(gl: WebGL2RenderingContext): Peca | null {
   if (!pecas.has(gl)) {
     const cena = programa(gl, TELA, CENA), vidro = programa(gl, TELA, VIDRO);
-    pecas.set(gl, cena && vidro ? { cena, vidro, fbo: gl.createFramebuffer()!, tex: gl.createTexture()!, w: 0, h: 0, objs: new Map() } : null);
+    pecas.set(gl, cena && vidro ? { cena, vidro, fbo: gl.createFramebuffer()!, tex: gl.createTexture()!, w: 0, h: 0, objs: [] } : null);
   }
   return pecas.get(gl)!;
 }
+const macio = (gl: WebGL2RenderingContext) => { gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); };
 
-/** As lâminas do Meu Estudo, desenhadas pelo mesmo motor e usadas como objeto atrás do vidro. */
+/** As lâminas do Meu Estudo, desenhadas pelo mesmo motor. */
 function leque(cv: HTMLCanvasElement, a: number) {
-  const L: Lamina[] = [], N = 9, cor = corGL("#f00a04");
-  for (let i = 0; i < N; i++) {
-    const d = i - (N - 1) / 2, viva = i === 5 ? 1 : 0;
-    L.push({ p: [d * (0.10 + 0.115 * a) * 0.92, 0.5 + viva * 0.16 * a, -d * (0.10 + 0.05 * a)], w: 0.78, h: 1, esp: 0.036, raio: 0.09, ry: -0.86 + d * 0.035 * a + viva * 0.34 * a, rx: 0, cor, luz: i < 5 ? 1 : 0, viva, opaca: 1 });
+  const L: Lamina[] = [], n = 7, cor = corGL("#f00a04");
+  for (let i = 0; i < n; i++) {
+    const d = i - (n - 1) / 2, viva = i === 4 ? 1 : 0;
+    L.push({ p: [d * (0.10 + 0.105 * a) * 0.92, 0.5 + viva * 0.12 * a, -d * (0.10 + 0.05 * a)], w: 0.78, h: 1, esp: 0.04, raio: 0.10, ry: -0.80 + d * 0.035 * a + viva * 0.30 * a, rx: 0, cor, luz: i < 4 ? 1 : 0, viva, opaca: 1 });
   }
-  desenhar(cv, { laminas: L, brilho: a * 0.5, cam: { de: [-0.5, 1.32, 3.7], para: [0.02, 0.50, 0], fov: 0.44 } });
+  desenhar(cv, { laminas: L, brilho: a * 0.5, cam: { de: [-0.5, 1.32, 3.7], para: [-0.02, 0.52, 0], fov: 0.42 } });
 }
 
-interface Cartao { el: HTMLElement; cv: HTMLCanvasElement; bt: HTMLElement; id: string; obj: TexImageSource | null; sujo: boolean; visivel: boolean; W: number; H: number; b: [number, number, number, number]; e: { nasce: number; mole: number; aperta: number; mx: number; my: number; abre: number; vida: number }; toque: [number, number, number]; pronto: boolean; tl: gsap.core.Timeline | null }
+type Q = [number, number, number, number];
+/** Monta o vidro sob a grade. Células: [data-cel]; lentes: [data-lente]; lugar dos objetos: [data-obj="0|1|2"] (data-src = imagem). */
+export function montarVidro(grade: HTMLElement): () => void {
+  const cv = grade.querySelector<HTMLCanvasElement>(".in-vidro");
+  if (!cv || !ligar()) return () => {};
+  const calmo = semMovimento(), leve = document.documentElement.hasAttribute("data-leve");
+  const els = [...grade.querySelectorAll<HTMLElement>("[data-cel]")], lentes = els.map((c) => c.querySelector<HTMLElement>("[data-lente]")), lugares = [...grade.querySelectorAll<HTMLElement>("[data-obj]")];
+  const e = { liga: 0, vida: calmo ? 1 : 0, mx: 0, my: 0, abre: calmo ? 0.8 : 0 }, nasce = els.map(() => ({ n: calmo ? 1 : 0, a: 0 })), textos = grade.querySelectorAll(".in-t");
+  let cels: Q[] = [], bts: Q[] = [], objs: Q[] = [], raf = 0, vivo = true, visivel = false, par = false, pedido = false, lentos = 0, economia = leve, ant = 0, yAnt = window.scrollY, veloc = 0, T = 0, W = 0, tl: gsap.core.Timeline | null = null;
+  const fontes: (TexImageSource | null)[] = [null, null, null], sujos = [false, false, false];
+  let toque: [number, number, number] = [0, 0, -1];
 
-export function montarVidros(raiz: HTMLElement): () => void {
-  if (!ligar()) return () => {};
-  const calmo = semMovimento(), leve = document.documentElement.hasAttribute("data-leve"), solto: (() => void)[] = [];
-  let raf = 0, vivo = true, lentos = 0, economia = leve, ant = 0, yAnt = window.scrollY, veloc = 0, T = 0;
-  const cards: Cartao[] = [...raiz.querySelectorAll<HTMLElement>(".in-card")].map((el) => ({
-    el, cv: el.querySelector("canvas")!, bt: el.querySelector<HTMLElement>(".in-acao")!, id: el.dataset.card!, obj: null, sujo: false, visivel: false, W: 0, H: 0, b: [0, 0, 0, 0],
-    e: { nasce: calmo ? 1 : 0, mole: 0, aperta: 0, mx: 0, my: 0, abre: calmo ? 0.8 : 0, vida: calmo ? 1 : 0 }, toque: [0, 0, -1], pronto: false, tl: null,
-  }));
-
-  const pintar = (c: Cartao) => {
-    const m = ligar(), ctx = c.cv.getContext("2d"); if (!m || !ctx || !c.obj || !c.W) return;
-    const { gl } = m, pc = pecaDe(gl), w = c.cv.width, h = c.cv.height; if (!pc) return;
-    const r = c.cv.getBoundingClientRect(), zoom = r.width / c.cv.clientWidth || 1, S = w / c.cv.clientWidth, e = c.e;
-    if (c.id === "meu-estudo" && c.obj instanceof HTMLCanvasElement && c.sujo) leque(c.obj, e.abre);
+  const pintar = () => {
+    const m = ligar(), ctx = cv.getContext("2d"), pc = m && pecaDe(m.gl); if (!m || !ctx || !pc || !W || !cv.width) return;
+    const { gl } = m, w = cv.width, h = cv.height, r = cv.getBoundingClientRect(), zoom = r.width / cv.clientWidth || 1, S = w / cv.clientWidth;
+    if (sujos[2] && fontes[2] instanceof HTMLCanvasElement) leque(fontes[2], e.abre);
     if (m.cv.width < w || m.cv.height < h) { m.cv.width = Math.max(m.cv.width, w); m.cv.height = Math.max(m.cv.height, h); }
+    gl.activeTexture(gl.TEXTURE0);
     if (pc.w !== w || pc.h !== h) {
-      gl.bindTexture(gl.TEXTURE_2D, pc.tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      gl.bindTexture(gl.TEXTURE_2D, pc.tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null); macio(gl);
       gl.bindFramebuffer(gl.FRAMEBUFFER, pc.fbo); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, pc.tex, 0); pc.w = w; pc.h = h;
     }
-    let to = pc.objs.get(c.id);
-    if (!to || c.sujo) {
-      if (!to) { to = gl.createTexture()!; pc.objs.set(c.id, to); }
-      gl.bindTexture(gl.TEXTURE_2D, to); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c.obj); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
-      gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-      c.sujo = false;
-    }
-    const mt = cristal(estadoIris.escuro), O = OBJETO[c.id]!, pos = Math.max(-1, Math.min(1, ((r.top + r.height / 2) / window.innerHeight - 0.5) * 1.4));
-    const alt = Math.min(c.H, c.b[1] + c.b[3] + 20), lado = Math.min(alt * 0.74, c.W * 0.36); // o objeto cabe inteiro na coluna da direita, na altura do texto
-    const sobe = calmo ? 0 : pos * 7 + (1 - e.nasce) * 22, gira = calmo ? 0 : pos * -0.05 + e.mx * 0.05;
-    gl.disable(gl.BLEND); gl.viewport(0, 0, w, h);
-    gl.bindFramebuffer(gl.FRAMEBUFFER, pc.fbo); gl.useProgram(pc.cena.p); const u = pc.cena.u;
-    gl.uniform2f(u("uTela"), w, h); gl.uniform1f(u("uS"), S); gl.uniform2f(u("uOrig"), r.left / zoom, r.top / zoom);
-    gl.uniform2f(u("uC"), estadoIris.cx, estadoIris.cy); gl.uniform1f(u("uR"), Math.max(1, estadoIris.r)); gl.uniform1f(u("uRola"), estadoIris.rola); gl.uniform1f(u("uEscuro"), estadoIris.escuro ? 1 : 0); gl.uniform1f(u("uVoz"), estadoIris.voz);
-    gl.uniform4f(u("uO"), FOLGA.x + c.W - lado * 0.5 - 24 + e.mx * -7, FOLGA.t + alt * (0.5 + O.dy) + sobe + e.my * -5, lado * O.t, 0); gl.uniform1f(u("uGira"), gira);
-    gl.uniform3f(u("uHalo"), mt.halo * e.vida * (0.62 + 0.38 * Math.sin(T * 3.6)), 0, 0); gl.uniform1i(u("uObj"), 0);
-    gl.bindTexture(gl.TEXTURE_2D, to); gl.drawArrays(gl.TRIANGLES, 0, 3);
-    gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.bindTexture(gl.TEXTURE_2D, pc.tex); gl.generateMipmap(gl.TEXTURE_2D);
-    gl.useProgram(pc.vidro.p); const v = pc.vidro.u, n = e.nasce;
-    // a gota: nasce pequena no alto e se estica até virar cartão
-    const lw = c.W / 2 * (0.20 + 0.80 * n), lh = c.H / 2 * (0.16 + 0.84 * n);
-    gl.uniform2f(v("uTela"), w, h); gl.uniform1f(v("uS"), S); gl.uniform1i(v("uTex"), 0);
-    gl.uniform4f(v("uCx"), FOLGA.x + c.W / 2, FOLGA.t + c.H / 2 - (1 - n) * c.H * 0.20, lw, lh); gl.uniform1f(v("uRaio"), 30 + (1 - n) * 70);
-    gl.uniform1f(v("uMole"), e.mole + (calmo || economia ? 0 : 0.35) + Math.min(2.4, Math.abs(veloc) * 0.8)); gl.uniform1f(v("uT"), T); gl.uniform1f(v("uAperta"), e.aperta); gl.uniform1f(v("uVida"), Math.min(1, e.vida * 1.4)); gl.uniform1f(v("uClaro"), mt.claro);
-    const [bx, by, bw, bh] = c.b, q = 1 - e.aperta * 0.03; gl.uniform4f(v("uBt"), FOLGA.x + bx + bw / 2, FOLGA.t + by + bh / 2, Math.max(0.01, (bw / 2) * q * Math.max(0, n * 1.6 - 0.6)), Math.max(0.01, (bh / 2) * q * Math.max(0, n * 1.6 - 0.6)));
-    gl.uniform3f(v("uToque"), ...c.toque); gl.uniform3f(v("uFiltro"), ...mt.filtro); gl.uniform3f(v("uFundo"), ...mt.fundo); gl.uniform3f(v("uBtCor"), ...mt.bt); gl.uniform2f(v("uDens"), ...mt.dens);
-    gl.uniform2f(v("uLuz"), pos * 0.9 + e.mx * 1.2, -0.84);
+    fontes.forEach((f, i) => {
+      const novo = !pc.objs[i]; if (novo) pc.objs[i] = gl.createTexture()!;
+      if (!novo && !sujos[i]) return;
+      gl.bindTexture(gl.TEXTURE_2D, pc.objs[i]!); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+      if (f) gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, f); else gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
+      gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.generateMipmap(gl.TEXTURE_2D); macio(gl); sujos[i] = false;
+    });
+    const esc = estadoIris.escuro, pos = Math.max(-1, Math.min(1, ((r.top + r.height / 2) / window.innerHeight - 0.5) * 1.4)), meio = FOLGA.x + W / 2;
+    // cada célula sai do centro da gota e vai para o seu lugar
+    const cx = cels.flatMap(([x, y, a, b], i) => { const n = nasce[i]!.n, p = 1 - nasce[i]!.a * 0.014, f = 0.30 + 0.70 * n; return [meio + (x - meio) * n, cels[0]![1] + (y - cels[0]![1]) * n, a * f * p, b * (0.36 + 0.64 * n) * p]; });
+    const bt = bts.flatMap(([x, y, a, b], i) => { const n = Math.max(0, nasce[i]!.n * 2 - 1), p = n * (1 - nasce[i]!.a * 0.08); return [x, y, a * p, b * p]; });
+    const iObj = [1, 2, 3], ob = objs.flatMap(([x, y, t], i) => { const n = Math.max(0, Math.min(1, nasce[iObj[i]!]!.n * 1.5 - 0.5)); return [x + e.mx * -5, y + (calmo ? 0 : pos * 5) + e.my * -4 + (1 - n) * 14, t * PESO[i]! * (0.72 + 0.28 * n) * (n > 0 ? 1 : 0), calmo ? 0 : pos * -0.05 + e.mx * 0.05]; });
+    gl.disable(gl.BLEND); gl.viewport(0, 0, w, h); gl.bindFramebuffer(gl.FRAMEBUFFER, pc.fbo); gl.useProgram(pc.cena.p);
+    let u = pc.cena.u;
+    gl.uniform2f(u("uTela"), w, h); gl.uniform1f(u("uS"), S); gl.uniform2f(u("uOrig"), r.left / zoom, r.top / zoom); gl.uniform4fv(u("uO"), ob);
+    gl.uniform2f(u("uC"), estadoIris.cx, estadoIris.cy); gl.uniform1f(u("uR"), Math.max(1, estadoIris.r)); gl.uniform1f(u("uRola"), estadoIris.rola); gl.uniform1f(u("uEscuro"), esc ? 1 : 0); gl.uniform1f(u("uVoz"), estadoIris.voz);
+    for (let i = 0; i < NO; i++) { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, pc.objs[i]!); gl.uniform1i(u(`uT${i}`), i); }
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    gl.activeTexture(gl.TEXTURE0); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.bindTexture(gl.TEXTURE_2D, pc.tex); gl.generateMipmap(gl.TEXTURE_2D);
+    gl.useProgram(pc.vidro.p); u = pc.vidro.u;
+    gl.uniform2f(u("uTela"), w, h); gl.uniform1f(u("uS"), S); gl.uniform1i(u("uTex"), 0); gl.uniform4fv(u("uCx"), cx); gl.uniform4fv(u("uBt"), bt); gl.uniform4fv(u("uO"), ob);
+    const graf = esc ? [0.95, 0.95, 0.965] : [0.050, 0.050, 0.058]; gl.uniform3fv(u("uBtC"), [0.86, 0.022, 0.012, ...graf, ...graf, ...graf]);
+    gl.uniform1f(u("uRaio"), 28); gl.uniform1f(u("uLiga"), e.liga + (calmo ? 0 : Math.min(30, Math.abs(veloc) * 13))); gl.uniform1f(u("uMole"), calmo || economia ? 0 : 0.3); gl.uniform1f(u("uT"), T); gl.uniform1f(u("uVida"), e.vida); gl.uniform1f(u("uClaro"), esc ? 0 : 1); gl.uniform1f(u("uLuz"), pos * 0.9 + e.mx * 0.8);
+    gl.uniform3f(u("uToque"), ...toque); gl.uniform3fv(u("uFiltro"), esc ? [0.62, 0.63, 0.70] : [1, 1, 1]); gl.uniform3fv(u("uFundo"), esc ? [0.085, 0.087, 0.102] : [0.985, 0.986, 0.992]);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     ctx.globalCompositeOperation = "copy"; ctx.drawImage(m.cv, 0, m.cv.height - h, w, h, 0, 0, w, h);
-    if (!c.pronto) { c.pronto = true; c.el.dataset.gl = ""; }
+    grade.dataset.gl = "";
   };
 
   const quadro = (t: number) => {
     raf = 0; if (!vivo) return;
-    if (ant && !economia) { lentos = t - ant > 27 ? lentos + 1 : Math.max(0, lentos - 0.5); if (lentos > 28) { economia = true; medir(); } } // aparelho não acompanha: menos resolução e sem movimento em repouso
-    const dt = Math.min(0.05, ant ? (t - ant) / 1000 : 0.016), y = window.scrollY; ant = t;
-    // o líquido segue vivo a 30 quadros por segundo no cartão que está no centro; rolando ou tocando, vai na taxa da tela
-    const rola = Math.abs(y - yAnt); veloc += ((y - yAnt) / (dt * 1000) - veloc) * 0.25; yAnt = y; T += dt;
-    const naTela = cards.filter((c) => c.visivel); let agir = rola > 0 || Math.abs(veloc) > 0.02;
-    for (const c of naTela) { if (c.toque[2] >= 0) { c.toque[2] += dt; if (c.toque[2] > 1.9) c.toque[2] = -1; else agir = true; } if (c.tl?.isActive() || gsap.isTweening(c.e)) agir = true; }
+    if (ant && !economia) { lentos = t - ant > 27 ? lentos + 1 : Math.max(0, lentos - 0.5); if (lentos > 28) { economia = true; medir(); } } // não acompanha: menos resolução, sem movimento em repouso
+    const dt = Math.min(0.05, ant ? (t - ant) / 1000 : 0.016), y = window.scrollY, dy = y - yAnt; ant = t; yAnt = y; T += dt;
+    veloc += (dy / (dt * 1000) - veloc) * 0.22;
+    if (toque[2] >= 0) { toque[2] += dt; if (toque[2] > 1.8) toque = [0, 0, -1]; }
+    const agir = dy !== 0 || Math.abs(veloc) > 0.02 || toque[2] >= 0 || !!tl?.isActive() || gsap.isTweening(e) || nasce.some((x) => gsap.isTweening(x));
     par = !par;
-    if (agir || !calmo) {
-      const meio = window.innerHeight / 2, centro = naTela.reduce<Cartao | null>((a, c) => { const r = c.el.getBoundingClientRect(), d = Math.abs(r.top + r.height / 2 - meio); return !a || d < dist ? ((dist = d), c) : a; }, null); dist = 1e9;
-      for (const c of naTela) if (agir || pedido || (!economia && par && (c === centro || window.innerWidth > 999))) pintar(c);
-    }
+    if (agir || pedido || (!economia && par)) pintar(); // em repouso, o líquido segue vivo a 30 quadros por segundo
     pedido = false;
-    if (naTela.length && !calmo && (!economia || agir)) raf = requestAnimationFrame(quadro); else ant = 0;
+    if (visivel && (!economia || agir)) raf = requestAnimationFrame(quadro); else ant = 0;
   };
-  let par = false, pedido = false, dist = 1e9;
-  const pedir = () => { pedido = true; if (calmo) { cards.forEach((c) => c.visivel && pintar(c)); return; } raf ||= requestAnimationFrame(quadro); };
+  const pedir = () => { if (!visivel) return; if (calmo) return pintar(); pedido = true; raf ||= requestAnimationFrame(quadro); };
   const medir = () => {
-    for (const c of cards) {
-      c.W = c.el.offsetWidth; c.H = c.el.offsetHeight; c.b = [c.bt.offsetLeft, c.bt.offsetTop, c.bt.offsetWidth, c.bt.offsetHeight];
-      const S = economia ? 1 : window.innerWidth > 999 ? Math.min(1.5, densidade()) : Math.min(1.75, densidade()), w = Math.round((c.W + FOLGA.x * 2) * S), h = Math.round((c.H + FOLGA.t + FOLGA.b) * S);
-      if (c.cv.width !== w || c.cv.height !== h) { c.cv.width = w; c.cv.height = h; if (c.visivel) pintar(c); }
-    }
+    const caixa = (el: HTMLElement | null): Q => { if (!el) return [0, 0, 0, 0]; let x = 0, y = 0, k: HTMLElement | null = el; while (k && k !== grade) { x += k.offsetLeft; y += k.offsetTop; k = k.offsetParent as HTMLElement | null; } return [FOLGA.x + x + el.offsetWidth / 2, FOLGA.t + y + el.offsetHeight / 2, el.offsetWidth / 2, el.offsetHeight / 2]; };
+    W = grade.offsetWidth; cels = els.map(caixa); bts = lentes.map(caixa); objs = lugares.map((l) => { const [x, y, a] = caixa(l); return [x, y, a * 2, 0]; });
+    const S = economia ? 1 : Math.min(window.innerWidth > 999 ? 1.4 : 1.75, densidade()), w = Math.round((W + FOLGA.x * 2) * S), h = Math.round((grade.offsetHeight + FOLGA.t + FOLGA.b) * S);
+    if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+    if (visivel) pintar();
   };
-  const nascer = (c: Cartao) => {
-    if (c.tl || calmo) return;
-    c.tl = gsap.timeline({ onStart: pedir }).to(c.e, { vida: 1, duration: 0.25, ease: "none" }, 0).to(c.e, { nasce: 1, duration: 1.25, ease: "elastic.out(1,0.72)" }, 0.02).fromTo(c.e, { mole: 6 }, { mole: 0, duration: 1.5, ease: "power2.out" }, 0.02)
-      .to(c.e, { abre: 0.8, duration: 1.2, ease: "power2.out", onUpdate: () => { if (c.id === "meu-estudo") c.sujo = true; } }, 0.25)
-      .fromTo(c.el.querySelectorAll(".in-nome,.in-texto,.in-extras,.in-acao"), { y: 14, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.55, stagger: 0.06, ease: "power3.out", clearProps: "transform" }, 0.38);
+  const nascer = () => {
+    if (tl || calmo) return;
+    tl = gsap.timeline({ onStart: pedir }).to(e, { vida: 1, duration: 0.22, ease: "none" }, 0).fromTo(e, { liga: 74 }, { liga: 0, duration: 1.35, ease: "power3.in" }, 0.05);
+    nasce.forEach((x, i) => tl!.to(x, { n: 1, duration: 1.15, ease: "elastic.out(1,0.82)" }, 0.10 + i * 0.09));
+    tl.to(e, { abre: 0.85, duration: 1.1, ease: "power2.out", onUpdate: () => { sujos[2] = true; } }, 0.4).fromTo(textos, { y: 12, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5, stagger: 0.035, ease: "power3.out", clearProps: "transform" }, 0.42);
   };
-  if (!calmo) gsap.set(raiz.querySelectorAll(".in-nome,.in-texto,.in-extras,.in-acao"), { autoAlpha: 0 });
+  if (!calmo) gsap.set(textos, { opacity: 0 });
 
-  const io = new IntersectionObserver((xs) => {
-    for (const x of xs) { const c = cards.find((k) => k.el === x.target); if (!c) continue; c.visivel = x.isIntersecting; if (x.intersectionRatio > 0.16 && c.obj) nascer(c); if (c.visivel) pedir(); }
-  }, { threshold: [0, 0.18, 0.4], rootMargin: "40px 0px 40px 0px" });
-  for (const c of cards) {
-    const src = c.cv.dataset.objeto;
-    const chegou = () => { c.sujo = true; if (!vivo) return; const r = c.el.getBoundingClientRect(); if (r.top < window.innerHeight * 0.84 && r.bottom > 0) nascer(c); pedir(); };
-    if (src) { const i = new Image(); i.onload = () => { c.obj = i; chegou(); }; i.onerror = () => { gsap.set(c.el.querySelectorAll(".in-nome,.in-texto,.in-extras,.in-acao"), { clearProps: "all" }); }; i.src = src; }
-    else { const k = document.createElement("canvas"); k.width = k.height = 480; c.obj = k; leque(k, c.e.abre); chegou(); }
-    const local = (ev: PointerEvent) => { const r = c.el.getBoundingClientRect(), z = r.width / c.el.offsetWidth || 1; return [(ev.clientX - r.left) / z, (ev.clientY - r.top) / z] as const; };
-    const baixo = (ev: PointerEvent) => { const [x, y] = local(ev); c.toque = [FOLGA.x + x, FOLGA.t + y, 0]; gsap.to(c.e, { aperta: 1, duration: 0.12, overwrite: "auto" }); pedir(); };
-    const solta = () => { gsap.to(c.e, { aperta: 0, duration: 0.7, ease: "elastic.out(1,0.45)", overwrite: "auto" }); pedir(); };
-    const move = (ev: PointerEvent) => { if (ev.pointerType !== "mouse") return; const [x, y] = local(ev); gsap.to(c.e, { mx: x / c.W - 0.5, my: y / c.H - 0.5, duration: 0.7, ease: "power2.out", overwrite: "auto" }); pedir(); };
-    const sai = () => { gsap.to(c.e, { mx: 0, my: 0, aperta: 0, duration: 0.9, ease: "power2.out", overwrite: "auto" }); pedir(); };
-    c.el.addEventListener("pointerdown", baixo); c.el.addEventListener("pointerup", solta); c.el.addEventListener("pointercancel", sai); c.el.addEventListener("pointermove", move); c.el.addEventListener("pointerleave", sai);
-    solto.push(() => { c.el.removeEventListener("pointerdown", baixo); c.el.removeEventListener("pointerup", solta); c.el.removeEventListener("pointercancel", sai); c.el.removeEventListener("pointermove", move); c.el.removeEventListener("pointerleave", sai); });
-    io.observe(c.el);
-  }
-  const ro = new ResizeObserver(medir); cards.forEach((c) => ro.observe(c.el)); medir();
+  lugares.forEach((l, i) => {
+    if (l.dataset.src) { const im = new Image(); im.onload = () => { fontes[i] = im; sujos[i] = true; pedir(); }; im.src = l.dataset.src; }
+    else { const k = document.createElement("canvas"); k.width = k.height = 440; fontes[i] = k; sujos[i] = true; }
+  });
+  const io = new IntersectionObserver(([x]) => { visivel = !!x?.isIntersecting; if (!visivel) return; const topo = x!.boundingClientRect.top; if (topo < window.innerHeight * 0.86) nascer(); pedir(); }, { threshold: [0, 0.08, 0.16, 0.3] }); io.observe(grade);
+
+  const local = (ev: PointerEvent) => { const r = grade.getBoundingClientRect(), z = r.width / grade.offsetWidth || 1; return [(ev.clientX - r.left) / z, (ev.clientY - r.top) / z] as const; };
+  const baixo = (ev: PointerEvent) => { const [x, y] = local(ev), i = els.findIndex((c) => c.contains(ev.target as Node)); toque = [FOLGA.x + x, FOLGA.t + y, 0]; if (i >= 0) gsap.to(nasce[i]!, { a: 1, duration: 0.12 }); if (!tl?.isActive()) gsap.to(e, { liga: 30, duration: 0.16, ease: "power2.out" }); pedir(); };
+  const solta = () => { nasce.forEach((x) => { if (x.a) gsap.to(x, { a: 0, duration: 0.7, ease: "elastic.out(1,0.45)" }); }); if (!tl?.isActive()) gsap.to(e, { liga: 0, duration: 0.6, ease: "power2.inOut" }); pedir(); };
+  const move = (ev: PointerEvent) => { if (ev.pointerType !== "mouse") return; const [x, y] = local(ev); gsap.to(e, { mx: x / W - 0.5, my: y / grade.offsetHeight - 0.5, duration: 0.7, ease: "power2.out", overwrite: "auto" }); pedir(); };
+  const sai = () => { solta(); gsap.to(e, { mx: 0, my: 0, duration: 0.9, ease: "power2.out", overwrite: "auto" }); };
+  grade.addEventListener("pointerdown", baixo); grade.addEventListener("pointerup", solta); grade.addEventListener("pointercancel", sai); grade.addEventListener("pointermove", move); grade.addEventListener("pointerleave", sai);
+  const ro = new ResizeObserver(medir); ro.observe(grade); els.forEach((c) => ro.observe(c)); medir();
   estadoIris.aviso = pedir;
   return () => {
-    vivo = false; cancelAnimationFrame(raf); io.disconnect(); ro.disconnect(); solto.forEach((f) => f()); if (estadoIris.aviso === pedir) estadoIris.aviso = null;
-    cards.forEach((c) => { c.tl?.kill(); gsap.killTweensOf(c.e); delete c.el.dataset.gl; });
-    gsap.set(raiz.querySelectorAll(".in-nome,.in-texto,.in-extras,.in-acao"), { clearProps: "all" });
-    const m = ligar(), pc = m && pecas.get(m.gl); if (m && pc) { pc.objs.forEach((t) => m.gl.deleteTexture(t)); pc.objs.clear(); }
+    vivo = false; cancelAnimationFrame(raf); io.disconnect(); ro.disconnect(); if (estadoIris.aviso === pedir) estadoIris.aviso = null; tl?.kill(); gsap.killTweensOf(e); nasce.forEach((x) => gsap.killTweensOf(x));
+    grade.removeEventListener("pointerdown", baixo); grade.removeEventListener("pointerup", solta); grade.removeEventListener("pointercancel", sai); grade.removeEventListener("pointermove", move); grade.removeEventListener("pointerleave", sai);
+    gsap.set(textos, { clearProps: "all" }); delete grade.dataset.gl;
+    const m = ligar(), pc = m && pecas.get(m.gl); if (m && pc) { pc.objs.forEach((t) => m.gl.deleteTexture(t)); pc.objs = []; }
   };
 }

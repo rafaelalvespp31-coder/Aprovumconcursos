@@ -16,9 +16,13 @@ test("página inicial rola no primeiro toque, em qualquer ponto (inclusive sobre
   }
 });
 
-test("página inicial: três acessos com links reais", async ({ page }) => {
+test("página inicial: a aula em andamento primeiro, depois os destinos, com links reais", async ({ page }) => {
   await page.goto("/dev/galeria/hero");
-  for (const [nome, href] of [["Ver concursos", "/concursos"], ["Abrir matérias", "/materias"], ["Abrir meu estudo", "/trilhas"], ["Desempenho", "/desempenho"], ["Plano de estudos", "/meu-plano-de-estudo"], ["Relatórios", "/meu-plano-de-estudo/desempenho"]] as const)
+  await expect(page.getByRole("heading", { level: 2 })).toContainText("Rafael");
+  await expect(page.getByRole("link", { name: "Continuar: Tipicidade e resultado" })).toHaveAttribute("href", "/dev/galeria/aula");
+  for (const [nome, href] of [["Concursos", "/concursos"], ["Matérias", "/materias"], ["Meu Estudo", "/trilhas"], ["Desempenho", "/desempenho"], ["Plano de estudos", "/meu-plano-de-estudo"], ["Relatórios", "/meu-plano-de-estudo/desempenho"]] as const)
     await expect(page.locator("#acessos").getByRole("link", { name: nome, exact: true })).toHaveAttribute("href", href);
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+  await page.goto("/dev/galeria/hero?vazio=1");
+  await expect(page.getByTestId("inicio-agora")).toHaveAttribute("href", "/nova-trilha");
 });
