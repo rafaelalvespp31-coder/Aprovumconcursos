@@ -1,4 +1,4 @@
-.ho{position:relative;background:#f4f4f5;min-height:100svh;display:flex;justify-content:center;align-items:flex-start;overflow-x:hidden}
+.ho{position:relative;background:#f4f4f5;min-height:100svh;display:flex;justify-content:center;align-items:flex-start;overflow-x:clip} /* clip, nunca hidden: hidden cria uma segunda área de rolagem e o dedo fica preso nela no celular */
 
 /* ===== cartões (Concursos / Matérias / Minhas aulas) ===== */
 .ho{flex-direction:column;align-items:center}

@@ -113,7 +113,7 @@ void main(){
   o = vec4(c*at, at);
 }`;
 
-const TELA = `#version 300 es
+export const TELA = `#version 300 es
 void main(){ vec2 p = vec2(gl_VertexID==1 ? 3. : -1., gl_VertexID==2 ? 3. : -1.); gl_Position = vec4(p, 0., 1.); }`;
 const COPIA = `#version 300 es
 precision highp float; uniform sampler2D uTex; uniform vec2 uTela; out vec4 o; void main(){ o = texelFetch(uTex, ivec2(gl_FragCoord.xy), 0); }`;
@@ -144,6 +144,35 @@ void main(){
   o = vec4(c, 1.);
 }`;
 
+/**
+ * O fundo da página inicial: um diafragma de porcelana em volta da esfera do Mentor. As lâminas giram e abrem conforme a página desce,
+ * e a luz vermelha escapa pelas frestas perto da esfera (mais forte quando há voz).
+ */
+export const IRIS_GLSL = `
+uniform vec2 uC; uniform float uR, uRola, uEscuro, uVoz;
+float gr(vec2 p){ return fract(52.9829189*fract(dot(p, vec2(.06711056,.00583715)))); }
+vec3 iris(vec2 px){
+  vec2 q = px - uC; float r = max(length(q), 1.), k = r/uR;
+  const float N = 9.; float pas = .92 - .30*uRola/(1. + uRola), a = atan(q.y, q.x) - pas*log(k + .35)*1.55 + uRola*.55 + .5;
+  float f = a*N/6.2831853, i = floor(f), t = f - i; float lg = 6.2831853*r/N*.62; // lg: largura da lâmina, em px
+  float d = (1. - t)*lg, b = t*lg;
+  float som = exp(-d/(12. + 34.*k))*.60 + exp(-d/6.)*.40, cur = smoothstep(0., .7, t);
+  vec3 alto = mix(vec3(.995,.995,.998), vec3(.094,.095,.111), uEscuro), baixo = mix(vec3(.905,.907,.922), vec3(.046,.046,.055), uEscuro);
+  float id = mod(i + 90., N); vec3 c = mix(alto, baixo, cur*.62 + .10*sin(id*2.4)); c = mix(c, baixo*mix(.86, .40, uEscuro), som);
+  c += mix(.05, .16, uEscuro)*exp(-pow((b - 1.)/.95, 2.));
+  // poço da esfera: as lâminas mergulham na sombra
+  c = mix(c, mix(vec3(.60,.60,.625), vec3(.012), uEscuro), .62*exp(-pow(max(k - .55, 0.)/.62, 2.)));
+  // luz nas frestas: nasce na esfera e se perde com a distância; volta, fraca, em poucas lâminas lá embaixo
+  float perto = exp(-max(k - .8, 0.)*(1.25 - .5*uVoz)), longe = step(6.5, id)*smoothstep(2.6, 4.6, k)*.42;
+  float luz = clamp(perto*(1. + .6*uVoz) + longe, 0., 1.);
+  c = mix(c, vec3(.90,.018,.006), luz*(exp(-d/1.6)*.95 + exp(-d/(9. + 10.*uVoz))*.46 + exp(-d/44.)*.17));
+  c += vec3(1.,.30,.18)*luz*exp(-d/.9)*.35*(perto + uVoz);
+  return c + (gr(px) - .5)/170.;
+}`;
+const IRIS = `#version 300 es
+precision highp float; uniform vec2 uTela; uniform float uS; out vec4 o;${IRIS_GLSL}
+void main(){ o = vec4(iris(vec2(gl_FragCoord.x, uTela.y - gl_FragCoord.y)/uS), 1.); }`;
+
 const norm = (a: V3): V3 => { const l = Math.hypot(...a) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
 const cruz = (a: V3, b: V3): V3 => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 const esc = (a: V3, b: V3) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
@@ -163,11 +192,11 @@ export function projetar(p: V3, c: Camera, asp: number): [number, number] {
   return [((m[0]! * p[0] + m[4]! * p[1] + m[8]! * p[2] + m[12]!) / w) * 0.5 + 0.5, 0.5 - ((m[1]! * p[0] + m[5]! * p[1] + m[9]! * p[2] + m[13]!) / w) * 0.5];
 }
 
-type Prog = { p: WebGLProgram; u: (n: string) => WebGLUniformLocation | null };
-interface Motor { cv: HTMLCanvasElement; gl: WebGL2RenderingContext; placa: Prog; copia: Prog; fundo: Prog; tex: WebGLTexture; fbo: WebGLFramebuffer; w: number; h: number }
+export type Prog = { p: WebGLProgram; u: (n: string) => WebGLUniformLocation | null };
+export interface Motor { cv: HTMLCanvasElement; gl: WebGL2RenderingContext; placa: Prog; copia: Prog; fundo: Prog; iris?: Prog | null; tex: WebGLTexture; fbo: WebGLFramebuffer; w: number; h: number }
 let motor: Motor | null | undefined;
 
-function programa(gl: WebGL2RenderingContext, v: string, f: string): Prog | null {
+export function programa(gl: WebGL2RenderingContext, v: string, f: string): Prog | null {
   const p = gl.createProgram()!;
   for (const [t, s] of [[gl.VERTEX_SHADER, v], [gl.FRAGMENT_SHADER, f]] as const) { const h = gl.createShader(t)!; gl.shaderSource(h, s); gl.compileShader(h); gl.attachShader(p, h); if (process.env.NODE_ENV !== "production" && !gl.getShaderParameter(h, gl.COMPILE_STATUS)) console.error("[laminas]", gl.getShaderInfoLog(h)); gl.deleteShader(h); }
   gl.linkProgram(p);
@@ -175,7 +204,7 @@ function programa(gl: WebGL2RenderingContext, v: string, f: string): Prog | null
   const c = new Map<string, WebGLUniformLocation | null>();
   return { p, u: (n) => { if (!c.has(n)) c.set(n, gl.getUniformLocation(p, n)); return c.get(n)!; } };
 }
-function ligar(): Motor | null {
+export function ligar(): Motor | null {
   if (motor !== undefined) return motor;
   motor = null;
   try {
@@ -246,6 +275,21 @@ export function desenharFundo(alvo: HTMLCanvasElement, escala: number, rola: num
   if (m.cv.width < w || m.cv.height < h) { m.cv.width = Math.max(m.cv.width, w); m.cv.height = Math.max(m.cv.height, h); }
   gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, w, h); gl.disable(gl.BLEND); gl.useProgram(fundo.p);
   gl.uniform2f(fundo.u("uTela"), w, h); gl.uniform1f(fundo.u("uS"), escala); gl.uniform1f(fundo.u("uRola"), rola); gl.uniform1f(fundo.u("uEscuro"), escuro ? 1 : 0);
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+  ctx.drawImage(m.cv, 0, m.cv.height - h, w, h, 0, 0, w, h);
+  return true;
+}
+
+/** O diafragma da página inicial. `cx`, `cy` e `r` = centro e raio da esfera, em px de tela. */
+export function desenharIris(alvo: HTMLCanvasElement, escala: number, v: { cx: number; cy: number; r: number; rola: number; voz: number; escuro: boolean }): boolean {
+  const m = ligar(), w = alvo.width, h = alvo.height, ctx = alvo.getContext("2d", { alpha: false });
+  if (!m || !ctx || !w || !h) return false;
+  const { gl } = m, p = (m.iris ??= programa(gl, TELA, IRIS));
+  if (!p) return false;
+  if (m.cv.width < w || m.cv.height < h) { m.cv.width = Math.max(m.cv.width, w); m.cv.height = Math.max(m.cv.height, h); }
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, w, h); gl.disable(gl.BLEND); gl.useProgram(p.p);
+  gl.uniform2f(p.u("uTela"), w, h); gl.uniform2f(p.u("uC"), v.cx, v.cy); gl.uniform1f(p.u("uS"), escala); gl.uniform1f(p.u("uR"), Math.max(1, v.r));
+  gl.uniform1f(p.u("uRola"), v.rola); gl.uniform1f(p.u("uEscuro"), v.escuro ? 1 : 0); gl.uniform1f(p.u("uVoz"), v.voz);
   gl.drawArrays(gl.TRIANGLES, 0, 3);
   ctx.drawImage(m.cv, 0, m.cv.height - h, w, h, 0, 0, w, h);
   return true;

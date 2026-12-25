@@ -1,0 +1,24 @@
+import { expect, test } from "@playwright/test";
+
+/** A página inicial travava no celular: um `overflow-x: hidden` criava uma segunda área de rolagem e o dedo ficava preso nela. */
+test("página inicial rola no primeiro toque, em qualquer ponto (inclusive sobre a esfera)", async ({ page, isMobile }) => {
+  test.skip(!isMobile, "gesto de toque");
+  await page.goto("/dev/galeria/hero");
+  await expect(page.getByRole("button", { name: "Falar com o Mentor IA" }).first()).toBeAttached();
+  await page.addStyleTag({ content: '[class*="bottom-3"]{display:none!important}' });
+  const cdp = await page.context().newCDPSession(page);
+  for (const [x, y] of [[195, 420], [195, 560], [60, 300]] as const) {
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x, y }] });
+    for (let i = 1; i <= 14; i++) { await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x, y: y - (240 * i) / 14 }] }); await page.waitForTimeout(16); }
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(150);
+  }
+});
+
+test("página inicial: três acessos com links reais", async ({ page }) => {
+  await page.goto("/dev/galeria/hero");
+  for (const [nome, href] of [["Ver concursos", "/concursos"], ["Abrir matérias", "/materias"], ["Abrir meu estudo", "/trilhas"], ["Desempenho", "/desempenho"], ["Plano de estudos", "/meu-plano-de-estudo"], ["Relatórios", "/meu-plano-de-estudo/desempenho"]] as const)
+    await expect(page.locator("#acessos").getByRole("link", { name: nome, exact: true })).toHaveAttribute("href", href);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+});

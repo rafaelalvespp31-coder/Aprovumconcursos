@@ -3,19 +3,22 @@
 import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
 import { MentorVoz, type EstadoVoz } from "@/components/mentor/mentor-voz";
 import type { Bands } from "@/components/mentor/skull-orb-fx";
-import { CarrosselModulos } from "./carrossel/carrossel";
-import { PonteHero } from "./ponte-hero";
+import { releaseStaleScrollLock, watchStuckScroll } from "@/lib/scroll-lock";
+import { Acessos } from "./inicio/acessos";
+import { FundoIris } from "./inicio/fundo-iris";
 import { ART, LAY } from "./hero-layout";
 import "./hero-operador.css";
 import "./hero-esfera.css";
+import "@fontsource-variable/archivo/wdth.css";
+import "./inicio/inicio.css";
 
 /**
- * Capa da esfera (clara): fundo, caveira, esfera, anéis (parte de trás e da frente), pedestal, mini esferas, cápsula Mentor IA,
- * logo, título, slogan, chamada e seta são camadas separadas, cada uma com a sua animação (CSS). Abaixo ficam os cartões.
+ * Página inicial. Capa: caveira, esfera do Mentor (botão de voz), logo e título em camadas. O fundo é um diafragma em volta da esfera
+ * (WebGL, só redesenha ao rolar ou com voz). Abaixo, os três acessos.
  * Celular: arte 941x1672. Desktop (≥1000px): arte 1672x941.
  */
 const IMG = "/hero/n/";
-const PRE = ["placa", "caveira", "esfera-base", "esfera-logo", "pedestal", "pilula", "logo-nome"];
+const PRE = [`${IMG}caveira.webp`, "/mentor-esfera/esfera-recortada.webp", `${IMG}logo-nome.webp`, `${IMG}logo-simbolo.webp`];
 
 const AVISO: Partial<Record<EstadoVoz["fase"], string>> = {
   plano: "Mentor por voz: planos pagos",
@@ -24,7 +27,7 @@ const AVISO: Partial<Record<EstadoVoz["fase"], string>> = {
 };
 
 
-type Anim = "fade" | "up" | "drop" | "lt" | "rt" | "pop" | "wipe";
+type Anim = "fade" | "drop" | "lt" | "pop";
 const vars = (p: { x: number; y: number; w: number }, d: number, extra?: CSSProperties) =>
   ({ "--x": p.x, "--y": p.y, "--w": p.w, "--d": `${d}s`, ...extra }) as CSSProperties;
 
@@ -58,12 +61,13 @@ function Hero({ desk }: { desk: boolean }) {
     if (falando) { setFalando(false); setEst(null); return; }
     setEst(null); setAviso(null); setFalando(true);
   };
-  // a energia real do áudio (voz do Mentor / microfone) vira --nv (0..1): a esfera pulsa com a voz
+  // a energia real do áudio (voz do Mentor / microfone) vira --nv (0..1): a esfera e as frestas do fundo pulsam. Sem conversa, nada roda.
   const flags = useRef({ aoVivo: false, fala: false });
+  const voz = useRef(0);
   useEffect(() => { flags.current = { aoVivo, fala: mentorFala }; }, [aoVivo, mentorFala]);
   useEffect(() => {
     const el = wrap.current;
-    if (!el) return;
+    if (!el || !falando) return;
     const reduz = matchMedia("(prefers-reduced-motion: reduce)").matches;
     let raf = 0, env = 0, ult = -1;
     const laco = () => {
@@ -74,11 +78,14 @@ function Hero({ desk }: { desk: boolean }) {
       if (b) alvo = fala ? Math.min(1, (b.me ?? b.vol ?? 0) * 1.7) : Math.min(1, (b.mic ?? 0) * 0.9);
       env += (alvo - env) * (alvo > env ? 0.5 : 0.09);
       const v = reduz ? env * 0.3 : env;
+      voz.current = v;
       if (Math.abs(v - ult) > 0.004) { ult = v; el.style.setProperty("--nv", v.toFixed(3)); }
     };
     raf = requestAnimationFrame(laco);
-    return () => cancelAnimationFrame(raf);
-  }, []);
+    return () => { cancelAnimationFrame(raf); voz.current = 0; el.style.setProperty("--nv", "0"); };
+  }, [falando]);
+  // a página inicial nunca pode chegar com a rolagem presa por uma janela aberta na tela anterior
+  useEffect(() => { releaseStaleScrollLock(); return watchStuckScroll(); }, []);
 
   // Só mostra a capa quando as imagens principais já foram baixadas e decodificadas (tudo entra junto, sem montar aos pedaços).
   useEffect(() => {
@@ -93,8 +100,8 @@ function Hero({ desk }: { desk: boolean }) {
       if (i.decode) void i.decode().then(fim, fim);
       else { i.onload = fim; i.onerror = fim; }
     });
-    const limite = setTimeout(abrir, 9000);
-    void Promise.all(PRE.map((n) => carregar(`${IMG}${n}.webp`))).then(() => { clearTimeout(limite); requestAnimationFrame(() => requestAnimationFrame(abrir)); });
+    const limite = setTimeout(abrir, 2500);
+    void Promise.all(PRE.map(carregar)).then(() => { clearTimeout(limite); requestAnimationFrame(() => requestAnimationFrame(abrir)); });
     return () => { vivo = false; clearTimeout(limite); };
   }, []);
 
@@ -118,55 +125,12 @@ function Hero({ desk }: { desk: boolean }) {
     return () => { document.removeEventListener("scroll", on, true); window.removeEventListener("resize", on); cancelAnimationFrame(raf); };
   }, []);
 
-  const descer = () => document.querySelector(".cmod")?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+  const descer = () => document.getElementById("acessos")?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
   const nomeVoz = aoVivo ? "Encerrar conversa com o Mentor IA" : conectando ? "Conectando ao Mentor IA" : "Falar com o Mentor IA";
   // estado real do Mentor: o texto da cápsula acompanha a conversa de voz (ou o motivo de ela não abrir)
   const faseOff = !falando && (est?.fase === "plano" || est?.fase === "esgotado" || est?.fase === "indisponivel" || est?.fase === "erro") ? est.fase : null;
-  const statusMentor = aoVivo ? (mentorFala ? "Falando" : "Ouvindo") : conectando ? "Conectando" : faseOff === "plano" ? "Plano Premium" : faseOff === "esgotado" ? "Saldo esgotado" : faseOff ? "Indisponível" : "Online";
+  const statusMentor = aoVivo ? (mentorFala ? "Falando" : "Ouvindo") : conectando ? "Conectando" : faseOff === "plano" ? "Plano Premium" : faseOff === "esgotado" ? "Saldo esgotado" : faseOff ? "Indisponível" : "Online agora";
   const estadoVoz = aoVivo ? (mentorFala ? "fala" : "ouve") : conectando ? "conectando" : "parado";
-  // mini esferas em órbita (aleatória) ao redor da esfera grande: passam por trás (z baixo) e pela frente (z alto)
-  useEffect(() => {
-    const raiz = wrap.current;
-    if (!raiz) return;
-    const nos = Array.from(raiz.querySelectorAll<HTMLElement>(".hx-orbita"));
-    const e = P.esfera!;
-    const sc = e.w / 496;
-    const cx = e.x + e.w / 2, cy = e.y + (e.w * 436) / 444 / 2;
-    const rnd = (a: number, b: number) => a + Math.random() * (b - a);
-    const o = nos.map((no, i) => {
-      const nome = `mini-${i + 1}`;
-      const m = P[nome]!;
-      return {
-        no, img: no.querySelector("img")!, m,
-        t: rnd(0, Math.PI * 2), w: rnd(0.45, 0.85) * (Math.random() < 0.5 ? -1 : 1) * (1 + i * 0.12),
-        rx: rnd(290, 380) * sc, ry: rnd(70, 150) * sc, tilt: rnd(-28, 28) * Math.PI / 180, ph: rnd(0, 6.28), base: m.w,
-      };
-    });
-    let raf = 0, ant = performance.now();
-    const laco = (agora: number) => {
-      raf = requestAnimationFrame(laco);
-      const dt = Math.min(0.05, (agora - ant) / 1000);
-      ant = agora;
-      for (const k of o) {
-        k.t += k.w * dt;
-        const u = k.no.offsetWidth / k.base;
-        if (!u) continue;
-        const wob = 1 + 0.06 * Math.sin(agora / 1900 + k.ph);
-        const ex = Math.cos(k.t) * k.rx * wob, ey = Math.sin(k.t) * k.ry * wob;
-        const px = cx + ex * Math.cos(k.tilt) - ey * Math.sin(k.tilt);
-        const py = cy + ex * Math.sin(k.tilt) + ey * Math.cos(k.tilt);
-        const prof = Math.sin(k.t); // >0: na frente
-        const esc = 0.82 + 0.28 * prof;
-        const mh = k.no.offsetHeight / u;
-        const dx = (px - (k.m.x + k.m.w / 2)) * u, dy = (py - (k.m.y + mh / 2)) * u;
-        k.img.style.transform = `translate3d(${dx.toFixed(1)}px,${dy.toFixed(1)}px,0) scale(${esc.toFixed(3)})`;
-        k.no.style.zIndex = prof > 0 ? "6" : "2";
-      }
-    };
-    raf = requestAnimationFrame(laco);
-    return () => cancelAnimationFrame(raf);
-  }, [P]);
-
   // eslint-disable-next-line @next/next/no-img-element
   const Img = (n: string) => <img src={`${IMG}${n}.webp`} alt="" draggable={false} />;
   // camadas: nome, animação de entrada, atraso (s), z
@@ -176,23 +140,20 @@ function Hero({ desk }: { desk: boolean }) {
     </div>
   );
   const mask = (n: string, sd: number) => ({ "--m": `url(${IMG}${n}.webp)`, "--sd": `${sd}s` }) as CSSProperties;
-  // posições auxiliares (linhas em CSS), em unidades de arte
-  const fio = desk
-    ? { vl: { x: 110, y: 254, w: 143 }, vb: { x: 111, y: 693, w: 124 }, ll: { x: 584, y: 677, w: 118 }, lr: { x: 1224, y: 677, w: 118 }, dv: { x: 272, y: 74, h: 80 }, av: { x: 560, y: 776, w: 800 }, fl: { y: 0 }, bh: 70 }
-    : { vl: { x: 75, y: 322, w: 129 }, vb: { x: 72, y: 727, w: 126 }, ll: { x: 100, y: 1318, w: 112 }, lr: { x: 727, y: 1318, w: 114 }, dv: { x: 219, y: 114, h: 98 }, av: { x: 100, y: 1380, w: 741 }, fl: { y: 0 }, bh: 130 };
+  // posições da voz e da descida, em unidades de arte
+  const pos = desk ? { voz: { x: 960, y: 640 }, av: 752, seta: { x: 960, y: 806 }, vl: { x: 110, y: 254, w: 143 }, dv: { x: 272, y: 74, h: 80 } } : { voz: { x: 470.5, y: 1252 }, av: 1428, seta: { x: 470.5, y: 1490 }, vl: { x: 75, y: 322, w: 129 }, dv: { x: 219, y: 114, h: 98 } };
 
   return (
-    <main className="ho" data-m={k}>
-      {PRE.slice(0, 4).map((n) => <link key={n} rel="preload" as="image" href={`${IMG}${n}.webp`} />)}
+    <main className="ho in" data-m={k}>
+      <FundoIris voz={voz} falando={aoVivo} />
+      {PRE.map((n) => <link key={n} rel="preload" as="image" href={n} />)}
       <div className="ho-hero" data-m={k} ref={wrap} data-voz={aoVivo ? (mentorFala ? "fala" : "ouve") : conectando ? "con" : undefined}>
         <div className="hx" style={{ aspectRatio: `${W} / ${H}` }}>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img className="hx-placa" src={`${IMG}placa.webp`} alt="" draggable={false} />
-          {el("caveira", "fade", 0.1, 1, desk ? "" : "")}
+          {el("caveira", "fade", 0.1, 1)}
           {/* esfera: botão da conversa por voz */}
           {el("esfera", "pop", 0.25, 4, "", (
             <button type="button" className="hx-bt" style={{ borderRadius: "50%" }} aria-pressed={aoVivo} disabled={conectando} onClick={alternar} onPointerDown={toque} aria-label={nomeVoz}>
-              <span className="hx-esfera-w">
+              <span className="hx-esfera-w" data-esfera="">
                 <span className="hx-ref">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img className="hx-ref-base" src="/mentor-esfera/esfera-recortada.webp" alt="" draggable={false} width={1214} height={1295} decoding="async" />
@@ -209,10 +170,9 @@ function Hero({ desk }: { desk: boolean }) {
           ))}
           {/* textos */}
           {el("logo-simbolo", "drop", 0.2, 6, "hx-shine", undefined, mask("logo-simbolo", 3))}
-          <i className="hx-fio pret v z6" style={{ "--x": fio.dv.x, "--y": fio.dv.y, "--w": 2.4, "--h": fio.dv.h, "--d": "0.5s" } as CSSProperties} aria-hidden="true" />
+          <i className="hx-fio pret v z6" style={{ "--x": pos.dv.x, "--y": pos.dv.y, "--w": 2.4, "--h": pos.dv.h, "--d": "0.5s" } as CSSProperties} aria-hidden="true" />
           {el("logo-nome", "lt", 0.4, 6, "hx-shine", undefined, mask("logo-nome", 3.6))}
-          <i className="hx-fio verm z6" style={{ "--x": fio.vl.x, "--y": fio.vl.y, "--w": fio.vl.w, "--d": "0.6s" } as CSSProperties} aria-hidden="true" />
-          {/* tipografia real (antes eram imagens): título em Big Shoulders, slogan em Inter Tight */}
+          <i className="hx-fio verm z6" style={{ "--x": pos.vl.x, "--y": pos.vl.y, "--w": pos.vl.w, "--d": "0.6s" } as CSSProperties} aria-hidden="true" />
           <div className="hx-bloco z6" style={{ "--x": P["titulo-1"]!.x, "--y": P["titulo-1"]!.y, "--s": P["titulo-1"]!.w / 402 } as CSSProperties} aria-hidden="true">
             <p className="hx-tit">
               <span className="hx-ln"><b style={{ "--l": 0 } as CSSProperties}>Seu futuro</b></span>
@@ -221,34 +181,18 @@ function Hero({ desk }: { desk: boolean }) {
             </p>
             <p className="hx-slg"><span>Estude. Evolua.</span><strong>Conquiste.</strong></p>
           </div>
-          <i className="hx-fio verm z6" style={{ "--x": fio.vb.x, "--y": fio.vb.y, "--w": fio.vb.w, "--d": "1.8s" } as CSSProperties} aria-hidden="true" />
-          {/* cápsula Mentor IA: também abre a conversa */}
-          {el("pilula", "rt", 0.5, 7, "hx-pil", (
-            <button type="button" className="hx-bt" style={{ borderRadius: 999 }} aria-pressed={aoVivo} disabled={conectando} onClick={alternar} aria-label={nomeVoz} data-estado={estadoVoz} data-off={faseOff ?? undefined}>
-              <span className="hx-pl-eq" aria-hidden="true"><i /><i /><i /><i /><i /><i /><i /></span>
-              <span className="hx-pl-tx"><b>Mentor IA</b><span role="status" aria-live="polite"><em aria-hidden="true" />{statusMentor}</span></span>
-              <span className="hx-pl-eq hx-pl-eq2" aria-hidden="true"><i /><i /><i /><i /><i /><i /><i /></span>
-            </button>
-          ))}
-          {/* chamada + seta */}
-          <i className="hx-fio pret z6" style={{ "--x": fio.ll.x, "--y": fio.ll.y, "--w": fio.ll.w, "--o": "100%", "--d": "1.9s" } as CSSProperties} aria-hidden="true" />
-          <button type="button" className="hx-fale z6" aria-pressed={aoVivo} disabled={conectando} onClick={alternar} aria-label={nomeVoz} data-estado={estadoVoz} style={{ "--x": P["fale-texto"]!.x, "--y": P["fale-texto"]!.y + (desk ? -158 : -123), "--w": P["fale-texto"]!.w, "--s": P["titulo-1"]!.w / 402 } as CSSProperties}><em aria-hidden="true" />{aoVivo ? "Encerrar conversa" : conectando ? "Conectando" : "Fale com seu Mentor"}</button>
-          <i className="hx-fio pret z6" style={{ "--x": fio.lr.x, "--y": fio.lr.y, "--w": fio.lr.w, "--d": "1.9s" } as CSSProperties} aria-hidden="true" />
-          {el("seta", "up", 2.2, 7, "hx-seta", (
-            <button type="button" className="hx-bt" style={{ borderRadius: "50%" }} onClick={descer} aria-label="Ver os cartões">
-              {Img("seta")}
-            </button>
-          ))}
-          <p className="hx-aviso" style={{ "--x": fio.av.x, "--y": fio.av.y, "--w": fio.av.w } as CSSProperties} role="status" aria-live="polite">{aoVivo ? "Toque na esfera para encerrar" : falando ? null : aviso}</p>
+          {/* o botão da conversa: logo abaixo da esfera; o rótulo mostra o estado real */}
+          <button type="button" className="in-falar" aria-pressed={aoVivo} disabled={conectando} onClick={alternar} onPointerDown={toque} aria-label={nomeVoz} data-estado={estadoVoz} data-off={faseOff ?? undefined} style={{ "--x": pos.voz.x, "--y": pos.voz.y } as CSSProperties}>
+            <i className="in-onda" aria-hidden="true"><b /><b /><b /><b /><b /></i>
+            <span><strong>{aoVivo ? "Encerrar conversa" : "Falar com o Mentor"}</strong><small role="status" aria-live="polite">{statusMentor}</small></span>
+          </button>
+          <p className="in-aviso" style={{ "--y": pos.av } as CSSProperties} role="status" aria-live="polite">{falando ? null : aviso}</p>
+          <button type="button" className="in-descer" onClick={descer} aria-label="Ver os acessos" style={{ "--x": pos.seta.x, "--y": pos.seta.y } as CSSProperties}><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 9.500 6 6 6-6" /></svg></button>
           <h1 className="hx-sr">Seu futuro começa aqui. Estude. Evolua. Conquiste. Fale com seu Mentor IA.</h1>
-          <div className="hx-base" style={{ "--bh": fio.bh } as CSSProperties} aria-hidden="true" />
         </div>
         {falando && <MentorVoz semTela autoStart boasVindas onEstado={estado} onLevel={(fn) => { nivelRef.current = fn; }} />}
-        <div className="ho-dim" aria-hidden="true" />
-        <div className="ho-veil" aria-hidden="true" />
       </div>
-      <PonteHero />
-      <CarrosselModulos />
+      <Acessos />
     </main>
   );
 }
