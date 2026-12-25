@@ -70,7 +70,7 @@ export default async function ProfilePage() {
         email: user.email ?? null, desde: pr?.created_at ?? null, agora: new Date().toISOString(),
         campos: { nome: profile?.display_name ?? "", whatsapp: formatWhatsapp(pr?.whatsapp), nascimento: pr?.birth_date ?? "", frase: pr?.motto ?? "", genero: avatarGender ?? "m", questoes: String(profile?.daily_questions_goal ?? ""), aulas: String(profile?.weekly_lessons_goal ?? "") },
         fotoAluno,
-        fotoPropria: art ? { src: art.src, aspecto: art.aspect, eixo: art.centerX, parte: 1, corte: Math.max(0.18, Math.min(0.4, art.waistY * 0.54)) } : null,
+        fotoPropria: art ? { src: art.src, aspecto: art.aspect, eixo: art.centerX, parte: 1, corte: Math.max(0.14, Math.min(0.32, art.waistY * 0.415)) } : null,
         g: computeGamification(stats), temas: stats.themesPassed, hoje: dash.today.answered, aulasSemana: dash.weekLessonsCompleted,
         plano, equipe: staff ? { admin: !!roles.admin, itens: adminItems, notas: notes } : null, socio: !!(partner.isPartner && partner.active),
       }}

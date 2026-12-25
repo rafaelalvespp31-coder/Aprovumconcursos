@@ -7,7 +7,7 @@ import { createAdminClient } from "@/server/supabase";
  * Foto do crachá, enviada pelo aluno. Fica no bucket privado `avatar-personalizado`, na pasta dele, e só é entregue por link temporário na
  * própria página de Perfil. O nome do arquivo já diz que é a foto: não precisa de coluna no banco.
  */
-const BUCKET = "avatar-personalizado", PREFIXO = "foto-perfil-", LARGURA = 800, ALTURA = 970;
+const BUCKET = "avatar-personalizado", PREFIXO = "foto-perfil-", LARGURA = 960, ALTURA = 888;
 export const FOTO_MAX = 8 * 1024 * 1024;
 
 async function arquivos(userId: string): Promise<string[]> {

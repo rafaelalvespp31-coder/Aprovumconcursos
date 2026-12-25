@@ -37,7 +37,7 @@ export function montarPendulo(haste: HTMLElement, cartao: HTMLElement, op: { toq
       const dx = ev.clientX - x0;
       if (!puxou) { if (Math.abs(dx) < 7 || Math.abs(dx) < Math.abs(ev.clientY - y0)) return; puxou = true; preso = !calmo; cartao.setPointerCapture(ev.pointerId); }
       if (calmo) return;
-      const r = haste.getBoundingClientRect(); alvoA = Math.max(-0.5, Math.min(0.5, -Math.atan2(dx, Math.max(260, r.height * 0.8)))); e.vy += (ev.clientX - xa) * 5; xa = ev.clientX; acorda(); return;
+      const r = haste.getBoundingClientRect(); const lim = window.innerWidth < 1000 ? 0.2 : 0.32; alvoA = Math.max(-lim, Math.min(lim, -Math.atan2(dx, Math.max(260, r.height * 0.8)))); e.vy += (ev.clientX - xa) * 5; xa = ev.clientX; acorda(); return;
     }
     if (!fino || calmo || ev.pointerType !== "mouse") return;
     const r = cartao.getBoundingClientRect(); alvoY = ((ev.clientX - r.left) / r.width - 0.5) * 26; alvoX = (0.5 - (ev.clientY - r.top) / r.height) * 14; acorda();

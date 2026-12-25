@@ -1,5 +1,5 @@
 /* Perfil: o crachá no cordão e as quatro cenas no mesmo espaço. */
-.pf{--tx:#0e0e11;--tx2:#4b4d56;--vm:#d90a04;--fio:rgba(12,12,16,.11);--folha:#fff;--chapa:rgba(255,255,255,.72);--laca:linear-gradient(180deg,#1b1b1f,#0c0c0e);--w:clamp(204px,58vw,236px);
+.pf{--tx:#0e0e11;--tx2:#4b4d56;--vm:#d90a04;--fio:rgba(12,12,16,.11);--folha:#fff;--chapa:rgba(255,255,255,.72);--laca:linear-gradient(180deg,#1b1b1f,#0c0c0e);--w:clamp(204px,58vw,236px);--topo:56px;
   isolation:isolate;font-family:"Archivo Variable","Archivo",system-ui,sans-serif;color:var(--tx);-webkit-font-smoothing:antialiased;padding-bottom:70px}
 html[data-tema="escuro"] .pf{--tx:#f3f3f5;--tx2:#bcbdc6;--vm:#ff5248;--fio:rgba(255,255,255,.13);--folha:#17171b;--chapa:rgba(34,34,40,.8)}
 html body:has(.pf){background:#e3e3e6}html[data-tema="escuro"] body:has(.pf){background:#101013}
@@ -10,28 +10,36 @@ body:has(.pf) .pastel{background:none}body:has(.pf) .pastel>.fixed.inset-0.point
 /* ---------- o crachá ---------- */
 .pf-palco{position:relative}
 .pf-painel{position:absolute;z-index:4;right:0;top:-24px;display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 17px;border-radius:99px;font-size:15px;font-weight:640;letter-spacing:-.02em;color:var(--tx);background:var(--chapa);text-decoration:none}.pf-painel b{display:grid;place-items:center;min-width:22px;height:22px;padding:0 6px;border-radius:99px;font-size:13px;font-weight:700;color:#fff;background:#d90a04}
-.pf-varal{position:relative;height:calc(var(--w)*1.417 + 66px);perspective:1100px;perspective-origin:50% 60%}
-.pf-nicho{position:absolute;left:50%;top:calc(66px + var(--w)*.66);width:1px;height:1px}
-/* o alto do cordão fica atrás do cabeçalho: é ali que o pêndulo gira */
-.pf-haste{position:absolute;left:50%;top:calc(66px - var(--w)*1.695);width:0;transform-origin:0 0;transform-style:preserve-3d}
-.pf-cordao,.pf-gancho{position:absolute;left:calc(var(--w)*-.2542);top:0;width:calc(var(--w)*.5085);max-width:none;height:calc(var(--w)*1.695);pointer-events:none;transform:translateZ(-3px)}
-/* a volta da frente do gancho passa por cima da chapa */
-.pf-gancho{transform:translateZ(12px);clip-path:inset(94.6% 0 0 0)}
-.pf-cartao{position:absolute;left:calc(var(--w)/-2);top:calc(var(--w)*1.56);width:var(--w);height:calc(var(--w)*1.417);padding:0;border:0;background:none;transform-style:preserve-3d;transform-origin:50% 0;touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:grab;will-change:transform}.pf-cartao:active{cursor:grabbing}.pf .pf-cartao:focus-visible{outline-offset:6px;border-radius:20px}
-.pf-face{position:absolute;inset:0;display:block;transform:translateZ(3px);color:#fff;text-align:left}.pf-cartao[data-verso] .pf-face{transform:rotateY(180deg) translateZ(3px)}
-.pf-chapa{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.pf-borda{position:absolute;inset:.9%;border-radius:calc(var(--w)*.085);background:#08080a;transform:translateZ(-1px);clip-path:polygon(0 8%,100% 8%,100% 100%,0 100%)}.pf-borda-2{transform:translateZ(1.5px)}
-.pf-sombra{position:absolute;left:calc(var(--w)*-.44);top:calc(var(--w)*1.72);width:calc(var(--w)*.88);height:calc(var(--w)*1.3);border-radius:30px;background:rgba(10,10,14,.5);filter:blur(24px);transform:translate3d(calc(20px - var(--a,0)*1.4px),30px,-60px);opacity:.75}html[data-tema="escuro"] .pf-sombra{background:#000}
-.pf-janela{position:absolute;left:2.6%;right:2.6%;top:17%;bottom:1.9%;overflow:hidden;border-radius:0 0 calc(var(--w)*.076) calc(var(--w)*.076);background:radial-gradient(75% 52% at 50% 34%,rgba(255,255,255,.34),rgba(255,255,255,0) 72%)}
-.pf-janela img{position:absolute;top:2%;left:50%;height:calc(var(--k)*100%);width:auto;max-width:none;aspect-ratio:var(--ar);transform:translateX(calc(var(--ex)*-100% + var(--g,0)*-5px));pointer-events:none}
-.pf-janela::after{content:"";position:absolute;inset:auto 0 0;height:62%;background:linear-gradient(180deg,transparent,rgba(8,8,10,.82) 58%,#08080a)}
-.pf-marca{position:absolute;left:8.5%;top:6.2%;width:20%;height:auto;pointer-events:none}
-.pf-chip{position:absolute;right:8.5%;top:7%;font-size:13.5px;font-weight:600;letter-spacing:-.02em;color:#d6d7dd}
-.pf-num{position:absolute;left:8.5%;right:6%;bottom:5.4%;display:block}.pf-num small{display:block;font-size:15px;font-weight:560;letter-spacing:-.02em;color:#d6d7dd}
-.pf-num b{display:block;margin:5px 0 0 -.05em;font-size:calc(var(--w)*.37);font-weight:790;font-stretch:112%;letter-spacing:-.075em;line-height:.8;white-space:nowrap}.pf-num em{font-size:.42em;font-style:normal;font-weight:600;letter-spacing:-.05em;color:#c3c4cc}.pf-num[data-longo] b{font-size:calc(var(--w)*.165);letter-spacing:-.055em;line-height:1}
-.pf-verso{position:absolute;inset:17% 8.5% 7%;display:flex;flex-direction:column;justify-content:space-between}.pf-verso img{width:34%;height:auto}.pf-verso small{display:block;font-size:14px;letter-spacing:-.015em;color:#c9cad1}.pf-verso b{display:block;margin-top:2px;font-size:calc(var(--w)*.128);font-weight:740;font-stretch:108%;letter-spacing:-.055em;line-height:1.05}
-/* reflexo do estúdio: corre com o giro */
-.pf-reflexo{position:absolute;inset:.9%;overflow:hidden;border-radius:calc(var(--w)*.085);pointer-events:none}.pf-reflexo::before{content:"";position:absolute;inset:-20% auto -20% 22%;width:46%;transform:translateX(calc(var(--g,0)*150%)) rotate(17deg);background:linear-gradient(90deg,transparent,rgba(255,255,255,.07) 30%,rgba(255,255,255,.17) 50%,rgba(255,255,255,.05) 64%,transparent)}
+.pf-varal{position:relative;height:calc(var(--w)*1.417 + var(--topo) + 26px);perspective:1100px;perspective-origin:50% 60%}
+.pf-nicho{position:absolute;left:50%;top:calc(var(--topo) + var(--w)*.75);width:1px;height:1px}
+/* o alto do cordão fica atrás do cabeçalho: é ali que o pêndulo gira. A fita, a prensa e o destorcedor não torcem; do mosquetão para baixo
+   (anel, alça de couro na fenda e chapa) tudo foi modelado junto e gira com o cartão, em torno do pescoço do destorcedor */
+.pf-haste{position:absolute;left:50%;top:calc(var(--topo) - var(--w)*1.9);width:0;transform-origin:0 0;transform-style:preserve-3d}
+.pf-cordao{position:absolute;left:calc(var(--w)*-.25);top:0;width:calc(var(--w)*.5);max-width:none;height:calc(var(--w)*1.6667);pointer-events:none;transform:translateZ(6px)}
+.pf-cartao{position:absolute;left:calc(var(--w)/-2);top:calc(var(--w)*1.9);width:var(--w);height:calc(var(--w)*1.417);padding:0;border:0;background:none;transform-style:preserve-3d;transform-origin:50% calc(var(--w)*-.24);touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:grab;will-change:transform}.pf-cartao:active{cursor:grabbing}.pf .pf-cartao:focus-visible{outline-offset:6px;border-radius:20px}
+.pf-face{position:absolute;inset:0;display:block;transform:translateZ(5px);transform-style:preserve-3d;color:#fff;text-align:left}.pf-cartao[data-verso] .pf-face{transform:rotateY(180deg) translateZ(5px)}
+.pf-chapa{position:absolute;left:0;bottom:0;width:100%;max-width:none;height:calc(var(--w)*1.6833);pointer-events:none}
+/* a espessura do cartão: lâminas próximas o bastante para a lateral ficar fechada em qualquer ângulo */
+.pf-borda{position:absolute;inset:.9%;border-radius:calc(var(--w)*.085);background:#08080a;transform:translateZ(-1px);clip-path:polygon(0 9.6%,100% 9.6%,100% 100%,0 100%)}.pf-borda-2{transform:translateZ(1px)}
+.pf-aro{position:absolute;inset:.9%;border-radius:calc(var(--w)*.085);border:4px solid #2a2a2f;transform:translateZ(calc(var(--z)*1px))}
+.pf-fita{position:absolute;left:0;top:0;height:calc(var(--w)*1.6667);transform:translateZ(7px);pointer-events:none}.pf-fita img{position:absolute;bottom:15.6%;left:calc(var(--w)*-.046);width:calc(var(--w)*.092);max-width:none;height:auto}.pf-fita img+img{bottom:31%}
+.pf-sombra{position:absolute;left:calc(var(--w)*-.44);top:calc(var(--w)*2.06);width:calc(var(--w)*.88);height:calc(var(--w)*1.3);border-radius:30px;background:rgba(10,10,14,.5);filter:blur(24px);transform:translate3d(calc(20px - var(--a,0)*1.4px),30px,-60px);opacity:.75}html[data-tema="escuro"] .pf-sombra{background:#000}
+/* a janela fica de fato atrás da moldura: ao inclinar, a borda de aço corre sobre a foto */
+.pf-janela{position:absolute;inset:13.5% 6.4% 29.7%;overflow:hidden;border-radius:calc(var(--w)*.045);background:radial-gradient(80% 78% at 50% 42%,#6d6e77,#24242a 62%,#101013);transform:translateZ(-3px)}
+.pf-janela img{position:absolute;top:3%;left:50%;height:calc(var(--k)*100%);width:auto;max-width:none;aspect-ratio:var(--ar);transform:translateX(calc(var(--ex)*-100%));pointer-events:none}
+.pf-janela>i{position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 9px 16px rgba(0,0,0,.62),inset 0 -5px 12px rgba(0,0,0,.4),inset 7px 0 12px -5px rgba(0,0,0,.5),inset -7px 0 12px -5px rgba(0,0,0,.5);background:linear-gradient(112deg,rgba(255,255,255,.2),rgba(255,255,255,.05) 26%,transparent 26.4%)}
+.pf-marca{position:absolute;left:11%;top:5.1%;width:18%;height:auto;pointer-events:none}
+.pf-chip{position:absolute;right:11.4%;top:5.3%;font-size:13.5px;font-weight:600;letter-spacing:-.02em;line-height:1.3;color:#e2e3e8}
+:is(.pf-marca,.pf-chip,.pf-num,.pf-selo,.pf-verso){transform:translateZ(1.2px)}
+.pf-num{position:absolute;left:9.5%;bottom:5.7%;display:block}.pf-num small{display:block;font-size:14px;font-weight:560;letter-spacing:-.02em;line-height:1;color:#d6d7dd}
+.pf-num b{display:block;margin:4px 0 0 -.04em;font-size:calc(var(--w)*.225);font-weight:790;font-stretch:112%;letter-spacing:-.075em;line-height:.8;white-space:nowrap;background:linear-gradient(180deg,#fff 30%,#b9bbc6);-webkit-background-clip:text;background-clip:text;color:transparent;padding:.04em .09em .06em 0}.pf-num em{font-size:.44em;font-style:normal;font-weight:620;letter-spacing:-.05em}.pf-num[data-t="m"] b{font-size:calc(var(--w)*.19);line-height:.92}.pf-num[data-t="g"] b{font-size:calc(var(--w)*.132);letter-spacing:-.055em;line-height:1.15}
+.pf-selo{position:absolute;right:9.5%;bottom:6.4%;display:grid;place-items:center;width:calc(var(--w)*.232);aspect-ratio:1;border-radius:50%;background:conic-gradient(from calc(var(--g,0)*170deg + 20deg),#f4f5f8,#aab4c8,#f3d3cd,#c7cddb,#fff,#b7aebf,#dbe4ea,#9fa7b8,#f4f5f8);box-shadow:0 0 0 1px rgba(255,255,255,.5),0 3px 7px rgba(0,0,0,.7),inset 0 0 0 1.5px rgba(20,20,26,.22)}
+.pf-selo>i{position:absolute;inset:0;border-radius:50%;background:repeating-conic-gradient(from calc(var(--g,0)*-60deg),rgba(20,20,28,.3) 0 1.6deg,transparent 1.6deg 6deg),repeating-radial-gradient(circle,rgba(20,20,28,.2) 0 .6px,transparent .6px 3px);-webkit-mask:radial-gradient(circle,transparent 60%,#000 61%);mask:radial-gradient(circle,transparent 60%,#000 61%)}
+.pf-selo::after{content:"";position:absolute;inset:0;border-radius:50%;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.85) 50%,transparent 70%) calc(50% + var(--g,0)*140%) 0/220% 100% no-repeat;mix-blend-mode:soft-light}
+.pf-selo img{position:relative;width:70%;height:auto}
+.pf-verso{position:absolute;inset:18% 10.5% 8.5%;display:flex;flex-direction:column;justify-content:space-between}.pf-verso small{display:block;font-size:14px;letter-spacing:-.015em;color:#d0d1d8}.pf-verso b{display:block;margin-top:2px;font-size:calc(var(--w)*.135);font-weight:750;font-stretch:109%;letter-spacing:-.06em;line-height:1.05}.pf-verso em{padding-top:9px;border-top:1px solid rgba(255,255,255,.22);font-size:13.5px;font-style:normal;letter-spacing:-.015em;color:#d0d1d8}
+/* reflexo do estúdio: corre com o giro, por cima da laca e do vidro */
+.pf-reflexo{position:absolute;inset:1.6%;overflow:hidden;border-radius:calc(var(--w)*.075);pointer-events:none;transform:translateZ(2.4px)}.pf-reflexo::before{content:"";position:absolute;inset:-20% auto -20% 22%;width:46%;transform:translateX(calc(var(--g,0)*150%)) rotate(17deg);background:linear-gradient(90deg,transparent,rgba(255,255,255,.05) 30%,rgba(255,255,255,.14) 50%,rgba(255,255,255,.04) 64%,transparent)}
 
 /* ---------- a legenda ---------- */
 .pf-legenda{position:relative;z-index:-1;margin-top:28px;padding:0 4px}
@@ -103,8 +111,8 @@ html[data-tema="escuro"] .pf-folha .pf-passo button{background:#34343c}
 @media(max-width:999px){.pf-palco{margin-top:-30px}}
 @media(max-width:374px){.pf-abas button{font-size:14px}.pf-colecao span{width:58px;height:58px}.pf-salvar{padding-left:16px}.pf-salvar p{font-size:14.5px}}
 @media(min-width:1000px){
-  .pf{--w:300px;display:grid;grid-template-columns:minmax(0,430px) minmax(0,1fr);gap:0 56px;align-items:start;padding-bottom:40px}.pf>form{display:none}
-  .pf-palco{position:sticky;top:64px;padding-top:34px}.pf-varal{height:calc(var(--w)*1.417 + 90px)}.pf-nicho{top:calc(90px + var(--w)*.66)}.pf-haste{top:calc(90px - var(--w)*1.695)}.pf-painel{top:44px}.pf-chip{font-size:16px}.pf-num small,.pf-verso small{font-size:17px}
+  .pf{--w:300px;--topo:92px;display:grid;grid-template-columns:minmax(0,430px) minmax(0,1fr);gap:0 56px;align-items:start;padding-bottom:40px}.pf>form{display:none}
+  .pf-palco{position:sticky;top:64px;padding-top:34px}.pf-painel{top:44px}.pf-chip{font-size:16px}.pf-num small,.pf-verso small,.pf-verso em{font-size:17px}
   .pf-legenda{margin-top:32px;text-align:center}.pf-legenda h2{font-size:54px}.pf-legenda p{margin-inline:auto;font-size:19px}
   .pf-lado{padding-top:0}.pf-marco{margin-top:0;scroll-margin-top:110px}.pf-abas{top:118px}.pf-abas button{min-height:54px;font-size:18px}
   .pf-mundo{margin:16px -40px 0;padding:0 40px}.pf-cena{gap:16px}.pf-cena[data-sai]{left:40px;right:40px}.pf-laca,.pf-folha{padding:32px 34px}.pf-lista{padding:8px 34px}.pf-laca h3{font-size:38px}.pf-laca p{font-size:18px}.pf-escada{height:240px}
@@ -117,12 +125,12 @@ html[data-tema="escuro"] .pf-folha .pf-passo button{background:#34343c}
 
 /* foto do aluno */
 .pf-camera{right:auto;left:0;cursor:pointer;border:0}.pf-camera svg{width:19px;height:19px}
-.pf-janela[data-foto]{background:#0c0c0e}.pf-janela[data-foto] img{top:0;left:-2%;width:104%;height:100%;aspect-ratio:auto;object-fit:cover;transform:translateX(calc(var(--g,0)*-3px))}
+.pf-janela[data-foto]{background:#0c0c0e}.pf-janela[data-foto] img{top:0;left:0;width:100%;height:100%;aspect-ratio:auto;object-fit:cover;transform:none}
 .pf-foto-l{display:flex;align-items:center;justify-content:space-between;gap:12px}.pf-foto-l>span{margin-left:2px;font-size:15px;font-weight:600;letter-spacing:-.02em}.pf-foto-l .pf-bt{min-height:48px;padding:0 18px}
 .pf-foto-f{position:fixed;z-index:90;inset:0;display:grid;place-items:end center;overflow:auto;overscroll-behavior:contain;padding:16px 12px calc(12px + env(safe-area-inset-bottom));background:rgba(8,8,10,.62);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);animation:pf-luz .25s both}
 .pf-foto-c{width:min(420px,100%);padding:24px 20px 14px;border-radius:32px;text-align:center;background:var(--folha);outline:0;animation:pf-sobe .45s cubic-bezier(.2,.9,.2,1) both}@keyframes pf-sobe{from{transform:translateY(60px)}}
 .pf-foto-c h2{font-size:29px;font-weight:750;font-stretch:108%;letter-spacing:-.055em;line-height:1}
-.pf-foto-q{position:relative;overflow:hidden;width:min(248px,calc((100svh - 390px)*.825));min-width:150px;aspect-ratio:800/970;margin:20px auto 0;border-radius:24px;background:#0c0c0e}.pf-foto-q[data-mexe]{touch-action:none;cursor:grab}.pf-foto-q[data-mexe]:active{cursor:grabbing}.pf-foto-q img{position:absolute;max-width:none;transform:translate(-50%,-50%);object-fit:cover;user-select:none;-webkit-user-select:none;pointer-events:none}
+.pf-foto-q{position:relative;overflow:hidden;width:min(290px,calc((100svh - 390px)*1.08));min-width:180px;aspect-ratio:960/888;margin:20px auto 0;border-radius:24px;background:#0c0c0e}.pf-foto-q[data-mexe]{touch-action:none;cursor:grab}.pf-foto-q[data-mexe]:active{cursor:grabbing}.pf-foto-q img{position:absolute;max-width:none;transform:translate(-50%,-50%);object-fit:cover;user-select:none;-webkit-user-select:none;pointer-events:none}
 .pf-foto-z{display:flex;align-items:center;gap:14px;max-width:300px;margin:18px auto 0}.pf-foto-z span{font-size:15px;font-weight:600;letter-spacing:-.02em}.pf-foto-z input{flex:1;min-width:0;height:44px;accent-color:#d90a04}
 .pf-foto-c>p{margin-top:10px;font-size:15px;line-height:1.4;color:var(--tx2)}.pf-foto-a{display:grid;gap:8px;margin-top:16px}.pf .pf-foto-x{min-height:48px;font-size:16px;font-weight:600;letter-spacing:-.02em;color:var(--tx2)}
 @media(min-width:700px){.pf-foto-f{place-items:center}}

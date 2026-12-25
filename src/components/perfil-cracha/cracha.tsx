@@ -8,7 +8,7 @@ import type { Foto } from "./tipos";
 export interface Destaque { rotulo: string; valor: string; de?: string }
 
 /** Crachá do aluno, preso ao cordão. A frente mostra o avatar e o número da cena; o verso, o desempenho. Trocar de cena faz o crachá dar a volta. */
-export function Cracha({ cena, foto, nome, plano, destaque, verso }: { cena: number; foto: Foto | string; nome: string; plano: string; destaque: Destaque; verso: Array<[string, string]> }) {
+export function Cracha({ cena, foto, nome, plano, destaque, verso, desde }: { desde: string | null; cena: number; foto: Foto | string; nome: string; plano: string; destaque: Destaque; verso: Array<[string, string]> }) {
   const haste = useRef<HTMLDivElement>(null), cartao = useRef<HTMLButtonElement>(null), pend = useRef<Pendulo | null>(null), antes = useRef(cena);
   const [atras, setAtras] = useState(false), [frente, setFrente] = useState(destaque);
   const atrasRef = useRef(false), ultimo = useRef(destaque);
@@ -43,28 +43,33 @@ export function Cracha({ cena, foto, nome, plano, destaque, verso }: { cena: num
       <i className="pf-nicho" aria-hidden />
       <div className="pf-haste" ref={haste}>
         <i className="pf-sombra" aria-hidden />
-        <img className="pf-cordao" src="/perfil/cordao.webp" alt="" width={420} height={1400} draggable={false} />
+        <img className="pf-cordao" src="/perfil/cordao.webp" alt="" width={480} height={1600} draggable={false} />
+        <span className="pf-fita" aria-hidden><img src="/menu/marca.png" alt="" width={480} height={213} draggable={false} /><img src="/menu/marca.png" alt="" width={480} height={213} draggable={false} /></span>
         <button ref={cartao} type="button" className="pf-cartao" data-testid="perfil-carteirinha" aria-pressed={atras} aria-label={`Crachá de ${nome || "aluno"}. ${atras ? "Mostrando o desempenho. Tocar para ver a frente" : "Tocar para ver o desempenho"}`} data-verso={atras ? "" : undefined}>
-          <i className="pf-borda" /><i className="pf-borda pf-borda-2" />
+          <i className="pf-borda" /><i className="pf-borda pf-borda-2" />{[-4, -2.8, -1.6, -0.4, 0.8, 2, 3.2, 4.4].map((z) => <i key={z} className="pf-aro" style={{ "--z": z } as CSSProperties} />)}
           <span className="pf-face">
-            <img className="pf-chapa" src="/perfil/cracha.webp" alt="" width={960} height={1360} draggable={false} />
             {!atras ? (
               <>
-                <span className="pf-janela" data-foto={typeof foto === "string" ? "" : undefined}>{typeof foto === "string" ? <img src={foto} alt="" draggable={false} /> : <img src={foto.src} alt="" draggable={false} style={{ "--k": foto.parte / foto.corte, "--ar": foto.aspecto, "--ex": foto.eixo } as CSSProperties} />}</span>
+                <span className="pf-janela" data-foto={typeof foto === "string" ? "" : undefined}>{typeof foto === "string" ? <img src={foto} alt="" draggable={false} /> : <img src={foto.src} alt="" draggable={false} style={{ "--k": foto.parte / foto.corte, "--ar": foto.aspecto, "--ex": foto.eixo } as CSSProperties} />}<i /></span>
+                <img className="pf-chapa" src="/perfil/frente.webp" alt="" width={1200} height={2020} draggable={false} />
                 <img className="pf-marca" src="/menu/marca.png" alt="" width={480} height={213} draggable={false} />
                 <span className="pf-chip">{plano}</span>
-                <span className="pf-num" data-testid="nivel" data-longo={frente.valor.length > 4 ? "" : undefined}><small>{frente.rotulo}</small><b>{frente.valor}{frente.de && <em>/{frente.de}</em>}</b></span>
+                <span className="pf-num" data-testid="nivel" data-t={frente.valor.length > 4 ? "g" : (frente.valor + (frente.de ?? "")).length > 4 ? "m" : undefined}><small>{frente.rotulo}</small><b>{frente.valor}{frente.de && <em>/{frente.de}</em>}</b></span>
+                {/* selo holográfico: a cor corre com a inclinação do crachá */}
+                <span className="pf-selo" aria-hidden><i /><img src="/images/aprovum-logo-novo.png" alt="" width={1000} height={542} draggable={false} /></span>
               </>
             ) : (
-              <span className="pf-verso">
-                <img src="/menu/marca.png" alt="" width={480} height={213} draggable={false} />
-                {verso.map(([t, v]) => <span key={t}><small>{t}</small><b>{v}</b></span>)}
-              </span>
+              <>
+                <img className="pf-chapa" src="/perfil/verso.webp" alt="" width={1200} height={2020} draggable={false} />
+                <span className="pf-verso">
+                  {verso.map(([t, v]) => <span key={t}><small>{t}</small><b>{v}</b></span>)}
+                  {desde && <em>{desde}</em>}
+                </span>
+              </>
             )}
             <i className="pf-reflexo" />
           </span>
         </button>
-        <img className="pf-gancho" src="/perfil/cordao.webp" alt="" width={420} height={1400} draggable={false} />
       </div>
     </div>
   );

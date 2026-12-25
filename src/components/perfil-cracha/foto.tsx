@@ -6,7 +6,7 @@ import { ImagePlus, Trash2 } from "lucide-react";
 import type { RespostaFoto } from "@/app/(app)/perfil/foto-actions";
 
 export interface AcoesFoto { salvar: (f: FormData) => Promise<RespostaFoto>; remover: () => Promise<RespostaFoto> }
-const L = 800, A = 970, TIPOS = "image/jpeg,image/png,image/webp";
+const L = 960, A = 888, TIPOS = "image/jpeg,image/png,image/webp";
 
 /** Troca da foto do crachá: escolher, enquadrar (arrastar, pinça ou controle) e usar. O recorte sai do aparelho já no tamanho final. */
 export function EditorFoto({ arquivo, atual, acoes, escolher, fechar, pronto }: { arquivo: File | null; atual: string | null; acoes: AcoesFoto; escolher: (f: File) => void; fechar: () => void; pronto: (url: string | null) => void }) {

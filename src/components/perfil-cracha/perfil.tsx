@@ -21,8 +21,8 @@ import { Mundo } from "./mundo";
 import { ANCORAS, CENAS, plural, type Campos, type DadosPerfil, type Foto, type Salvar } from "./tipos";
 
 const BUSTO: Record<"m" | "f", Foto> = {
-  m: { src: "/perfil/busto-m.webp", aspecto: 1156 / 1140, eixo: 0.4671, parte: 0.36, corte: 0.255 },
-  f: { src: "/perfil/busto-f.webp", aspecto: 816 / 1140, eixo: 0.47, parte: 0.36, corte: 0.255 },
+  m: { src: "/perfil/busto-m.webp", aspecto: 1156 / 1140, eixo: 0.4671, parte: 0.36, corte: 0.195 },
+  f: { src: "/perfil/busto-f.webp", aspecto: 816 / 1140, eixo: 0.47, parte: 0.36, corte: 0.195 },
 };
 const CHAVES: Array<[keyof Campos, string]> = [["nome", "display_name"], ["whatsapp", "whatsapp"], ["nascimento", "birth_date"], ["frase", "motto"], ["genero", "avatar_gender"], ["questoes", "daily_questions_goal"], ["aulas", "weekly_lessons_goal"]];
 
@@ -76,7 +76,7 @@ export function Perfil({ d, sair, mp = null, salvar = updateProfileAction, acoes
       <div className="pf-palco" data-testid="perfil-topo">
         {d.equipe && <Link href={d.equipe.admin ? "/admin" : "/banco"} className="pf-painel">Painel{d.equipe.notas.length > 0 && <b>{d.equipe.notas.length}</b>}</Link>}
         {botaoFoto("pf-painel pf-camera", "Foto", "trocar-foto")}
-        <Cracha cena={cena} foto={foto ?? d.fotoPropria ?? BUSTO[c.genero]} nome={nome} plano={d.plano.nome} destaque={destaque} verso={verso} />
+        <Cracha cena={cena} foto={foto ?? d.fotoPropria ?? BUSTO[c.genero]} nome={nome} plano={d.plano.nome} destaque={destaque} verso={verso} desde={tempo} />
         <div className="pf-legenda"><h2 aria-live="polite"><Viva texto={legenda} de={-84} /></h2><p key={cena}>{apoio}</p></div>
       </div>
       <div className="pf-lado">
