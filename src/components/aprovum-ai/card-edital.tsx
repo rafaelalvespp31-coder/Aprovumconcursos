@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useActionState, useState } from "react";
-import { ArrowRight, Briefcase, CalendarClock, CalendarDays, Info, Landmark, Zap } from "lucide-react";
+import { ArrowRight, BookOpen, Brain, ChevronRight, CircleAlert, PencilLine, Zap } from "lucide-react";
 import type { PreparationTree } from "@/server/services/edital-view";
 import { DeletePrep } from "./delete-prep";
 import { orgImageFor } from "@/domain/edital/org-images";
@@ -20,8 +20,8 @@ export function splitName(name: string): { apoio: string; destaque: string } {
   return { apoio: w.slice(0, -1).join(" "), destaque: w[w.length - 1]! };
 }
 
-const RAIO = 92;
-const CIRC = 2 * Math.PI * RAIO;
+/** Gabarito do progresso: cada bolha vale 5% do edital. */
+const BOLHAS = 20;
 
 type Props = {
   tree: PreparationTree;
@@ -30,7 +30,7 @@ type Props = {
   editing?: boolean;
 };
 
-/** Card principal do edital (clone fiel da referência), com os dados reais do concurso. */
+/** Card principal do edital: um cartão de convocação com canhoto. O corpo diz qual é o concurso e leva ao estudo; o canhoto mostra o progresso como um gabarito. */
 export function CardEdital({ tree, save, start, editing = false }: Props) {
   const { prep, totals } = tree;
   const [startState, startAction, starting] = useActionState(start, {});
@@ -41,103 +41,82 @@ export function CardEdital({ tree, save, start, editing = false }: Props) {
   const org = orgImageFor(prep.contestName, prep.roleName, prep.title);
   const nomeOrgao = org?.nome ?? prep.title;
   const sigla = orgInitials(prep.contestName ?? prep.title);
+  const simbolo = prep.orgLogo ?? org?.logo;
   const pct = Math.max(0, Math.min(100, totals.pct));
   const semAulas = totals.lessonsAvailable === 0;
-  const linhas: [string, string] = starting ? ["MONTANDO SEUS", "ESTUDOS…"] : started ? ["ABRIR MEUS ESTUDOS", "DESTE CONCURSO"] : ["COMEÇAR", "ESTUDO"];
-  const [l2a, l2b] = starting ? ["", "ESTUDOS…"] : started ? ["DESTE ", "CONCURSO"] : ["", "ESTUDO"];
+  const rotulo = starting ? "MONTANDO SEUS ESTUDOS…" : started ? "ABRIR MEUS ESTUDOS DESTE CONCURSO" : "COMEÇAR ESTUDO";
+  const dados: Array<[string, string | number | null | undefined, string]> = [
+    ["Cargo", prep.roleName, "Não informado"],
+    ["Banca", prep.board, "Não informada"],
+    ["Ano", prep.year, "Não informado"],
+    ["Criada em", created, ""],
+  ];
 
   return (
     <div className="vc-wrap" data-testid="card-edital">
-      <article className="vc" data-tilt="3.5" aria-label={`Edital ${nomeOrgao}`} data-capa={org ? 1 : undefined} style={org ? { ["--capa" as string]: `url(${org.capa})`, ["--arte" as string]: `url(${org.card})` } : undefined}>
-        <div className="vc-frame" aria-hidden />
-        <div className="vc-glow" aria-hidden />
-        <span className="vc-sr">Concurso público</span>
+      <article className="vc" data-tilt={edit ? undefined : "3.5"} aria-label={`Edital ${nomeOrgao}`}>
+        <div className="vc-corpo">
+          {org && <div className="vc-arte" aria-hidden style={{ backgroundImage: `url(${org.card})` }} />}
 
-        {/* Identificação */}
-        <header className="vc-id">
-          <span className="vc-brasao" style={{ backgroundImage: "url(/card-edital/brasao.webp)" }}>
-            {/* eslint-disable-next-line @next/next/no-img-element -- brasão do próprio edital (data URL) */}
-            {prep.orgLogo ? <img src={prep.orgLogo} alt={`Símbolo de ${prep.contestName ?? prep.title}`} /> : <b aria-hidden style={{ ["--n" as string]: sigla.length }}>{sigla}</b>}
-          </span>
-          <div className="vc-nome">
-            <h1 className="vc-orgao">{nomeOrgao}</h1>
-          </div>
-        </header>
+          <header className="vc-id">
+            <span className="vc-brasao" data-oficial={!prep.orgLogo && org ? 1 : undefined}>
+              {/* eslint-disable-next-line @next/next/no-img-element -- brasão do próprio edital (data URL) ou do órgão */}
+              {simbolo ? <img src={simbolo} alt={`Símbolo de ${prep.contestName ?? prep.title}`} width={96} height={96} /> : <b aria-hidden style={{ ["--n" as string]: Math.max(2, sigla.length) }}>{sigla}</b>}
+            </span>
+            <div className="vc-nome">
+              <span className="vc-sr">Concurso público</span>
+              <h1 className="vc-orgao">{nomeOrgao}</h1>
+            </div>
+          </header>
 
-        {/* Imagem institucional (só com asset real); sem ela, fundo tático coerente */}
-        <div className="vc-inst" aria-hidden data-logo={prep.orgLogo ? 1 : undefined}>
-          {/* eslint-disable-next-line @next/next/no-img-element -- brasão do próprio edital */}
-          {prep.orgLogo ? <img src={prep.orgLogo} alt="" /> : <span>{sigla}</span>}
+          <dl className="vc-info">
+            {dados.map(([nome, valor, vazio]) => (
+              <div key={nome}><dt>{nome}</dt><dd data-vazio={valor ? undefined : 1}>{valor || vazio}</dd></div>
+            ))}
+          </dl>
+
+          <form action={startAction} className="vc-form">
+            <button type="submit" className="vc-cta" disabled={starting || semAulas} aria-busy={starting} data-testid="comecar-estudo">
+              <BookOpen aria-hidden /><span>{rotulo}</span><ArrowRight aria-hidden />
+            </button>
+            <p className="vc-expl">
+              {semAulas
+                ? "Ainda não há aulas no catálogo para este edital."
+                : started
+                  ? <>Suas aulas deste edital estão numa pasta em <b>Meus estudos</b>, separadas por matéria.</>
+                  : <>Reúne as {totals.lessonsAvailable} aulas deste edital numa pasta em <b>Meus estudos</b>, separadas por matéria.</>}
+            </p>
+            {startState.error && <p role="alert" className="vc-erro"><CircleAlert aria-hidden />{startState.error}</p>}
+          </form>
         </div>
 
-        {/* Informações */}
-        <dl className="vc-info">
-          <div><Briefcase aria-hidden /><dt>Cargo</dt><dd data-vazio={prep.roleName ? undefined : 1}>{prep.roleName ?? "Não informado"}</dd></div>
-          <div><Landmark aria-hidden /><dt>Banca</dt><dd data-vazio={prep.board ? undefined : 1}>{prep.board ?? "Não informada"}</dd></div>
-          <div><CalendarDays aria-hidden /><dt>Ano</dt><dd data-vazio={prep.year ? undefined : 1}>{prep.year ?? "Não informado"}</dd></div>
-          <div className="vc-criada"><CalendarClock aria-hidden /><dt>Criada em</dt><dd>{created}</dd></div>
-        </dl>
-
-        <div className="vc-foco" style={{ backgroundImage: "url(/card-edital/foco.webp)" }} role="img" aria-label="Foco, estratégia, aprovação" />
-
-        {/* Chamada principal */}
-        <form action={startAction} className="vc-form">
-          <button type="submit" className="vc-cta" style={{ backgroundImage: "url(/card-edital/botao.webp)" }} disabled={starting || semAulas} data-testid="comecar-estudo" aria-label={linhas.join(" ")}>
-            <span className="vc-cta-txt" aria-hidden>
-              <span>{linhas[0]}</span>
-              <span>{l2a}<em>{l2b}</em>{!l2b && linhas[1]}</span>
+        <div className="vc-canhoto">
+          <section className="vc-prog" aria-label="Seu progresso geral">
+            <h2>Seu progresso geral</h2>
+            <p className="vc-pct"><b>{pct}<small>%</small></b><span>concluído</span></p>
+            <span className="vc-gabarito" role="progressbar" aria-label="Progresso geral do edital" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct}>
+              {Array.from({ length: BOLHAS }, (_, i) => (
+                <i key={i} style={{ ["--i" as string]: i, ["--cheio" as string]: Math.max(0, Math.min(1, (pct * BOLHAS) / 100 - i)) }} />
+              ))}
             </span>
-          </button>
-          <p className="vc-expl">
-            {semAulas
-              ? "Ainda não há aulas no catálogo para este edital."
-              : started
-                ? <>Suas aulas deste edital estão numa pasta em <b>Meus estudos</b>, separadas por matéria.</>
-                : <>Reúne as {totals.lessonsAvailable} aulas deste edital numa pasta em <b>Meus estudos</b>, separadas por matéria.</>}
-          </p>
-          {startState.error && <p role="alert" className="vc-erro">{startState.error}</p>}
-        </form>
+            {totals.topics > 0 && <p className="vc-topicos">{totals.done} de {totals.topics} tópicos concluídos</p>}
+          </section>
 
-        {/* Painéis */}
-        <section className="vc-prog" style={{ backgroundImage: "url(/card-edital/painel1.webp)" }} aria-label="Seu progresso geral">
-          <span className="vc-anel" role="img" aria-label={`${pct}% concluído`}>
-            <svg viewBox="0 0 208 208" aria-hidden>
-              <defs>
-                <linearGradient id={`vcg-${prep.id}`} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#ff5a64" /><stop offset=".55" stopColor="#e50920" /><stop offset="1" stopColor="#7a0210" /></linearGradient>
-              </defs>
-              <circle cx="104" cy="104" r="102" className="vc-a0" />
-              <circle cx="104" cy="104" r={RAIO} className="vc-a1" />
-              {pct > 0 && <circle cx="104" cy="104" r={RAIO} className="vc-a2" stroke={`url(#vcg-${prep.id})`} pathLength={CIRC} strokeDasharray={CIRC} transform="rotate(-90 104 104)" style={{ ["--o" as string]: CIRC * (1 - pct / 100), ["--c" as string]: CIRC }} />}
-              <circle cx="104" cy="104" r="76" className="vc-a3" />
-            </svg>
-            <span className="vc-anel-txt"><b>{pct}<small>%</small></b><i>CONCLUÍDO</i></span>
-          </span>
-          <div className="vc-prog-txt">
-            <h2>SEU PROGRESSO GERAL</h2>
-            <p>Continue seus estudos e aumente sua performance!</p>
-            <span className="vc-trilho" role="progressbar" aria-label="Progresso geral do edital" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct}><i style={{ width: `${pct}%` }} /></span>
+          <nav className="vc-atalhos" aria-label="Atalhos do edital">
+            <Link href={`${base}?aba=raiox`}><Brain aria-hidden /><span><b>Estudo inteligente</b><small>Aproveite o conteúdo com a metodologia APROVUM</small></span><ChevronRight aria-hidden /></Link>
+            <Link href={`${base}?aba=aulas`}><Zap aria-hidden /><span><b>Acesso rápido</b><small>Tudo em um só lugar</small></span><ChevronRight aria-hidden /></Link>
+          </nav>
+
+          <div className="vc-gestao">
+            <button type="button" className="vc-btn" onClick={() => setEdit((v) => !v)} aria-expanded={edit}>
+              <PencilLine aria-hidden /><span>{edit ? "Fechar edição" : "Corrigir informações"}</span>
+            </button>
+            <DeletePrep id={prep.id} redirectTo="/concursos" tatico />
           </div>
-        </section>
-
-        <Link href={`${base}?aba=raiox`} className="vc-inteligente" style={{ backgroundImage: "url(/card-edital/painel2.webp)" }}>
-          {/* eslint-disable-next-line @next/next/no-img-element -- ícone fixo da marca */}
-          <img src="/card-edital/cerebro.webp" alt="" aria-hidden width={84} height={90} decoding="async" />
-          <span><b>ESTUDO INTELIGENTE</b><small>Aproveite o conteúdo com a metodologia APROVUM</small></span>
-        </Link>
-
-        {/* Botões */}
-        <div className="vc-btns">
-          <button type="button" className="vc-btn vc-corrigir" style={{ backgroundImage: "url(/card-edital/bt1.webp)" }} onClick={() => setEdit((v) => !v)} aria-expanded={edit}>
-            <Info aria-hidden /><span>{edit ? <>Fechar<br />edição</> : <>Corrigir<br />informações</>}</span>
-          </button>
-          <div className="vc-del-box" style={{ backgroundImage: "url(/card-edital/bt2.webp)" }}><DeletePrep id={prep.id} redirectTo="/concursos" tatico /></div>
-          <Link href={`${base}?aba=aulas`} className="vc-btn vc-rapido" style={{ backgroundImage: "url(/card-edital/bt3.webp)" }}>
-            <Zap aria-hidden /><span><b>Acesso rápido</b><small>Tudo em um só lugar</small></span><ArrowRight aria-hidden />
-          </Link>
         </div>
 
         {edit && (
-          <form action={async (f) => { await save(f); setEdit(false); }} className="vc-edit">
+          <form action={async (f) => { await save(f); setEdit(false); }} className="vc-edit" aria-label="Corrigir informações">
             <label><span>Nome do concurso</span><input name="contestName" defaultValue={prep.contestName ?? ""} maxLength={160} /></label>
             <label><span>Cargo pretendido</span><input name="roleName" defaultValue={prep.roleName ?? ""} maxLength={160} placeholder="Ex: Guarda Civil Municipal" autoFocus={editing && !prep.roleName} /></label>
             <label><span>Banca</span><input name="board" defaultValue={prep.board ?? ""} maxLength={80} /></label>

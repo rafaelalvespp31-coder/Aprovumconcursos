@@ -25,7 +25,7 @@ export function DeletePrep({ id, redirectTo, compact = false, tatico = false }: 
     if (!ask) {
       return (
         <button type="button" className="vc-btn vc-del" onClick={() => setAsk(true)} aria-label="Excluir preparação" data-testid="ai-excluir">
-          <Trash2 aria-hidden /><span>Excluir<br />preparação</span>
+          <Trash2 aria-hidden /><span>Excluir preparação</span>
         </button>
       );
     }
@@ -34,7 +34,7 @@ export function DeletePrep({ id, redirectTo, compact = false, tatico = false }: 
         <span>Excluir esta preparação? Suas aulas e seu progresso de estudo não são apagados.</span>
         <span className="vc-ask-btns">
           <button type="button" className="vc-ask-yes" onClick={run} disabled={pending}>{pending ? "Excluindo…" : "Confirmar exclusão"}</button>
-          <button type="button" className="vc-ask-no" onClick={() => { setAsk(false); setErr(null); }} disabled={pending}>Cancelar</button>
+          <button type="button" className="vc-ask-no" autoFocus onClick={() => { setAsk(false); setErr(null); }} disabled={pending}>Cancelar</button>
         </span>
         {err && <em role="alert">{err}</em>}
       </span>

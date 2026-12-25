@@ -1,261 +1,159 @@
-/* Card principal do edital — clone da referência. Layout proporcional: 1 u = 1/1076 da largura. */
+/*
+ * Card principal do edital: cartão de convocação com canhoto.
+ * Material: papel-cartão preto fosco, luz de cima à esquerda. O vermelho aparece só no que se aciona ou já foi feito.
+ * O cartão é sempre escuro, nos dois temas. Larguras respondem ao contêiner, não à janela.
+ */
 .vc-wrap { container-type: inline-size; width: 100%; }
-.vc { --u: calc(100cqw / 1076); --red: #e50920; position: relative; width: 100%; aspect-ratio: 1076 / 1092; color: #f1f2f5; isolation: isolate; font-family: "Chakra Petch", system-ui, sans-serif;
-  background:
-    radial-gradient(70% 45% at 22% 8%, rgba(229,9,32,.16), transparent 70%),
-    repeating-linear-gradient(45deg, rgba(255,255,255,.028) 0 2px, transparent 2px 5px),
-    repeating-linear-gradient(-45deg, rgba(0,0,0,.35) 0 2px, transparent 2px 5px),
-    linear-gradient(160deg, #15161b, #08090c 60%, #0d0e12);
-  border-radius: calc(var(--u) * 26); }
-.vc > * { position: absolute; }
-.vc-frame { inset: 0; z-index: 6; pointer-events: none; background: url(/card-edital/moldura.webp) 0 0 / 100% 100% no-repeat; }
-.vc-glow { inset: 0; z-index: 7; pointer-events: none; border-radius: calc(var(--u) * 26); box-shadow: 0 0 calc(var(--u) * 28) rgba(229,9,32,.28), inset 0 0 calc(var(--u) * 40) rgba(229,9,32,.07); animation: vc-pulso 4.5s ease-in-out infinite; }
-@keyframes vc-pulso { 50% { box-shadow: 0 0 calc(var(--u) * 44) rgba(229,9,32,.45), inset 0 0 calc(var(--u) * 52) rgba(229,9,32,.12); } }
-.vc-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-
-/* Identificação */
-.vc-id { display: contents; }
-.vc-brasao { position: absolute; left: calc(var(--u) * 50); top: calc(var(--u) * 68); width: calc(var(--u) * 190); height: calc(var(--u) * 192); background-size: 100% 100%; z-index: 3; display: grid; place-items: center; }
-.vc-brasao img { width: 62%; height: 62%; object-fit: contain; filter: drop-shadow(0 2px 6px #000); }
-.vc-brasao b { font: 700 calc(var(--u) * 60) / 1 "Chakra Petch", sans-serif; letter-spacing: .02em; color: #e9ebf0; text-shadow: 0 2px 6px #000; font-size: calc(var(--u) * min(60, 150 / var(--n))); }
-.vc-nome { position: absolute; left: calc(var(--u) * 270); top: calc(var(--u) * 84); width: calc(var(--u) * 560); z-index: 3; }
-.vc-apoio { font: 600 calc(var(--u) * 36) / 1.1 "Chakra Petch", sans-serif; letter-spacing: .01em; color: #eceef2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.vc-destaque { margin-top: calc(var(--u) * 4); font: italic 800 calc(var(--u) * max(46, min(100, 1250 / var(--b)))) / 1.05 "Chakra Petch", sans-serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-right: .08em;
-  background: linear-gradient(180deg, #fff 0%, #cfd2da 38%, #8a8e98 55%, #e8eaef 75%, #9a9ea8 100%); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 calc(var(--u) * 3) calc(var(--u) * 4) rgba(0,0,0,.7)); }
-.vc-tag { margin-top: calc(var(--u) * 6); font: 700 calc(var(--u) * 26) / 1 "Chakra Petch", sans-serif; letter-spacing: .12em; color: var(--red); }
-.vc-inst { display: none; }
-
-/* Informações */
-.vc-info { left: calc(var(--u) * 72); top: calc(var(--u) * 292); width: calc(var(--u) * 740); z-index: 3; display: grid; grid-template-columns: 300fr 224fr 216fr; row-gap: calc(var(--u) * 24); margin: 0; }
-.vc-info > div { display: grid; grid-template-columns: auto 1fr; column-gap: calc(var(--u) * 12); align-items: center; min-width: 0; }
-.vc-info svg { grid-row: 1 / 3; width: calc(var(--u) * 34); height: calc(var(--u) * 34); color: var(--red); }
-.vc-info dt { font: 600 calc(var(--u) * 17) / 1 "Chakra Petch", sans-serif; letter-spacing: .1em; text-transform: uppercase; color: #9a9ea8; }
-.vc-info dd { margin: 0; font: 700 calc(var(--u) * 26) / 1.1 "Chakra Petch", sans-serif; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.vc-info > div:nth-child(n+2):nth-child(-n+3) { border-left: 1px solid rgba(255,255,255,.14); padding-left: calc(var(--u) * 24); }
-.vc-info dd[data-vazio] { color: #7d818c; font-weight: 500; }
-.vc-criada { grid-column: 1 / -1; }
-.vc-criada dd { font-size: calc(var(--u) * 24); }
-.vc-foco { left: calc(var(--u) * 820); top: calc(var(--u) * 339); width: calc(var(--u) * 246); height: calc(var(--u) * 136); background-size: 100% 100%; z-index: 3; -webkit-mask-image: linear-gradient(90deg, transparent, #000 22%, #000 90%, transparent); mask-image: linear-gradient(90deg, transparent, #000 22%, #000 90%, transparent); }
-
-/* CTA */
-.vc-form { left: calc(var(--u) * 28); top: calc(var(--u) * 470); width: calc(var(--u) * 1020); z-index: 4; }
-.vc-cta { position: relative; display: block; width: 100%; height: calc(var(--u) * 190); border: 0; padding: 0; cursor: pointer; background-size: 100% 100%; background-color: transparent; overflow: hidden; border-radius: calc(var(--u) * 20); transition: transform .2s, filter .2s; }
-.vc-cta::after { content: ""; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 35%, rgba(255,255,255,.28) 50%, transparent 65%); transform: translateX(-120%); transition: transform .7s; }
-.vc-cta:hover:not(:disabled)::after, .vc-cta:focus-visible::after { transform: translateX(120%); }
-.vc-cta:hover:not(:disabled) { transform: translateY(-1px); filter: brightness(1.08); }
-.vc-cta:active:not(:disabled) { transform: scale(.995); }
-.vc-cta:disabled { cursor: not-allowed; filter: grayscale(.6) brightness(.75); }
-.vc-cta:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
-.vc-cta-txt { position: absolute; left: 30%; right: 12%; top: 0; bottom: 0; display: flex; flex-direction: column; justify-content: center; text-align: left; font: italic 800 calc(var(--u) * 43) / 1.08 "Chakra Petch", sans-serif; letter-spacing: .01em; color: #fff; text-shadow: 0 2px 6px rgba(0,0,0,.45); }
-.vc-cta-txt em { font-style: inherit; }
-.vc-expl { position: absolute; left: calc(var(--u) * 42); top: calc(var(--u) * 200); width: calc(var(--u) * 940); margin: 0; padding-left: calc(var(--u) * 14); border-left: calc(var(--u) * 4) solid var(--red); font: 500 calc(var(--u) * 22) / 1.3 "Chakra Petch", sans-serif; color: #c9ccd4; }
-.vc-expl b { color: #fff; font-weight: 700; }
-.vc-erro { position: absolute; left: calc(var(--u) * 42); top: calc(var(--u) * 238); margin: 0; font-size: calc(var(--u) * 20); color: #ff7a7a; }
-
-/* Painéis */
-.vc-prog { left: calc(var(--u) * 34); top: calc(var(--u) * 740); width: calc(var(--u) * 656); height: calc(var(--u) * 180); background-size: 100% 100%; z-index: 3; }
-.vc-anel { position: absolute; left: calc(var(--u) * 44); top: calc(var(--u) * 1); width: calc(var(--u) * 178); height: calc(var(--u) * 178); display: grid; place-items: center; }
-.vc-anel svg { position: absolute; width: 100%; height: 100%; left: 0; top: 0; overflow: visible; }
-.vc-anel circle { fill: none; }
-.vc-a0 { stroke: rgba(255,255,255,.06); stroke-width: 2; }
-.vc-a1 { stroke: #2a2c33; stroke-width: 14; }
-.vc-a2 { stroke-width: 14; stroke-linecap: round; stroke-dashoffset: var(--o); animation: vc-anel 1.4s cubic-bezier(.2,.8,.2,1) both; filter: drop-shadow(0 0 6px rgba(229,9,32,.8)); }
-@keyframes vc-anel { from { stroke-dashoffset: var(--c); } }
-.vc-a3 { stroke: rgba(255,255,255,.05); stroke-width: 2; }
-.vc-anel-txt { position: relative; display: grid; justify-items: center; line-height: 1; }
-.vc-anel-txt b { font: 800 calc(var(--u) * 50) / 1 "Chakra Petch", sans-serif; color: #fff; }
-.vc-anel-txt small { font-size: .55em; margin-left: 1px; }
-.vc-anel-txt i { margin-top: calc(var(--u) * 4); font: 600 calc(var(--u) * 13) / 1 "Chakra Petch", sans-serif; font-style: normal; letter-spacing: .12em; color: #b5b8c1; }
-.vc-prog-txt { position: absolute; left: calc(var(--u) * 290); top: calc(var(--u) * 26); right: calc(var(--u) * 30); }
-.vc-prog-txt h2 { margin: 0; font: 800 calc(var(--u) * 23) / 1.1 "Chakra Petch", sans-serif; letter-spacing: .03em; color: #fff; }
-.vc-prog-txt p { margin: calc(var(--u) * 10) 0 0; font: 500 calc(var(--u) * 17) / 1.3 "Chakra Petch", sans-serif; color: #c0c3cb; }
-.vc-trilho { display: block; margin-top: calc(var(--u) * 22); height: calc(var(--u) * 12); border-radius: 99px; background: #23252b; overflow: hidden; box-shadow: inset 0 1px 2px #000; }
-.vc-trilho i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #7a0210, var(--red), #ff5a64); box-shadow: 0 0 10px rgba(229,9,32,.8); transform-origin: left; animation: vc-barra 1.2s cubic-bezier(.2,.8,.2,1) both; }
-@keyframes vc-barra { from { transform: scaleX(0); } }
-.vc-inteligente { left: calc(var(--u) * 702); top: calc(var(--u) * 768); width: calc(var(--u) * 334); height: calc(var(--u) * 148); background-size: 100% 100%; z-index: 3; display: flex; align-items: center; gap: calc(var(--u) * 14); padding: 0 calc(var(--u) * 22); color: #fff; text-decoration: none; transition: filter .2s, transform .2s; }
-.vc-inteligente:hover { filter: brightness(1.15); transform: translateY(-2px); }
-.vc-inteligente:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
-.vc-inteligente img { width: calc(var(--u) * 84); height: auto; flex: none; }
-.vc-inteligente span { display: grid; gap: calc(var(--u) * 6); min-width: 0; }
-.vc-inteligente b { font: 800 calc(var(--u) * 19) / 1.05 "Chakra Petch", sans-serif; letter-spacing: .02em; }
-.vc-inteligente small { font: 500 calc(var(--u) * 15) / 1.25 "Chakra Petch", sans-serif; color: #c0c3cb; }
-
-/* Botões */
-.vc-btns { display: contents; }
-.vc-btn, .vc-del-box { position: absolute; top: calc(var(--u) * 948); height: calc(var(--u) * 90); background-size: 100% 100%; background-color: transparent; border: 0; padding: 0 calc(var(--u) * 18) 0 calc(var(--u) * 84); z-index: 4; display: flex; align-items: center; gap: calc(var(--u) * 14); color: #fff; cursor: pointer; text-decoration: none; text-align: left; font: 700 calc(var(--u) * 22) / 1.1 "Chakra Petch", sans-serif; transition: filter .2s, transform .2s; }
-.vc-corrigir { left: calc(var(--u) * 34); width: calc(var(--u) * 318); }
-.vc-del-box { left: calc(var(--u) * 370); width: calc(var(--u) * 316); padding: 0; }
-.vc-rapido { left: calc(var(--u) * 704); width: calc(var(--u) * 332); padding-left: calc(var(--u) * 84); padding-right: calc(var(--u) * 70); }
-.vc-btn:hover, .vc-del-box:hover { filter: brightness(1.18); transform: translateY(-2px); }
-.vc-btn:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
-.vc-btn svg { position: absolute; left: calc(var(--u) * 26); width: calc(var(--u) * 36); height: calc(var(--u) * 36); color: var(--red); }
-.vc-rapido svg:last-child { left: auto; right: calc(var(--u) * 24); color: #fff; width: calc(var(--u) * 30); height: calc(var(--u) * 30); }
-.vc-rapido svg:first-child { color: #fff; }
-.vc-rapido span { display: grid; gap: calc(var(--u) * 4); }
-.vc-rapido b { font-weight: 800; }
-.vc-rapido small { font: 500 calc(var(--u) * 15) / 1.1 "Chakra Petch", sans-serif; opacity: .9; }
-.vc-del-box .vc-btn { position: relative; inset: auto; top: 0; width: 100%; height: 100%; padding-left: calc(var(--u) * 84); background: transparent; }
-.vc-del-box .vc-btn:hover { transform: none; filter: none; }
-.vc-del-box .vc-btn svg { left: calc(var(--u) * 26); }
-
-/* Confirmação de exclusão */
-.vc-ask { position: absolute; right: 0; bottom: calc(100% + 8px); width: min(calc(var(--u) * 460), 92vw); display: grid; gap: 8px; padding: 12px; border: 1px solid var(--red); border-radius: 12px; background: #0b0c10; font: 500 14px/1.35 "Chakra Petch", sans-serif; z-index: 20; }
-.vc-ask-btns { display: flex; gap: 8px; }
-.vc-ask-btns button { min-height: 40px; padding: 0 14px; border-radius: 8px; font: 700 13px "Chakra Petch", sans-serif; cursor: pointer; }
-.vc-ask-yes { background: var(--red); color: #fff; border: 0; }
-.vc-ask-no { background: transparent; color: #fff; border: 1px solid #444; }
-.vc-ask em { color: #ff7a7a; font-style: normal; }
-
-/* Edição */
-.vc-edit { position: absolute; left: calc(var(--u) * 34); right: calc(var(--u) * 40); top: calc(var(--u) * 1050); z-index: 8; display: grid; gap: 10px; grid-template-columns: repeat(2, 1fr); padding: 14px; border: 1px solid rgba(229,9,32,.5); border-radius: 12px; background: #0b0c10; }
-.vc-edit label { display: grid; gap: 4px; font-size: 12px; color: #9a9ea8; }
-.vc-edit input { width: 100%; min-width: 0; min-height: 40px; padding: 0 10px; border-radius: 8px; border: 1px solid #2a2c33; background: #14151a; color: #fff; font-size: 15px; }
-.vc-salvar { grid-column: 1 / -1; min-height: 44px; border: 0; border-radius: 10px; background: var(--red); color: #fff; font: 800 15px "Chakra Petch", sans-serif; letter-spacing: .06em; cursor: pointer; }
-
-/* Entrada */
-.vc { animation: vc-in .5s ease-out both; }
+.vc {
+  --vc-papel: #16171b; --vc-papel-2: #101114; --vc-canhoto: #1b1c21; --vc-linha: rgb(255 255 255 / 0.12); --vc-aresta: rgb(255 255 255 / 0.22);
+  --vc-txt: #f5f5f6; --vc-txt-2: #b9bbc2; --vc-verm: var(--color-azul); --vc-raio: 20px; --vc-corte: 11px; --vc-pad: 20px;
+  position: relative; display: grid; color: var(--vc-txt); font-family: var(--font-sans); border-radius: var(--vc-raio);
+  animation: vc-in 0.4s var(--mv-suave) both;
+}
 @keyframes vc-in { from { opacity: 0; transform: translateY(8px); } }
+/* Sombra apoiada: contato curto + ambiente. Fica atrás, sem os recortes, para não vazar pela picotagem. */
+.vc::before { content: ""; position: absolute; inset: 14px 10px 0; z-index: -1; border-radius: inherit; box-shadow: 0 1px 2px rgb(17 17 24 / 0.3), 0 22px 30px -18px rgb(17 17 24 / 0.5); }
+.vc-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.vc :is(a, button, input):focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 
-/* Celular / tablet / estreito: empilhado, sem rolagem horizontal */
-@container (max-width: 899px) {
-  .vc { --u: 1px; aspect-ratio: auto; display: grid; gap: 14px; padding: 22px 16px 16px; border: 1px solid rgba(229,9,32,.7); box-shadow: 0 0 22px rgba(229,9,32,.25), inset 0 0 30px rgba(229,9,32,.06); border-radius: 18px; overflow: hidden; }
-  .vc { grid-template-columns: minmax(0, 1fr); }
-  .vc > *, .vc-brasao, .vc-nome { position: static; }
-  .vc-frame, .vc-glow, .vc-foco { display: none; }
-  .vc-id { display: grid; grid-template-columns: 76px 1fr; gap: 14px; align-items: center; }
-  .vc-brasao { width: 76px; height: 77px; }
-  .vc-nome { width: auto; min-width: 0; }
-  .vc-apoio { font-size: 14px; }
-  .vc-destaque { font-size: clamp(30px, 11vw, 50px); }
-  .vc-tag { font-size: 12px; }
-  .vc-info { width: auto; grid-template-columns: 1fr 1fr; row-gap: 14px; column-gap: 12px; }
-  .vc-info svg { width: 24px; height: 24px; }
-  .vc-info dt { font-size: 11px; }
-  .vc-info dd { font-size: 16px; white-space: normal; overflow-wrap: anywhere; }
-  .vc-criada dd { font-size: 15px; }
-  .vc-form { display: grid; gap: 10px; width: auto; }
-  .vc-cta { height: 64px; }
-  .vc-brasao b { font-size: 30px; }
-  .vc-form { width: auto; }
-  .vc-cta-txt { position: absolute; left: 24%; right: 10%; font-size: clamp(13px, 4vw, 20px); }
-  .vc-expl, .vc-erro { position: static; width: auto; font-size: 14px; padding-left: 10px; border-left-width: 3px; }
-  .vc-prog { width: auto; height: auto; min-height: 150px; display: grid; grid-template-columns: 120px 1fr; gap: 12px; align-items: center; padding: 14px; border: 1px solid rgba(229,9,32,.45); border-radius: 14px; background-color: #0e0f13; background-image: none !important; }
-  .vc-anel { position: relative; left: auto; top: auto; width: 120px; height: 120px; }
-  .vc-anel svg { width: 120px; height: 120px; left: 0; }
-  .vc-anel-txt b { font-size: 30px; }
-  .vc-anel-txt i { font-size: 9px; }
-  .vc-prog-txt { position: static; }
-  .vc-prog-txt h2 { font-size: 15px; }
-  .vc-prog-txt p { font-size: 13px; }
-  .vc-trilho { height: 8px; margin-top: 12px; }
-  .vc-inteligente { width: auto; height: auto; min-height: 84px; padding: 12px 14px; gap: 12px; border: 1px solid rgba(229,9,32,.45); border-radius: 14px; background-color: #0e0f13; background-image: none !important; }
-  .vc-inteligente img { width: 52px; }
-  .vc-inteligente b { font-size: 16px; }
-  .vc-inteligente small { font-size: 13px; }
-  .vc-btns { display: grid; gap: 10px; }
-  .vc-btn, .vc-del-box { position: relative; left: auto; top: auto; width: auto; height: 60px; padding: 0 14px 0 56px; font-size: 16px; background-image: none !important; background-color: #14151a; border: 1px solid rgba(229,9,32,.55); border-radius: 12px; }
-  .vc-del-box { padding: 0; }
-  .vc-rapido { background-color: var(--red); padding-right: 52px; }
-  .vc-btn svg { left: 16px; width: 26px; height: 26px; }
-  .vc-rapido svg:last-child { right: 16px; width: 22px; height: 22px; }
-  .vc-del-box .vc-btn { border: 0; padding-left: 56px; }
-  .vc-rapido small { font-size: 12px; }
-  .vc-ask { position: static; width: auto; margin: 6px; }
-  .vc-edit { position: static; grid-template-columns: 1fr; }
-  .vc-info > div:nth-child(3) { border-left: 0; padding-left: 0; }
-  .vc-sr { position: absolute; }
+/* ── As duas partes do cartão. Os cantos que se encontram são recortados: juntos formam o furo da picotagem. ── */
+.vc-corpo, .vc-canhoto { position: relative; isolation: isolate; min-width: 0; padding: var(--vc-pad); border: 1px solid var(--vc-linha); background-origin: border-box; mask-composite: intersect; }
+.vc-corpo {
+  display: grid; align-content: start; gap: 22px; border-bottom: 0; border-top-color: var(--vc-aresta); border-radius: var(--vc-raio) var(--vc-raio) 0 0;
+  background: var(--vc-furo-a), var(--vc-furo-b), linear-gradient(160deg in oklab, var(--vc-papel), var(--vc-papel-2)) border-box;
+  --vc-furo-a: radial-gradient(circle at 0 100%, transparent var(--vc-corte), var(--vc-linha) calc(var(--vc-corte) + 0.5px) calc(var(--vc-corte) + 1px), transparent calc(var(--vc-corte) + 1.5px)) border-box;
+  --vc-furo-b: radial-gradient(circle at 100% 100%, transparent var(--vc-corte), var(--vc-linha) calc(var(--vc-corte) + 0.5px) calc(var(--vc-corte) + 1px), transparent calc(var(--vc-corte) + 1.5px)) border-box;
+  mask-image: radial-gradient(circle at 0 100%, transparent var(--vc-corte), #000 calc(var(--vc-corte) + 0.5px)), radial-gradient(circle at 100% 100%, transparent var(--vc-corte), #000 calc(var(--vc-corte) + 0.5px));
 }
-/* Tablet / desktop estreito: progresso e estudo inteligente lado a lado, botões numa linha */
-@container (min-width: 600px) and (max-width: 899px) {
-  .vc { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 24px 22px 20px; }
-  .vc > * { grid-column: 1 / -1; }
-  .vc-prog { grid-column: 1; }
-  .vc-inteligente { grid-column: 2; }
-  .vc-info { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .vc-info > div:nth-child(3) { border-left: 1px solid rgba(255,255,255,.14); padding-left: 12px; }
-  .vc-info > div:nth-child(2) { padding-left: 12px; }
-  .vc-cta { height: 84px; }
-  .vc-btns { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.vc-canhoto {
+  display: grid; align-content: start; gap: 18px; border-top: 0; border-radius: 0 0 var(--vc-raio) var(--vc-raio);
+  background: var(--vc-furo-a), var(--vc-furo-b), var(--vc-canhoto) border-box;
+  --vc-furo-a: radial-gradient(circle at 0 0, transparent var(--vc-corte), var(--vc-linha) calc(var(--vc-corte) + 0.5px) calc(var(--vc-corte) + 1px), transparent calc(var(--vc-corte) + 1.5px)) border-box;
+  --vc-furo-b: radial-gradient(circle at 100% 0, transparent var(--vc-corte), var(--vc-linha) calc(var(--vc-corte) + 0.5px) calc(var(--vc-corte) + 1px), transparent calc(var(--vc-corte) + 1.5px)) border-box;
+  mask-image: radial-gradient(circle at 0 0, transparent var(--vc-corte), #000 calc(var(--vc-corte) + 0.5px)), radial-gradient(circle at 100% 0, transparent var(--vc-corte), #000 calc(var(--vc-corte) + 0.5px));
+}
+/* Picotagem */
+.vc-canhoto::before { content: ""; position: absolute; top: -1px; left: 20px; right: 20px; height: 2px; background: repeating-linear-gradient(90deg, rgb(255 255 255 / 0.34) 0 5px, transparent 5px 11px); }
+
+/* ── Identificação ── */
+/* Só a paisagem do alto da arte oficial: o nome do órgão escrito nela fica fora do recorte. */
+.vc-arte { position: absolute; top: 0; right: 0; z-index: -1; width: min(100%, 460px); aspect-ratio: 4; border-top-right-radius: calc(var(--vc-raio) - 1px); background: right top / 118% auto no-repeat; opacity: 0.42; mask: linear-gradient(90deg, transparent, #000 75%) intersect, linear-gradient(#000 35%, transparent 96%); }
+.vc-id { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 16px; }
+.vc-brasao { display: grid; place-items: center; overflow: hidden; width: 76px; height: 76px; border-radius: 14px; background: linear-gradient(160deg in oklab, #2b2d33, #1d1e23); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.2), 0 0 0 1px rgb(255 255 255 / 0.1), 0 8px 14px -8px #000; }
+.vc-brasao img { width: 78%; height: 78%; object-fit: contain; }
+.vc-brasao[data-oficial] img { width: 100%; height: 100%; object-fit: cover; }
+.vc-brasao b { font: 700 calc(56px / var(--n)) / 1 "Chakra Petch", sans-serif; letter-spacing: 0.02em; }
+.vc-orgao { margin: 0; font: 700 clamp(1.375rem, 1rem + 2cqi, 2.25rem) / 1.12 "Chakra Petch", system-ui, sans-serif; letter-spacing: -0.01em; text-wrap: balance; overflow-wrap: anywhere; }
+
+/* ── Ficha ── */
+.vc-info { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 0; border-top: 1px solid var(--vc-linha); }
+.vc-info > div { min-width: 0; padding: 12px 12px 12px 0; border-bottom: 1px solid var(--vc-linha); }
+.vc-info > div:nth-child(even) { padding-left: 14px; border-left: 1px solid var(--vc-linha); }
+.vc-info dt { font-size: 0.75rem; line-height: 1.3; color: var(--vc-txt-2); }
+.vc-info dd { margin: 3px 0 0; font: 600 1.0625rem / 1.25 "Chakra Petch", system-ui, sans-serif; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.vc-info dd[data-vazio] { font-weight: 500; color: var(--vc-txt-2); }
+
+/* ── Chamada principal ── */
+.vc-form { display: grid; gap: 12px; }
+.vc-cta { position: relative; isolation: isolate; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 14px; width: 100%; min-height: 60px; padding: 10px 20px; border: 0; border-radius: 12px; text-align: left; color: #fff; cursor: pointer;
+  font: 700 clamp(1rem, 0.85rem + 0.7cqi, 1.25rem) / 1.2 "Chakra Petch", system-ui, sans-serif; letter-spacing: 0.02em;
+  background: linear-gradient(in oklab, color-mix(in oklab, var(--vc-verm) 95%, #fff), color-mix(in oklab, var(--vc-verm) 88%, #000));
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.34), inset 0 -1px 0 rgb(0 0 0 / 0.28), 0 2px 3px rgb(0 0 0 / 0.5); transition: transform 0.18s var(--mv-suave); }
+.vc-cta::after { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: rgb(0 0 0 / 0.16); opacity: 0; transition: opacity 0.18s; }
+.vc-cta svg { width: 24px; height: 24px; }
+.vc-cta svg:last-child { transition: transform 0.22s var(--mv-suave); }
+.vc-cta:active:not(:disabled) { transform: translateY(1px); transition-duration: 0.09s; }
+.vc-cta:active:not(:disabled)::after { opacity: 1; }
+.vc-cta:disabled { background: #2a2b31; color: #a9abb3; box-shadow: none; cursor: not-allowed; }
+.vc-cta[aria-busy="true"] { cursor: progress; }
+.vc-expl { margin: 0; max-width: 80ch; text-wrap: pretty; font-size: 0.875rem; line-height: 1.5; color: var(--vc-txt-2); }
+.vc-expl b { font-weight: 650; color: var(--vc-txt); }
+.vc-erro { display: flex; align-items: flex-start; gap: 8px; margin: 0; font-size: 0.875rem; line-height: 1.45; color: #ff8a83; }
+.vc-erro svg { flex: none; width: 18px; height: 18px; margin-top: 1px; }
+
+/* ── Progresso em gabarito ── */
+.vc-prog { display: grid; gap: 12px; }
+.vc-prog h2 { margin: 0; font-size: 0.875rem; font-weight: 600; line-height: 1.3; color: var(--vc-txt-2); }
+.vc-pct { display: flex; align-items: baseline; gap: 8px; margin: -4px 0 0; }
+.vc-pct b { font: 700 3.25rem / 0.95 "Chakra Petch", system-ui, sans-serif; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.vc-pct small { margin-left: 2px; font-size: 0.5em; letter-spacing: 0; }
+.vc-pct span { font-size: 0.9375rem; color: var(--vc-txt-2); }
+.vc-gabarito { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 7px; max-width: 340px; }
+.vc-gabarito i { position: relative; overflow: hidden; aspect-ratio: 1; border: 1.5px solid #85888f; border-radius: 50%; }
+.vc-gabarito i::before { content: ""; position: absolute; inset: -2px; background: linear-gradient(90deg, var(--vc-verm) calc(var(--cheio) * 100%), transparent 0); animation: vc-marca 0.3s calc(0.2s + var(--i) * 25ms) var(--mv-suave) both; }
+.vc-gabarito i[style*="--cheio:1"] { border-color: var(--vc-verm); }
+@keyframes vc-marca { from { opacity: 0; transform: scale(0.4); } }
+.vc-topicos { margin: 0; font-size: 0.875rem; line-height: 1.4; color: var(--vc-txt-2); font-variant-numeric: tabular-nums; }
+
+/* ── Atalhos e gestão: linhas quietas, sem caixa ── */
+.vc-atalhos { display: grid; border-top: 1px solid var(--vc-linha); }
+.vc-atalhos a { display: grid; grid-template-columns: 22px minmax(0, 1fr) 18px; align-items: center; gap: 12px; min-height: 60px; padding: 9px 0; border-bottom: 1px solid var(--vc-linha); border-radius: 4px; color: inherit; text-decoration: none; }
+.vc-atalhos svg { width: 22px; height: 22px; stroke-width: 1.75; }
+.vc-atalhos svg:last-child { width: 18px; height: 18px; color: var(--vc-txt-2); transition: transform 0.22s var(--mv-suave); }
+.vc-atalhos span { display: grid; gap: 2px; }
+.vc-atalhos b { font: 600 1rem / 1.25 "Chakra Petch", system-ui, sans-serif; }
+.vc-atalhos small { font-size: 0.8125rem; line-height: 1.35; color: var(--vc-txt-2); }
+.vc-gestao { display: flex; flex-wrap: wrap; gap: 0 20px; margin: -8px 0 -10px; }
+.vc-btn { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0; border: 0; border-radius: 6px; background: none; font: inherit; font-size: 0.875rem; font-weight: 550; color: var(--vc-txt-2); cursor: pointer; transition: color 0.18s; }
+.vc-btn svg { width: 17px; height: 17px; }
+
+/* Confirmação de exclusão: abre no lugar, sem cobrir o resto */
+.vc-ask { display: grid; flex: 1 1 100%; gap: 12px; margin: 6px 0 12px; padding: 14px; border: 1px solid #ff6b63; border-radius: 12px; background: var(--vc-papel-2); font-size: 0.875rem; line-height: 1.45; }
+.vc-ask-btns { display: flex; flex-wrap: wrap; gap: 8px; }
+.vc-ask-btns button { flex: 1 1 auto; min-height: 44px; padding: 0 14px; border-radius: 10px; font: inherit; font-weight: 650; cursor: pointer; }
+.vc-ask-yes { border: 0; background: var(--vc-verm); color: #fff; }
+.vc-ask-no { border: 1px solid #777a83; background: transparent; color: #fff; }
+.vc-ask-btns button:disabled { opacity: 0.6; cursor: progress; }
+.vc-ask em { font-style: normal; color: #ff8a83; }
+
+/* ── Edição: folha anexa, no fluxo ── */
+.vc-edit { display: grid; gap: 14px; margin-top: 10px; padding: var(--vc-pad); border: 1px solid var(--vc-linha); border-radius: var(--vc-raio); background: var(--vc-canhoto); }
+.vc-edit label { display: grid; gap: 6px; min-width: 0; font-size: 0.875rem; font-weight: 600; }
+.vc-edit input { width: 100%; min-width: 0; min-height: 48px; padding: 0 14px; border: 1px solid #777a83; border-radius: 10px; background: #0e0f11; color: #fff; font: inherit; font-size: 1rem; font-weight: 400; box-shadow: inset 0 2px 3px rgb(0 0 0 / 0.5); }
+.vc-salvar { min-height: 48px; border: 0; border-radius: 10px; background: var(--vc-txt); color: #111; font: 700 0.9375rem "Chakra Petch", system-ui, sans-serif; letter-spacing: 0.04em; cursor: pointer; }
+
+@media (hover: hover) and (pointer: fine) {
+  .vc-cta:hover:not(:disabled) svg:last-child, .vc-atalhos a:hover svg:last-child { transform: translateX(4px); }
+  .vc-atalhos a:hover svg:last-child, .vc-btn:hover { color: #fff; }
+}
+
+/* Médio: a ficha vira uma linha só e o canhoto divide progresso e atalhos */
+@container (min-width: 600px) {
+  .vc { --vc-pad: 28px; }
+  .vc-brasao { width: 92px; height: 92px; border-radius: 16px; }
+  .vc-brasao b { font-size: calc(68px / var(--n)); }
+  .vc-id { gap: 20px; }
+  .vc-info { grid-template-columns: minmax(0, 1.7fr) repeat(3, minmax(0, 1fr)); }
+  .vc-info > div + div { padding-left: 16px; border-left: 1px solid var(--vc-linha); }
+  .vc-canhoto { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 36px; }
+  .vc-atalhos { align-self: start; border-top: 0; margin-top: -8px; }
+  .vc-gestao { grid-column: 1 / -1; }
   .vc-edit { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
-@media (prefers-reduced-motion: reduce) { .vc, .vc-glow, .vc-a2, .vc-trilho i, .vc-cta::after { animation: none; transition: none; } }
-
-/* Desktop / largo: card horizontal (paisagem) que cabe na tela, em vez do quadrado gigante.
-   Coluna esquerda: identificação, dados e chamada principal. Coluna direita: progresso, estudo inteligente e ações.
-   Layout proporcional: 1 u = 1/1400 da largura. */
-@container (min-width: 900px) {
-  .vc { --u: calc(100cqw / 1400); aspect-ratio: 1400 / 620; border-radius: calc(var(--u) * 22); border: 1px solid rgba(229,9,32,.55); }
-  .vc-frame { background: none; border-radius: inherit;
-    background-image:
-      linear-gradient(var(--red), var(--red)), linear-gradient(var(--red), var(--red)),
-      linear-gradient(var(--red), var(--red)), linear-gradient(var(--red), var(--red)),
-      linear-gradient(var(--red), var(--red)), linear-gradient(var(--red), var(--red)),
-      linear-gradient(var(--red), var(--red)), linear-gradient(var(--red), var(--red));
-    background-repeat: no-repeat;
-    background-size: calc(var(--u) * 70) 3px, 3px calc(var(--u) * 70), calc(var(--u) * 70) 3px, 3px calc(var(--u) * 70), calc(var(--u) * 70) 3px, 3px calc(var(--u) * 70), calc(var(--u) * 70) 3px, 3px calc(var(--u) * 70);
-    background-position: left calc(var(--u) * 14) top calc(var(--u) * 14), left calc(var(--u) * 14) top calc(var(--u) * 14), right calc(var(--u) * 14) top calc(var(--u) * 14), right calc(var(--u) * 14) top calc(var(--u) * 14), left calc(var(--u) * 14) bottom calc(var(--u) * 14), left calc(var(--u) * 14) bottom calc(var(--u) * 14), right calc(var(--u) * 14) bottom calc(var(--u) * 14), right calc(var(--u) * 14) bottom calc(var(--u) * 14); }
-  .vc-glow { border-radius: calc(var(--u) * 22); }
-  .vc::before { content: ""; position: absolute; left: calc(var(--u) * 872); top: calc(var(--u) * 48); bottom: calc(var(--u) * 48); width: 1px; background: linear-gradient(180deg, transparent, rgba(229,9,32,.55), transparent); z-index: 2; }
-
-  /* Identificação */
-  .vc-brasao { left: calc(var(--u) * 46); top: calc(var(--u) * 48); width: calc(var(--u) * 150); height: calc(var(--u) * 152); }
-  .vc-brasao b { font-size: calc(var(--u) * min(48, 120 / var(--n))); }
-  .vc-nome { left: calc(var(--u) * 222); top: calc(var(--u) * 58); width: calc(var(--u) * 620); }
-  .vc-apoio { font-size: calc(var(--u) * 30); }
-  .vc-destaque { font-size: calc(var(--u) * max(42, min(86, 1050 / var(--b)))); }
-  .vc-tag { font-size: calc(var(--u) * 22); }
-
-  /* Informações */
-  .vc-info { left: calc(var(--u) * 52); top: calc(var(--u) * 236); width: calc(var(--u) * 790); grid-template-columns: 300fr 250fr 240fr; row-gap: calc(var(--u) * 18); }
-  .vc-info svg { width: calc(var(--u) * 30); height: calc(var(--u) * 30); }
-  .vc-info dt { font-size: calc(var(--u) * 16); }
-  .vc-info dd { font-size: calc(var(--u) * 24); }
-  .vc-criada dd { font-size: calc(var(--u) * 21); }
-  .vc-foco { display: none; }
-
-  /* CTA */
-  .vc-form { left: calc(var(--u) * 34); top: calc(var(--u) * 380); width: calc(var(--u) * 816); }
-  .vc-cta { height: calc(var(--u) * 152); border-radius: calc(var(--u) * 16); }
-  .vc-cta-txt { font-size: calc(var(--u) * 36); }
-  .vc-expl { left: calc(var(--u) * 12); top: calc(var(--u) * 166); width: calc(var(--u) * 790); font-size: calc(var(--u) * 19); }
-  .vc-erro { left: calc(var(--u) * 12); top: calc(var(--u) * 200); font-size: calc(var(--u) * 17); }
-
-  /* Coluna direita */
-  .vc-prog { left: calc(var(--u) * 898); top: calc(var(--u) * 48); width: calc(var(--u) * 456); height: calc(var(--u) * 126); }
-  .vc-anel { left: calc(var(--u) * 26); top: calc(var(--u) * 1); width: calc(var(--u) * 124); height: calc(var(--u) * 124); }
-  .vc-a1, .vc-a2 { stroke-width: 16; }
-  .vc-anel-txt b { font-size: calc(var(--u) * 34); }
-  .vc-anel-txt i { font-size: calc(var(--u) * 11); }
-  .vc-prog-txt { left: calc(var(--u) * 192); top: calc(var(--u) * 20); right: calc(var(--u) * 22); }
-  .vc-prog-txt h2 { font-size: calc(var(--u) * 18); }
-  .vc-prog-txt p { margin-top: calc(var(--u) * 6); font-size: calc(var(--u) * 16); }
-  .vc-trilho { margin-top: calc(var(--u) * 14); height: calc(var(--u) * 10); }
-
-  .vc-inteligente { left: calc(var(--u) * 898); top: calc(var(--u) * 194); width: calc(var(--u) * 456); height: calc(var(--u) * 124); padding: 0 calc(var(--u) * 26); gap: calc(var(--u) * 18); }
-  .vc-inteligente img { width: calc(var(--u) * 70); }
-  .vc-inteligente b { font-size: calc(var(--u) * 19); }
-  .vc-inteligente small { font-size: calc(var(--u) * 16); }
-
-  .vc-btn, .vc-del-box { height: calc(var(--u) * 80); font-size: calc(var(--u) * 19); padding-left: calc(var(--u) * 72); }
-  .vc-corrigir { left: calc(var(--u) * 898); top: calc(var(--u) * 340); width: calc(var(--u) * 222); }
-  .vc-del-box { left: calc(var(--u) * 1132); top: calc(var(--u) * 340); width: calc(var(--u) * 222); padding: 0; }
-  .vc-rapido { left: calc(var(--u) * 898); top: calc(var(--u) * 436); width: calc(var(--u) * 456); height: calc(var(--u) * 88); padding-left: calc(var(--u) * 80); }
-  .vc-btn svg, .vc-del-box .vc-btn svg { left: calc(var(--u) * 22); width: calc(var(--u) * 32); height: calc(var(--u) * 32); }
-  .vc-del-box .vc-btn { padding-left: calc(var(--u) * 72); }
-  .vc-rapido small { font-size: calc(var(--u) * 16); }
-
-  /* Edição: abre sobre a coluna direita, sem empurrar nem cortar o card */
-  .vc-edit { grid-template-columns: repeat(2, minmax(0, 1fr)); left: calc(var(--u) * 898); right: calc(var(--u) * 46); top: calc(var(--u) * 48); max-height: calc(var(--u) * 524); overflow-y: auto; box-shadow: 0 12px 32px rgba(0,0,0,.6); }
-  .vc-ask { width: min(360px, 40vw); }
+  .vc-salvar { grid-column: 1 / -1; }
 }
 
-/* Órgão com imagem oficial: ela é o fundo do card inteiro (escurecida para o texto continuar legível). */
-.vc[data-capa] { background: linear-gradient(180deg, rgba(6,8,12,.5) 0%, rgba(6,8,12,.72) 45%, rgba(6,8,12,.88) 100%), var(--capa) center 30% / cover no-repeat, #08090c; }
-@container (min-width: 900px) {
-  .vc[data-capa] { background: linear-gradient(90deg, rgba(6,8,12,.45) 0%, rgba(6,8,12,.78) 38%, rgba(6,8,12,.9) 100%), var(--arte) center / cover no-repeat, #08090c; }
+/* Largo: o canhoto passa para a direita e a picotagem fica na vertical */
+@container (min-width: 860px) {
+  .vc { --vc-pad: 32px; grid-template-columns: minmax(0, 1.8fr) minmax(330px, 1fr); }
+  .vc-corpo { align-content: space-between; border-bottom: 1px solid var(--vc-linha); border-right: 0; border-radius: var(--vc-raio) 0 0 var(--vc-raio);
+    --vc-furo-a: radial-gradient(circle at 100% 0, transparent var(--vc-corte), var(--vc-linha) calc(var(--vc-corte) + 0.5px) calc(var(--vc-corte) + 1px), transparent calc(var(--vc-corte) + 1.5px)) border-box;
+    mask-image: radial-gradient(circle at 100% 0, transparent var(--vc-corte), #000 calc(var(--vc-corte) + 0.5px)), radial-gradient(circle at 100% 100%, transparent var(--vc-corte), #000 calc(var(--vc-corte) + 0.5px)); }
+  .vc-canhoto { grid-template-columns: minmax(0, 1fr); padding: 28px; border-top: 1px solid var(--vc-aresta); border-left: 0; border-radius: 0 var(--vc-raio) var(--vc-raio) 0;
+    --vc-furo-b: radial-gradient(circle at 0 100%, transparent var(--vc-corte), var(--vc-linha) calc(var(--vc-corte) + 0.5px) calc(var(--vc-corte) + 1px), transparent calc(var(--vc-corte) + 1.5px)) border-box;
+    mask-image: radial-gradient(circle at 0 0, transparent var(--vc-corte), #000 calc(var(--vc-corte) + 0.5px)), radial-gradient(circle at 0 100%, transparent var(--vc-corte), #000 calc(var(--vc-corte) + 0.5px)); }
+  .vc-canhoto::before { top: 20px; bottom: 20px; left: -1px; right: auto; width: 2px; height: auto; background: repeating-linear-gradient(rgb(255 255 255 / 0.34) 0 5px, transparent 5px 11px); }
+  .vc-atalhos { margin-top: 0; border-top: 1px solid var(--vc-linha); }
+  .vc-gestao { grid-column: auto; justify-content: space-between; column-gap: 10px; }
+  .vc-btn { gap: 7px; font-size: 0.8125rem; }
+  .vc-arte { border-top-right-radius: 0; }
+  .vc-cta { min-height: 68px; padding-inline: 24px; }
+  .vc-edit { grid-column: 1 / -1; grid-template-columns: 2fr 2fr 1fr 1fr; }
 }
 
-/* Só o nome do órgão, inteiro e com o mesmo estilo (sem palavra em destaque nem frase extra) */
-.vc-orgao { font: 800 calc(var(--u) * 46) / 1.12 "Chakra Petch", sans-serif; letter-spacing: .01em; color: #fff; text-wrap: balance; overflow-wrap: anywhere;
-  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; text-shadow: 0 calc(var(--u) * 3) calc(var(--u) * 6) rgba(0, 0, 0, .75); }
-@container (max-width: 899px) { .vc-orgao { font-size: clamp(22px, 7vw, 34px); } }
+@media (prefers-reduced-motion: reduce) {
+  .vc, .vc-gabarito i::before { animation: none; }
+  .vc-cta, .vc-cta svg:last-child, .vc-atalhos svg:last-child { transition: none; transform: none !important; }
+}
+@media (forced-colors: active) {
+  .vc-gabarito i::before { forced-color-adjust: none; background: linear-gradient(90deg, Highlight calc(var(--cheio) * 100%), transparent 0); }
+}
