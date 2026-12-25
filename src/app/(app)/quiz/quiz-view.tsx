@@ -1,49 +1,27 @@
 "use client";
 
+import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState, useTransition, type ReactNode } from "react";
+import { ArrowRight, Check, Lightbulb, RotateCw, Timer, Volume2, X } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, useTransition } from "react";
-import {
-  ArrowRight,
-  BarChart3,
-  BookOpen,
-  Brain,
-  Check,
-  Clock,
-  Crown,
-  FileText,
-  Flame,
-  GripVertical,
-  Lightbulb,
-  MessageSquare,
-  Move,
-  RotateCcw,
-  RotateCw,
-  ShieldCheck,
-  Star,
-  Target,
-  Timer,
-  Volume2,
-  X,
-  Zap,
-} from "lucide-react";
+import "@fontsource-variable/mona-sans/wdth.css";
+import "@fontsource-variable/newsreader/index.css";
+import "@/components/jogo/jogo.css";
+import { gsap } from "@/motion/gsap";
 import { Markdown } from "@/components/markdown";
-import type {
-  QuizCheck,
-  QuizHome,
-  QuizLevel,
-  QuizRound,
-  RankingRow,
-} from "@/server/services/quiz";
+import type { QuizCheck, QuizHome, QuizLevel, QuizRound, RankingRow } from "@/server/services/quiz";
 import { checkAnswerAction, startRoundAction } from "./actions";
 import { faltaPara } from "@/domain/quiz/lives";
 import { Countdown, QUESTION_SECONDS } from "./countdown";
-import { GameBanner } from "./game-banner";
-import { JogoHero } from "./jogo-hero";
 import { LevelUpDialog } from "./level-up";
 import { EscolherAlvo } from "./escolher-alvo";
 import { rotuloDoTipo, type TipoPergunta } from "@/domain/quiz/tipos";
+import { Hero, type HeroJogo } from "@/components/jogo/hero";
+import { Baralho } from "@/components/jogo/baralho";
+import { Placar } from "@/components/jogo/placar";
+import { Conta } from "@/components/jogo/conta";
+import { Viva } from "@/components/concursos-palco/viva";
 
-const MASCOT = "/icons/instrutor-caveira.png";
+const calmo = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 const LAW_NAMES: Record<string, string> = {
   CP: "o Código Penal",
@@ -55,13 +33,6 @@ const LAW_NAMES: Record<string, string> = {
 };
 const lawName = (code: string | null) =>
   (code && LAW_NAMES[code.toUpperCase()]) || "o texto da lei";
-
-const FRASES = [
-  "O que hoje é esforço, amanhã é conquista.",
-  "Literalidade costuma ser cobrada na prova.",
-  "Cada lacuna acertada é um passo rumo à posse.",
-  "Disciplina hoje, resultado amanhã.",
-];
 
 /** Lê a frase em voz alta (lacunas vazias são lidas como "lacuna"). */
 function speak(
@@ -87,7 +58,9 @@ export function QuizView({
   dailyGoal,
   previewLevelUp,
   previewRanking,
+  previewRespostas,
   extra,
+  aviso,
   initialTipo = "todas",
 }: {
   home: QuizHome;
@@ -97,8 +70,12 @@ export function QuizView({
   /** Só na galeria: abre o popup de nível ao carregar. */
   previewLevelUp?: { from: QuizLevel; to: QuizLevel };
   previewRanking?: RankingRow[];
+  /** Só na galeria: respostas de exemplo, para ver acerto, erro e fim de rodada sem servidor. */
+  previewRespostas?: Record<string, string[]>;
   /** Bloco logo abaixo da abertura (ex.: entrada do Desafio rápido). */
   extra?: React.ReactNode;
+  /** Aviso no alto da página (ex.: cota do plano gratuito). */
+  aviso?: React.ReactNode;
   /** Tipo de pergunta que o aluno escolheu (vem do link). */
   initialTipo?: TipoPergunta;
 }) {
@@ -140,14 +117,24 @@ export function QuizView({
   const [hint, setHint] = useState(false);
   const [pageVisible, setPageVisible] = useState(true);
   const cardRef = useRef<HTMLDivElement>(null);
+  const hero = useRef<HeroJogo>(null), popup = useRef<HTMLDivElement>(null);
+  /** De onde a página da questão nasce: a letra branca do hero (null) ou a carta tocada no baralho. */
+  const origem = useRef<DOMRect | null>(null);
+  // dia da semana em Brasília (o servidor roda em UTC)
+  const [hojeSemana] = useState(() => ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].indexOf(new Intl.DateTimeFormat("en-US", { weekday: "short", timeZone: "America/Sao_Paulo" }).format(new Date())));
   // Quando a questão apareceu (tempo de resposta registrado no servidor).
   const shownAt = useRef(0);
   useEffect(() => {
     shownAt.current = Date.now();
   }, [idx, round]);
   const questionRef = useRef<HTMLElement>(null);
-  const lessonsRef = useRef<HTMLElement>(null);
 
+  const fechaRef = useRef(() => {});
+  useEffect(() => {
+    if (!error || jogoAberto) return;
+    const t = setTimeout(() => setError(null), 6000);
+    return () => clearTimeout(t);
+  }, [error, jogoAberto]);
   const item = round.items[idx];
   const total = round.items.length;
   const finished = idx >= total || hearts <= 0;
@@ -194,10 +181,10 @@ export function QuizView({
     if (!jogoAberto) return;
     const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape" && dialog === null) setJogoAberto(false); };
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape" && dialog === null && !escolhendo) fechaRef.current(); };
     document.addEventListener("keydown", onKey);
     return () => { document.body.style.overflow = prev; document.removeEventListener("keydown", onKey); };
-  }, [jogoAberto, dialog]);
+  }, [jogoAberto, dialog, escolhendo]);
   const timerRunning =
     hasQuestion &&
     jogoAberto &&
@@ -219,15 +206,14 @@ export function QuizView({
     const fit = () => {
       const w = window.innerWidth;
       const wide = w >= 640;
-      const max = wide ? 18.5 : 16;
-      const min = wide ? 12.5 : 11.5;
-      // Espaço da questão quando o topo do jogo está encostado sob o cabeçalho: tela - cabeçalho - o que vem antes do card - rodapé.
-      const topo = document.querySelector<HTMLElement>(".jogo-topo");
-      const before = topo ? card.getBoundingClientRect().top - topo.getBoundingClientRect().top : 0;
-      const avail = jogoAberto ? window.innerHeight - 72 - before - 24 : window.innerHeight - (w >= 1024 ? 96 : 94) - before - (w >= 1024 ? 16 : 104);
+      const max = wide ? 30 : 25;
+      const min = wide ? 14 : 13;
+      // Espaço da questão: a tela menos o que vem antes dela na página e uma folga embaixo.
+      const before = popup.current ? card.getBoundingClientRect().top - popup.current.getBoundingClientRect().top + popup.current.scrollTop : 0;
+      const avail = jogoAberto ? window.innerHeight - before - (w >= 640 ? 40 : 18) : window.innerHeight;
       const set = (f: number) => {
         fr.style.setProperty("--jf", `${f}px`);
-        fr.style.setProperty("--jl", String(+(1.55 + ((f - min) / (max - min)) * 0.6).toFixed(2)));
+        fr.style.setProperty("--jl", String(+(1.5 + ((f - min) / (max - min)) * 0.16).toFixed(2)));
       };
       // Nova questão ou tela redimensionada: recomeça do tamanho cheio. Ao preencher lacunas: só encolhe mais, se precisar.
       const key = `${roundNo}-${idx}-${w}x${window.innerHeight}`;
@@ -235,28 +221,48 @@ export function QuizView({
       fitKey.current = key;
       if (fresh) delete card.dataset.compact;
       fr.style.maxHeight = "none";
+      delete fr.dataset.rola;
       let f = fresh ? max : parseFloat(fr.style.getPropertyValue("--jf")) || max;
       set(f);
+      if (!jogoAberto) return;
       while (card.offsetHeight > avail && f > min) {
         f -= 0.5;
         set(f);
       }
       if (card.offsetHeight > avail) {
         card.dataset.compact = "1";
+        // o modo compacto libera espaço: a letra volta a crescer até onde couber
+        while (f < max && card.offsetHeight <= avail) { f += 0.5; set(f); }
+        while (card.offsetHeight > avail && f > min) { f -= 0.5; set(f); }
       }
       if (card.offsetHeight > avail) {
+        fr.dataset.rola = "1";
         fr.style.maxHeight = `${Math.max(96, fr.offsetHeight - (card.offsetHeight - avail))}px`;
       }
     };
     fit();
+    let vivo = true;
+    void document.fonts.ready.then(() => { if (vivo) { fitKey.current = ""; fit(); } });
     window.addEventListener("resize", fit);
-    return () => window.removeEventListener("resize", fit);
+    return () => { vivo = false; window.removeEventListener("resize", fit); };
   }, [item, idx, roundNo, check, hint, filledCount, hasQuestion, jogoAberto]);
 
+  /** Retângulos antes da troca: a tecla voa do banco ao vão, e do vão de volta ao banco. */
+  const voos = useRef(new Map<string, DOMRect>());
+  const marcaVoo = (w: string) => { const el = [...(questionRef.current?.querySelectorAll<HTMLElement>("[data-tecla]") ?? [])].filter((e) => e.dataset.tecla === w).find((e) => e.getClientRects().length && !e.dataset.vaga); if (el) voos.current.set(w, el.getBoundingClientRect()); };
+  useLayoutEffect(() => {
+    const m = voos.current; if (!m.size) return; const raiz = questionRef.current;
+    if (raiz && !calmo()) m.forEach((de, w) => {
+      const el = [...raiz.querySelectorAll<HTMLElement>("[data-tecla]")].find((e) => e.dataset.tecla === w && !e.dataset.vaga); if (!el) return; const q = el.getBoundingClientRect(), dx = de.left + de.width / 2 - q.left - q.width / 2, dy = de.top + de.height / 2 - q.top - q.height / 2; if (Math.hypot(dx, dy) < 4) return;
+      gsap.timeline().fromTo(el, { x: dx, y: dy, rotation: dx * 0.04, zIndex: 9, position: "relative" }, { x: 0, y: 0, rotation: 0, duration: 0.42, ease: "power3.inOut" }).fromTo(el, { scale: 1.14 }, { scale: 1, duration: 0.42, ease: "power2.in" }, 0).fromTo(el, { y: 0 }, { keyframes: { y: [0, 4, 0] }, duration: 0.2, clearProps: "transform,zIndex,position" });
+    });
+    m.clear();
+  }, [slots]);
   const place = (w: string) => {
     if (check || timedOut || used.has(w)) return;
     const i = slots.findIndex((s) => !s);
     if (i < 0) return;
+    marcaVoo(w);
     setSlots(slots.map((s, j) => (j === i ? w : s)));
   };
   // Arrastar para uma lacuna: a palavra sai de onde estava e substitui a que estiver ali.
@@ -264,14 +270,18 @@ export function QuizView({
     if (check || timedOut || !item?.bank.includes(w)) return;
     setSlots(slots.map((s, j) => (j === i ? w : s === w ? null : s)));
   };
-  const clear = (i: number) =>
-    !check && !timedOut && setSlots(slots.map((s, j) => (j === i ? null : s)));
+  const clear = (i: number) => {
+    if (check || timedOut) return;
+    if (slots[i]) marcaVoo(slots[i]!);
+    setSlots(slots.map((s, j) => (j === i ? null : s)));
+  };
 
   const submit = (given: string[]) => {
     if (!item || check) return;
     setError(null);
     start(async () => {
-      const r = await checkAnswerAction(
+      const certas = previewRespostas?.[item.nodeKey];
+      const r = certas ? { ok: true as const, check: exemplo(certas, given, hearts, level) } : await checkAnswerAction(
         topic.id,
         item.nodeKey,
         given,
@@ -315,8 +325,42 @@ export function QuizView({
     setTimedOut(false);
     setHint(false);
     setSlots(Array(round.items[n]?.blanks ?? 0).fill(null));
-    cardRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    popup.current?.scrollTo({ top: 0 });
   };
+
+  /** Pelo hero, a câmera mergulha na letra branca; pelo baralho, a carta cresce até virar a página. */
+  const abre = async () => {
+    if (jogoAberto) return;
+    if (!origem.current && hero.current?.visivel()) { await hero.current.mergulha(); origem.current = hero.current?.quadro() ?? null; }
+    setJogoAberto(true);
+  };
+  const fecha = () => { origem.current = null; setJogoAberto(false); hero.current?.repousa(); };
+  useEffect(() => { fechaRef.current = fecha; });
+  useLayoutEffect(() => {
+    const p = popup.current, q = origem.current; if (!jogoAberto || !p || calmo()) return;
+    const w = window.innerWidth, h = window.innerHeight;
+    const a = q ? gsap.fromTo(p, { clipPath: `inset(${Math.max(0, q.top)}px ${Math.max(0, w - q.right)}px ${Math.max(0, h - q.bottom)}px ${Math.max(0, q.left)}px round ${q.left < 4 ? 0 : 26}px)` }, { clipPath: "inset(0px 0px 0px 0px round 0px)", duration: q.left < 4 ? 0.34 : 0.55, ease: q.left < 4 ? "power3.out" : "power4.inOut", clearProps: "clipPath" }) : gsap.fromTo(p, { opacity: 0 }, { opacity: 1, duration: 0.16, ease: "none", clearProps: "opacity" });
+    return () => { a.kill(); gsap.set(p, { clearProps: "clipPath,opacity" }); };
+  }, [jogoAberto]);
+  // cada questão: a frase sobe palavra por palavra e as teclas caem na bandeja
+  useLayoutEffect(() => {
+    const c = questionRef.current; if (!jogoAberto || !c || calmo()) return;
+    const ctx = gsap.context(() => {
+      gsap.from(".jg-pal", { yPercent: 70, opacity: 0, rotation: 2.5, duration: 0.5, stagger: { amount: 0.42 }, ease: "power3.out", delay: 0.12, clearProps: "transform,opacity" });
+      gsap.from(".jg-banco [data-tecla]", { y: 130, rotation: (i: number) => (i % 2 ? 9 : -9), opacity: 0, duration: 0.6, stagger: 0.05, delay: 0.32, ease: "back.out(1.7)", clearProps: "transform,opacity" });
+    }, c);
+    return () => ctx.revert();
+  }, [jogoAberto, idx, roundNo]);
+  // a resposta: as peças batem no fundo e uma luz corre a frase, ou a frase inteira leva o tranco
+  useLayoutEffect(() => {
+    const c = questionRef.current; if (!check || !c || calmo()) return;
+    const ctx = gsap.context(() => {
+      if (check.correct) gsap.timeline().fromTo(".jg-vao", { y: -9, scale: 1.1 }, { y: 0, scale: 1, duration: 0.42, stagger: 0.07, ease: "bounce.out" }).fromTo(".jg-luz", { xPercent: -130, opacity: 1 }, { xPercent: 330, duration: 0.9, ease: "power2.inOut" }, 0.12);
+      else gsap.timeline().fromTo(".jg-folha", { x: 0 }, { keyframes: { x: [0, -13, 10, -6, 3, 0] }, duration: 0.5, ease: "none" }).fromTo(".jg-vao", { rotationX: -90 }, { rotationX: 0, duration: 0.5, stagger: 0.08, ease: "back.out(2)" }, 0.25);
+      gsap.from(".jogo-res", { yPercent: 60, opacity: 0, duration: 0.5, delay: 0.18, ease: "power4.out" });
+    }, c);
+    return () => ctx.revert();
+  }, [check]);
 
   const newRound = (topicId = topic.id, tipoRodada: TipoPergunta = tipo, abrir = false) => {
     setError(null);
@@ -347,890 +391,174 @@ export function QuizView({
       setMastered((m) =>
         new Map(m).set(r.round.topic.id, r.round.topic.mastered),
       );
-      if (abrir) { setEscolhendo(false); setJogoAberto(true); }
-      else cardRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+      popup.current?.scrollTo({ top: 0 });
+      if (abrir) { setEscolhendo(false); await abre(); }
     });
   };
 
+  const jogar = () => { origem.current = null; if (finished) newRound(topic.id, tipo, true); else void abre(); };
+  const ABAS = [["explicacao", "Explicação"], ["banca", "Banca"], ["dica", "Dica do Instrutor"]] as const;
+
   return (
-    // Modo Jogo: palco preto ocupando toda a área de conteúdo; cards vermelhos; texto branco.
-    <div
-      className="jogo relative -mx-4 -mb-28 -mt-7 min-h-[calc(100dvh-5rem)] bg-[#070707] px-4 pb-32 pt-6 text-white sm:-mx-5 sm:px-5 lg:-mx-10 lg:-mb-12 lg:px-10 lg:pb-14"
-      data-testid="quiz"
-    >
-      <div
-        className="pointer-events-none absolute inset-x-0 top-0 h-[420px] bg-[radial-gradient(ellipse_at_top,rgba(225,6,0,0.22),transparent_65%)]"
-        aria-hidden
+    <div className="jogo jg" data-testid="quiz">
+      {aviso}
+      <Hero
+        ref={hero}
+        alvo={topic.title}
+        detalhe={`${level.tier.label}${tipo === "todas" ? "" : `, ${rotuloDoTipo(tipo).toLowerCase()}`} · ${pct}% dominado`}
+        acao={idx > 0 || !!check || filled > 0 ? "Continuar" : "Jogar"}
+        ocupado={pending && !jogoAberto}
+        onJogar={jogar}
+        onTrocar={() => setEscolhendo(true)}
       />
-      {/* Abertura: arte com fogo nos olhos, progresso real, placa da marca e atalhos */}
-      <JogoHero
-        mastered={overall.mastered}
-        total={overall.total}
-        streak={home.streak.current}
-        last7={home.streak.last7}
+      {extra}
+      <Baralho key={topic.id} topics={home.topics} mastered={mastered} atualId={topic.id} tipo={tipo} ocupado={pending} onTodos={() => setEscolhendo(true)}
+        onJogar={(id, t, q) => { origem.current = q; if (id === topic.id && t === tipo && !finished) void abre(); else newRound(id, t, true); }} />
+      <Placar level={level} xp={xp} hoje={todayHits} meta={dailyGoal} streak={home.streak} total={overall.total} dominados={overall.mastered} onRanking={() => setDialog("ranking")} hojeSemana={hojeSemana} />
+      {error && !jogoAberto && <p className="jg-erro" role="alert">{error}</p>}
+
+      <EscolherAlvo open={escolhendo} onClose={() => setEscolhendo(false)} topics={home.topics} mastered={mastered} currentId={topic.id} tipo={tipo} ocupado={pending} onEscolher={(id, t) => { origem.current = null; newRound(id, t, true); }} />
+      <LevelUpDialog
+        open={dialog !== null}
+        levelUp={dialog === "level" ? levelUp : null}
+        onClose={() => setDialog(null)}
+        previewRows={previewRanking}
+        onNext={dialog === "level" ? () => { setDialog(null); newRound(); } : undefined}
       />
-      <div className="relative mx-auto max-w-[1180px]">
-        <Link
-          href="/quiz/tatico"
-          data-testid="tatico-entrada"
-          className="jogo-tatico mb-4 flex items-center justify-between gap-3 rounded-[14px] px-4 py-3.5 transition active:scale-[.99]"
-        >
-          <span>
-            <span className="flex items-center gap-1.5 text-[11px] font-extrabold tracking-[.18em] text-[#ff4d5a]"><span className="relative flex h-2 w-2"><span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#ff3b30] opacity-75" /><span className="relative inline-flex h-2 w-2 rounded-full bg-[#ff3b30]" /></span>NOVO · 1 x 1 AO VIVO</span>
-            <span className="block text-[22px] font-black italic leading-tight text-white [text-shadow:0_0_16px_rgba(255,30,30,.6)]">DESAFIO TÁTICO</span>
-            <span className="block text-[12px] text-white/70">10 questões contra outro aluno · +200 XP / −100 XP · 3 por dia</span>
-          </span>
-          <span className="jogo-cta jogo-shine rounded-[10px] bg-gradient-to-b from-[#ff2a1f] to-[#c40500] px-5 py-2.5 text-[15px] font-extrabold uppercase tracking-[.08em]">Entrar</span>
-        </Link>
-        {extra}
-        <GameBanner
-          topicTitle={tipo === "todas" ? topic.title : `${topic.title} · ${rotuloDoTipo(tipo)}`}
-          discipline={topic.discipline}
-          idx={idx}
-          total={total}
-          hearts={Math.max(0, hearts)}
-          lives={lives}
-          xp={xp}
-          level={level}
-          streak={home.streak.current}
-          pct={pct}
-          started={idx > 0 || !!check || filled > 0}
-          onStart={() => {
-            if (finished) newRound();
-            setJogoAberto(true);
-          }}
-          onPickTarget={() => setEscolhendo(true)}
-          onRanking={() => setDialog("ranking")}
-          mood={check ? (check.correct ? "ok" : "erro") : null}
-        />
-        <EscolherAlvo
-          open={escolhendo}
-          onClose={() => setEscolhendo(false)}
-          topics={home.topics}
-          mastered={mastered}
-          currentId={topic.id}
-          tipo={tipo}
-          ocupado={pending}
-          onEscolher={(id, t) => newRound(id, t, true)}
-        />
-        <LevelUpDialog
-          open={dialog !== null}
-          levelUp={dialog === "level" ? levelUp : null}
-          onClose={() => setDialog(null)}
-          previewRows={previewRanking}
-          onNext={
-            dialog === "level"
-              ? () => {
-                  setDialog(null);
-                  newRound();
-                }
-              : undefined
-          }
-        />
-      </div>
-      <div className="relative mx-auto mt-6 grid max-w-[1180px] gap-6 lg:grid-cols-[minmax(0,1fr)_330px] xl:gap-8">
-        <div
-          className={jogoAberto ? "fixed inset-0 z-[1000] overflow-y-auto overscroll-contain bg-[#050506] px-3 pb-6 pt-3 sm:px-6" : "hidden"}
-          role={jogoAberto ? "dialog" : undefined}
-          aria-modal={jogoAberto ? true : undefined}
-          aria-label="Frase da lei"
-          data-testid="jogo-popup"
-        >
-          {jogoAberto && (
-            <div className="mx-auto flex max-w-[1180px] justify-end gap-2">
-              <button
-                type="button"
-                onClick={() => setEscolhendo(true)}
-                className="font-hud flex min-h-10 items-center gap-1.5 rounded-[10px] px-3 text-[12px] font-bold uppercase tracking-[0.14em] text-white/80 ring-1 ring-white/20 hover:bg-white/10"
-              >
-                <Target className="h-4 w-4" aria-hidden /> Trocar alvo
-              </button>
-              <button
-                type="button"
-                onClick={() => setJogoAberto(false)}
-                className="font-hud flex min-h-10 items-center gap-1.5 rounded-[10px] px-3 text-[12px] font-bold uppercase tracking-[0.14em] text-white/80 ring-1 ring-white/20 hover:bg-white/10"
-                aria-label="Sair da missão"
-              >
-                <X className="h-4 w-4" aria-hidden /> Sair
-              </button>
-            </div>
-          )}
-          <div className="mx-auto max-w-[1180px]">
-          {/* Matéria, tema e cronômetro */}
-          <div
-            ref={cardRef}
-            className="jogo-topo mt-5 flex items-center justify-between gap-3"
-          >
-            {!finished && item && (
-              <div
-                className="flex min-w-0 flex-1 items-center gap-2 sm:hidden"
-                aria-label={`Questão ${idx + 1} de ${total}`}
-              >
-                <div className="flex flex-1 gap-1.5">
-                  {Array.from({ length: total }, (_, i) => {
-                    const done = i < idx + (check ? 1 : 0);
-                    return (
-                      <span
-                        key={i}
-                        className={`h-2 flex-1 rounded-full ${done ? "bg-[#FF1E12] shadow-[0_0_10px_rgba(255,30,18,0.6)]" : i === idx ? "bg-white/35" : "border border-white/15 bg-white/5"}`}
-                      />
-                    );
-                  })}
-                </div>
-                <span className="text-[15px] font-bold tabular-nums text-white/85">
-                  {idx + 1}/{total}
-                </span>
-              </div>
-            )}
-            <div className="flex min-w-0 flex-1 items-center gap-3 max-sm:hidden">
-              <span
-                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] bg-gradient-to-br from-[#FF1E12] to-[#A30000] shadow-[0_8px_22px_rgba(225,6,0,0.35)] sm:h-12 sm:w-12 sm:rounded-[14px]"
-                aria-hidden
-              >
-                <BookOpen className="h-5 w-5 sm:h-6 sm:w-6" />
-              </span>
-              <div className="min-w-0">
-                <p className="truncate text-[12px] font-black uppercase tracking-[0.06em] text-[#FF3B30] sm:text-[13px]">
-                  {topic.discipline}
-                </p>
-                <p className="truncate text-[13px] text-white/85 sm:text-[14px]">
-                  Tema: {topic.title}
-                </p>
-              </div>
-            </div>
-            {!finished && item && (
-              <Countdown
-                key={`${roundNo}-${idx}`}
-                running={timerRunning}
-                result={check ? (check.correct ? "ok" : "erro") : null}
-                onExpire={expire}
-              />
-            )}
+
+      <div ref={popup} className="jg-sala" hidden={!jogoAberto} role={jogoAberto ? "dialog" : undefined} aria-modal={jogoAberto ? true : undefined} aria-label="Frase da lei" data-testid="jogo-popup">
+        <div className="jg-sala-m">
+          <div ref={cardRef} className="jogo-topo jg-topo">
+            <button type="button" className="jg-x" onClick={fecha} aria-label="Sair da missão"><X aria-hidden /></button>
+            {!finished && item && <ol className="jg-passos" aria-label={`Questão ${idx + 1} de ${total}`}>{Array.from({ length: total }, (_, i) => <li key={i} data-on={i < idx + (check ? 1 : 0) ? "" : undefined} data-agora={i === idx ? "" : undefined} />)}</ol>}
+            <span className="jg-vidas" role="img" aria-label={`${Math.max(0, hearts)} de ${lives} vidas`}>{Array.from({ length: lives }, (_, i) => <i key={i} data-on={i < hearts ? "" : undefined} />)}</span>
+            {!finished && item && <Countdown key={`${roundNo}-${idx}`} running={timerRunning} result={check ? (check.correct ? "ok" : "erro") : null} onExpire={expire} />}
           </div>
 
-          {/* Progresso da rodada em segmentos */}
-          {!finished && item && (
-            <div
-              className="mt-3 flex items-center gap-3 max-sm:hidden"
-              aria-label={`Questão ${idx + 1} de ${total}`}
-            >
-              <div className="flex flex-1 gap-1.5">
-                {Array.from({ length: total }, (_, i) => {
-                  const done = i < idx + (check ? 1 : 0);
-                  return (
-                    <span
-                      key={i}
-                      className={`h-2 flex-1 rounded-full ${done ? "bg-[#FF1E12] shadow-[0_0_10px_rgba(255,30,18,0.6)]" : i === idx ? "bg-white/35" : "border border-white/15 bg-white/5"}`}
-                    />
-                  );
-                })}
-              </div>
-              <span className="text-[15px] font-bold tabular-nums text-white/85">
-                {idx + 1}/{total}
-              </span>
-            </div>
-          )}
-
-          {moved && !error && (
-            <p className="mt-3 rounded-[12px] border border-white/15 bg-white/[0.06] px-3 py-2 text-[13.5px] text-white" role="status" data-testid="jogo-mudou-tema">
-              Você já respondeu todas as perguntas de <b>{moved}</b>. Seguimos com <b>{topic.title}</b>: as perguntas não se repetem.
-            </p>
-          )}
-          {error && (
-            <p
-              className="mt-3 rounded-[12px] border border-[#FF3B30]/50 bg-[#2A0606] px-3 py-2 text-[14px] font-semibold text-white"
-              role="alert"
-            >
-              {error}
-            </p>
-          )}
+          {moved && !error && <p className="jg-nota" role="status" data-testid="jogo-mudou-tema">Você já respondeu todas as perguntas de <b>{moved}</b>. Seguimos com <b>{topic.title}</b>: as perguntas não se repetem.</p>}
+          {error && <p className="jg-erro" role="alert">{error}</p>}
 
           {finished ? (
-            <RoundEnd
-              hearts={hearts}
-              hits={hits}
-              total={total}
-              answered={Math.min(idx + (check ? 1 : 0), total)}
-              roundXp={roundXp}
-              pending={pending}
-              level={level}
-              lockedUntil={lockedUntil}
-              onAgain={() => newRound()}
-              onPickTarget={() => setEscolhendo(true)}
-              onRanking={() => setDialog("ranking")}
-            />
+            <RoundEnd hearts={hearts} hits={hits} total={total} answered={Math.min(idx + (check ? 1 : 0), total)} roundXp={roundXp} pending={pending} level={level} lockedUntil={lockedUntil} onAgain={() => newRound()} onPickTarget={() => setEscolhendo(true)} onRanking={() => setDialog("ranking")} />
           ) : item ? (
             <>
-              <section
-                ref={questionRef}
-                className="jogo-card relative mt-2.5 overflow-hidden rounded-[26px] border border-[#E10600]/70 bg-[#0B0B0C] shadow-[0_0_0_1px_rgba(225,6,0,0.15),0_24px_60px_rgba(225,6,0,0.22)]"
-                aria-label="Questão do jogo"
-              >
-                <div className="relative px-3.5 pb-3.5 pt-3.5 sm:px-6 sm:pb-4 sm:pt-4">
-                  {/* Cabeçalho do card */}
-                  <div className="jogo-cab flex items-center gap-2">
-                    <span className="flex items-center overflow-hidden rounded-full border border-[#E10600] bg-black/40 text-[12px] font-black uppercase tracking-[0.04em] text-[#FF3B30] sm:text-[13px]">
-                      <span
-                        className="flex h-8 w-8 items-center justify-center rounded-full bg-[#E10600] text-white sm:h-9 sm:w-9"
-                        aria-hidden
-                      >
-                        <FileText className="h-4 w-4" />
-                      </span>
-                      <span className="px-3">Frase da lei</span>
-                    </span>
-                    <span className="rounded-full border border-white/10 bg-white/[0.06] px-3 py-1.5 text-[12.5px] text-white/90 max-sm:hidden">
-                      Questão <strong className="font-black">{idx + 1}</strong>{" "}
-                      de {total}
-                    </span>
-                    <span className="ml-auto flex items-center gap-1.5 rounded-full bg-[#E10600] px-3 py-1.5 text-[12.5px] font-black text-white shadow-[0_6px_18px_rgba(225,6,0,0.45)] sm:px-3.5 sm:py-2 sm:text-[13px]">
-                      <Star className="h-4 w-4" aria-hidden />
-                      <span data-testid="quiz-dificuldade">
-                        {round.level.tier.label}
-                      </span>
-                    </span>
-                  </div>
+              <section ref={questionRef} className="jogo-card jg-mesa-j" aria-label="Questão do jogo">
+                <div className="jogo-cab jg-cab">
+                  <h2>Complete a frase de acordo com {lawName(topic.lawCode)}.</h2>
+                  <button type="button" className="jg-ouvir" onClick={() => speak(item.parts, slots)} aria-label="Ouvir a frase"><Volume2 aria-hidden /></button>
+                </div>
+                <div className="jogo-frase jg-folha" data-res={check ? (check.correct ? "ok" : "erro") : undefined}>
+                  {item.context && <p className="jg-contexto">{item.context}</p>}
+                  <p className="jogo-frase-p">
+                    {item.parts.map((p, i) => "text" in p ? <Palavras key={i} texto={p.text} /> : (
+                      <Blank key={i} n={p.blank} word={slots[p.blank] ?? null} state={check ? (check.results[p.blank] ? "ok" : "erro") : null} answer={check?.answers[p.blank]} locked={!!check || timedOut} onClear={() => clear(p.blank)} onDropWord={(w) => placeAt(p.blank, w)} />
+                    ))}
+                  </p>
+                  <span className="jg-luzes" aria-hidden="true"><i className="jg-luz" /></span>
+                </div>
+                <p className="jg-fonte"><span>{item.ref}{topic.lawCode ? `, ${topic.lawCode}` : ""}</span><span data-testid="quiz-dificuldade">{round.level.tier.label}</span></p>
 
-                  {/* Enunciado */}
-                  <div className="mt-2.5 flex items-center gap-2.5 sm:mt-3">
-                    <h2 className="flex-1 text-[14px] font-bold leading-snug text-[#8EC5FF] sm:text-[16px]">
-                      Complete a frase de acordo com {lawName(topic.lawCode)}.
-                    </h2>
-                    <button
-                      type="button"
-                      onClick={() => speak(item.parts, slots)}
-                      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/15 bg-white/5 text-white/85 hover:border-white/40"
-                      aria-label="Ouvir a frase"
-                    >
-                      <Volume2 className="h-5 w-5" aria-hidden />
-                    </button>
+                <div className="jg-bandeja" data-fim={check ? "" : undefined}>
+                  <div className="jg-bandeja-t">
+                    <p>{filled}/{item.blanks} preenchidos</p>
+                    <button type="button" onClick={() => setHint((v) => !v)} aria-expanded={hint}><Lightbulb aria-hidden /> Dica</button>
                   </div>
-
-                  {/* Frase da lei com as lacunas */}
-                  <div className={`jogo-frase relative mt-2.5 overflow-y-auto overscroll-contain rounded-[18px] border bg-black/40 px-3 pb-3 pt-4 sm:mt-3 sm:px-5 ${check ? (check.correct ? "jogo-acerto" : "jogo-erro") : "border-white/10"}`}>
-                    <span
-                      className="absolute left-3 top-1 font-serif text-[46px] font-black leading-none text-[#FF1E12]"
-                      aria-hidden
-                    >
-                      “
-                    </span>
-                    <div>
-                      {item.context && (
-                        <p className="mb-2 pl-7 text-[13.5px] leading-snug text-white/60">
-                          {item.context}
-                        </p>
-                      )}
-                      <p className="jogo-frase-p pl-7 text-white">
-                        {item.parts.map((p, i) =>
-                          "text" in p ? (
-                            <span key={i}>{p.text}</span>
-                          ) : (
-                            <Blank
-                              key={i}
-                              n={p.blank}
-                              word={slots[p.blank] ?? null}
-                              state={
-                                check
-                                  ? check.results[p.blank]
-                                    ? "ok"
-                                    : "erro"
-                                  : null
-                              }
-                              answer={check?.answers[p.blank]}
-                              locked={!!check || timedOut}
-                              onClear={() => clear(p.blank)}
-                              onDropWord={(w) => placeAt(p.blank, w)}
-                            />
-                          ),
-                        )}
-                        <span
-                          className="ml-1 align-top font-serif text-[40px] font-black leading-none text-[#FF1E12]"
-                          aria-hidden
-                        >
-                          ”
-                        </span>
-                      </p>
-                    </div>
-                    <p className="mt-2 pl-7 text-[13px] text-white/55">
-                      {item.ref}
-                      {topic.lawCode ? `, ${topic.lawCode}` : ""}
-                    </p>
-                  </div>
-
-                  {/* Banco de palavras */}
-                  <div className="mt-3 flex items-center justify-between gap-2">
-                    <div className="flex min-w-0 items-center gap-2">
-                      <Move
-                        className="h-4 w-4 shrink-0 text-[#FF3B30]"
-                        aria-hidden
-                      />
-                      <p className="min-w-0 truncate text-[12.5px] leading-tight">
-                        <span className="font-bold uppercase tracking-[0.06em] text-white">
-                          Toque ou arraste
-                        </span>
-                        <span className="text-white/60">
-                          {" "}
-                          · {filled}/{item.blanks} preenchidos
-                        </span>
-                      </p>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => setHint((v) => !v)}
-                      aria-expanded={hint}
-                      className="flex shrink-0 items-center gap-1 rounded-full border border-[#E10600] px-3 py-1 text-[13px] font-bold text-white hover:bg-[#E10600]/15"
-                    >
-                      <Lightbulb
-                        className="h-4 w-4 text-[#FF3B30]"
-                        aria-hidden
-                      />{" "}
-                      Dica
-                    </button>
-                  </div>
-                  {hint && (
-                    <p
-                      className="entrar mt-2 rounded-[14px] border border-[#E10600]/40 bg-[#1A0505] px-3 py-2 text-[13px] leading-snug text-white/85"
-                      role="note"
-                    >
-                      Leia a frase inteira antes de escolher: a palavra certa
-                      precisa encaixar no sentido e na concordância do trecho.
-                      {item.blanks > 1
-                        ? ` São ${item.blanks} espaços, e cada palavra só pode ser usada uma vez.`
-                        : " Há só um espaço: as outras palavras são distratores."}
-                    </p>
-                  )}
-                  <div className="mt-2 flex flex-wrap gap-2">
+                  {hint && <p className="jg-dica" role="note">Leia a frase inteira antes de escolher: a palavra certa precisa encaixar no sentido e na concordância do trecho.{item.blanks > 1 ? ` São ${item.blanks} espaços, e cada palavra só pode ser usada uma vez.` : " Há só um espaço: as outras palavras são distratores."}</p>}
+                  <div className="jg-banco">
                     {item.bank.map((w) => {
                       const on = used.has(w);
-                      return (
-                        <button
-                          key={w}
-                          type="button"
-                          draggable={!check && !timedOut && !on}
-                          onDragStart={(e) =>
-                            e.dataTransfer.setData("text/plain", w)
-                          }
-                          onClick={() => place(w)}
-                          disabled={
-                            !!check || timedOut || on || filled >= item.blanks
-                          }
-                          aria-pressed={on}
-                          data-testid="palavra"
-                          className={`flex min-h-10 items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-left text-[14.5px] font-semibold leading-tight sm:min-h-11 sm:px-4 sm:text-[15px] transition-all active:scale-[0.98] disabled:cursor-default ${
-                            on
-                              ? "border-[#FF1E12] bg-[#1A0505] text-white/70 shadow-[0_0_18px_rgba(255,30,18,0.35)]"
-                              : "border-white/12 bg-[#141416] text-white hover:border-white/35 disabled:opacity-60"
-                          }`}
-                        >
-                          <GripVertical
-                            className="h-4 w-4 shrink-0 text-white/60 max-sm:hidden"
-                            aria-hidden
-                          />
-                          <span className="min-w-0">{w}</span>
-                        </button>
-                      );
+                      return <button key={w} type="button" data-tecla={w} data-vaga={on ? "1" : undefined} draggable={!check && !timedOut && !on} onDragStart={(e) => e.dataTransfer.setData("text/plain", w)} onClick={() => place(w)} disabled={!!check || timedOut || on || filled >= item.blanks} aria-pressed={on} data-testid="palavra" className="jg-tecla">{w}</button>;
                     })}
                   </div>
-                  {/* Resultado e ações: presos na base da tela, sempre visíveis sem rolar */}
-                  <div className="jogo-acoes mt-3" data-testid="jogo-acoes">
+                  <div className="jogo-acoes jg-acoes" data-testid="jogo-acoes">
                     {check && (
-                      <div
-                        className={`entrar jogo-res mb-2 flex items-center gap-3 rounded-[16px] px-4 py-3 ${check.correct ? "jogo-res-ok" : "jogo-res-erro"}`}
-                        role="status"
-                        data-testid={check.correct ? "resultado-acerto" : "resultado-erro"}
-                      >
-                        <span className="jogo-res-ico" aria-hidden>{check.correct ? "✓" : "✕"}</span>
-                        <div className="min-w-0">
-                          <p className="text-[18px] font-black uppercase leading-tight tracking-wide text-white sm:text-[20px]">
-                            {check.correct
-                              ? `Acertou! +${check.xp} XP`
-                              : `${timedOut ? "Tempo esgotado!" : "Errou!"}${check.xp < 0 ? ` ${check.xp} XP.` : ""} ${hearts > 0 ? "Menos uma vida." : "Acabaram as vidas."}`}
-                          </p>
-                          <p className="text-[13.5px] font-semibold text-white/90">
-                            {check.correct
-                              ? "Literalidade em dia. É assim que se vence a banca."
-                              : `Texto certo: ${check.answers.join(" · ")}. Leia a explicação abaixo.`}
-                          </p>
-                        </div>
+                      <div className="jogo-res jg-res" data-tom={check.correct ? "ok" : "erro"} role="status" data-testid={check.correct ? "resultado-acerto" : "resultado-erro"}>
+                        <p>{check.correct ? `Acertou! +${check.xp} XP` : `${timedOut ? "Tempo esgotado!" : "Errou!"}${check.xp < 0 ? ` ${check.xp} XP.` : ""} ${hearts > 0 ? "Menos uma vida." : "Acabaram as vidas."}`}</p>
+                        <p>{check.correct ? "Literalidade em dia. É assim que se vence a banca." : `Texto certo: ${check.answers.join(" · ")}. Leia a explicação abaixo.`}</p>
                       </div>
                     )}
-                    <div>
-                      {!check && timedOut ? (
-                        <button
-                          type="button"
-                          onClick={expire}
-                          disabled={pending}
-                          className="flex min-h-12 sm:min-h-14 w-full items-center justify-center gap-2 rounded-[16px] bg-black text-[15px] font-black uppercase tracking-[0.1em] text-[#FFD60A] ring-1 ring-[#FFD60A]/40 transition-all active:scale-[0.99] disabled:opacity-70"
-                        >
-                          <Timer className="h-5 w-5" aria-hidden />{" "}
-                          {pending ? "Conferindo…" : "Tempo esgotado!"}
-                        </button>
-                      ) : !check ? (
-                        <div className="grid grid-cols-2 gap-3">
-                          <button
-                            type="button"
-                            onClick={() => setSlots(slots.map(() => null))}
-                            disabled={pending || filled === 0}
-                            className="flex min-h-12 sm:min-h-14 items-center justify-center gap-2.5 rounded-[16px] border border-white/25 bg-[#0B0B0C] text-[15px] font-black uppercase tracking-[0.08em] text-white transition-all active:scale-[0.99] disabled:opacity-45"
-                          >
-                            <RotateCw className="h-5 w-5" aria-hidden /> Limpar
-                          </button>
-                          <button
-                            type="button"
-                            onClick={verify}
-                            disabled={pending || filled < item.blanks}
-                            className="flex min-h-12 sm:min-h-14 items-center justify-center gap-2.5 rounded-[16px] bg-gradient-to-b from-[#FF1E12] to-[#C20800] text-[15px] font-black uppercase tracking-[0.08em] text-white shadow-[0_10px_28px_rgba(225,6,0,0.4)] transition-all active:scale-[0.99] disabled:from-[#3A0B0B] disabled:to-[#2A0606] disabled:text-white/45 disabled:shadow-none"
-                          >
-                            <Check className="h-5 w-5" aria-hidden />{" "}
-                            {pending ? "Conferindo…" : "Confirmar"}
-                          </button>
-                        </div>
-                      ) : (
-                        <button
-                          type="button"
-                          onClick={next}
-                          className="flex min-h-12 sm:min-h-14 w-full items-center justify-center gap-2 rounded-[16px] bg-gradient-to-b from-[#FF1E12] to-[#C20800] text-[15px] font-black uppercase tracking-[0.1em] text-white shadow-[0_10px_28px_rgba(225,6,0,0.4)] transition-all active:scale-[0.99]"
-                        >
-                          {hearts <= 0 || idx + 1 >= total
-                            ? "Ver resultado"
-                            : "Próxima questão"}{" "}
-                          <ArrowRight className="h-5 w-5" aria-hidden />
-                        </button>
-                      )}
-                    </div>
+                    {!check && timedOut ? (
+                      <button type="button" className="jg-tecla jg-osso" onClick={expire} disabled={pending}><Timer aria-hidden /> {pending ? "Conferindo…" : "Tempo esgotado!"}</button>
+                    ) : !check ? (
+                      <div className="jg-dupla">
+                        <button type="button" className="jg-tecla jg-osso" onClick={() => { slots.forEach((w) => w && marcaVoo(w)); setSlots(slots.map(() => null)); }} disabled={pending || filled === 0}><RotateCw aria-hidden /> Limpar</button>
+                        <button type="button" className="jg-tecla jg-verm" onClick={verify} disabled={pending || filled < item.blanks}><Check aria-hidden /> {pending ? "Conferindo…" : "Confirmar"}</button>
+                      </div>
+                    ) : (
+                      <button type="button" className="jg-tecla jg-verm" onClick={next}>{hearts <= 0 || idx + 1 >= total ? "Ver resultado" : "Próxima questão"} <ArrowRight aria-hidden /></button>
+                    )}
                   </div>
                 </div>
               </section>
 
-              <p className="mt-3 flex items-center justify-center gap-1.5 text-center text-[12px] text-white/55">
-                <ShieldCheck className="h-3.5 w-3.5" aria-hidden /> Resposta
-                conferida no servidor • texto do catálogo APROVUM •{" "}
-                {QUESTION_SECONDS} s por questão
-              </p>
-              {/* Foco no objetivo */}
-              <div className="mt-4 flex flex-wrap items-center gap-3 rounded-[20px] border border-white/10 bg-[#0B0B0C] px-4 py-3.5 sm:flex-nowrap sm:px-5">
-                <Brain
-                  className="h-9 w-9 shrink-0 text-[#FF1E12]"
-                  aria-hidden
-                />
-                <div className="min-w-0 flex-1 basis-[180px]">
-                  <p className="text-[13px] font-black uppercase tracking-[0.06em] text-[#FF3B30]">
-                    Foco no objetivo
-                  </p>
-                  <p className="text-[13.5px] text-white/80">
-                    {FRASES[(roundNo + idx) % FRASES.length]}
-                  </p>
+              <div className="jg-ajuda">
+                <div role="tablist" aria-label="Explicação da questão">{ABAS.map(([k, label]) => <button key={k} type="button" role="tab" aria-selected={tab === k} onClick={() => setTab(k)}>{label}</button>)}</div>
+                <div role="tabpanel" className="jg-ajuda-t">
+                  {!check ? <p>Responda para liberar a explicação deste dispositivo.</p> : (
+                    <HelpText text={tab === "explicacao" ? check.help.explicacao : tab === "banca" ? check.help.banca : check.help.dica} empty={tab === "dica" ? "Sem dica específica para este dispositivo. Releia o texto literal acima." : "Sem trecho da aula para este dispositivo."} />
+                  )}
                 </div>
-                <div className="flex shrink-0 items-center gap-2 rounded-[14px] border border-[#E10600]/60 bg-black/50 px-3 py-2 max-sm:w-full">
-                  <Target className="h-6 w-6 text-[#FF1E12]" aria-hidden />
-                  <p className="leading-tight">
-                    <span className="block text-[14px] font-bold text-[#FF3B30]">
-                      {hearts >= lives ? "Continue" : "Atenção"}
-                    </span>
-                    <span className="block text-[11.5px] text-white/75">
-                      {hearts >= lives
-                        ? "você está indo bem!"
-                        : `${Math.max(0, hearts)} ${hearts === 1 ? "vida restante" : "vidas restantes"}`}
-                    </span>
-                  </p>
-                </div>
+                <p className="jg-rodape">{topic.discipline}: {topic.title}. {QUESTION_SECONDS} segundos por questão, resposta conferida no servidor. <button type="button" onClick={() => setEscolhendo(true)}>Trocar alvo</button></p>
               </div>
             </>
           ) : null}
-
-          {/* Abas: explicação, banca, dica */}
-          {!finished && item && (
-            <div className="mt-6">
-              <div
-                className="inline-flex rounded-full bg-[#141414] p-1 ring-1 ring-white/10"
-                role="tablist"
-                aria-label="Explicação da questão"
-              >
-                {(
-                  [
-                    ["explicacao", "Explicação", Lightbulb],
-                    ["banca", "Banca", MessageSquare],
-                    ["dica", "Dica do Instrutor", Crown],
-                  ] as const
-                ).map(([k, label, Icon]) => (
-                  <button
-                    key={k}
-                    type="button"
-                    role="tab"
-                    aria-selected={tab === k}
-                    onClick={() => setTab(k)}
-                    className={`flex items-center gap-1.5 rounded-full px-4 py-2 text-[13px] font-bold transition-colors ${tab === k ? "bg-[#E10600] text-white" : "text-white/60 hover:text-white"}`}
-                  >
-                    <Icon className="h-4 w-4" aria-hidden /> {label}
-                  </button>
-                ))}
-              </div>
-              <div
-                className="mt-3 rounded-[20px] bg-[#141414] px-5 py-4 text-[15px] leading-relaxed text-white/90 ring-1 ring-white/10"
-                role="tabpanel"
-              >
-                {!check ? (
-                  <p className="text-white/55">
-                    Responda para liberar a explicação deste dispositivo.
-                  </p>
-                ) : (
-                  <HelpText
-                    text={
-                      tab === "explicacao"
-                        ? check.help.explicacao
-                        : tab === "banca"
-                          ? check.help.banca
-                          : check.help.dica
-                    }
-                    empty={
-                      tab === "dica"
-                        ? "Sem dica específica para este dispositivo. Releia o texto literal acima."
-                        : "Sem trecho da aula para este dispositivo."
-                    }
-                  />
-                )}
-              </div>
-            </div>
-          )}
-          </div>
         </div>
-
-      </div>
-      <div className="jogo-rodape relative mx-auto max-w-[1180px]">
-        <p>
-          <span className="jogo-rodape-barras" aria-hidden>
-            {"///"}
-          </span>{" "}
-          APROVUM{" "}
-          <span aria-hidden className="text-[#ff1e12]">
-            •
-          </span>
-          <span className="text-white/60">Preparação de alto desempenho</span>
-        </p>
-        <span className="jogo-rodape-linha" aria-hidden />
-        <span className="jogo-rodape-barras" aria-hidden>
-          {"///"}
-        </span>
       </div>
     </div>
   );
 }
 
-function Blank({
-  n,
-  word,
-  state,
-  answer,
-  locked,
-  onClear,
-  onDropWord,
-}: {
-  n: number;
-  word: string | null;
-  state: "ok" | "erro" | null;
-  answer?: string;
-  locked: boolean;
-  onClear: () => void;
-  onDropWord: (w: string) => void;
-}) {
+/** Conferência de mentira da galeria: nenhum aluno passa por aqui. */
+function exemplo(certas: string[], dadas: string[], vidas: number, level: QuizLevel): QuizCheck {
+  const results = certas.map((c, i) => c === dadas[i]), correct = results.every(Boolean), left = correct ? vidas : vidas - 1;
+  return { correct, results, answers: certas, xp: correct ? level.tier.xp : -Math.round(level.tier.xp / 2), level, levelUp: null, help: { explicacao: "Texto de exemplo da explicação. O prazo é de **10 dias** com o indiciado preso e de **30 dias** com ele solto.", banca: null, dica: "Texto de exemplo da dica." }, totals: { xp: 130, todayHits: 7, mastered: 13 }, lives: { left, max: 3, lockedUntil: null } } as unknown as QuizCheck;
+}
+
+/** Texto da lei em palavras soltas, para a frase poder subir peça por peça. */
+function Palavras({ texto }: { texto: string }) {
+  return <>{texto.split(/(\s+)/).map((t, i) => (/^\s*$/.test(t) ? <Fragment key={i}>{t}</Fragment> : <span key={i} className="jg-pal">{t}</span>))}</>;
+}
+
+/** O vão da frase: um recorte fundo na página; a palavra certa entra como peça. */
+function Blank({ n, word, state, answer, locked, onClear, onDropWord }: { n: number; word: string | null; state: "ok" | "erro" | null; answer?: string; locked: boolean; onClear: () => void; onDropWord: (w: string) => void }) {
   const [over, setOver] = useState(false);
-  const base =
-    "jogo-lacuna mx-1 inline-flex min-h-[1.7em] min-w-[6.5em] items-center justify-center rounded-[10px] border-2 px-[0.7em] align-middle text-[0.92em] font-black leading-tight";
-  if (state === "ok")
-    return (
-      <span className={`${base} border-[#22C55E] bg-[#0F2A18] text-[#4ADE80]`}>
-        {word}
-      </span>
-    );
-  if (state === "erro")
-    return (
-      <span
-        className={`${base} border-[#22C55E] bg-[#0F2A18] text-[#4ADE80]`}
-        title={`Você marcou: ${word || "—"}`}
-      >
-        {answer}
-      </span>
-    );
+  if (state) return <span className="jogo-lacuna jg-vao" data-res={state} title={state === "erro" ? `Você marcou: ${word || "nada"}` : undefined}><span className="jg-peca">{state === "ok" ? word : answer}</span></span>;
   return (
-    <button
-      type="button"
-      onClick={onClear}
-      disabled={!word || locked}
-      onDragOver={(e) => {
-        if (locked) return;
-        e.preventDefault();
-        setOver(true);
-      }}
-      onDragLeave={() => setOver(false)}
-      onDrop={(e) => {
-        e.preventDefault();
-        setOver(false);
-        const w = e.dataTransfer.getData("text/plain");
-        if (w) onDropWord(w);
-      }}
-      aria-label={
-        word
-          ? `Espaço ${n + 1}: ${word}. Toque para tirar`
-          : `Espaço ${n + 1} vazio`
-      }
-      className={`${base} ${word ? "border-[#FF1E12] bg-[#1A0505] text-white shadow-[0_0_14px_rgba(255,30,18,0.35)]" : `border-dashed ${over ? "border-white bg-white/10" : "border-[#FF1E12]"} text-transparent`} disabled:cursor-default`}
-    >
-      {word ?? "\u00a0"}
+    <button type="button" className="jogo-lacuna jg-vao" onClick={onClear} disabled={!word || locked} data-over={over ? "" : undefined}
+      onDragOver={(e) => { if (locked) return; e.preventDefault(); setOver(true); }} onDragLeave={() => setOver(false)}
+      onDrop={(e) => { e.preventDefault(); setOver(false); const w = e.dataTransfer.getData("text/plain"); if (w) onDropWord(w); }}
+      aria-label={word ? `Espaço ${n + 1}: ${word}. Toque para tirar` : `Espaço ${n + 1} vazio`}>
+      {word ? <span className="jg-peca" data-tecla={word}>{word}</span> : "\u00a0"}
     </button>
   );
 }
 
-function HelpText({ text, empty }: { text: string | null; empty: string }) {
-  if (!text) return <p className="text-white/55">{empty}</p>;
-  return (
-    <div className="leitura jogo-texto !max-w-none !text-[15px]">
-      <Markdown>{text}</Markdown>
-    </div>
-  );
+function HelpText({ text, empty }: { text: string | null; empty: string }): ReactNode {
+  if (!text) return <p>{empty}</p>;
+  return <div className="leitura jg-leitura !max-w-none"><Markdown>{text}</Markdown></div>;
 }
 
-function StreakCard({
-  streak,
-  pct,
-  remaining,
-  onKeep,
-}: {
-  streak: QuizHome["streak"];
-  pct: number;
-  remaining: number;
-  onKeep: () => void;
-}) {
-  const today = streak.last7.length - 1;
+function RoundEnd({ hearts, hits, total, answered, roundXp, pending, level, lockedUntil, onAgain, onPickTarget, onRanking }: { lockedUntil: string | null; hearts: number; hits: number; total: number; answered: number; roundXp: number; pending: boolean; level: QuizLevel; onAgain: () => void; onPickTarget: () => void; onRanking: () => void }) {
+  const lost = hearts <= 0, ref = useRef<HTMLElement>(null);
+  useLayoutEffect(() => {
+    if (calmo()) return;
+    const ctx = gsap.context(() => {
+      gsap.from(".jg-fim-n", { y: -320, rotation: -18, duration: 0.8, ease: "bounce.out" });
+      gsap.fromTo(".jg-fim>:not(.jg-fim-n)", { y: 50, opacity: 0 }, { y: 0, opacity: 1, duration: 0.6, stagger: 0.07, delay: 0.35, ease: "power4.out", clearProps: "transform,opacity" });
+    }, ref);
+    return () => ctx.revert();
+  }, []);
   return (
-    <section
-      className="relative overflow-hidden rounded-[24px] bg-gradient-to-br from-[#D90A00] via-[#B10400] to-[#6E0000] p-5 shadow-[0_18px_44px_rgba(225,6,0,0.3)]"
-      aria-label="Ofensiva"
-    >
-      <span
-        className="pointer-events-none absolute -right-10 -top-10 h-36 w-36 rounded-full bg-white/10 blur-2xl"
-        aria-hidden
-      />
-      <div className="relative flex items-center gap-2">
-        <span className="flex h-8 w-8 items-center justify-center rounded-full bg-black/35">
-          <Flame className="h-4 w-4" aria-hidden />
-        </span>
-        <p className="text-[12px] font-black uppercase tracking-[0.14em]">
-          Ofensiva • {streak.current} {streak.current === 1 ? "dia" : "dias"}
-        </p>
-        {streak.best > 0 && (
-          <span className="ml-auto rounded-full bg-black px-2.5 py-1 text-[11px] font-bold">
-            Recorde {streak.best}
-          </span>
-        )}
+    <section ref={ref} className="jg-fim" aria-label="Resultado da rodada" data-testid="quiz-fim">
+      <p className="jg-fim-n"><b>{hits}</b><span>de {answered || total}</span></p>
+      <h2><Viva texto={lost ? "Sem vidas" : "Missão cumprida"} de={40} /></h2>
+      <p>{lost ? `A banca venceu esta. ${lockedUntil ? `O Modo Jogo volta daqui a ${faltaPara(lockedUntil)}.` : "Revise e volte para a próxima rodada."}` : "Rodada concluída. Mantenha o ritmo."}</p>
+      <dl><div><dt>XP da rodada</dt><dd><Conta valor={roundXp} sinal /></dd></div><div><dt>Vidas</dt><dd>{Math.max(0, hearts)}</dd></div><div><dt>Para {level.nextPatente}</dt><dd>{level.toNext}</dd></div></dl>
+      {lockedUntil ? <Link href="/questoes" className="jg-tecla jg-verm">Estudar em Questões</Link> : <button type="button" className="jg-tecla jg-verm" onClick={onAgain} disabled={pending}>{pending ? "Preparando…" : "Nova rodada"}</button>}
+      <div className="jg-dupla">
+        {!lockedUntil && <button type="button" className="jg-tecla jg-osso" onClick={onPickTarget}>Trocar missão</button>}
+        <button type="button" className="jg-tecla jg-osso" onClick={onRanking}>Ver ranking</button>
       </div>
-      <p className="relative mt-4 font-[Space_Grotesk] text-[25px] font-black uppercase leading-[0.95] tracking-[-0.01em]">
-        {streak.studiedToday ? "Continue" : "Não quebre"}
-        <span className="block text-black/80">
-          {streak.studiedToday ? "assim, guerreiro" : "a sequência"}
-        </span>
-      </p>
-      <p className="relative mt-2 text-[13.5px] leading-snug text-white/85">
-        {streak.message}.
-      </p>
-      <ol
-        className="relative mt-4 flex items-center justify-between gap-1"
-        aria-label="Últimos 7 dias"
-      >
-        {streak.last7.map((on, i) => (
-          <li
-            key={i}
-            className={`flex h-8 w-8 items-center justify-center rounded-full text-[12px] font-black ${i === today ? (on ? "bg-white text-[#B10400]" : "border-2 border-dashed border-white text-white") : on ? "bg-black/40 text-white" : "bg-black/15 text-white/60"}`}
-          >
-            {i === today ? (
-              on ? (
-                streak.current
-              ) : (
-                "•"
-              )
-            ) : on ? (
-              <Check className="h-3.5 w-3.5" aria-label="estudou" />
-            ) : (
-              <X className="h-3 w-3" aria-label="não estudou" />
-            )}
-          </li>
-        ))}
-      </ol>
-      <div className="relative mt-4 flex items-center gap-2">
-        <button
-          type="button"
-          onClick={onKeep}
-          className="flex min-h-12 flex-1 items-center justify-center rounded-full bg-black text-[14px] font-black"
-        >
-          Manter ofensiva
-        </button>
-        <span className="flex h-12 w-12 items-center justify-center rounded-full bg-white text-[#B10400]">
-          <Zap className="h-5 w-5" aria-hidden />
-        </span>
-      </div>
-      <p className="relative mt-3 text-right text-[12px] text-white/75">
-        {pct}% do tema dominado • {remaining}{" "}
-        {remaining === 1 ? "dispositivo restante" : "dispositivos restantes"}
-      </p>
-    </section>
-  );
-}
-
-function RoundEnd({
-  hearts,
-  hits,
-  total,
-  answered,
-  roundXp,
-  pending,
-  level,
-  lockedUntil,
-  onAgain,
-  onPickTarget,
-  onRanking,
-}: {
-  lockedUntil: string | null;
-  hearts: number;
-  hits: number;
-  total: number;
-  answered: number;
-  roundXp: number;
-  pending: boolean;
-  level: QuizLevel;
-  onAgain: () => void;
-  onPickTarget: () => void;
-  onRanking: () => void;
-}) {
-  const lost = hearts <= 0;
-  return (
-    <section
-      className="entrar relative mt-4 overflow-hidden rounded-[28px] bg-gradient-to-br from-[#D90A00] via-[#B10400] to-[#6E0000] px-6 py-8 text-center shadow-[0_24px_60px_rgba(225,6,0,0.28)]"
-      aria-label="Resultado da rodada"
-      data-testid="quiz-fim"
-    >
-      <img
-        src={MASCOT}
-        alt=""
-        className="mx-auto h-24 w-24 rounded-full bg-black object-contain p-1 ring-4 ring-white/25"
-      />
-      <p className="mt-4 font-[Space_Grotesk] text-[28px] font-black uppercase leading-none">
-        {lost ? "Sem vidas" : "Missão cumprida"}
-      </p>
-      <p className="mt-2 text-[15px] text-white/85">
-        {lost
-          ? `A banca venceu esta. ${lockedUntil ? `O Modo Jogo volta daqui a ${faltaPara(lockedUntil)}.` : "Revise e volte para a próxima rodada."}`
-          : "Rodada concluída. Mantenha o ritmo."}
-      </p>
-      <div className="mx-auto mt-6 grid max-w-sm grid-cols-3 gap-3">
-        {[
-          ["Acertos", `${hits}/${answered || total}`],
-          ["XP da rodada", `${roundXp > 0 ? "+" : ""}${roundXp}`],
-          ["Vidas", `${Math.max(0, hearts)}`],
-        ].map(([k, v]) => (
-          <div key={k} className="rounded-[16px] bg-black/35 px-2 py-3">
-            <p className="text-[22px] font-black">{v}</p>
-            <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-white/70">
-              {k}
-            </p>
-          </div>
-        ))}
-      </div>
-      {lockedUntil ? (
-        <Link href="/questoes" className="mx-auto mt-7 flex min-h-14 w-full max-w-sm items-center justify-center gap-2 rounded-full bg-white text-[15px] font-black uppercase tracking-[0.1em] text-[#B10400]">
-          Estudar em Questões
-        </Link>
-      ) : (
-      <button
-        type="button"
-        onClick={onAgain}
-        disabled={pending}
-        className="mx-auto mt-7 flex min-h-14 w-full max-w-sm items-center justify-center gap-2 rounded-full bg-white text-[15px] font-black uppercase tracking-[0.1em] text-[#B10400] disabled:opacity-60"
-      >
-        <RotateCcw className="h-5 w-5" aria-hidden />{" "}
-        {pending ? "Preparando…" : "Nova rodada"}
-      </button>
-      )}
-      {!lockedUntil && (
-        <button
-          type="button"
-          onClick={onPickTarget}
-          className="mx-auto mt-3 flex min-h-12 items-center justify-center gap-2 rounded-full bg-black/35 px-5 text-[14px] font-black"
-        >
-          <Target className="h-4 w-4" aria-hidden /> Trocar matéria ou tipo
-        </button>
-      )}
-      <p className="mt-4 text-[13px] text-white/80">
-        Nível {level.level} • {level.patente} • faltam {level.toNext}{" "}
-        {level.toNext === 1 ? "questão" : "questões"} para {level.nextPatente}
-      </p>
-      <button
-        type="button"
-        onClick={onRanking}
-        className="mx-auto mt-3 flex min-h-12 items-center justify-center gap-2 rounded-full bg-black/35 px-5 text-[14px] font-black"
-      >
-        <BarChart3 className="h-4 w-4" aria-hidden /> Ver ranking
-      </button>
-    </section>
-  );
-}
-
-function LevelCard({
-  level,
-  onRanking,
-}: {
-  level: QuizLevel;
-  onRanking: () => void;
-}) {
-  const done = 10 - level.toNext;
-  return (
-    <section
-      className="relative overflow-hidden rounded-[24px] bg-[#111] p-5 ring-1 ring-[#E10600]/40"
-      aria-label="Nível"
-      data-testid="quiz-nivel"
-    >
-      <div className="flex items-center gap-3">
-        <span className="font-stencil flex h-14 w-14 shrink-0 items-center justify-center rounded-[14px] bg-[#E10600] text-[26px] leading-none">
-          {level.level}
-        </span>
-        <div className="min-w-0 flex-1">
-          <p className="font-hud text-[11px] font-semibold uppercase tracking-[0.22em] text-white/55">
-            Nível {level.level}
-          </p>
-          <p className="font-hud truncate text-[19px] font-bold">
-            {level.patente}
-          </p>
-          <p className="text-[12.5px] text-white/70">
-            Dificuldade:{" "}
-            <strong className="text-white">{level.tier.label}</strong> • +
-            {level.tier.xp} XP por acerto · −{Math.round(level.tier.xp / 2)} por erro
-          </p>
-        </div>
-      </div>
-      <div
-        className="mt-4 flex gap-[3px]"
-        role="progressbar"
-        aria-label="Progresso até o próximo nível"
-        aria-valuenow={done}
-        aria-valuemin={0}
-        aria-valuemax={10}
-      >
-        {Array.from({ length: 10 }, (_, i) => (
-          <span
-            key={i}
-            className={`h-2 flex-1 rounded-full ${i < done ? "bg-[#FF3B30]" : "bg-white/10"}`}
-          />
-        ))}
-      </div>
-      <p className="mt-2 text-[12.5px] text-white/70">
-        Faltam <strong className="text-white">{level.toNext}</strong>{" "}
-        {level.toNext === 1 ? "questão" : "questões"} para {level.nextPatente}.
-        A cada 10 respondidas, a dificuldade sobe.
-      </p>
-      <button
-        type="button"
-        onClick={onRanking}
-        className="font-hud mt-4 flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-white text-[14px] font-bold uppercase tracking-[0.12em] text-[#B10400]"
-      >
-        <BarChart3 className="h-4 w-4" aria-hidden /> Ranking geral
-      </button>
     </section>
   );
 }

@@ -19,6 +19,7 @@ const LONG = N(
 );
 const toItems = (ns: LawNode[], tier?: 1 | 2 | 3 | 4, bank = 5) => buildAll(ns, "galeria", { blanks: 2, bank, context: true, tier }).map(({ answers, ...rest }) => ({ ...rest, blanks: answers.length }));
 const items = toItems(nodes, 2);
+const respostas = Object.fromEntries(buildAll(nodes, "galeria", { blanks: 2, bank: 5, context: true, tier: 2 }).map((i) => [i.nodeKey, i.answers]));
 const longItems = toItems([LONG], undefined, 4);
 const topics = [
   { id: "00000000-0000-4000-8000-000000000001", title: "Inquérito Policial (CPP, arts. 4º a 23)", discipline: "Direito Processual Penal", lawCode: "CPP", total: 42, mastered: 13 },
@@ -43,7 +44,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
   const level = lv(sp.nivel ? 20 : 13);
   return (
     <QuizView
-      home={{ topics, level, xp: 130, todayHits: 7, streak: { current: 3, best: 5, studiedToday: true, last7: [false, true, false, false, true, true, true], message: "Faltam 4 dia(s) para 7 seguidos" } }}
+      previewRespostas={respostas}
+      home={{ topics, level, xp: 130, todayHits: 7, streak: { current: 3, best: 5, studiedToday: true, last7: [false, true, false, false, true, true, true], message: "Faltam 4 dias para 7 seguidos" } }}
       initialRound={{ topic: topics[0]!, items: sp.longo ? longItems : items, level, movedFrom: null, lives: { max: 5, left: 5, lockedUntil: null } }}
       previewLevelUp={sp.nivel ? { from: lv(19), to: level } : undefined}
       previewRanking={ranking}

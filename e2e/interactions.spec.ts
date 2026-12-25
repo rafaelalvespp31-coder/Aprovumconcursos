@@ -713,61 +713,69 @@ test("flashcards viram com animação e certo/errado mostra o gabarito", async (
 
 
 test.describe("modo jogo", () => {
+  const abrir = async (page: Page, q = "") => {
+    await page.goto(`${G}/quiz${q}`);
+    await page.waitForLoadState("networkidle");
+    await page.getByTestId("jogo-banner").getByRole("button", { name: /^Jogar/ }).click();
+    const sala = page.getByTestId("jogo-popup");
+    await expect(sala).toBeVisible();
+    return sala.getByRole("region", { name: "Questão do jogo" });
+  };
+
   test("frase muito grande: encolhe para caber inteira na tela, sem rolar", async ({ page }) => {
-    await page.goto(`${G}/quiz?longo=1`);
-    const card = page.getByRole("region", { name: "Questão do jogo" });
-    await card.scrollIntoViewIfNeeded();
-    const confirmar = page.getByRole("button", { name: /^Confirmar$/ });
-    await expect(confirmar).toBeVisible();
-    await page.evaluate(() => document.querySelector(".jogo-card")!.scrollIntoView({ block: "start" }));
+    await abrir(page, "?longo=1");
+    await expect(page.getByRole("button", { name: /^Confirmar$/ })).toBeInViewport({ ratio: 1 });
+    await page.waitForTimeout(1200);
     const r = await page.evaluate(() => {
-      const c = document.querySelector<HTMLElement>(".jogo-card")!.getBoundingClientRect();
       const f = document.querySelector<HTMLElement>(".jogo-frase")!;
-      return { bottom: c.bottom, h: window.innerHeight, noScroll: f.scrollHeight <= f.clientHeight + 1 };
+      return { bottom: document.querySelector<HTMLElement>(".jogo-card")!.getBoundingClientRect().bottom, h: window.innerHeight, noScroll: f.scrollHeight <= f.clientHeight + 1 };
     });
     expect(r.noScroll).toBe(true);
     expect(r.bottom).toBeLessThanOrEqual(r.h);
   });
 
-  test("abertura: título, progresso real, placa da marca e atalhos funcionais", async ({ page }) => {
+  test("abertura: título, missão, números reais e duelo", async ({ page }) => {
     await page.goto(`${G}/quiz`);
-    await expect(page.getByRole("heading", { name: /Conquiste\s*sua evolução/i })).toBeVisible();
-    const prog = page.getByTestId("jogo-progresso");
+    await expect(page.getByRole("heading", { level: 1, name: /Modo Jogo: complete a lei/ })).toBeAttached();
+    await expect(page.getByTestId("jogo-banner").getByRole("button", { name: /Jogar.*Inquérito Policial/ })).toBeVisible();
     // Galeria: 13 + 0 de 42 + 20 dispositivos dominados.
-    await expect(prog.getByRole("img", { name: "21% dos dispositivos dominados" })).toBeVisible();
-    await expect(prog).toContainText("13");
-    await expect(prog).toContainText("/ 62");
-    await expect(prog).toContainText("3 dias");
-    await expect(page.getByRole("img", { name: /APROVUM — Sua preparação/ })).toBeVisible();
-    const atalhos = page.getByRole("list", { name: "Recursos do APROVUM" });
-    await expect(atalhos.getByRole("link", { name: /Aulas inteligentes/ })).toHaveAttribute("href", "/trilhas");
-    await expect(atalhos.getByRole("link", { name: /Questões de prova/ })).toHaveAttribute("href", "/questoes");
-    await expect(atalhos.getByRole("link", { name: /Seu progresso/ })).toHaveAttribute("href", "/desempenho");
-    await atalhos.getByRole("button", { name: /Gamificação/ }).click();
-    await expect(page.getByRole("region", { name: "Questão do jogo" })).toBeInViewport();
+    await expect(page.getByTestId("jogo-progresso")).toContainText("de 62");
+    await expect(page.getByTestId("jogo-progresso")).toContainText("130");
+    await expect(page.getByTestId("quiz-nivel")).toContainText("Soldado");
+    await expect(page.getByTestId("tatico-entrada")).toHaveAttribute("href", "/quiz/tatico");
     const vw = page.viewportSize()!.width;
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(vw);
   });
 
-  test("banner: o Instrutor responde ao toque e mostra o placar da rodada", async ({ page }) => {
+  test("baralho: passa as missões, e a página rola normalmente por cima dele", async ({ page }) => {
     await page.goto(`${G}/quiz`);
-    const banner = page.getByTestId("jogo-banner");
-    await expect(banner.getByRole("heading", { name: "MODO JOGO" })).toBeVisible();
-    await expect(banner.getByText(/Toque no Instrutor/)).toBeVisible();
-    await banner.getByRole("button", { name: "Falar com o Instrutor Caveira" }).click();
-    await expect(banner.getByText(/^Instrutor:/)).toBeVisible();
-    await expect(banner.getByLabel("3 de 3 vidas")).toBeVisible();
-    await expect(banner.getByRole("button", { name: /Iniciar missão/ })).toBeVisible();
+    await page.waitForLoadState("networkidle");
+    const b = page.getByRole("region", { name: "Escolha sua missão" });
+    await b.getByRole("button", { name: "Próxima missão" }).click();
+    await expect(b.getByText("Homicídio (CP, art. 121), Direito Penal")).toBeAttached();
+    await b.getByRole("button", { name: "Missão anterior" }).click();
+    await expect(b.getByText("Inquérito Policial (CPP, arts. 4º a 23), Direito Processual Penal")).toBeAttached();
+    await b.getByRole("button", { name: "Jogar esta" }).click();
+    await expect(page.getByTestId("jogo-popup")).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(page.getByTestId("jogo-popup")).toBeHidden();
+    expect(await page.evaluate(() => getComputedStyle(document.body).overflowY)).not.toBe("hidden");
+  });
+
+  test("instrutor: cada toque traz outra ordem", async ({ page }) => {
+    await page.goto(`${G}/quiz`);
+    await page.waitForLoadState("networkidle");
+    const i = page.getByRole("region", { name: "Instrutor" });
+    await expect(i).toContainText("Missão dada é missão cumprida.");
+    await i.getByRole("button", { name: "Falar com o Instrutor Caveira" }).click();
+    await expect(i).toContainText("A banca troca uma palavra. Você não cai.");
   });
 
   test("encaixa palavras do banco nos espaços e libera a verificação", async ({ page }) => {
-    await page.goto(`${G}/quiz`);
-    const card = page.getByRole("region", { name: "Questão do jogo" });
-    await expect(card.getByText("Frase da lei")).toBeVisible();
-    const verify = card.page().getByRole("button", { name: /^Confirmar$/ });
+    const card = await abrir(page);
+    const verify = card.getByRole("button", { name: /^Confirmar$/ });
     await expect(verify).toBeDisabled();
-    const slots = card.getByRole("button", { name: /^Espaço \d/ });
-    const n = await slots.count();
+    const n = await card.getByRole("button", { name: /^Espaço \d/ }).count();
     const words = card.getByTestId("palavra");
     for (let i = 0; i < n; i++) await words.nth(i).click();
     await expect(verify).toBeEnabled();
@@ -775,47 +783,33 @@ test.describe("modo jogo", () => {
     // Tocar num espaço preenchido devolve a palavra ao banco.
     await card.getByRole("button", { name: /Espaço 1: .* Toque para tirar/ }).click();
     await expect(verify).toBeDisabled();
-    // Limpar esvazia todos os espaços.
     await words.nth(0).click();
-    await card.page().getByRole("button", { name: /Limpar/ }).click();
+    await card.getByRole("button", { name: /Limpar/ }).click();
     await expect(card.getByText(`0/${n} preenchidos`)).toBeVisible();
   });
 
-  test("sem pausa: o cronômetro não tem botão de pausar", async ({ page }) => {
-    await page.goto(`${G}/quiz`);
-    await page.getByRole("region", { name: "Questão do jogo" }).scrollIntoViewIfNeeded();
-    await expect(page.getByTestId("cronometro")).toBeVisible();
+  test("acerto, erro com o texto certo e próxima questão", async ({ page }) => {
+    const card = await abrir(page);
+    const tecla = (w: string) => card.getByTestId("palavra").filter({ hasText: new RegExp(`^${w}$`) });
+    await tecla("deverá").click();
+    await tecla("flagrante").click();
+    await card.getByRole("button", { name: /^Confirmar$/ }).click();
+    await expect(page.getByTestId("resultado-acerto")).toContainText("Acertou! +15 XP");
+    await card.getByRole("button", { name: /Próxima questão/ }).click();
+    await card.getByTestId("palavra").nth(0).click();
+    await card.getByTestId("palavra").nth(1).click();
+    await card.getByRole("button", { name: /^Confirmar$/ }).click();
+    await expect(page.getByTestId("resultado-erro")).toContainText("Texto certo: poderá · arquivar");
     await expect(page.getByRole("button", { name: /Pausar|Retomar/ })).toHaveCount(0);
-  });
-
-  test("a questão inteira cabe na tela: dá para confirmar sem rolar a página", async ({ page }) => {
-    await page.goto(`${G}/quiz`);
-    await page.locator(".jogo-topo").evaluate((e) => e.scrollIntoView({ block: "start" }));
-    const card = page.getByRole("region", { name: "Questão do jogo" });
-    const words = card.getByTestId("palavra");
-    const n = Number((await card.getByText(/\/\d+ preenchidos/).textContent())!.match(/\/(\d+)/)![1]);
-    const confirmar = page.getByRole("button", { name: /^Confirmar$/ });
-    await expect(confirmar).toBeInViewport({ ratio: 1 });
-    // O botão fica acima do menu inferior (não coberto por ele).
-    const btn = (await confirmar.boundingBox())!;
-    const nav = await page.locator(".bn-moldura").boundingBox();
-    if (nav) expect(btn.y + btn.height).toBeLessThanOrEqual(nav.y + 1);
-    const before = await page.evaluate(() => window.scrollY);
-    for (let i = 0; i < n; i++) await words.nth(i).click();
-    await expect(confirmar).toBeEnabled();
-    await confirmar.click();
-    expect(await page.evaluate(() => window.scrollY)).toBe(before);
   });
 
   test("cronômetro de 35 s por questão: corre com a questão na tela e esgota o tempo", async ({ page }) => {
     await page.clock.install();
     await page.goto(`${G}/quiz`);
-    const card = page.getByRole("region", { name: "Questão do jogo" });
-    await card.scrollIntoViewIfNeeded();
+    await page.clock.runFor(4_000);
+    await page.getByTestId("jogo-banner").getByRole("button", { name: /^Jogar/ }).click();
+    await page.clock.runFor(1_500);
     const timer = page.getByTestId("cronometro");
-    await expect(timer).toHaveAttribute("aria-label", "35 segundos restantes");
-    await expect(timer).toContainText("00:35");
-    // Avança o relógio segundo a segundo até chegar aos 3 segundos finais.
     const secs = async () => Number((await timer.getAttribute("aria-label"))?.match(/^\d+/)?.[0] ?? 0);
     await page.clock.runFor(2_000);
     await expect.poll(secs).toBeLessThan(35);
@@ -823,18 +817,16 @@ test.describe("modo jogo", () => {
     for (let i = 0; i < 40 && (await secs()) > 3; i++) await page.clock.runFor(1_000);
     await expect(timer).toHaveAttribute("data-urgente", "true");
     for (let i = 0; i < 10 && (await secs()) > 0; i++) await page.clock.runFor(1_000);
-    await expect(page.getByRole("button", { name: /Tempo esgotado/ })).toBeVisible();
-    await expect(card.getByTestId("palavra").first()).toBeDisabled();
+    await expect(page.getByTestId("resultado-erro")).toContainText("Tempo esgotado!");
   });
 
   test("nível e ranking: botão abre o ranking; ?nivel=1 mostra a passagem de nível", async ({ page }) => {
     await page.goto(`${G}/quiz`);
-    await expect(page.getByTestId("quiz-nivel")).toContainText("Soldado");
-    await expect(page.getByTestId("quiz-dificuldade")).toHaveText("Médio");
-    await page.getByTestId("jogo-banner").getByRole("button", { name: /Ranking/ }).click();
+    await page.waitForLoadState("networkidle");
+    await page.getByTestId("quiz-nivel").getByRole("button", { name: /Ranking/ }).click();
     const dlg = page.getByTestId("level-up");
     await expect(dlg.getByRole("heading", { name: "RANKING", exact: true })).toBeVisible();
-    await expect(dlg.getByText("Lucas M. (você)")).toBeVisible();
+    await expect(dlg.getByText("Lucas M. (você)").first()).toBeVisible();
     await dlg.getByRole("button", { name: /Voltar ao jogo/ }).click();
     await expect(dlg).toBeHidden();
 
@@ -847,7 +839,7 @@ test.describe("modo jogo", () => {
 });
 
 test("banners: arte e animações aparecem juntas, mesmo com a imagem demorando", async ({ page }) => {
-  for (const [path, id, img] of [["banner-aprovacoes", "painel-banner", /aprovum-login-hero-mobile\.webp/], ["quiz", "jogo-banner-marca", /jogo-hero-arte(-sm)?\.webp/]] as const) {
+  for (const [path, id, img] of [["banner-aprovacoes", "painel-banner", /aprovum-login-hero-mobile\.webp/]] as const) {
     let release: () => void = () => {};
     const gate = new Promise<void>((r) => (release = r));
     await page.route(img, async (route) => {

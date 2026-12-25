@@ -1,4 +1,4 @@
-/* Menu lateral do celular: nomes sob uma lente e a estante única de objetos. */
+/* Menu lateral do celular: nomes sob uma lente e o palco giratório com o objeto da área. */
 @property --f{syntax:"<number>";inherits:true;initial-value:0}
 @property --p{syntax:"<number>";inherits:true;initial-value:0}
 .ml{--tx:#0e0e11;--tx2:#43454e;--vm:#d90a04;--fio:rgba(12,12,16,.12);--folha:#fff;--laca:linear-gradient(180deg,#1b1b1f,#0c0c0e);
@@ -57,10 +57,12 @@ html[data-tema="escuro"] .ml{--tinta:rgba(24,24,30,.62);--brilho:rgba(255,255,25
 .ml-ponto{position:absolute;z-index:1;left:15px;top:calc((var(--h0) + var(--h1))/2 - 5px);transform:translateY(calc(var(--p)*var(--h0)));pointer-events:none}.ml-ponto i{display:block;width:10px;height:10px;border-radius:50%;background:#e3120a}
 .ml-aula{flex:none;display:flex;align-items:center;justify-content:space-between;height:46px;margin:0 8px 4px 0;padding:0 14px 0 18px!important;border-radius:99px;font-size:16px;font-weight:640;letter-spacing:-.018em;background:var(--cap)!important;box-shadow:var(--capx)}.ml-aula svg{width:19px;height:19px}
 
-/* ---------- a estante: uma peça só, que se transforma ---------- */
-.ml-estante{--h:calc(var(--est) + 6px);position:relative;flex:none;height:var(--h);overflow:hidden;touch-action:pan-y;cursor:pointer;user-select:none;-webkit-user-select:none;background:url(/menu/estante/vazio.webp) 50% 0/auto 100% repeat-x;transition:transform .56s .08s cubic-bezier(.2,.9,.2,1)}.ml[open] .ml-estante{animation:ml-sobe .7s .1s cubic-bezier(.2,.9,.2,1) backwards}@keyframes ml-sobe{from{transform:translateY(100%)}}.ml-principal:not([data-ativa]) .ml-estante{transform:translateY(102%);transition:transform .36s cubic-bezier(.6,0,.8,.4)}
-.ml-estante canvas{position:absolute;left:50%;top:0;width:auto;height:100%;aspect-ratio:720/734;transform:translateX(-50%);-webkit-mask:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent);mask:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent)}
-.ml-estante p{position:absolute;left:20px;right:16px;bottom:4.2%;height:14.5%;display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:clamp(14px,calc(var(--h)*.064),16.5px);font-weight:520;letter-spacing:-.012em;color:#f1f1f4;pointer-events:none;}.ml-estante p>*{animation:ml-desc .42s cubic-bezier(.2,.9,.2,1)}.ml-estante p span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ml-estante p svg{flex:none;width:19px;height:19px;color:#c3c4cc}@keyframes ml-desc{from{opacity:0;transform:scaleY(.06)}}
+/* ---------- o palco giratório: uma peça só, que se transforma enquanto a câmera a contorna ---------- */
+.ml-estante{position:relative;flex:none;height:calc(var(--est) + 6px);touch-action:pan-y;cursor:pointer;user-select:none;-webkit-user-select:none;transition:transform .56s .08s cubic-bezier(.2,.9,.2,1)}.ml[open] .ml-estante{animation:ml-sobe .8s .14s cubic-bezier(.2,.9,.2,1) backwards}@keyframes ml-sobe{from{transform:translateY(100%)}}.ml-principal:not([data-ativa]) .ml-estante{transform:translateY(112%);transition:transform .36s cubic-bezier(.6,0,.8,.4)}
+.ml-estante canvas{position:absolute;right:12px;bottom:6px;width:auto;height:calc(100% + 6px);max-width:64%;object-fit:contain;object-position:100% 100%;aspect-ratio:720/734}
+.ml-estante::before{content:"";position:absolute;right:26px;bottom:-3px;width:calc(var(--est)*.86);max-width:56%;height:calc(var(--est)*.17);border-radius:50%;background:radial-gradient(closest-side,rgba(10,10,14,.5),rgba(10,10,14,0));pointer-events:none}html[data-tema="escuro"] .ml-estante::before{background:radial-gradient(closest-side,rgba(0,0,0,.85),rgba(0,0,0,0))}
+.ml-estante p{position:absolute;left:16px;bottom:22px;width:calc(46% - 16px);display:flex;flex-direction:column;align-items:flex-start;gap:11px;font-size:clamp(17px,4.7vw,21px);font-weight:640;letter-spacing:-.034em;line-height:1.08;color:var(--tx);text-wrap:balance;pointer-events:none}.ml-estante p>span{animation:ml-desc .42s cubic-bezier(.2,.9,.2,1)}
+.ml-estante p>svg{box-sizing:border-box;width:58px;height:44px;padding:11px 0;border-radius:99px;background:var(--cap);box-shadow:var(--capx)}@keyframes ml-desc{from{opacity:0;transform:scaleY(.06)}}
 
 /* ---------- as outras paredes ---------- */
 .ml-outra{overflow-y:auto;overscroll-behavior:contain;padding:4px 16px calc(28px + env(safe-area-inset-bottom,0px))}

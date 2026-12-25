@@ -5,7 +5,7 @@ import { QuizView } from "./quiz-view";
 import { requireUser } from "@/server/auth";
 import { getPlanUsage } from "@/server/services/plans";
 import { UserFacingError } from "@/server/services/trails";
-import { ButtonLink, Notice } from "@/components/ui";
+import { EstadoJogo } from "@/components/jogo/estado";
 
 export const metadata = { title: "Modo Jogo" };
 
@@ -15,10 +15,7 @@ export default async function QuizPage({ searchParams }: { searchParams: Promise
   const home = await getQuizHome();
   if (!home.topics.length) {
     return (
-      <div className="mx-auto max-w-2xl">
-        <h1 className="t-h1">Modo Jogo</h1>
-        <p className="mt-2 text-tinta-suave">Ainda não há conteúdos do catálogo com texto de lei para o Modo Jogo. Volte em breve.</p>
-      </div>
+      <EstadoJogo titulo="Ainda sem missões">Ainda não há conteúdos do catálogo com texto de lei para o Modo Jogo. Volte em breve.</EstadoJogo>
     );
   }
   // Tema escolhido, ou o de menor progresso.
@@ -47,58 +44,27 @@ export default async function QuizPage({ searchParams }: { searchParams: Promise
       const l = await getLives(user.id);
       limit = l.lockedUntil ? mensagemTravado(l.lockedUntil) : e.message;
       return (
-        <div className="mx-auto max-w-2xl" data-testid="jogo-sem-vidas">
-          <h1 className="t-h1">Modo Jogo</h1>
-          <div className="mt-4">
-            <Notice tone="alerta" title={`Sem vidas (${l.max} de ${l.max} perdidas)`}>
-              {limit}
-            </Notice>
-          </div>
-          <ButtonLink href="/questoes" className="mt-4">
-            Estudar em Questões enquanto isso
-          </ButtonLink>
-        </div>
+        <EstadoJogo testid="jogo-sem-vidas" titulo={`Sem vidas (${l.max} de ${l.max} perdidas)`} acao={{ href: "/questoes", rotulo: "Estudar em Questões enquanto isso" }}>{limit}</EstadoJogo>
       );
     }
   }
   if (!round && exhausted) {
     return (
-      <div className="mx-auto max-w-2xl" data-testid="jogo-esgotado">
-        <h1 className="t-h1">Modo Jogo</h1>
-        <div className="mt-4">
-          <Notice tone="info" title="Você zerou o Modo Jogo">
-            {limit}
-          </Notice>
-        </div>
-        <ButtonLink href="/questoes" className="mt-4">
-          Ir para Questões
-        </ButtonLink>
-      </div>
+      <EstadoJogo testid="jogo-esgotado" titulo="Você zerou o Modo Jogo" acao={{ href: "/questoes", rotulo: "Ir para Questões" }}>{limit}</EstadoJogo>
     );
   }
   if (!round) {
     return (
-      <div className="mx-auto max-w-2xl" data-testid="limite-jogo">
-        <h1 className="t-h1">Modo Jogo</h1>
-        <div className="mt-4">
-          <Notice tone="alerta" title="Modo Jogo travado até amanhã">
-            {limit}
-          </Notice>
-        </div>
-        <ButtonLink href="/questoes" className="mt-4">
-          Estudar em Questões enquanto isso
-        </ButtonLink>
-      </div>
+      <EstadoJogo testid="limite-jogo" titulo="Modo Jogo travado até amanhã" acao={{ href: "/questoes", rotulo: "Estudar em Questões enquanto isso" }}>{limit}</EstadoJogo>
     );
   }
   return (
-    <>
-      {!usage.unlimited && usage.gameLeft !== null && (
-        <p className="mb-3 rounded-[12px] border border-[#E6E7EB] bg-white px-3 py-2 text-[13px] text-[#08090B]" data-testid="cota-jogo">
-          Plano gratuito: {usage.gameLeft === 1 ? "resta 1 questão" : `restam ${usage.gameLeft} questões`} no Modo Jogo hoje.
-        </p>
-      )}
-      <QuizView key={`${round.topic.id}:${tipoUsado}`} home={home} initialTipo={tipoUsado} initialRound={round} lives={round.lives.max} dailyGoal={DAILY_GOAL} />
-    </>
+    <QuizView
+        aviso={!usage.unlimited && usage.gameLeft !== null && (
+          <p className="jg-cota" data-testid="cota-jogo">
+            Plano gratuito: {usage.gameLeft === 1 ? "resta 1 questão" : `restam ${usage.gameLeft} questões`} no Modo Jogo hoje.
+          </p>
+        )}
+        key={`${round.topic.id}:${tipoUsado}`} home={home} initialTipo={tipoUsado} initialRound={round} lives={round.lives.max} dailyGoal={DAILY_GOAL} />
   );
 }

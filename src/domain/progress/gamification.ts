@@ -203,5 +203,5 @@ export function streakMessage(st: Streak): string {
   if (st.current === 0) return st.best > 0 ? "Responda uma questão hoje para recomeçar" : "Responda uma questão hoje para começar";
   if (!st.studiedToday) return "Estude hoje para não perder a sequência";
   if (st.current >= 7) return "Você está imbatível";
-  return `Faltam ${7 - st.current} dia(s) para 7 seguidos`;
+  return st.current === 6 ? "Falta 1 dia para 7 seguidos" : `Faltam ${7 - st.current} dias para 7 seguidos`;
 }
