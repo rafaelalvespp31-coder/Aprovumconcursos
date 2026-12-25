@@ -15,7 +15,7 @@ import { Cores, Icones, Janela } from "./janela";
 import type { AcaoPasta } from "./pasta-card";
 import { cenaDa, PastaVidroCard } from "./pasta-vidro-card";
 import { PastaAberta } from "./pasta-aberta";
-import { FundoFolhas } from "./laminas/fundo-folhas";
+import { FundoArte } from "@/components/fundo/fundo-arte";
 import { CenaVidro } from "./laminas/cena-vidro";
 import { semMovimento } from "./laminas/motor";
 import "@fontsource-variable/archivo/wdth.css";
@@ -327,7 +327,8 @@ export function MeuEstudo({ folders, trails, studySeconds, continueHref, atual =
   if (mostrandoPasta && aberta)
     return (
       <div ref={raiz} className="lm" data-testid="meu-estudo">
-        <FundoFolhas />
+        {/* dentro da pasta, o lugar é o da matéria, na cor dela */}
+        <FundoArte arte={pastaAberta ? cenaDa(pastaAberta.name, pastaAberta.icon) : "estudo"} cor={pastaAberta ? corDaPasta(pastaAberta) : undefined} />
         {avisos}
         <PastaAberta
           key={aberta.id}
@@ -345,7 +346,7 @@ export function MeuEstudo({ folders, trails, studySeconds, continueHref, atual =
 
   return (
     <div ref={raiz} className="lm" data-testid="meu-estudo">
-        <FundoFolhas />
+        <FundoArte arte="estudo" />
       <Palco id="lm-titulo" titulo={<h1 id="lm-titulo">Meu <b>Estudo</b></h1>} trails={naOrdem} folders={folders} atual={atual} continueHref={continueHref}
         leituras={{ total, concluidas, segundos: studySeconds, aulasPct30: tendencia?.aulasPct30, tempoVariacao: tendencia?.tempoVariacao }} />
 

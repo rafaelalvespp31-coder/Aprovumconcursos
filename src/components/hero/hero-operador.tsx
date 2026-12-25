@@ -5,7 +5,8 @@ import { MentorVoz, type EstadoVoz } from "@/components/mentor/mentor-voz";
 import type { Bands } from "@/components/mentor/skull-orb-fx";
 import { releaseStaleScrollLock, watchStuckScroll } from "@/lib/scroll-lock";
 import { Acessos, type AgoraDoAluno } from "./inicio/acessos";
-import { FundoIris } from "./inicio/fundo-iris";
+import { FundoArte } from "@/components/fundo/fundo-arte";
+import { estadoIris } from "./inicio/fundo-iris";
 import { ART, LAY } from "./hero-layout";
 import "./hero-operador.css";
 import "./hero-esfera.css";
@@ -13,12 +14,15 @@ import "@fontsource-variable/archivo/wdth.css";
 import "./inicio/inicio.css";
 
 /**
- * Página inicial. Capa: caveira, esfera do Mentor (botão de voz), logo e título em camadas. O fundo é um diafragma em volta da esfera
- * (WebGL, só redesenha ao rolar ou com voz). Abaixo, os três acessos.
+ * Página inicial. Capa: caveira, esfera do Mentor (botão de voz), logo e título em camadas. O fundo é uma galeria de arcos em 3D, com a esfera
+ * no ponto de fuga (WebGL, só redesenha ao rolar ou com voz). Abaixo, os três acessos.
  * Celular: arte 941x1672. Desktop (≥1000px): arte 1672x941.
  */
 const IMG = "/hero/n/";
 const PRE = [`${IMG}caveira.webp`, "/mentor-esfera/esfera-recortada.webp", `${IMG}logo-nome.webp`, `${IMG}logo-simbolo.webp`];
+
+/** Os cartões de vidro redesenham junto com o fundo. */
+const avisarVidro = () => estadoIris.aviso?.();
 
 const AVISO: Partial<Record<EstadoVoz["fase"], string>> = {
   plano: "Mentor por voz: planos pagos",
@@ -144,7 +148,7 @@ function Hero({ desk, dados }: { desk: boolean; dados: Promise<AgoraDoAluno> }) 
 
   return (
     <main className="ho in" data-m={k}>
-      <FundoIris voz={voz} falando={aoVivo} />
+      <FundoArte arte="inicio" centro="[data-esfera]" voz={voz} falando={aoVivo} aoDesenhar={avisarVidro} />
       {PRE.map((n) => <link key={n} rel="preload" as="image" href={n} />)}
       <div className="ho-hero" data-m={k} ref={wrap} data-voz={aoVivo ? (mentorFala ? "fala" : "ouve") : conectando ? "con" : undefined}>
         <div className="hx" style={{ aspectRatio: `${W} / ${desk ? 800 : 1448}` }}>

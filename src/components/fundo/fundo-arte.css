@@ -1,0 +1,9 @@
+/* Fundo de página: a arte ocupa a tela inteira e fica parada enquanto o conteúdo rola por cima (a câmera é que entra na cena). */
+.fundo-arte{position:fixed;z-index:-1;inset:0;min-height:100lvh;pointer-events:none;background:#ededf0}
+html[data-tema="escuro"] .fundo-arte{background:#0d0d10}
+.fundo-arte canvas{position:absolute;inset:0;width:100%;height:100%;opacity:0}.fundo-arte canvas[data-gl]{opacity:1}
+/* sem WebGL: a própria imagem, clareada (ou escurecida) */
+.fundo-arte:not(:has(canvas[data-gl]))::before{content:"";position:absolute;inset:0;background:linear-gradient(rgba(245,245,248,.35),rgba(245,245,248,.35)),var(--arte-m) 50%/cover;opacity:0;animation:fundo-arte-r .5s 3s both}
+@media(min-aspect-ratio:1/1){.fundo-arte:not(:has(canvas[data-gl]))::before{background-image:linear-gradient(rgba(245,245,248,.35),rgba(245,245,248,.35)),var(--arte-d)}}
+html[data-tema="escuro"] .fundo-arte::before{filter:brightness(.2)}
+@keyframes fundo-arte-r{to{opacity:1}}
