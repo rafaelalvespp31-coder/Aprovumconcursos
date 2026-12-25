@@ -1,0 +1,8 @@
+/* Letras vivas e números que rolam: usados em Concursos e no Perfil. */
+.patio-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.patio-viva{position:relative;display:block}.patio-viva-l{display:block}.patio-viva-x{position:absolute;inset:0;pointer-events:none}
+.patio-viva-p{display:inline-block;white-space:nowrap}
+.patio-viva i{display:inline-block;font-style:normal}.patio-viva i[data-l]{text-align:center}
+.patio-ponto{display:inline-block;width:.17em;height:.17em;margin-left:.07em;border-radius:50%;background:#e3120a}
+.patio-rolo{position:relative;display:inline-block;font-variant-numeric:tabular-nums}.patio-rolo>span[aria-hidden]{display:inline-flex;white-space:nowrap;line-height:1.08}
+.patio-rolo>span>i{display:inline-block;height:1.08em;overflow:hidden;font-style:normal}.patio-rolo i>i{display:block;font-style:normal;transition:transform .8s cubic-bezier(.2,.85,.2,1)}.patio-rolo i b{display:block;height:1.08em;font:inherit;letter-spacing:inherit;line-height:1.08}

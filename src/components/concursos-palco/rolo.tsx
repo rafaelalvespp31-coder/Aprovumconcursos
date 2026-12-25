@@ -1,3 +1,5 @@
+import "./letras.css";
+
 /** Número que rola como contador quando o valor muda. O leitor de tela lê o valor inteiro. */
 export function Rolo({ children: t }: { children: string }) {
   const cs = [...t];

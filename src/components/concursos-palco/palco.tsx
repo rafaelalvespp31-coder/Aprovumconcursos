@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, ArrowRight, Bookmark, ExternalLink, ListFilter, Play, ScanSearch } from "lucide-react";
@@ -224,9 +225,9 @@ export function ConcursosPalco({ contests, today, favorites = VAZIO, toggleFavor
         </div>
       </section>
 
-      {pagar && (
+      {pagar && createPortal(
         <div className="plano-fundo" role="dialog" aria-modal="true" aria-label={`Assinar ${OFFERS.vitalicio.label}`} onClick={(e) => e.target === e.currentTarget && setPagar(false)}>
-          <div className="plano-caixa plano-caixa-pg ck-caixa">
+          <div className={`plano-caixa plano-caixa-pg${mp ? " ck-caixa" : ""}`}>
             {mp ? (
               <PayBox offer="vitalicio" publicKey={mp.publicKey} email={mp.email} refCupom={mp.refCupom ?? null} onClose={() => setPagar(false)} onPaid={() => { setPagar(false); router.refresh(); }} />
             ) : (
@@ -238,7 +239,8 @@ export function ConcursosPalco({ contests, today, favorites = VAZIO, toggleFavor
               </>
             )}
           </div>
-        </div>
+        </div>,
+        document.body,
       )}
     </div>
   );

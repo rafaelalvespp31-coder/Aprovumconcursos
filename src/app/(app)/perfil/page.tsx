@@ -1,19 +1,21 @@
 import { getDashboard, getProfile, getStudyStats } from "@/server/queries";
 import { requireUser } from "@/server/auth";
 import { computeGamification } from "@/domain/progress/gamification";
-import Link from "next/link";
 import { getPartnerStatus } from "@/server/services/partner";
-import { getMyAvatarGender } from "@/server/services/avatar";
-import { PastelCard } from "@/components/pastel/card";
+import { getMyAvatarGender, loadMyAvatar } from "@/server/services/avatar";
 import { getBankRoles } from "@/server/services/bank";
 import { signOut } from "../../(auth)/actions";
-import { LogoutButton } from "../logout-button";
-import { ProfileForm } from "./form";
-import { PainelAdmin, type AdminItem, type AdminNote } from "./painel-admin";
+import type { AdminItem, AdminNote } from "./painel-admin";
+import { getProfilePhoto } from "@/server/services/profile-photo";
+import { cookies } from "next/headers";
+import { Perfil } from "@/components/perfil-cracha/perfil";
+import { BotaoSair } from "@/components/perfil-cracha/conta";
+import type { PlanoInfo } from "@/components/perfil-cracha/tipos";
+import { formatWhatsapp } from "@/domain/contact/whatsapp";
+import { normalizeCouponCode } from "@/domain/partners/coupon";
+import { PARTNER_COOKIE } from "@/server/services/referrals";
+import { mpConfigured } from "@/server/services/payments";
 import { listRaioXRequests, studentLabel } from "@/server/services/strategic";
-import { AvisosPush } from "./avisos-push";
-import { PastelProfile } from "./pastel-profile";
-import { SeusDados } from "./seus-dados";
 import { getPlanUsage } from "@/server/services/plans";
 import { FREE_LIMITS, PERIOD_LABELS, PLAN_LABELS, effectivePlan, type BillingPeriod } from "@/domain/plans/limits";
 
@@ -21,7 +23,7 @@ export const metadata = { title: "Perfil" };
 
 export default async function ProfilePage() {
   const user = await requireUser();
-  const [{ profile, subscription }, stats, dash, roles, usage, partner, avatarGender] = await Promise.all([getProfile(), getStudyStats(), getDashboard(), getBankRoles(user.id), getPlanUsage(user.id), getPartnerStatus(user.id), getMyAvatarGender(user.id).catch(() => null)]);
+  const [{ profile, subscription }, stats, dash, roles, usage, partner, avatarGender, avatar, fotoAluno] = await Promise.all([getProfile(), getStudyStats(), getDashboard(), getBankRoles(user.id), getPlanUsage(user.id), getPartnerStatus(user.id), getMyAvatarGender(user.id).catch(() => null), loadMyAvatar(user.id).catch(() => null), getProfilePhoto(user.id).catch(() => null)]);
   const pedidos = roles.admin ? await listRaioXRequests({ onlyPending: true, limit: 50 }).catch(() => []) : [];
   const notes: AdminNote[] = pedidos.map((r) => ({
     id: r.prepId, title: `Novo pedido de Raio-X: ${r.examName}`,
@@ -42,86 +44,36 @@ export default async function ProfilePage() {
   ];
   const sub = subscription as unknown as { plan_id: string; status: string; current_period_end?: string | null; billing_period?: string | null } | null;
   const eff = effectivePlan(sub ? { planId: sub.plan_id, status: sub.status, currentPeriodEnd: sub.current_period_end ?? null } : null);
+  const dia = (iso: string) => new Date(iso).toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" });
+  const plano: PlanoInfo = {
+    nome: PLAN_LABELS[eff.planId], pago: eff.paid || usage.paid,
+    linhas: [
+      ...(eff.paid && sub?.billing_period ? [{ t: "Período", v: PERIOD_LABELS[sub.billing_period as BillingPeriod] ?? "" }] : []),
+      ...(eff.paid ? [{ t: "Válido até", v: sub?.current_period_end ? dia(sub.current_period_end) : "Sem vencimento" }] : []),
+      ...(eff.state === "expirado" ? [{ t: "Plano pago", v: `Vencido em ${dia(sub!.current_period_end!)}`, alerta: true }] : []),
+      ...(usage.unlimited ? [] : [{ t: "Questões hoje", v: `Restam ${usage.questionsLeft} de ${FREE_LIMITS.questionsPerDay}` }, { t: "Modo Jogo hoje", v: `Restam ${usage.gameLeft} de ${FREE_LIMITS.gameQuestionsPerDay}` }]),
+    ],
+    texto: usage.promoUntil && !usage.paid
+      ? `Degustação premium ativa até ${new Date(usage.promoUntil).toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}: tudo liberado, sem limite diário. Depois você volta ao seu plano, sem perder nada do que estudou.`
+      : usage.unlimited
+        ? "Seu plano é ilimitado: aulas, questões e Modo Jogo sem limite diário."
+        : `No plano gratuito você estuda ${FREE_LIMITS.lessonsPerDay} aula, ${FREE_LIMITS.questionsPerDay} questões e ${FREE_LIMITS.gameQuestionsPerDay} questões do Modo Jogo por dia. Os planos pagos liberam tudo sem limite.`,
+  };
+  const pr = profile as { created_at?: string; whatsapp?: string | null; motto?: string | null; birth_date?: string | null } | null, art = avatar?.portrait ?? null;
+  const chave = process.env.NEXT_PUBLIC_MERCADO_PAGO_PUBLIC_KEY?.trim();
+  const mp = chave && mpConfigured() ? { publicKey: chave, email: user.email ?? null, refCupom: normalizeCouponCode((await cookies()).get(PARTNER_COOKIE)?.value) } : null;
   return (
-    <PastelProfile
-      p={{
-        planLabel: `${PLAN_LABELS[eff.planId]}`,
-        name: profile?.display_name ?? null,
-        email: user.email ?? null,
-        since: (profile as { created_at?: string } | null)?.created_at ?? null,
-        gamification: computeGamification(stats),
-        themesPassed: stats.themesPassed,
-        goals: { dailyQuestions: profile?.daily_questions_goal ?? null, weeklyLessons: profile?.weekly_lessons_goal ?? null },
-        today: { answered: dash.today.answered },
-        weekLessonsCompleted: dash.weekLessonsCompleted,
+    <Perfil
+      mp={mp}
+      sair={<form action={signOut}><BotaoSair /></form>}
+      d={{
+        email: user.email ?? null, desde: pr?.created_at ?? null, agora: new Date().toISOString(),
+        campos: { nome: profile?.display_name ?? "", whatsapp: formatWhatsapp(pr?.whatsapp), nascimento: pr?.birth_date ?? "", frase: pr?.motto ?? "", genero: avatarGender ?? "m", questoes: String(profile?.daily_questions_goal ?? ""), aulas: String(profile?.weekly_lessons_goal ?? "") },
+        fotoAluno,
+        fotoPropria: art ? { src: art.src, aspecto: art.aspect, eixo: art.centerX, parte: 1, corte: Math.max(0.18, Math.min(0.4, art.waistY * 0.54)) } : null,
+        g: computeGamification(stats), temas: stats.themesPassed, hoje: dash.today.answered, aulasSemana: dash.weekLessonsCompleted,
+        plano, equipe: staff ? { admin: !!roles.admin, itens: adminItems, notas: notes } : null, socio: !!(partner.isPartner && partner.active),
       }}
-    >
-      {partner.isPartner && partner.active && (
-        <PastelCard noTilt className="p-6" testId="area-socio">
-          <h2 className="mb-1 text-[13px] font-bold">Sócio administrativo</h2>
-          <p className="mb-4 text-[12px] text-[#5C5C5C]">Indicadores da plataforma liberados para você.</p>
-          <Link href="/business" className="inline-flex min-h-11 items-center rounded-xl bg-[#0A0A0A] px-4 text-[13px] font-bold text-white active:scale-95">Abrir APROVUM BUSINESS</Link>
-        </PastelCard>
-      )}
-      {staff && <PainelAdmin items={adminItems} notes={notes} admin={!!roles.admin} />}
-      <PastelCard noTilt className="p-6">
-        <h2 className="mb-1 font-[Space_Grotesk] text-[20px] font-[800] leading-tight">Dados e metas</h2>
-        <p className="mb-5 text-[12px] text-[#4D4D4D]">Edite e veja a prévia na hora. Nada muda até você salvar.</p>
-        <ProfileForm birthDate={(profile as { birth_date?: string | null } | null)?.birth_date ?? null} whatsapp={(profile as { whatsapp?: string | null } | null)?.whatsapp ?? null} motto={(profile as { motto?: string | null } | null)?.motto ?? null} avatarGender={avatarGender} displayName={profile?.display_name ?? ""} dailyQuestions={profile?.daily_questions_goal ?? null} weeklyLessons={profile?.weekly_lessons_goal ?? null} />
-      </PastelCard>
-      <PastelCard noTilt className="p-6" testId="seus-dados-card">
-        <h2 className="mb-3 text-[13px] font-bold">Seus dados</h2>
-        <SeusDados />
-      </PastelCard>
-      <PastelCard noTilt className="p-6" testId="avisos-card">
-        <h2 className="mb-1 text-[13px] font-bold">Avisos no celular</h2>
-        <AvisosPush />
-      </PastelCard>
-      <PastelCard noTilt className="p-6" testId="plano">
-        <h2 id="plano" className="mb-3 text-[13px] font-bold">Plano</h2>
-        <dl className="grid grid-cols-[1fr_auto] gap-x-6 gap-y-2 text-[13px]">
-          <dt className="text-[#5C5C5C]">Plano atual</dt>
-          <dd className="font-semibold">
-            {PLAN_LABELS[eff.planId]}
-            {eff.paid && sub?.billing_period ? ` · ${PERIOD_LABELS[sub.billing_period as BillingPeriod] ?? ""}` : ""}
-          </dd>
-          {eff.paid && (
-            <>
-              <dt className="text-[#5C5C5C]">Válido até</dt>
-              <dd>{sub?.current_period_end ? new Date(sub.current_period_end).toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" }) : "sem vencimento"}</dd>
-            </>
-          )}
-          {eff.state === "expirado" && (
-            <>
-              <dt className="text-[#5C5C5C]">Plano pago</dt>
-              <dd className="font-semibold text-[#C8000C]">vencido em {new Date(sub!.current_period_end!).toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" })}</dd>
-            </>
-          )}
-          {!usage.unlimited && (
-            <>
-              <dt className="text-[#5C5C5C]">Questões hoje</dt>
-              <dd>
-                restam {usage.questionsLeft} de {FREE_LIMITS.questionsPerDay}
-              </dd>
-              <dt className="text-[#5C5C5C]">Modo Jogo hoje</dt>
-              <dd>
-                restam {usage.gameLeft} de {FREE_LIMITS.gameQuestionsPerDay}
-              </dd>
-            </>
-          )}
-        </dl>
-        <p className="mt-3 text-[12px] text-[#4D4D4D]">
-          {usage.promoUntil && !usage.paid
-            ? `Degustação premium ativa até ${new Date(usage.promoUntil).toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}: tudo liberado, sem limite diário. Depois você volta ao seu plano, sem perder nada do que estudou.`
-            : usage.unlimited
-            ? "Seu plano é ilimitado: aulas, questões e Modo Jogo sem limite diário."
-            : `No plano gratuito você estuda ${FREE_LIMITS.lessonsPerDay} aula, ${FREE_LIMITS.questionsPerDay} questões e ${FREE_LIMITS.gameQuestionsPerDay} questões do Modo Jogo por dia. Os planos pagos (mensal, semestral ou anual) liberam tudo sem limite: fale com a equipe do APROVUM para assinar.`}
-        </p>
-      </PastelCard>
-      <PastelCard noTilt className="p-6">
-        <h2 className="mb-2 text-[13px] font-bold">Sessão</h2>
-        <form action={signOut}><LogoutButton /></form>
-      </PastelCard>
-    </PastelProfile>
+    />
   );
 }

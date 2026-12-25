@@ -2,6 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { getSessionUser } from "@/server/auth";
+import { deleteProfilePhoto } from "@/server/services/profile-photo";
 import { createAdminClient, createUserClient } from "@/server/supabase";
 
 /** Tabelas com dados pessoais do aluno entregues na cópia (LGPD art. 18, II e V). Leitura pelo cliente do aluno: o RLS garante que só vêm os dele. */
@@ -38,6 +39,7 @@ export async function deleteMyAccountAction(confirm: string): Promise<{ error: s
     admin.from("partner_accounts").select("user_id").eq("user_id", user.id).limit(1),
   ]);
   if (a.data?.length || s.data?.length || p.data?.length) return { error: "Contas da equipe e de sócios são removidas pelo administrador. Fale com o suporte." };
+  await deleteProfilePhoto(user.id).catch((e) => console.error("foto do perfil não removida", e));
   const del = await admin.auth.admin.deleteUser(user.id);
   if (del.error) return { error: "Não foi possível excluir agora. Tente de novo ou fale com o suporte." };
   const supabase = await createUserClient();

@@ -1,32 +1,21 @@
-import { PastelProfile } from "@/app/(app)/perfil/pastel-profile";
-import { PastelCard } from "@/components/pastel/card";
-import { ProfileForm } from "@/app/(app)/perfil/form";
-import { PainelAdmin } from "@/app/(app)/perfil/painel-admin";
 import { computeGamification } from "@/domain/progress/gamification";
 import { dashboard, studyStats } from "../fixtures";
+import { Demo } from "./demo";
 
-export default function Page() {
+/** `?novo=1`: aluno que acabou de entrar. `?equipe=1`: administrador. */
+export default async function Page({ searchParams }: { searchParams: Promise<{ novo?: string; equipe?: string }> }) {
+  const { novo, equipe } = await searchParams;
+  const s = novo ? { ...studyStats, answered: 0, correct: 0, activeDays: [], maxInDay: 0, themesPassed: 0, themesMastered: 0, modulesClosed: 0 } : studyStats;
   return (
-    <PastelProfile
-      p={{
-        name: "Rafael",
-        planLabel: "Gratuito",
-        email: "exemplo@nivelaprovado.dev",
-        since: "2026-06-01T12:00:00Z",
-        now: "2026-10-10T12:00:00Z",
-        gamification: computeGamification(studyStats),
-        themesPassed: studyStats.themesPassed,
-        goals: dashboard.goals,
-        today: { answered: dashboard.today.answered },
-        weekLessonsCompleted: dashboard.weekLessonsCompleted,
+    <Demo
+      d={{
+        email: "exemplo@nivelaprovado.dev", desde: novo ? "2026-10-10T09:00:00Z" : "2026-06-01T12:00:00Z", agora: "2026-10-10T12:00:00Z",
+        campos: { nome: novo ? "" : "Rafael Alves", whatsapp: "", nascimento: "", frase: novo ? "" : "VOU CHEGAR EM VOCÊ. ABREU !!!", genero: novo ? "f" : "m", questoes: novo ? "" : "20", aulas: novo ? "" : "5" },
+        fotoAluno: null, fotoPropria: null, g: computeGamification(s), temas: s.themesPassed, hoje: novo ? 0 : dashboard.today.answered, aulasSemana: novo ? 0 : dashboard.weekLessonsCompleted,
+        plano: { nome: equipe ? "Vitalício" : "Gratuito", pago: !!equipe, linhas: equipe ? [{ t: "Válido até", v: "Sem vencimento" }] : [{ t: "Questões hoje", v: "Restam 7 de 20" }, { t: "Modo Jogo hoje", v: "Restam 5 de 5" }], texto: equipe ? "Seu plano é ilimitado: aulas, questões e Modo Jogo sem limite diário." : "No plano gratuito você estuda 1 aula, 20 questões e 5 questões do Modo Jogo por dia. Os planos pagos liberam tudo sem limite." },
+        equipe: equipe ? { admin: true, itens: [{ href: "/admin/catalogo/enviar", label: "Catalogar aula" }, { href: "/banco/importar", label: "Cadastrar questões" }, { href: "/banco", label: "Banco de questões" }], notas: [{ id: "1", title: "Novo pedido de Raio-X", detail: "Aluno: exemplo", when: "hoje", href: "/admin" }] } : null,
+        socio: false,
       }}
-    >
-      <PainelAdmin admin items={[{ href: "/admin/catalogo/enviar", label: "Catalogar aula" }, { href: "/banco", label: "Banco de questões" }, { href: "/admin/alunos", label: "Alunos e planos" }]} notes={[{ id: "1", title: "Novo pedido de Raio-X", detail: "Aluno: exemplo", when: "hoje", href: "/admin" }]} />
-      <PastelCard noTilt className="p-6">
-        <h2 className="mb-1 font-[Space_Grotesk] text-[20px] font-[800] leading-tight">Dados e metas</h2>
-        <p className="mb-5 text-[12px] text-[#4D4D4D]">Edite e veja a prévia na hora. Nada muda até você salvar.</p>
-        <ProfileForm displayName="Rafael Alves" whatsapp={null} motto="VOU CHEGAR EM VOCÊ. ABREU !!!" birthDate={null} avatarGender="m" dailyQuestions={20} weeklyLessons={5} />
-      </PastelCard>
-    </PastelProfile>
+    />
   );
 }

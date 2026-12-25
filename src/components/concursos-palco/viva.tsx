@@ -2,6 +2,7 @@
 
 import { Fragment, useEffect, useRef } from "react";
 import { gsap } from "@/motion/gsap";
+import "./letras.css";
 
 const FINA = "'wdth' 64, 'wght' 260", CHEIA = "'wdth' 110, 'wght' 760";
 
