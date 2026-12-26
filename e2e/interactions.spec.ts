@@ -747,28 +747,39 @@ test.describe("modo jogo", () => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(vw);
   });
 
-  test("baralho: passa as missões, e a página rola normalmente por cima dele", async ({ page }) => {
-    await page.goto(`${G}/quiz`);
+  test("tudo para jogar cabe na primeira tela, sem rolar", async ({ page }) => {
+    await page.goto(`${G}/quiz?temas=1`);
+    const b = page.getByTestId("jogo-banner");
+    await b.scrollIntoViewIfNeeded();
+    const h = await b.evaluate((e) => e.querySelector(".jg-jogar")!.getBoundingClientRect().bottom - e.getBoundingClientRect().top);
+    expect(h).toBeLessThanOrEqual(page.viewportSize()!.height - 66);
+    await b.getByRole("radio", { name: "Verdadeiro ou falso" }).click();
+    await expect(b.getByRole("radio", { name: "Verdadeiro ou falso" })).toHaveAttribute("aria-checked", "true");
+    await expect(b.getByText("Julgue a afirmação")).toBeVisible();
+  });
+
+  test("escolher tema: busca, matéria e Esc devolve a página", async ({ page }) => {
+    await page.goto(`${G}/quiz?temas=1`);
     await page.waitForLoadState("networkidle");
-    const b = page.getByRole("region", { name: "Escolha sua missão" });
-    await b.getByRole("button", { name: "Próxima missão" }).click();
-    await expect(b.getByText("Homicídio (CP, art. 121), Direito Penal")).toBeAttached();
-    await b.getByRole("button", { name: "Missão anterior" }).click();
-    await expect(b.getByText("Inquérito Policial (CPP, arts. 4º a 23), Direito Processual Penal")).toBeAttached();
-    await b.getByRole("button", { name: "Jogar esta" }).click();
-    await expect(page.getByTestId("jogo-popup")).toBeVisible();
+    await page.getByTestId("jogo-banner").getByRole("button", { name: /Trocar$/ }).click();
+    const d = page.getByRole("dialog", { name: "Toque no tema e jogue" });
+    await d.getByRole("radio", { name: "Direito Constitucional" }).click();
+    await expect(d.getByRole("listitem")).toHaveCount(3);
+    await d.getByRole("searchbox").fill("seguranca");
+    await expect(d.getByRole("listitem")).toHaveCount(1);
     await page.keyboard.press("Escape");
-    await expect(page.getByTestId("jogo-popup")).toBeHidden();
+    await expect(d).toBeHidden();
     expect(await page.evaluate(() => getComputedStyle(document.body).overflowY)).not.toBe("hidden");
+    await expect(page.getByRole("region", { name: "Outros temas" }).getByRole("listitem")).toHaveCount(3);
   });
 
   test("instrutor: cada toque traz outra ordem", async ({ page }) => {
     await page.goto(`${G}/quiz`);
     await page.waitForLoadState("networkidle");
-    const i = page.getByRole("region", { name: "Instrutor" });
-    await expect(i).toContainText("Missão dada é missão cumprida.");
+    const i = page.getByTestId("quiz-nivel");
+    await expect(i).toContainText("Faltam 7 questões");
     await i.getByRole("button", { name: "Falar com o Instrutor Caveira" }).click();
-    await expect(i).toContainText("A banca troca uma palavra. Você não cai.");
+    await expect(i).toContainText("Missão dada é missão cumprida.");
   });
 
   test("encaixa palavras do banco nos espaços e libera a verificação", async ({ page }) => {
@@ -823,15 +834,15 @@ test.describe("modo jogo", () => {
   test("nível e ranking: botão abre o ranking; ?nivel=1 mostra a passagem de nível", async ({ page }) => {
     await page.goto(`${G}/quiz`);
     await page.waitForLoadState("networkidle");
-    await page.getByTestId("quiz-nivel").getByRole("button", { name: /Ranking/ }).click();
+    await page.getByTestId("abrir-ranking").click();
     const dlg = page.getByTestId("level-up");
-    await expect(dlg.getByRole("heading", { name: "RANKING", exact: true })).toBeVisible();
+    await expect(dlg.getByRole("heading", { name: "Ranking", exact: true })).toBeVisible();
     await expect(dlg.getByText("Lucas M. (você)").first()).toBeVisible();
     await dlg.getByRole("button", { name: /Voltar ao jogo/ }).click();
     await expect(dlg).toBeHidden();
 
     await page.goto(`${G}/quiz?nivel=1`);
-    await expect(dlg.getByRole("heading", { name: "NÍVEL 3", exact: true })).toBeVisible();
+    await expect(dlg.getByRole("heading", { name: "Nível 3", exact: true })).toBeVisible();
     await expect(dlg.getByText(/Dificuldade agora: Difícil/)).toBeVisible();
     await page.keyboard.press("Escape");
     await expect(dlg).toBeHidden();

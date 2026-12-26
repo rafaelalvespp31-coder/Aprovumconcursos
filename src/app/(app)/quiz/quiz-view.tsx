@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState, useTransition, type ReactNode } from "react";
+import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useTransition, type ReactNode } from "react";
 import { ArrowRight, Check, Lightbulb, RotateCw, Timer, Volume2, X } from "lucide-react";
 import Link from "next/link";
 import "@fontsource-variable/mona-sans/wdth.css";
@@ -14,9 +14,10 @@ import { faltaPara } from "@/domain/quiz/lives";
 import { Countdown, QUESTION_SECONDS } from "./countdown";
 import { LevelUpDialog } from "./level-up";
 import { EscolherAlvo } from "./escolher-alvo";
-import { rotuloDoTipo, type TipoPergunta } from "@/domain/quiz/tipos";
+import type { TipoPergunta } from "@/domain/quiz/tipos";
 import { Hero, type HeroJogo } from "@/components/jogo/hero";
-import { Baralho } from "@/components/jogo/baralho";
+import { Missoes } from "@/components/jogo/missoes";
+import { Entradas } from "@/components/jogo/entradas";
 import { Placar } from "@/components/jogo/placar";
 import { Conta } from "@/components/jogo/conta";
 import { Viva } from "@/components/concursos-palco/viva";
@@ -104,6 +105,8 @@ export function QuizView({
   );
   const [tab, setTab] = useState<Tab>("explicacao");
   const [tipo, setTipo] = useState<TipoPergunta>(initialTipo);
+  /** O que está marcado na chave; só vira a rodada quando o aluno joga. */
+  const [tipoSel, setTipoSel] = useState<TipoPergunta>(initialTipo);
   const [escolhendo, setEscolhendo] = useState(false);
   const [error, setError] = useState<string | null>(null);
   // Tema de onde a rodada saiu por não ter mais perguntas inéditas (as perguntas não se repetem).
@@ -140,7 +143,6 @@ export function QuizView({
   const finished = idx >= total || hearts <= 0;
   const topic = round.topic;
   const topicMastered = mastered.get(topic.id) ?? topic.mastered;
-  const pct = Math.round((topicMastered / Math.max(1, topic.total)) * 100);
   const filled = slots.filter(Boolean).length;
   const used = useMemo(
     () => new Set(slots.filter(Boolean) as string[]),
@@ -372,6 +374,7 @@ export function QuizView({
         return;
       }
       setTipo(tipoRodada);
+      setTipoSel(tipoRodada);
       try {
         window.history.replaceState(null, "", `/quiz?tema=${r.round.topic.id}${tipoRodada === "todas" ? "" : `&tipo=${tipoRodada}`}`);
       } catch { /* sem histórico: só não atualiza o link */ }
@@ -396,7 +399,8 @@ export function QuizView({
     });
   };
 
-  const jogar = () => { origem.current = null; if (finished) newRound(topic.id, tipo, true); else void abre(); };
+  const fechaEscolha = useCallback(() => setEscolhendo(false), []);
+  const jogar = () => { origem.current = null; if (finished || tipoSel !== tipo) newRound(topic.id, tipoSel, true); else void abre(); };
   const ABAS = [["explicacao", "Explicação"], ["banca", "Banca"], ["dica", "Dica do Instrutor"]] as const;
 
   return (
@@ -404,25 +408,29 @@ export function QuizView({
       {aviso}
       <Hero
         ref={hero}
-        alvo={topic.title}
-        detalhe={`${level.tier.label}${tipo === "todas" ? "" : `, ${rotuloDoTipo(tipo).toLowerCase()}`} · ${pct}% dominado`}
-        acao={idx > 0 || !!check || filled > 0 ? "Continuar" : "Jogar"}
+        tema={topic}
+        dominados={Math.min(topic.total, topicMastered)}
+        tipo={tipoSel}
+        onTipo={setTipoSel}
+        detalhe={`${level.tier.label}, +${level.tier.xp} XP por acerto`}
+        acao={tipoSel === tipo && !finished && (idx > 0 || !!check || filled > 0) ? "Continuar" : "Jogar"}
         ocupado={pending && !jogoAberto}
         onJogar={jogar}
         onTrocar={() => setEscolhendo(true)}
       />
       {extra}
-      <Baralho key={topic.id} topics={home.topics} mastered={mastered} atualId={topic.id} tipo={tipo} ocupado={pending} onTodos={() => setEscolhendo(true)}
-        onJogar={(id, t, q) => { origem.current = q; if (id === topic.id && t === tipo && !finished) void abre(); else newRound(id, t, true); }} />
-      <Placar level={level} xp={xp} hoje={todayHits} meta={dailyGoal} streak={home.streak} total={overall.total} dominados={overall.mastered} onRanking={() => setDialog("ranking")} hojeSemana={hojeSemana} />
+      <Missoes key={topic.id} topics={home.topics} mastered={mastered} atualId={topic.id} ocupado={pending} onTodos={() => setEscolhendo(true)} onJogar={(id, q) => { origem.current = q; newRound(id, tipoSel, true); }} />
+      <Placar level={level} xp={xp} hoje={todayHits} meta={dailyGoal} streak={home.streak} total={overall.total} dominados={overall.mastered} hojeSemana={hojeSemana} />
+      <Entradas onRanking={() => setDialog("ranking")} />
       {error && !jogoAberto && <p className="jg-erro" role="alert">{error}</p>}
 
-      <EscolherAlvo open={escolhendo} onClose={() => setEscolhendo(false)} topics={home.topics} mastered={mastered} currentId={topic.id} tipo={tipo} ocupado={pending} onEscolher={(id, t) => { origem.current = null; newRound(id, t, true); }} />
+      <EscolherAlvo open={escolhendo} onClose={fechaEscolha} topics={home.topics} mastered={mastered} currentId={topic.id} tipo={tipoSel} onTipo={setTipoSel} ocupado={pending} onEscolher={(id, t) => { origem.current = null; newRound(id, t, true); }} />
       <LevelUpDialog
         open={dialog !== null}
         levelUp={dialog === "level" ? levelUp : null}
         onClose={() => setDialog(null)}
         previewRows={previewRanking}
+        onRanking={() => { setDialog(null); setTimeout(() => setDialog("ranking"), 60); }}
         onNext={dialog === "level" ? () => { setDialog(null); newRound(); } : undefined}
       />
 
@@ -498,7 +506,7 @@ export function QuizView({
                     <HelpText text={tab === "explicacao" ? check.help.explicacao : tab === "banca" ? check.help.banca : check.help.dica} empty={tab === "dica" ? "Sem dica específica para este dispositivo. Releia o texto literal acima." : "Sem trecho da aula para este dispositivo."} />
                   )}
                 </div>
-                <p className="jg-rodape">{topic.discipline}: {topic.title}. {QUESTION_SECONDS} segundos por questão, resposta conferida no servidor. <button type="button" onClick={() => setEscolhendo(true)}>Trocar alvo</button></p>
+                <p className="jg-rodape">{topic.discipline}: {topic.title}. {QUESTION_SECONDS} segundos por questão, resposta conferida no servidor. <button type="button" onClick={() => setEscolhendo(true)}>Trocar tema</button></p>
               </div>
             </>
           ) : null}
@@ -556,7 +564,7 @@ function RoundEnd({ hearts, hits, total, answered, roundXp, pending, level, lock
       <dl><div><dt>XP da rodada</dt><dd><Conta valor={roundXp} sinal /></dd></div><div><dt>Vidas</dt><dd>{Math.max(0, hearts)}</dd></div><div><dt>Para {level.nextPatente}</dt><dd>{level.toNext}</dd></div></dl>
       {lockedUntil ? <Link href="/questoes" className="jg-tecla jg-verm">Estudar em Questões</Link> : <button type="button" className="jg-tecla jg-verm" onClick={onAgain} disabled={pending}>{pending ? "Preparando…" : "Nova rodada"}</button>}
       <div className="jg-dupla">
-        {!lockedUntil && <button type="button" className="jg-tecla jg-osso" onClick={onPickTarget}>Trocar missão</button>}
+        {!lockedUntil && <button type="button" className="jg-tecla jg-osso" onClick={onPickTarget}>Trocar tema</button>}
         <button type="button" className="jg-tecla jg-osso" onClick={onRanking}>Ver ranking</button>
       </div>
     </section>

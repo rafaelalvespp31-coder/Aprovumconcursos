@@ -1,12 +1,15 @@
 "use client";
 import { useEffect, useImperativeHandle, useRef, type RefObject } from "react";
 import { gsap } from "@/motion/gsap";
+import type { QuizTopicSummary } from "@/server/services/quiz";
+import type { TipoPergunta } from "@/domain/quiz/tipos";
+import { Tema, Tipos } from "./tema";
 import { montarCena, type Cena } from "./cena";
 
 export type HeroJogo = { mergulha: () => Promise<void>; repousa: () => void; visivel: () => boolean; quadro: () => DOMRect | null };
 
-/** Abertura: a primeira jogada é o próprio título. Tocar na parede solta a palavra e encaixa de novo. */
-export function Hero({ alvo, detalhe, acao, ocupado, onJogar, onTrocar, ref }: { alvo: string; detalhe: string; acao: string; ocupado: boolean; onJogar: () => void; onTrocar: () => void; ref: RefObject<HeroJogo | null> }) {
+/** Abertura: a parede e, logo abaixo, tudo o que é preciso para jogar (a matéria, o que cai e o botão), sem rolar. */
+export function Hero({ tema, dominados, tipo, onTipo, acao, detalhe, ocupado, onJogar, onTrocar, ref }: { tema: QuizTopicSummary; dominados: number; tipo: TipoPergunta; onTipo: (t: TipoPergunta) => void; acao: string; detalhe: string; ocupado: boolean; onJogar: () => void; onTrocar: () => void; ref: RefObject<HeroJogo | null> }) {
   const raiz = useRef<HTMLElement>(null), tela = useRef<HTMLCanvasElement>(null), cena = useRef<Cena | null>(null);
   useEffect(() => {
     const c = tela.current, r = raiz.current; if (!c || !r) return;
@@ -36,9 +39,9 @@ export function Hero({ alvo, detalhe, acao, ocupado, onJogar, onTrocar, ref }: {
         <canvas ref={tela} aria-hidden="true" />
       </button>
       <div className="jg-hero-pe">
-        <p>Toda questão é uma frase da lei com palavras faltando. Encaixe as certas antes que o tempo acabe.</p>
-        <button type="button" className="jg-jogar" onClick={onJogar} disabled={ocupado}><b>{acao}</b><span><i>{alvo}</i>{detalhe}</span></button>
-        <button type="button" className="jg-liso" onClick={onTrocar}>Trocar matéria ou tipo</button>
+        <button type="button" className="jg-alvo" onClick={onTrocar} aria-label={`Matéria: ${tema.title}. Trocar`}><Tema t={tema} m={dominados} fim={<span className="jg-trocar">Trocar</span>} /></button>
+        <Tipos valor={tipo} onChange={onTipo} />
+        <button type="button" className="jg-jogar" onClick={onJogar} disabled={ocupado} aria-label={`${acao}: ${tema.title}`}><b>{ocupado ? "Preparando" : acao}</b><span>{detalhe}</span></button>
       </div>
     </section>
   );
