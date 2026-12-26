@@ -1,12 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
+import { gsap } from "@/motion/gsap";
 import { ArrowRight, BellOff, ChevronDown, Sparkles, X } from "lucide-react";
 import type { MentorResult } from "@/domain/mentor/engine";
 import type { VisibleRecommendation } from "@/domain/mentor/history";
 import type { MentorNotice } from "./types";
-import { mentorStatusAction } from "@/app/(app)/mentor/actions";
+import { usePrioridades } from "./use-prioridades";
 
 /**
  * As prioridades do aluno (com o motivo verificável e o progresso real), com "Dispensar".
@@ -37,14 +38,9 @@ export function MentorPriorities({
   /** O aluno limpou todas as notificações: o pai guarda quais avisos (Raio-X) sumiram. */
   onClearNotices?: (prepIds: string[]) => void;
 }) {
-  const [visible, setVisible] = useState(initialVisible);
-  const [notice, setNotice] = useState<string | null>(null);
-  // Chaves dispensadas nesta sessão: somem da lista principal e de "outras pendências".
-  const [gone, setGone] = useState<string[]>([]);
+  const { notice, limpos, confirma, dismiss, limparTudo, opened, actionable, upkeep, others } = usePrioridades({ result, visible: initialVisible, notices, demo, compact, onNavigate, onExpired, onVisibleChange, onClearNotices });
   // Cartão aberto (acordeão): o primeiro começa aberto; os demais ficam recolhidos, para ver todas as prioridades de relance.
   const [aberto, setAberto] = useState<string | null | undefined>(undefined);
-  const [limpos, setLimpos] = useState(false);
-  const [confirma, setConfirma] = useState(false);
   const href = (h: string) => `${base}${h}`;
   const brilho = (e: React.PointerEvent<HTMLElement>) => {
     const r = e.currentTarget.getBoundingClientRect();
@@ -52,49 +48,20 @@ export function MentorPriorities({
     e.currentTarget.style.setProperty("--my", `${e.clientY - r.top}px`);
   };
 
-  const dismiss = async (r: VisibleRecommendation) => {
-    if (!r.storedId) return setNotice("Ainda estou registrando esta prioridade. Tente dispensar de novo em instantes.");
-    const before = visible;
-    setVisible((v) => v.filter((x) => x.key !== r.key));
-    setGone((g) => [...g, r.key]);
-    onVisibleChange?.(before.filter((x) => x.key !== r.key).map((x) => x.key));
-    if (demo) return setNotice("Recomendação dispensada (demonstração).");
-    const res = await mentorStatusAction(r.storedId, "dispensada").catch(() => ({ ok: false as const, error: "Não foi possível salvar agora." }));
-    if (!res.ok) {
-      setVisible(before);
-      setGone((g) => g.filter((x) => x !== r.key));
-      onVisibleChange?.(before.map((x) => x.key));
-      setNotice(res.error);
-      if ("expired" in res && res.expired) onExpired?.();
-    } else setNotice("Prioridade dispensada. Ela não volta mais.");
+  // No Mentor flutuante, a laje dispensada é arremessada para fora e as de baixo sobem para o lugar dela.
+  const lista = useRef<HTMLOListElement>(null), antes = useRef<Map<string, number> | null>(null);
+  const arremessar = (botao: HTMLElement) => {
+    const li = botao.closest("li"), cx = botao.closest<HTMLElement>(".mw"); if (!li || !cx || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    antes.current = new Map([...lista.current!.children].map((e) => [(e as HTMLElement).dataset.k!, e.getBoundingClientRect().top]));
+    const r = li.getBoundingClientRect(), p = cx.getBoundingClientRect(), c = document.createElement("div"); c.className = li.className; c.innerHTML = li.innerHTML; if (li.hasAttribute("data-aberto")) c.dataset.aberto = "";
+    c.querySelectorAll("[data-testid]").forEach((e) => e.removeAttribute("data-testid")); c.inert = true; c.setAttribute("aria-hidden", "true");
+    Object.assign(c.style, { position: "absolute", zIndex: "3", left: `${r.left - p.left}px`, top: `${r.top - p.top}px`, width: `${r.width}px`, margin: "0" }); cx.append(c);
+    gsap.timeline({ onComplete: () => c.remove() }).to(c, { y: -26, rotation: -3, duration: 0.16, ease: "power2.out" }).to(c, { x: p.width * 1.25, y: 90, rotation: 21, duration: 0.5, ease: "power2.in" });
   };
-  // Limpar tudo: dispensa todas as prioridades (gravado) e esconde os avisos do Raio-X. Pede um segundo toque para confirmar.
-  const limparTudo = async () => {
-    if (!confirma) {
-      setConfirma(true);
-      setTimeout(() => setConfirma(false), 4000);
-      return;
-    }
-    setConfirma(false);
-    const alvo = visible;
-    setVisible([]);
-    setLimpos(true);
-    setGone((g) => [...g, ...alvo.map((r) => r.key)]);
-    onVisibleChange?.([]);
-    onClearNotices?.(notices.map((n) => n.prepId));
-    if (demo) return setNotice("Notificações limpas (demonstração).");
-    const res = await Promise.all(alvo.filter((r) => r.storedId).map((r) => mentorStatusAction(r.storedId as string, "dispensada").catch(() => ({ ok: false as const }))));
-    setNotice(res.some((x) => !x.ok) ? "Limpei aqui, mas algumas não foram salvas e podem voltar." : "Notificações limpas.");
-  };
-  const opened = (r: VisibleRecommendation) => {
-    if (!demo && r.storedId && r.status === "nova") void mentorStatusAction(r.storedId, "visualizada").catch(() => undefined);
-    onNavigate?.();
-  };
-
-  // Manutenção não é pendência: com só ela, o aluno está em dia (e ela vira sugestão).
-  const actionable = visible.filter((r) => r.kind !== "manutencao");
-  const upkeep = visible.filter((r) => r.kind === "manutencao");
-  const others = result.all.filter((r) => r.kind !== "manutencao" && !visible.some((v) => v.key === r.key) && !gone.includes(r.key)).slice(0, compact ? 4 : 8);
+  useLayoutEffect(() => {
+    const m = antes.current, l = lista.current; if (!m || !l || l.children.length >= m.size) return; antes.current = null;
+    [...l.children].forEach((e, i) => { const a = m.get((e as HTMLElement).dataset.k!); if (a === undefined) return; const d = a - e.getBoundingClientRect().top; if (d) gsap.fromTo(e, { y: d }, { y: 0, duration: 0.62, delay: 0.1 + i * 0.05, ease: "back.out(1.25)", clearProps: "transform" }); });
+  }, [actionable.length]);
 
   const avisos = !limpos && notices.length > 0 && (
     <ul className="mp-avisos" data-testid="mentor-avisos">
@@ -171,11 +138,11 @@ export function MentorPriorities({
           )}
         </div>
       ) : (
-        <ol className={`mp-lista ${compact ? "is-compacto" : ""}`} data-testid="mentor-lista">
+        <ol ref={lista} className={`mp-lista ${compact ? "is-compacto" : ""}`} data-testid="mentor-lista">
           {actionable.map((r, i) => {
             const on = (aberto === undefined ? actionable[0]?.key : aberto) === r.key;
             return (
-              <li key={r.key} className="mp-card" data-aberto={on ? "" : undefined} style={{ animationDelay: `${i * 60}ms` }} onPointerMove={brilho}>
+              <li key={r.key} data-k={r.key} className="mp-card" data-aberto={on ? "" : undefined} style={{ animationDelay: `${i * 60}ms` }} onPointerMove={brilho}>
                 <button type="button" className="mp-cab" aria-expanded={on} onClick={() => setAberto(on ? null : r.key)}>
                   <span className="mp-num" aria-hidden>{i + 1}</span>
                   <span className="mp-cab-txt">
@@ -185,7 +152,7 @@ export function MentorPriorities({
                   <ChevronDown className="mp-seta h-5 w-5" aria-hidden />
                 </button>
                 <div className="mp-det"><div className="mp-det-in">
-                  <p className="mp-why"><b>Por quê</b>{r.reason}</p>
+                  <p className="mp-why"><b>Por quê:</b> {r.reason}</p>
                   {r.progress && (
                     <div className="mp-prog" role="img" aria-label={r.progress.label}>
                       <span className="mp-trilho"><span style={{ width: `${r.progress.pct}%` }} /></span>
@@ -198,7 +165,7 @@ export function MentorPriorities({
                     {r.actionLabel} <ArrowRight className="h-4 w-4" aria-hidden />
                   </Link>
                   {r.storedId && (
-                    <button type="button" onClick={() => void dismiss(r)} className="mp-disp" aria-label={`Dispensar: ${r.explanation}`}>
+                    <button type="button" onClick={(e) => { arremessar(e.currentTarget); void dismiss(r); }} className="mp-disp" aria-label={`Dispensar: ${r.explanation}`}>
                       <X className="h-3.5 w-3.5" aria-hidden /> Dispensar
                     </button>
                   )}

@@ -2,8 +2,14 @@
 
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
-import { ArrowRight, Bell, BellRing, Compass, GripHorizontal, ListChecks, Maximize2, MessagesSquare, Mic, Minus, RotateCcw, Target } from "lucide-react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { ArrowRight, Bell, BellRing, Maximize2, Minus, RotateCcw } from "lucide-react";
+import { gsap } from "@/motion/gsap";
+import { Viva } from "@/components/concursos-palco/viva";
+import { nomeConcurso } from "@/domain/mentor/nome-concurso";
+import { Mundo, type ControleMundo } from "./mentor-mundo";
+import "@fontsource-variable/mona-sans/wdth.css";
+import "./mentor-mundo.css";
 import { usePush } from "@/components/push/use-push";
 import { GuiaInstalar } from "@/components/push/guia-instalar";
 import { mentorPanelAction } from "@/app/(app)/mentor/actions";
@@ -32,6 +38,9 @@ const KEY_EQUIPE = "aprovum_mentor_equipe_login";
 
 type Pos = { dx: number; dy: number };
 type Tab = "plano" | "prioridades" | "voz" | "equipe";
+const ABAS: readonly Tab[] = ["plano", "prioridades", "voz", "equipe"];
+const ROTULO: Record<Tab, string> = { plano: "Plano", prioridades: "Prioridades", voz: "Voz", equipe: "Chat" };
+const calmo = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 const read = <T,>(k: string, fallback: T): T => {
   try {
@@ -285,11 +294,58 @@ export function MentorFloat({ base = "", demos, loginId }: { base?: string; /** 
     save(KEY_TAB, t);
   };
 
+  // ---------- cena: abre de dentro da bolha, a câmera viaja entre as abas, fecha voltando para a bolha ----------
+  const mundo = useRef<ControleMundo>(null), corpoRef = useRef<HTMLDivElement>(null), abasRef = useRef<HTMLDivElement>(null);
+  const fechando = useRef(false), abaAntes = useRef(ABAS.indexOf(tab)), arr = useRef<{ x: number; id: number; foi: boolean; pos: number } | null>(null), calou = useRef(false);
+  const visivel = open && mounted && !hidden, pronto = data?.state === "ok";
+  const origem = () => { const r = panelRef.current!.getBoundingClientRect(), m = r.width > window.innerWidth - 4; return m ? `50% ${r.height - 54}px` : `${r.width - 32}px ${r.height - 32}px`; };
+  useLayoutEffect(() => {
+    const p = panelRef.current; if (!visivel || !p) return; fechando.current = false; if (calmo()) return;
+    const raio = Math.hypot(p.offsetWidth, p.offsetHeight) * 1.08;
+    const ctx = gsap.context(() => {
+      gsap.timeline({ defaults: { ease: "power4.out" } })
+        .fromTo(p, { clipPath: `circle(30px at ${origem()})` }, { clipPath: `circle(${raio}px at ${origem()})`, duration: 0.72, ease: "power3.inOut", clearProps: "clipPath" })
+        .fromTo(".mw-filme", { scale: 1.42 }, { scale: 1, duration: 1.25 }, 0.06)
+        .fromTo(".mw-topo", { y: -70 }, { y: 0, duration: 0.75, clearProps: "transform" }, 0.34);
+    }, p);
+    return () => ctx.revert();
+  }, [visivel]);
+  // a cápsula de abas sobe quando os dados chegam
+  useLayoutEffect(() => { const a = abasRef.current; if (!visivel || !pronto || !a || calmo()) return; const t = gsap.fromTo(a, { y: 110 }, { y: 0, duration: 0.8, delay: 0.3, ease: "back.out(1.4)", clearProps: "transform" }); return () => { t.progress(1).kill(); }; }, [visivel, pronto]);
+  // lente da aba + entrada do conteúdo no sentido da viagem da câmera
+  const lente = (pos: number, dur: number) => {
+    const a = abasRef.current; if (!a) return; const bs = [...a.querySelectorAll<HTMLElement>("[role=tab]")], i = Math.max(0, Math.min(bs.length - 1, Math.floor(pos))), j = Math.min(bs.length - 1, i + 1), k = pos - i, x = bs[i]!.offsetLeft * (1 - k) + bs[j]!.offsetLeft * k, w = bs[i]!.offsetWidth * (1 - k) + bs[j]!.offsetWidth * k;
+    gsap.to(a, { "--x": `${x}px`, "--w": `${w}px`, duration: dur, ease: "power3.out", overwrite: "auto" });
+  };
+  useLayoutEffect(() => {
+    if (!visivel || !pronto) return; const i = ABAS.indexOf(tab), d = Math.sign(i - abaAntes.current), corpo = corpoRef.current; lente(i, abaAntes.current === i || calmo() ? 0 : 0.6); const mudou = abaAntes.current !== i; abaAntes.current = i;
+    if (corpo && mudou) corpo.scrollTop = 0;
+    if (!corpo || calmo()) return;
+    const sec = corpo.querySelector(`#mentor-sec-${tab}`); if (!sec) return;
+    const pecas = sec.querySelectorAll(".mp-card,.mp-barra,.mp-aviso,[data-peca],.voz-titulo,.voz-texto,.voz-tempo,.voz-cta,.voz-rodape,[data-testid=mentor-objetivo]>*,[data-testid=equipe-chat]>*,[data-testid=mentor-em-dia],[data-testid=mentor-sem-dados]");
+    const t = gsap.fromTo(pecas, { x: mudou ? d * 150 : 0, y: mudou ? 0 : 90, rotationY: mudou ? d * -16 : 0, opacity: 0 }, { x: 0, y: 0, rotationY: 0, opacity: 1, duration: 0.85, stagger: 0.055, delay: mudou ? 0.16 : 0.42, ease: "power4.out", clearProps: "transform,opacity" });
+    return () => { t.progress(1).kill(); };
+  }, [tab, visivel, pronto]);
+  // rolar a leitura afunda o cenário
+  const aoRolar = () => { const c = corpoRef.current; if (c) panelRef.current?.style.setProperty("--s", Math.min(1, c.scrollTop / 260).toFixed(3)); };
+  const fechar = () => {
+    const p = panelRef.current; if (!p || calmo()) { setOpenSaved(false); return; } if (fechando.current) return; fechando.current = true;
+    gsap.fromTo(p, { clipPath: `circle(${Math.hypot(p.offsetWidth, p.offsetHeight)}px at ${origem()})` }, { clipPath: `circle(26px at ${origem()})`, duration: 0.42, ease: "power3.in", onComplete: () => setOpenSaved(false) });
+  };
+  // o dedo na cápsula arrasta a câmera; soltar assenta na estação mais próxima
+  const posDe = (x: number) => { const bs = [...abasRef.current!.querySelectorAll<HTMLElement>("[role=tab]")].map((b) => { const r = b.getBoundingClientRect(); return r.left + r.width / 2; }); if (x <= bs[0]!) return 0; for (let i = 0; i < bs.length - 1; i++) if (x < bs[i + 1]!) return i + (x - bs[i]!) / (bs[i + 1]! - bs[i]!); return bs.length - 1; };
+  const abaDown = (e: React.PointerEvent) => { calou.current = false; arr.current = { x: e.clientX, id: e.pointerId, foi: false, pos: 0 }; };
+  const abaMove = (e: React.PointerEvent) => {
+    const a = arr.current; if (!a || a.id !== e.pointerId) return; if (!a.foi) { if (Math.abs(e.clientX - a.x) < 7) return; a.foi = true; abasRef.current?.setPointerCapture(e.pointerId); }
+    a.pos = posDe(e.clientX); lente(a.pos, 0.12); mundo.current?.arrasta(a.pos);
+  };
+  const abaUp = () => { const a = arr.current; arr.current = null; if (!a?.foi) return; calou.current = true; setTimeout(() => { calou.current = false; }, 60); const i = Math.round(a.pos); lente(i, 0.5); mundo.current?.vai(i); setTabSaved(ABAS[i]!); };
+
   // Esc minimiza.
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpenSaved(false);
+      if (e.key === "Escape") fechar();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -338,11 +394,26 @@ export function MentorFloat({ base = "", demos, loginId }: { base?: string; /** 
   };
 
   // Painel no computador: ancorado no canto da bolha, sempre inteiro na tela.
-  const panelW = Math.min(390, vp.w - 2 * MARGIN);
-  const panelH = Math.min(620, vp.h - 2 * MARGIN);
+  const panelW = Math.min(430, vp.w - 2 * MARGIN);
+  const panelH = Math.min(760, vp.h - 2 * MARGIN);
   const right = Math.min(Math.max(MARGIN, pos.dx), vp.w - panelW - MARGIN);
   const bottom = Math.min(Math.max(MARGIN, pos.dy), vp.h - panelH - MARGIN);
   const panelStyle: React.CSSProperties = mobile ? {} : { right, bottom, width: panelW, height: panelH };
+
+  const alvo = data?.state === "ok" ? (goalOv ? goalOv.goal : (data.goal ?? null)) : null;
+  const semDados = data?.state === "ok" && data.result.insufficientData;
+  const nPrio = pending - concNovo;
+
+  const edital = concNovo > 0 && concTexto && (
+      <div className="mw-edital" role="status" data-testid="mentor-concursos" data-peca="">
+        <p>{concTexto.title}</p>
+        <p>{concTexto.body.replace(" Toque para ver.", "")}</p>
+        <div>
+          <Link href={`${base}/concursos`} onClick={() => { dispensarConc(); afterNav(); }}>Ver concursos <ArrowRight aria-hidden /></Link>
+          <button type="button" onClick={dispensarConc}>Agora não</button>
+        </div>
+      </div>
+  );
 
   return (
     <>
@@ -403,65 +474,52 @@ export function MentorFloat({ base = "", demos, loginId }: { base?: string; /** 
           role="dialog"
           aria-modal="false"
           aria-labelledby="mentor-flut-titulo"
-          className={`mentor-painel ${mobile ? "is-folha" : ""} ${dragging ? "is-arrastando" : ""} is-escuro`}
+          className={`mw is-escuro ${mobile ? "is-cheio" : ""} ${dragging ? "is-arrastando" : ""}`}
           style={panelStyle}
           data-testid="mentor-painel"
           data-estado={data?.state ?? "carregando"}
+          data-aba={pronto ? tab : undefined}
         >
+          <Mundo ref={mundo} estacao={pronto ? ABAS.indexOf(tab) : 1} />
           <div
-            className={`mentor-painel-topo ${mobile ? "" : "cursor-grab"}`}
+            className={`mw-topo ${mobile ? "" : "cursor-grab"}`}
             onPointerDown={mobile ? undefined : onDown}
             onPointerMove={mobile ? undefined : onMove}
             onPointerUp={mobile ? undefined : onUp}
             onPointerCancel={mobile ? undefined : onUp}
           >
-            <span className="pc-ico" aria-hidden>
-              <Compass className="h-4 w-4" />
-            </span>
-            <h2 id="mentor-flut-titulo" className="min-w-0 flex-1 truncate text-[14.5px] font-bold text-white">
-              Mentor APROVUM
-            </h2>
-            {!mobile && <GripHorizontal className="h-4 w-4 text-white/60" aria-hidden />}
-            {!["ligado", "carregando", "sem-suporte"].includes(push.estado) && !sinoAberto && (
-              <button type="button" data-sem-arrastar onClick={tocarSino} className="mentor-seta-sino" aria-hidden tabIndex={-1} data-testid="mentor-seta-sino">
-                Ativar <ArrowRight className="h-3.5 w-3.5" aria-hidden />
+            <h2 id="mentor-flut-titulo">Mentor<span className="patio-sr"> APROVUM</span></h2>
+            {refreshing && <span className="mw-atualiza" role="status">Atualizando</span>}
+            <div className="mw-botoes">
+              <button type="button" data-sem-arrastar onClick={tocarSino} aria-label={push.estado === "ligado" ? "Avisos no celular ativos" : "Ativar avisos no celular"} title={push.estado === "ligado" ? "Avisos ativos" : "Ativar avisos no celular"} aria-expanded={sinoAberto} data-testid="mentor-avisos">
+                {push.estado === "ligado" ? <BellRing aria-hidden /> : <Bell aria-hidden />}
+                {push.estado !== "ligado" && push.estado !== "carregando" && <i aria-hidden />}
               </button>
-            )}
-            <button type="button" data-sem-arrastar onClick={tocarSino} className="mentor-topo-btn relative" aria-label={push.estado === "ligado" ? "Avisos no celular ativos" : "Ativar avisos no celular"} title={push.estado === "ligado" ? "Avisos ativos" : "Ativar avisos no celular"} aria-expanded={sinoAberto} data-testid="mentor-avisos">
-              {push.estado === "ligado" ? <BellRing className="h-4 w-4" aria-hidden /> : <Bell className="h-4 w-4" aria-hidden />}
-              {push.estado !== "ligado" && push.estado !== "carregando" && <span className="absolute right-1 top-1 h-2 w-2 rounded-full bg-[#FF3B30]" aria-hidden />}
-            </button>
-            <Link href={`${base}/mentor`} onClick={() => setOpenSaved(false)} className="mentor-topo-btn" aria-label="Abrir o Mentor em tela cheia" title="Tela cheia">
-              <Maximize2 className="h-4 w-4" aria-hidden />
-            </Link>
-            <button type="button" data-sem-arrastar onClick={() => setOpenSaved(false)} className="mentor-topo-btn" aria-label="Minimizar o Mentor" title="Minimizar" data-testid="mentor-minimizar">
-              <Minus className="h-4 w-4" aria-hidden />
-            </button>
+              <Link href={`${base}/mentor`} onClick={() => setOpenSaved(false)} aria-label="Abrir o Mentor em tela cheia" title="Tela cheia"><Maximize2 aria-hidden /></Link>
+              <button type="button" data-sem-arrastar onClick={fechar} aria-label="Minimizar o Mentor" title="Minimizar" data-testid="mentor-minimizar"><Minus aria-hidden /></button>
+            </div>
           </div>
 
-          {data?.state === "ok" && (
-            <div className="mentor-abas" role="tablist" aria-label="Seções do Mentor">
-              {(["plano", "prioridades", "voz", "equipe"] as const).map((t) => {
-                const Ic = t === "plano" ? Target : t === "prioridades" ? ListChecks : t === "voz" ? Mic : MessagesSquare;
-                const rotulo = t === "plano" ? "Meu plano" : t === "prioridades" ? "Prioridades" : t === "voz" ? "Voz" : "CHAT";
-                const n = t === "prioridades" ? pending : 0;
+          {pronto && (
+            <div ref={abasRef} className="mw-abas" role="tablist" aria-label="Seções do Mentor" onPointerDown={abaDown} onPointerMove={abaMove} onPointerUp={abaUp} onPointerCancel={abaUp}
+              onClickCapture={(e) => { if (calou.current) { calou.current = false; e.preventDefault(); e.stopPropagation(); } }}
+              onKeyDown={(e) => { const d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0; if (!d) return; e.preventDefault(); const n = ABAS[(ABAS.indexOf(tab) + d + 4) % 4]!; setTabSaved(n); document.getElementById(`mentor-aba-${n}`)?.focus(); }}>
+              <i className="mw-lente" aria-hidden="true" />
+              {ABAS.map((t) => {
+                const n = t === "prioridades" ? nPrio : 0;
                 return (
-                  <button key={t} type="button" role="tab" id={`mentor-aba-${t}`} aria-selected={tab === t} aria-controls={`mentor-sec-${t}`} onClick={() => setTabSaved(t)} className={`${tab === t ? "is-on" : ""} ${t === "equipe" ? "is-chat" : ""}`} aria-label={t === "equipe" ? "CHAT com a Equipe APROVUM" : t === "prioridades" && n ? `Prioridades (${n})` : undefined}>
-                    <span className="mentor-aba-ico" aria-hidden>
-                      <Ic />
-                      {n > 0 && <i className="mentor-aba-n">{n}</i>}
-                      {t === "equipe" && equipeAviso && <i className="mentor-aba-ponto" />}
-                    </span>
-                    <span className="mentor-aba-txt">{rotulo}</span>
+                  <button key={t} type="button" role="tab" id={`mentor-aba-${t}`} tabIndex={tab === t ? 0 : -1} aria-selected={tab === t} aria-controls={`mentor-sec-${t}`} onClick={() => setTabSaved(t)} aria-label={t === "plano" ? "Meu plano" : t === "equipe" ? "CHAT com a Equipe APROVUM" : t === "prioridades" && n ? `Prioridades (${n})` : undefined}>
+                    {ROTULO[t]}
+                    {n > 0 && <b aria-hidden>{n}</b>}
+                    {((t === "equipe" && equipeAviso) || (t === "plano" && concNovo > 0)) && <i className="mw-novo" aria-hidden />}
                   </button>
                 );
               })}
-              {refreshing && <span className="ml-auto self-center pr-1 text-[11px] text-[#64666D]">Atualizando…</span>}
             </div>
           )}
 
           {sinoAberto && (
-            <div className="border-b border-white/10 bg-[#141416] px-4 py-3 text-[13px] text-white" role="region" aria-label="Avisos no celular" data-testid="mentor-avisos-painel">
+            <div className="mw-sino" role="region" aria-label="Avisos no celular" data-testid="mentor-avisos-painel">
               <p className="font-bold">Avisos no celular</p>
               {push.estado === "ligado" && (
                 <>
@@ -491,22 +549,7 @@ export function MentorFloat({ base = "", demos, loginId }: { base?: string; /** 
             </div>
           )}
 
-          {concNovo > 0 && concTexto && (
-            <div className="mentor-conc-card" role="status" data-testid="mentor-concursos">
-              <div className="mentor-conc-topo">
-                <span className="mentor-conc-pill"><span className="mentor-conc-ponto" aria-hidden /> Novo aviso</span>
-                <BellRing className="mentor-conc-sino h-5 w-5" aria-hidden />
-              </div>
-              <p className="mentor-conc-titulo">{concTexto.title}</p>
-              <p className="mentor-conc-texto">{concTexto.body.replace(" Toque para ver.", "")}</p>
-              <div className="mt-3 flex items-center gap-2">
-                <Link href={`${base}/concursos`} onClick={() => { dispensarConc(); afterNav(); }} className="mentor-conc-cta">Ver concursos <span aria-hidden>→</span></Link>
-                <button type="button" onClick={dispensarConc} className="mentor-conc-ok">Ok</button>
-              </div>
-            </div>
-          )}
-
-          <div className="mentor-painel-corpo">
+          <div ref={corpoRef} className="mentor-painel-corpo mw-corpo" onScroll={aoRolar}>
             {data === null ? (
               <div className="space-y-2.5" data-testid="mentor-carregando" aria-busy>
                 <div className="h-3 w-40 animate-pulse rounded bg-[#ECEDF0]" />
@@ -516,16 +559,16 @@ export function MentorFloat({ base = "", demos, loginId }: { base?: string; /** 
                 <span className="sr-only">Carregando as recomendações do Mentor…</span>
               </div>
             ) : data.state === "sessao" ? (
-              <div>
-                <p className="text-[14px] font-semibold text-[#08090B]">Sua sessão expirou.</p>
+              <div className="mw-estado">
+                <p className="mw-frase">Sua sessão expirou.</p>
                 <p className="mt-1 text-[13px] text-[#64666D]">Entre novamente para ver as recomendações do seu Mentor.</p>
                 <a href={`/entrar?next=${encodeURIComponent(pathname)}`} className="pc-botao mt-3">
                   Entrar
                 </a>
               </div>
             ) : data.state === "erro" ? (
-              <div role="alert">
-                <p className="text-[14px] font-semibold text-[#08090B]">Não foi possível carregar o Mentor agora.</p>
+              <div role="alert" className="mw-estado">
+                <p className="mw-frase">Não foi possível carregar o Mentor agora.</p>
                 <button type="button" onClick={() => load(false)} className="pc-botao mt-3">
                   <RotateCcw className="h-4 w-4" aria-hidden /> Tentar de novo
                 </button>
@@ -533,10 +576,13 @@ export function MentorFloat({ base = "", demos, loginId }: { base?: string; /** 
             ) : (
               <>
                 <section id="mentor-sec-plano" role="tabpanel" aria-labelledby="mentor-aba-plano" hidden={tab !== "plano"}>
+                  <h3 className="mw-titulo">{tab === "plano" && <Viva texto={alvo ? nomeConcurso(alvo.contest).nome : "Qual é o seu alvo?"} de={44} ponto={!!alvo} />}</h3>
                   <MentorGoalPlan goal={goalOv ? goalOv.goal : (data.goal ?? null)} plan={goalOv ? goalOv.plan : (data.plan ?? null)} name={data.name} base={base} onNavigate={afterNav} onChange={(g, p) => setGoalOv({ goal: g, plan: p })} />
+                  {edital}
                 </section>
                 <section id="mentor-sec-prioridades" role="tabpanel" aria-labelledby="mentor-aba-prioridades" hidden={tab !== "prioridades"}>
-                  {data.name && <p className="mb-2 text-[12.5px] text-[#64666D]">Olá, {data.name}. Isto é o que mais importa agora:</p>}
+                  <h3 className="mw-titulo">{tab === "prioridades" && <Viva texto={semDados ? "Vamos começar" : nPrio > 0 ? `${nPrio} ${nPrio === 1 ? "prioridade" : "prioridades"}` : "Caminho livre"} de={44} />}</h3>
+                  <p className="mw-ola" data-peca="">{data.name ? `Olá, ${data.name}. ` : ""}{semDados ? "Preciso do seu primeiro passo." : nPrio > 0 ? "Isto é o que mais importa agora." : "Nada atrasado por aqui."}</p>
                   <MentorPriorities
                     onVisibleChange={setChaves}
                     key={demo ? params.get("mentor") ?? "ok" : loadId}
@@ -555,7 +601,7 @@ export function MentorFloat({ base = "", demos, loginId }: { base?: string; /** 
                   {tab === "equipe" && <EquipeChat tema="escuro" />}
                 </section>
                 <section id="mentor-sec-voz" role="tabpanel" aria-labelledby="mentor-aba-voz" hidden={tab !== "voz"} className="h-full min-h-0">
-                  {tab === "voz" && (demo ? <VozView fase="pronto" left={110} limit={180} speaking={false} msg={null} level={() => SILENCE} base={base} onStart={() => {}} onStop={() => {}} /> : <MentorVoz base={base} />)}
+                  {tab === "voz" && (demo ? <VozView fase="pronto" left={110} limit={180} speaking={false} msg={null} level={() => SILENCE} base={base} onStart={() => {}} onStop={() => {}} palco /> : <MentorVoz base={base} palco />)}
                 </section>
               </>
             )}

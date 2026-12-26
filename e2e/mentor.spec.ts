@@ -6,6 +6,9 @@ import { expect, test } from "@playwright/test";
  */
 const G = "/dev/galeria";
 
+// O aviso de cookies cobre a bolha no primeiro acesso; aqui ele já foi lido.
+test.beforeEach(async ({ page }) => { await page.addInitScript(() => { localStorage.setItem("na:aviso-cookies:v1", "1"); localStorage.setItem("na:dica-ferramentas:v1", "1"); }); });
+
 test.describe("Mentor flutuante (em todas as telas)", () => {
   test("bolha com o número de prioridades; abre, mostra motivo/progresso e minimiza", async ({ page }) => {
     await page.goto(`${G}/painel?mentor=ok`);
@@ -15,6 +18,7 @@ test.describe("Mentor flutuante (em todas as telas)", () => {
     await bolha.click();
     const painel = page.getByTestId("mentor-painel");
     await expect(painel).toHaveAttribute("data-estado", "ok");
+    await page.getByRole("tab", { name: /Prioridades/ }).click();
     await expect(painel.getByText("Por quê:").first()).toBeVisible();
     await expect(painel.getByRole("img", { name: /da aula/ }).first()).toBeVisible();
     await expect(painel.getByTestId("mentor-acao").first()).toHaveAttribute("href", `${G}/aula/l-ext`);
@@ -34,7 +38,9 @@ test.describe("Mentor flutuante (em todas as telas)", () => {
     await page.getByRole("tab", { name: "Voz" }).click();
     await expect(page.getByTestId("mentor-voz")).toBeVisible();
     // Navegação dentro do app: o Mentor continua aberto na mesma aba.
-    await (isMobile ? page.locator(".bn-wrap") : page.getByRole("navigation", { name: "Principal", exact: true })).getByRole("link", { name: /Questões/ }).first().click();
+    // No celular o Mentor ocupa a tela inteira, então a troca de página é pelo endereço.
+    if (isMobile) await page.goto(`${G}/questoes?mentor=ok`);
+    else await page.getByRole("navigation", { name: "Principal", exact: true }).getByRole("link", { name: /Questões/ }).first().click();
     await expect(page).toHaveURL(/\/questoes/);
     await expect(page.getByTestId("mentor-painel")).toBeVisible();
     await expect(page.getByRole("tab", { name: "Voz" })).toHaveAttribute("aria-selected", "true");
@@ -74,6 +80,7 @@ test.describe("Mentor flutuante (em todas as telas)", () => {
     await page.goto(`${G}/painel?mentor=ok`);
     await page.getByTestId("mentor-bolha").click();
     const painel = page.getByTestId("mentor-painel");
+    await page.getByRole("tab", { name: /Prioridades/ }).click();
     await expect(painel.getByTestId("mentor-lista").locator("li")).toHaveCount(3);
     await painel.getByRole("button", { name: /^Dispensar/ }).first().click();
     await expect(painel.getByRole("status")).toContainText("dispensada");
@@ -89,6 +96,7 @@ test.describe("Mentor flutuante (em todas as telas)", () => {
     test(`estado: ${estado}`, async ({ page }) => {
       await page.goto(`${G}/painel?mentor=${estado}`);
       await page.getByTestId("mentor-bolha").click();
+      if (estado === "em_dia" || estado === "sem_dados") await page.getByRole("tab", { name: /Prioridades/ }).click();
       await expect(page.getByTestId("mentor-painel").getByText(texto)).toBeVisible();
     });
   }
@@ -98,10 +106,11 @@ test.describe("Mentor flutuante (em todas as telas)", () => {
     await page.getByTestId("mentor-bolha").click();
     const box = (await page.getByTestId("mentor-painel").boundingBox())!;
     const vp = page.viewportSize()!;
-    expect(box.x).toBeGreaterThanOrEqual(0);
-    expect(box.y).toBeGreaterThanOrEqual(0);
-    expect(box.x + box.width).toBeLessThanOrEqual(vp.width);
-    expect(box.y + box.height).toBeLessThanOrEqual(vp.height);
+    // 1 px de folga: a medida vem com arredondamento da densidade da tela.
+    expect(box.x).toBeGreaterThanOrEqual(-1);
+    expect(box.y).toBeGreaterThanOrEqual(-1);
+    expect(box.x + box.width).toBeLessThanOrEqual(vp.width + 1);
+    expect(box.y + box.height).toBeLessThanOrEqual(vp.height + 1);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
   });
 

@@ -50,9 +50,14 @@ export function mentorDemoData(key: string): MentorData {
   };
 }
 
-/** Estados do Mentor flutuante na galeria (?mentor=ok|em_dia|sem_dados|sessao|erro). */
+/** Estados do Mentor flutuante na galeria (?mentor=ok|completo|em_dia|sem_dados|sessao|erro). */
 export const mentorPanelDemos: Record<string, MentorPanelState> = {
   ok: { state: "ok", ...mentorDemoData("ok") },
+  completo: {
+    state: "ok", ...mentorDemoData("ok"), goal: { contest: "PCMG" },
+    plan: { contest: "PCMG", daysToExam: 42, weeklyMinutes: 810, weeklyQuestions: 124, notes: [], days: [1, 2, 3, 4, 5].map((weekday) => ({ weekday, label: "Dia", theme: "Aula nova", minutes: 130, questions: 24, blocks: [{ kind: "aula" as const, subject: "Direito Penal", minutes: 50, detail: "Aula nova." }] })) },
+    concursos: { abertos: 1, previstos: 5, destaque: { name: "PM SP", uf: "SP", status: "inscricoes_abertas" }, destaques: [{ name: "PM SP", uf: "SP", status: "inscricoes_abertas" }] },
+  },
   em_dia: { state: "ok", ...mentorDemoData("em_dia") },
   sem_dados: { state: "ok", ...mentorDemoData("sem_dados") },
   sessao: { state: "sessao" },

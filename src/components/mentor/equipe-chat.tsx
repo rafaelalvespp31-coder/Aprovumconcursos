@@ -72,17 +72,17 @@ export function EquipeChat({ tema = "escuro" }: { tema?: "claro" | "escuro" }) {
   });
 
   return (
-    <div className="flex flex-col gap-3" data-testid="equipe-chat">
-      <div className="rounded-2xl rounded-tl-sm bg-[#111] p-3.5">
+    <div className="eq flex flex-col gap-3" data-testid="equipe-chat">
+      <div className="eq-intro rounded-2xl rounded-tl-sm bg-[#111] p-3.5">
         <p className="flex items-center gap-2 text-[14px] font-bold" style={{ color: "#fff", WebkitTextFillColor: "#fff" }}><MessageCircle className="h-4 w-4 text-[#ff5a52]" aria-hidden /> Fale com a nossa Equipe</p>
         <p className="mt-1 text-[12px]" style={{ color: "rgba(255,255,255,.7)", WebkitTextFillColor: "rgba(255,255,255,.7)" }}>Tire dúvidas sobre a plataforma, seu plano ou seus estudos. A Equipe APROVUM responde por aqui.</p>
       </div>
 
-      <div className="flex max-h-[46vh] min-h-24 flex-col gap-2 overflow-y-auto pr-1" role="log" aria-live="polite" aria-label="Conversa com a Equipe APROVUM">
+      <div className="eq-log flex max-h-[46vh] min-h-24 flex-col gap-2 overflow-y-auto pr-1" role="log" aria-live="polite" aria-label="Conversa com a Equipe APROVUM">
         {msgs === null && !erro && <p className="text-[12.5px]" style={{ color: dim, WebkitTextFillColor: dim }}>Carregando conversa…</p>}
         {msgs?.length === 0 && <p className="text-[12.5px]" style={{ color: dim, WebkitTextFillColor: dim }}>Ainda não há mensagens. Escreva a sua dúvida abaixo.</p>}
         {msgs?.map((m) => (
-          <div key={m.id} className={`max-w-[88%] whitespace-pre-wrap rounded-2xl px-3 py-2 text-[13.5px] leading-snug ${m.sender === "aluno" ? "self-end rounded-br-sm bg-[#E10600]" : "self-start rounded-bl-sm bg-[#F1F1F3]"}`}
+          <div key={m.id} data-de={m.sender} className={`eq-m max-w-[88%] whitespace-pre-wrap rounded-2xl px-3 py-2 text-[13.5px] leading-snug ${m.sender === "aluno" ? "self-end rounded-br-sm bg-[#E10600]" : "self-start rounded-bl-sm bg-[#F1F1F3]"}`}
             style={m.sender === "aluno" ? { color: "#fff", WebkitTextFillColor: "#fff" } : { color: "#08090B", WebkitTextFillColor: "#08090B" }} data-testid={m.sender === "aluno" ? "equipe-msg-aluno" : "equipe-msg-equipe"}>
             {m.sender === "equipe" && <b className="mb-0.5 block text-[11px] uppercase tracking-wide text-[#E10600]" style={{ WebkitTextFillColor: "#E10600" }}>Equipe APROVUM</b>}
             {m.attachmentUrl && (
@@ -103,7 +103,7 @@ export function EquipeChat({ tema = "escuro" }: { tema?: "claro" | "escuro" }) {
         <div ref={fim} />
       </div>
 
-      <form onSubmit={(e) => { e.preventDefault(); if ((texto.trim() || foto) && !pending && !preparando) enviar(); }} className="flex flex-col gap-2">
+      <form onSubmit={(e) => { e.preventDefault(); if ((texto.trim() || foto) && !pending && !preparando) enviar(); }} className="eq-form flex flex-col gap-2">
         <textarea value={texto} onChange={(e) => setTexto(e.target.value)} maxLength={1000} rows={3} placeholder="Escreva a sua dúvida…" aria-label="Mensagem para a Equipe APROVUM" data-testid="equipe-input"
           onKeyDown={(e) => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey) && texto.trim() && !pending) { e.preventDefault(); enviar(); } }}
           className="w-full resize-none rounded-xl border border-[#D4D4D4] bg-white p-3 text-[16px] text-[#08090B] caret-[#08090B] outline-none focus:border-[#E10600]" style={{ color: "#08090B", WebkitTextFillColor: "#08090B" }} />

@@ -17,12 +17,18 @@ export function resumir(lista: ConcursoAviso[], hoje: Date = new Date()): Resumo
   return { abertos: abertos.length, previstos: previstos.length, destaque: pool.length ? (pool[dia % pool.length] ?? null) : null, destaques: pool.slice(0, 8) };
 }
 
+/** "Pm SP" + "SP" vira "PM SP": siglas em maiúsculas e a UF só quando o nome ainda não a traz. */
+export function nomeAviso({ name, uf }: Pick<ConcursoAviso, "name" | "uf">): string {
+  const nome = name.trim().replace(/\b(pm|pc|pp|pf|prf|bm|cbm|gm|gcm|ppf)(?=\b|[a-z]{2}\b)([a-z]{2})?\b/gi, (s) => s.toUpperCase());
+  return uf && !new RegExp(`(^|[^A-Z])(PM|PC|PP|BM|CBM|GM|GCM)?${uf}($|[^A-Z])`, "i").test(nome) ? `${nome} (${uf})` : nome;
+}
+
 /** Texto do aviso; muda de frase e de concurso em destaque a cada sorteio. null quando não há concurso aberto nem previsto. */
 export function textoAviso(r: ResumoConcursos, rand: Rand = Math.random): { title: string; body: string } | null {
   if (!r.abertos && !r.previstos) return null;
   const partes = [r.abertos ? plural(r.abertos, "concurso aberto", "concursos abertos") : "", r.previstos ? plural(r.previstos, "previsto", "previstos") : ""].filter(Boolean).join(" e ");
   const d = r.destaques?.length ? sortear(r.destaques, rand) : r.destaque;
-  const nome = d ? `${d.name}${d.uf ? ` (${d.uf})` : ""}` : "";
+  const nome = d ? nomeAviso(d) : "";
   const titulos = r.abertos ? ["Concursos abertos agora", "Inscrições abertas!", "Olho no edital", "Sua chance está aberta"] : ["Concursos previstos", "Edital a caminho", "Fique de olho", "Vem concurso por aí"];
   const corpos = d
     ? [`${partes}. Destaque: ${nome}. Toque para ver.`, `${nome} está em evidência. Temos ${partes}. Toque para ver.`, `Já viu ${nome}? No total: ${partes}. Toque para ver.`, `${partes}, e ${nome} merece sua atenção. Toque para ver.`]
