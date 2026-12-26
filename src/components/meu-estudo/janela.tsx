@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Check, X } from "lucide-react";
 import { ICONES, PALETA } from "./base";
+import { TOM, corDe } from "./arquivo/dados";
 
 /** Janela (folha no celular, diálogo no desktop) com animação de entrada e de saída. */
 export function Janela({ titulo, onClose, children, largo }: { titulo: string; onClose: () => void; children: (fechar: () => void) => React.ReactNode; largo?: boolean }) {
@@ -27,13 +28,13 @@ export function Janela({ titulo, onClose, children, largo }: { titulo: string; o
   }, [fechar]);
   // no fim do documento, para ficar acima do menu fixo do app
   return createPortal(
-    <div className="lm lm-portal"><div className={`lm-fundo${saindo ? " lm-saindo" : ""}`} onClick={(e) => e.target === e.currentTarget && fechar()}>
-      <div ref={ref} className={`lm-janela${largo ? " lm-janela-larga" : ""}`} role="dialog" aria-modal="true" aria-label={titulo}>
-        <div className="lm-janela-topo">
+    <div className="aq aq-portal"><div className={`aq-fundo${saindo ? " aq-saindo" : ""}`} onClick={(e) => e.target === e.currentTarget && fechar()}>
+      <div ref={ref} className={`aq-janela${largo ? " aq-janela-larga" : ""}`} role="dialog" aria-modal="true" aria-label={titulo}>
+        <div className="aq-janela-topo">
           <h2>{titulo}</h2>
-          <button type="button" onClick={fechar} aria-label="Fechar" className="lm-x"><X size={18} aria-hidden /></button>
+          <button type="button" onClick={fechar} aria-label="Fechar" className="aq-x"><X size={18} aria-hidden /></button>
         </div>
-        <div className="lm-janela-corpo">{children(fechar)}</div>
+        <div className="aq-janela-corpo">{children(fechar)}</div>
       </div>
     </div></div>,
     document.body,
@@ -42,9 +43,9 @@ export function Janela({ titulo, onClose, children, largo }: { titulo: string; o
 
 export function Cores({ valor, onChange }: { valor: string; onChange: (c: string) => void }) {
   return (
-    <div className="lm-cores" role="radiogroup" aria-label="Cor da pasta">
+    <div className="aq-cores" role="radiogroup" aria-label="Cor da pasta">
       {Object.entries(PALETA).map(([k, p]) => (
-        <button key={k} type="button" role="radio" aria-checked={valor === k} aria-label={p.nome} title={p.nome} onClick={() => onChange(k)} className="lm-cor" style={{ "--c": p.main } as React.CSSProperties}>
+        <button key={k} type="button" role="radio" aria-checked={valor === k} aria-label={p.nome} title={p.nome} onClick={() => onChange(k)} className="aq-cor" style={{ "--c": TOM[corDe(k)].c } as React.CSSProperties}>
           {valor === k && <Check size={16} strokeWidth={3} aria-hidden />}
         </button>
       ))}
@@ -55,10 +56,10 @@ export function Cores({ valor, onChange }: { valor: string; onChange: (c: string
 /** Escolha do ícone. `null` = automático pelo nome da pasta. */
 export function Icones({ valor, onChange }: { valor: string | null; onChange: (i: string | null) => void }) {
   return (
-    <div className="lm-icones" role="radiogroup" aria-label="Ícone da pasta">
-      <button type="button" role="radio" aria-checked={valor === null} onClick={() => onChange(null)} className="lm-icone lm-icone-auto">Auto</button>
+    <div className="aq-icones" role="radiogroup" aria-label="Ícone da pasta">
+      <button type="button" role="radio" aria-checked={valor === null} onClick={() => onChange(null)} className="aq-icone aq-icone-auto">Auto</button>
       {Object.entries(ICONES).map(([k, { nome, G }]) => (
-        <button key={k} type="button" role="radio" aria-checked={valor === k} aria-label={nome} title={nome} onClick={() => onChange(k)} className="lm-icone">
+        <button key={k} type="button" role="radio" aria-checked={valor === k} aria-label={nome} title={nome} onClick={() => onChange(k)} className="aq-icone">
           <G size={20} aria-hidden />
         </button>
       ))}
