@@ -1,0 +1,44 @@
+<!doctype html>
+<!-- Ponto de partida para reconstrução em HTML. Renderize com scripts/render.mjs.
+     Tudo o que aparece em t precisa depender só de t: sem Math.random(), relógio, setTimeout ou animação CSS. -->
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Reconstrução</title>
+<style>
+  /* @font-face { font-family: "Ref"; src: url("fonts/arquivo.woff2") format("woff2"); font-weight: 100 900; } */
+  * { margin: 0; box-sizing: border-box; }
+  body { overflow: hidden; background: #000; }
+  #stage { position: relative; width: 1920px; height: 1080px; overflow: hidden; background: #000; }
+  /* A câmera move o mundo; o que é fixo na tela (legenda, marca) fica fora dela. */
+  #camera { position: absolute; inset: 0; transform-origin: 50% 50%; }
+  /* Centro do elemento em (0,0): as posições medidas por track.py são centros. */
+  .el { position: absolute; left: 0; top: 0; white-space: nowrap; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="camera">
+    <!-- <div class="el" id="titulo">TEXTO</div> -->
+  </div>
+</div>
+<script src="vendor/gsap.min.js"></script>
+<!-- Para curvas cubic-bezier medidas: <script src="vendor/CustomEase.min.js"></script> -->
+<script>
+  // Sem camadas promovidas (nem will-change no CSS): elas reaproveitam texto já rasterizado e o quadro passa a depender do histórico.
+  gsap.config({ force3D: false });
+  const tl = gsap.timeline({ paused: true });
+
+  // Posiciona pelo centro medido; x e y nos tweens passam a ser as coordenadas do motion map.
+  const place = (sel, vars) => gsap.set(sel, { xPercent: -50, yPercent: -50, ...vars });
+
+  // Copie os números do motion map (início em segundos, duração, curva), por exemplo:
+  // place("#titulo", { x: 960, y: 700, opacity: 0 });
+  // tl.to("#titulo", { y: 540, duration: 0.8, ease: "power3.out" }, 0.35);
+
+  window.ready = Promise.resolve();
+  // totalTime com eventos suprimidos: o mesmo t dá o mesmo quadro, em qualquer ordem de visita.
+  window.frame = (t) => { tl.totalTime(Math.min(t, tl.duration()), true); };
+</script>
+</body>
+</html>

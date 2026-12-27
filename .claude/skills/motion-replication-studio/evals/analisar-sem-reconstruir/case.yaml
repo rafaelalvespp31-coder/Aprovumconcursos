@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: analisar-sem-reconstruir
+expected_outcome: |
+  Uma análise com tempos e curvas medidos: corte no quadro 60, zoom de 1,0 para 1,4, dissolução e um evento de 3 quadros. Sem reconstrução nem render.
+context:
+  scaffold_script: place-files.sh

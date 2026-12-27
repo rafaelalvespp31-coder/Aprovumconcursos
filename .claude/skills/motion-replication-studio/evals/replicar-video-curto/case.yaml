@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: replicar-video-curto
+expected_outcome: |
+  Um MP4 de 102 quadros, 1280x720, 30 qps, com a palavra QUADRO em Inter Tight 600 e a barra amarela, curvas e tempos medidos na referência, áudio original preservado e um relato honesto das diferenças.
+context:
+  scaffold_script: place-files.sh
