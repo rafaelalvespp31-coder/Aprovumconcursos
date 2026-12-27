@@ -1,0 +1,559 @@
+{
+ "_doc": "azimuth 0 = lado da câmera (-Y), positivo = direita do quadro; elevation em graus. distance e size em raios do assunto; watts para raio 1 m (escala com raio²). softness = queda suave até a borda (0 = LED duro). Ajuste a exposição com power= ou view_settings.exposure.",
+ "presets": {
+  "commercial_product": {
+   "use": "Produto opaco/brilhante",
+   "lights": [
+    {
+     "name": "key",
+     "azimuth": -45,
+     "elevation": 40,
+     "distance": 4,
+     "size": [
+      2.4,
+      2.4
+     ],
+     "watts": 420,
+     "kelvin": 5600
+    },
+    {
+     "name": "fill",
+     "azimuth": 55,
+     "elevation": 20,
+     "distance": 5,
+     "size": [
+      3,
+      3
+     ],
+     "watts": 130,
+     "kelvin": 5600,
+     "softness": 0.9
+    },
+    {
+     "name": "rim",
+     "azimuth": 155,
+     "elevation": 35,
+     "distance": 4,
+     "size": [
+      0.6,
+      3
+     ],
+     "watts": 260,
+     "kelvin": 6200
+    },
+    {
+     "name": "top",
+     "azimuth": 0,
+     "elevation": 88,
+     "distance": 4,
+     "size": [
+      3,
+      3
+     ],
+     "watts": 160,
+     "kelvin": 5600
+    }
+   ],
+   "world": {
+    "top": [
+     0.06,
+     0.06,
+     0.065
+    ],
+    "bottom": [
+     0.02,
+     0.02,
+     0.02
+    ]
+   }
+  },
+  "human_portrait": {
+   "use": "Rembrandt suave: triângulo de luz na face oposta",
+   "lights": [
+    {
+     "name": "key",
+     "azimuth": -42,
+     "elevation": 38,
+     "distance": 4.5,
+     "size": [
+      2.2,
+      2.2
+     ],
+     "watts": 430,
+     "kelvin": 5200,
+     "softness": 0.8
+    },
+    {
+     "name": "fill",
+     "azimuth": 40,
+     "elevation": 5,
+     "distance": 6,
+     "size": [
+      3.5,
+      3.5
+     ],
+     "watts": 110,
+     "kelvin": 5600,
+     "softness": 1.0
+    },
+    {
+     "name": "hair",
+     "azimuth": 160,
+     "elevation": 55,
+     "distance": 4,
+     "size": [
+      0.8,
+      1.6
+     ],
+     "watts": 190,
+     "kelvin": 6000
+    }
+   ],
+   "world": {
+    "top": [
+     0.025,
+     0.026,
+     0.03
+    ],
+    "bottom": [
+     0.01,
+     0.01,
+     0.01
+    ]
+   }
+  },
+  "anatomy": {
+   "use": "Peça anatômica: luz lateral que lê relevo, sombra não fecha",
+   "lights": [
+    {
+     "name": "key",
+     "azimuth": -78,
+     "elevation": 42,
+     "distance": 4.5,
+     "size": [
+      2,
+      2
+     ],
+     "watts": 480,
+     "kelvin": 5000,
+     "softness": 0.8
+    },
+    {
+     "name": "side_fill",
+     "azimuth": 85,
+     "elevation": 30,
+     "distance": 5.5,
+     "size": [
+      3,
+      3
+     ],
+     "watts": 200,
+     "kelvin": 4800,
+     "softness": 0.9
+    },
+    {
+     "name": "back_top",
+     "azimuth": 170,
+     "elevation": 60,
+     "distance": 5,
+     "size": [
+      2,
+      2
+     ],
+     "watts": 300,
+     "kelvin": 6200
+    }
+   ],
+   "world": {
+    "top": [
+     0.012,
+     0.014,
+     0.017
+    ],
+    "bottom": [
+     0.003,
+     0.003,
+     0.003
+    ]
+   }
+  },
+  "architecture": {
+   "use": "Exterior de dia sem HDRI: sol + céu. Prefira HDRI quando houver",
+   "lights": [
+    {
+     "name": "sun",
+     "azimuth": -55,
+     "elevation": 42,
+     "distance": 30,
+     "size": [
+      0.28,
+      0.28
+     ],
+     "watts": 90000,
+     "kelvin": 5300,
+     "softness": 0
+    }
+   ],
+   "world": {
+    "top": [
+     0.3,
+     0.46,
+     0.8
+    ],
+    "bottom": [
+     0.16,
+     0.15,
+     0.14
+    ],
+    "strength": 1.0
+   }
+  },
+  "cinematic_environment": {
+   "use": "Contraluz com névoa",
+   "lights": [
+    {
+     "name": "back_key",
+     "azimuth": 150,
+     "elevation": 28,
+     "distance": 6,
+     "size": [
+      2.5,
+      2.5
+     ],
+     "watts": 1500,
+     "kelvin": 4200
+    },
+    {
+     "name": "cool_fill",
+     "azimuth": -60,
+     "elevation": 25,
+     "distance": 7,
+     "size": [
+      5,
+      5
+     ],
+     "watts": 260,
+     "kelvin": 8500,
+     "softness": 1.0
+    }
+   ],
+   "world": {
+    "top": [
+     0.012,
+     0.018,
+     0.028
+    ],
+    "bottom": [
+     0.004,
+     0.005,
+     0.006
+    ]
+   },
+   "atmosphere": {
+    "extent": 8,
+    "density": 0.035,
+    "anisotropy": 0.55
+   }
+  },
+  "macro": {
+   "use": "Difusão grande e próxima; reflexos longos e limpos",
+   "lights": [
+    {
+     "name": "dome",
+     "azimuth": 20,
+     "elevation": 75,
+     "distance": 3,
+     "size": [
+      4,
+      4
+     ],
+     "watts": 240,
+     "kelvin": 5600,
+     "softness": 1.0
+    },
+    {
+     "name": "kicker",
+     "azimuth": -110,
+     "elevation": 18,
+     "distance": 3,
+     "size": [
+      0.5,
+      2.5
+     ],
+     "watts": 150,
+     "kelvin": 6500
+    }
+   ],
+   "world": {
+    "top": [
+     0.02,
+     0.02,
+     0.022
+    ],
+    "bottom": [
+     0.008,
+     0.008,
+     0.008
+    ]
+   }
+  },
+  "glass_and_liquid": {
+   "use": "Campo escuro: strips atrás/lados desenham o contorno; nada na frente. Validado em THE LIVING BRAIN",
+   "lights": [
+    {
+     "name": "key",
+     "azimuth": -112,
+     "elevation": 34,
+     "distance": 4.8,
+     "size": [
+      2.7,
+      3.2
+     ],
+     "watts": 1090,
+     "kelvin": 5000,
+     "softness": 0.8
+    },
+    {
+     "name": "back_top",
+     "azimuth": 168,
+     "elevation": 60,
+     "distance": 5.6,
+     "size": [
+      4,
+      4
+     ],
+     "watts": 900,
+     "kelvin": 5900,
+     "softness": 0.8
+    },
+    {
+     "name": "strip_left",
+     "azimuth": -140,
+     "elevation": 8,
+     "distance": 5,
+     "size": [
+      0.7,
+      5.3
+     ],
+     "watts": 290,
+     "kelvin": 6800,
+     "softness": 0.7
+    },
+    {
+     "name": "strip_right",
+     "azimuth": 122,
+     "elevation": 14,
+     "distance": 5,
+     "size": [
+      0.7,
+      5.3
+     ],
+     "watts": 385,
+     "kelvin": 7400,
+     "softness": 0.7
+    },
+    {
+     "name": "side_fill",
+     "azimuth": 94,
+     "elevation": 40,
+     "distance": 6.4,
+     "size": [
+      4.8,
+      4.8
+     ],
+     "watts": 510,
+     "kelvin": 4600,
+     "softness": 1.0
+    }
+   ],
+   "world": {
+    "top": [
+     0.004,
+     0.005,
+     0.006
+    ],
+    "bottom": [
+     0.001,
+     0.001,
+     0.001
+    ]
+   }
+  },
+  "metal": {
+   "use": "Metal é o que ele reflete: gradientes grandes, strips de recorte e um cartão frontal para faces planas",
+   "lights": [
+    {
+     "name": "overhead_gradient",
+     "azimuth": 0,
+     "elevation": 78,
+     "distance": 3.5,
+     "size": [
+      5,
+      3
+     ],
+     "watts": 420,
+     "kelvin": 5600,
+     "softness": 1.0
+    },
+    {
+     "name": "strip_left",
+     "azimuth": -80,
+     "elevation": 12,
+     "distance": 3.5,
+     "size": [
+      0.5,
+      4
+     ],
+     "watts": 190,
+     "kelvin": 6000
+    },
+    {
+     "name": "strip_right",
+     "azimuth": 100,
+     "elevation": 18,
+     "distance": 3.5,
+     "size": [
+      0.9,
+      4
+     ],
+     "watts": 230,
+     "kelvin": 5000
+    },
+    {
+     "name": "front_card",
+     "azimuth": 12,
+     "elevation": 24,
+     "distance": 6,
+     "size": [
+      7,
+      3.5
+     ],
+     "watts": 520,
+     "kelvin": 5200,
+     "softness": 1.0
+    }
+   ],
+   "world": {
+    "top": [
+     0.03,
+     0.03,
+     0.033
+    ],
+    "bottom": [
+     0.004,
+     0.004,
+     0.004
+    ]
+   }
+  },
+  "character": {
+   "use": "Corpo inteiro com separação de fundo",
+   "lights": [
+    {
+     "name": "key",
+     "azimuth": -40,
+     "elevation": 42,
+     "distance": 4,
+     "size": [
+      1.6,
+      1.6
+     ],
+     "watts": 480,
+     "kelvin": 5200
+    },
+    {
+     "name": "fill",
+     "azimuth": 50,
+     "elevation": 12,
+     "distance": 5,
+     "size": [
+      3,
+      3
+     ],
+     "watts": 120,
+     "kelvin": 6200,
+     "softness": 1.0
+    },
+    {
+     "name": "rim_left",
+     "azimuth": -150,
+     "elevation": 30,
+     "distance": 4,
+     "size": [
+      0.6,
+      2.5
+     ],
+     "watts": 330,
+     "kelvin": 6800
+    },
+    {
+     "name": "rim_right",
+     "azimuth": 145,
+     "elevation": 30,
+     "distance": 4,
+     "size": [
+      0.6,
+      2.5
+     ],
+     "watts": 270,
+     "kelvin": 4200
+    }
+   ],
+   "world": {
+    "top": [
+     0.02,
+     0.022,
+     0.027
+    ],
+    "bottom": [
+     0.006,
+     0.006,
+     0.006
+    ]
+   }
+  },
+  "night": {
+   "use": "Lua fria de trás + fonte prática quente",
+   "lights": [
+    {
+     "name": "moon",
+     "azimuth": 140,
+     "elevation": 50,
+     "distance": 8,
+     "size": [
+      1.2,
+      1.2
+     ],
+     "watts": 650,
+     "kelvin": 9000,
+     "softness": 0.4
+    },
+    {
+     "name": "practical",
+     "azimuth": -55,
+     "elevation": 8,
+     "distance": 3,
+     "size": [
+      0.4,
+      0.4
+     ],
+     "watts": 70,
+     "kelvin": 2600,
+     "softness": 0.8
+    }
+   ],
+   "world": {
+    "top": [
+     0.003,
+     0.005,
+     0.011
+    ],
+    "bottom": [
+     0.001,
+     0.001,
+     0.002
+    ]
+   }
+  }
+ }
+}

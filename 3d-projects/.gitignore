@@ -1,0 +1,16 @@
+# Tudo aqui se refaz pelos scripts. Binários pesados ficam fora do histórico.
+*.blend
+*.blend1
+*.blend.a3d
+*/cache/
+*/textures/
+*/logs/
+*/exports/
+*/assets/reference/
+*/assets/geometry/
+*/renders/preview/
+*/renders/frames/
+*/renders/final/**/*.exr
+*/web/public/
+__pycache__/
+*/renders/final/stills/

@@ -1,0 +1,92 @@
+[
+ {
+  "name": "geral",
+  "pos": [
+   -34,
+   15,
+   46
+  ],
+  "target": [
+   0,
+   2.5,
+   2
+  ],
+  "fov": 32.27,
+  "ground": false
+ },
+ {
+  "name": "portao",
+  "pos": [
+   2.3,
+   1.65,
+   26
+  ],
+  "target": [
+   0.2,
+   2.9,
+   14
+  ],
+  "fov": 39.76,
+  "ground": true
+ },
+ {
+  "name": "patio",
+  "pos": [
+   2.2,
+   1.7,
+   10.6
+  ],
+  "target": [
+   -5.5,
+   2.6,
+   -4.5
+  ],
+  "fov": 45.75,
+  "ground": false
+ },
+ {
+  "name": "close_pedra",
+  "pos": [
+   3.1,
+   1.35,
+   3.2
+  ],
+  "target": [
+   6.0,
+   0.95,
+   0.9
+  ],
+  "fov": 22.9,
+  "ground": false
+ },
+ {
+  "name": "lateral",
+  "pos": [
+   44,
+   11,
+   6
+  ],
+  "target": [
+   2,
+   3,
+   0
+  ],
+  "fov": 32.27,
+  "ground": false
+ },
+ {
+  "name": "traseira",
+  "pos": [
+   -14,
+   12,
+   -48
+  ],
+  "target": [
+   -2,
+   3.5,
+   -2
+  ],
+  "fov": 32.27,
+  "ground": false
+ }
+]

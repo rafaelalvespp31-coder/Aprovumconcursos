@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="theme-color" content="#14120f"><title>Mundo interativo</title><link rel="icon" href="data:,"><link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"./lib/three.module.min.js","three/addons/":"./lib/jsm/"}}</script>
+</head>
+<body>
+<canvas id="view" tabindex="0" aria-label="Mundo 3D navegável. Clique para explorar; Esc libera o cursor."></canvas>
+<section id="intro" aria-live="polite">
+  <h1 id="title">Mundo</h1><p id="lead">Carregando o terreno e as construções.</p>
+  <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-label="Carregamento"><i id="bar"></i></div><p id="phase"></p>
+  <button id="enter" hidden>Explorar a pé</button><button id="tour" class="quiet" hidden>Ver o passeio</button>
+</section>
+<main id="hud" hidden>
+  <nav id="modes" aria-label="Modo de navegação"><button data-mode="walk">Caminhar</button><button data-mode="fly">Voo livre</button><button data-mode="drone">Drone</button><button data-mode="cinema">Cinema</button></nav>
+  <p id="hint"></p><p id="toast" role="status"></p>
+  <button id="menu" aria-expanded="false" aria-controls="panel" aria-label="Abrir opções"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 8h10M18 8h2M4 16h2M10 16h10"/><circle cx="16" cy="8" r="2"/><circle cx="8" cy="16" r="2"/></svg></button>
+  <aside id="panel" hidden aria-label="Opções">
+    <h2>Qualidade</h2><div id="quality" class="seg" role="group" aria-label="Perfil de qualidade"></div><p id="why" class="note"></p>
+    <h2>Lugares e objetos</h2><div id="places" class="chips"></div><details><summary>Objetos independentes</summary><ul id="objects"></ul></details>
+    <h2>Desempenho</h2><dl id="stats"></dl><details><summary>Dispositivo</summary><dl id="device"></dl></details>
+    <h2>Controles</h2><dl class="keys"><dt>W A S D</dt><dd>mover</dd><dt>Mouse</dt><dd>olhar</dd><dt>Espaço</dt><dd>subir (a pé: pular)</dd><dt>Ctrl ou C</dt><dd>descer (a pé: abaixar)</dd><dt>Shift</dt><dd>acelerar</dd><dt>Roda</dt><dd>zoom da lente</dd><dt>1 2 3 4</dt><dd>trocar de modo</dd><dt>R</dt><dd>gravar trajetória</dd><dt>H</dt><dd>esconder a interface</dd><dt>Esc</dt><dd>liberar o cursor</dd></dl><p class="note">Ctrl com W fecha a aba em alguns navegadores. Em voo, use C para descer ou abra em tela cheia.</p><button id="full" class="quiet">Tela cheia</button>
+  </aside>
+  <form id="cinema" hidden>
+    <div class="row"><input id="say" autocomplete="off" aria-label="Descreva o movimento da câmera" placeholder="Sobrevoe o conjunto, aproxime-se da torre…"><button>Criar</button></div><p id="plan" class="note" role="status"></p>
+    <div class="row"><button type="button" id="play">Reproduzir</button><input id="scrub" type="range" min="0" max="1" step=".001" value="0" aria-label="Posição na trajetória"><output id="clock">0,0 s</output></div>
+    <div class="row wrap"><button type="button" id="rec" class="quiet">Gravar voo</button><button type="button" id="add" class="quiet">Adicionar ponto aqui</button><button type="button" id="edit" class="quiet" aria-expanded="false">Editar pontos</button><button type="button" id="save" class="quiet">Exportar</button><label class="quiet file">Importar<input id="open" type="file" accept="application/json,.json"></label></div>
+    <ol id="keys" hidden></ol>
+  </form>
+  <div id="touch" hidden><div id="stick" aria-label="Mover"><i></i></div><div id="lift"><button data-l="1" aria-label="Subir">↑</button><button data-l="-1" aria-label="Descer">↓</button><button id="boost" aria-pressed="false" aria-label="Acelerar">»</button></div></div>
+</main>
+<script type="module" src="main.js"></script>
+</body></html>

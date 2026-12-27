@@ -1,0 +1,8 @@
+[
+ {"name":"geral","pos":[-34,-46,15],"target":[0,-2,2.5],"lens":35},
+ {"name":"portao","pos":[2.3,-26,1.65],"target":[0.2,-14,2.9],"lens":28,"ground":true},
+ {"name":"patio","pos":[2.2,-10.6,1.7],"target":[-5.5,4.5,2.6],"lens":24},
+ {"name":"close_pedra","pos":[3.1,-3.2,1.35],"target":[6.0,-0.9,0.95],"lens":50,"fstop":4},
+ {"name":"lateral","pos":[44,-6,11],"target":[2,0,3],"lens":35},
+ {"name":"traseira","pos":[-14,48,12],"target":[-2,2,3.5],"lens":35}
+]

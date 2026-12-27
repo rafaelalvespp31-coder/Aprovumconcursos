@@ -12,6 +12,9 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Ferramentas e projetos 3D: não fazem parte do app.
+    ".claude/**",
+    "3d-projects/**",
   ]),
 ]);
 

@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# Lançador: roda um script da skill (ou do projeto) no Blender disponível.
+#   a3d <script.py> [args...]
+# Ordem: $A3D_PYTHON (python com bpy) > $BLENDER_BIN > `blender` no PATH > venv isolado com bpy.
+set -euo pipefail
+[ $# -ge 1 ] || { echo "uso: a3d <script.py> [args...]" >&2; exit 64; }
+here="$(cd "$(dirname "$(readlink -f "$0")")" && pwd)"
+script="$1"; shift
+[ -f "$script" ] || script="$here/$script"
+[ -f "$script" ] || { echo "a3d: script não encontrado: $script" >&2; exit 66; }
+export PYTHONPATH="$here${PYTHONPATH:+:$PYTHONPATH}"
+venv="${A3D_HOME:-$HOME/.local/share/advanced-3d-studio}/venv/bin/python"
+[ -x "$venv" ] || venv="${A3D_HOME:-$HOME/.local/share/advanced-3d-studio}/venv/Scripts/python.exe"
+if [ -n "${A3D_PYTHON:-}" ]; then exec "$A3D_PYTHON" "$script" "$@"; fi
+bin="${BLENDER_BIN:-$(command -v blender || true)}"
+[ -z "$bin" ] && [ -x /Applications/Blender.app/Contents/MacOS/Blender ] && bin=/Applications/Blender.app/Contents/MacOS/Blender
+if [ -n "$bin" ]; then exec "$bin" -b --factory-startup --python-use-system-env --python-exit-code 1 --python "$script" -- "$@"; fi
+if [ -x "$venv" ]; then exec "$venv" "$script" "$@"; fi
+echo "a3d: Blender não encontrado. Rode: python3 $here/blender_diagnostics.py  (mostra como instalar)" >&2
+exit 69
