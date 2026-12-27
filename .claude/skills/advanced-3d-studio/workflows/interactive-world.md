@@ -9,7 +9,8 @@ a3d scripts/03_build_web.py [--samples 40] [--reuse-gi]                # setores
 node $A3D/engine-b/pack.mjs --raw cache/web_raw --textures textures --out web/public
 node web/serve.mjs                                                     # http://localhost:8080
 node $A3D/engine-b/shoot.mjs web/public renders/preview/web --views config/views_web.json --q HIGH
-node $A3D/engine-b/test_viewer.mjs web/public logs/viewer
+node $A3D/engine-b/test_viewer.mjs web/public logs/viewer [--only caminhada,voo]   # grupos independentes, podem rodar em paralelo com --port
+node $A3D/engine-b/bundle_glb.mjs --raw cache/web_raw --textures textures --out exports/mundo.glb   # opcional
 ```
 
 ## O que o `world.json` precisa conter

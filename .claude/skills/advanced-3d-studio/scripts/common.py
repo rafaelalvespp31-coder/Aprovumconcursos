@@ -318,10 +318,11 @@ def make_world(top=(0.02, 0.02, 0.022), bottom=(0.002, 0.002, 0.002), strength=1
     return w
 
 
-def make_light_rig(preset_name, center=(0, 0, 0), radius=1.0, power=1.0, hdri=None, col=None, floor=None):
+def make_light_rig(preset_name, center=(0, 0, 0), radius=1.0, power=1.0, hdri=None, col=None, floor=None, stage=None):
     """Instancia um rig de lighting_presets.json em volta do assunto. Distâncias e tamanhos em raios do
     assunto; potência escala com raio², mantendo a exposição em qualquer escala. floor = altura do chão:
-    ergue painéis que encostariam nele e o estourariam."""
+    ergue painéis que encostariam nele. stage = objeto do cenário: painéis
+    laterais baixos deixam de iluminá-lo (light linking), senão abrem uma poça branca ao lado do assunto."""
     spec = preset("lighting", preset_name); col = col or collection("LIGHTS"); out = []
     for l in spec["lights"]:
         loc = polar(center, l["distance"] * radius, l["azimuth"], l["elevation"])
@@ -329,8 +330,11 @@ def make_light_rig(preset_name, center=(0, 0, 0), radius=1.0, power=1.0, hdri=No
             loc.z = max(loc.z, floor + radius * (0.55 + l["size"][-1] / 2 * math.cos(math.radians(l["elevation"]))))
         out.append(area_light(f"LGT_{l['name']}", loc, center, [s * radius for s in l["size"]],
                               l["watts"] * power * radius ** 2, l.get("kelvin", 5600), col,
-                              min(l.get("spread", 180), 75) if floor is not None and l["elevation"] < 25 else l.get("spread", 180),  # sem poça de luz no chão
+                              l.get("spread", 180),
                               l.get("shape", "RECTANGLE"), l.get("softness", 0.6)))
+        if stage is not None and l["elevation"] < 25:
+            lk = bpy.data.collections.new(f"LINK_{l['name']}"); lk.objects.link(stage)
+            lk.collection_objects[0].light_linking.link_state = "EXCLUDE"; out[-1].light_linking.receiver_collection = lk
     w = spec.get("world", {})
     make_world(w.get("top", (0.02,) * 3), w.get("bottom", (0.002,) * 3), w.get("strength", 1.0), hdri)
     if vol := spec.get("atmosphere"):

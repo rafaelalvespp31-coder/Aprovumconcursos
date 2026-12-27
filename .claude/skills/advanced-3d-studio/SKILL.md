@@ -47,6 +47,7 @@ Leia só as referências da tarefa: `references/` modeling, materials-and-shader
 | `a3d export_assets.py X.blend --formats glb,fbx,obj,blend` | exporta e confere reimportando; `--video` monta e confere MP4 |
 | `python reconstruct.py status` | adaptadores de reconstrução, calibração de câmera, proveniência |
 | `node engine-b/pack.mjs`, `serve.mjs`, `shoot.mjs`, `test_viewer.mjs` | empacota, serve, fotografa e testa o mundo |
+| `node engine-b/bundle_glb.mjs` | mundo inteiro em um só `.glb` comum, com texturas |
 
 Bibliotecas: `common.py` (cena, nós, luz, câmera), `worldlib.py` (geometria e texturas procedurais, GLB), `worldbpy.py` (instâncias, céu, bake de GI, névoa). Presets em `presets/*.json`. Pontos de partida que rodam sem edição: `templates/scene_template.py`, `product_template.py`, `cinematic_template.py`.
 
@@ -66,7 +67,7 @@ Validar → render pequeno → **abrir a imagem com Read** → nomear a maior fa
 4. Nada de quadrado com foto fingindo volume. Morph é geometria. Zoom não é dolly.
 5. O interativo nunca substitui nem simplifica o master.
 6. O que não estava na referência é marcado `inferred` ou `generated` e dito ao usuário.
-7. Comando longo: meça com `--estimate`, rode em segundo plano, deixe retomável.
+7. Comando longo: meça com `--estimate`, rode em segundo plano, deixe retomável. Um render por vez: dois ao mesmo tempo só dividem a CPU e podem esgotar a memória.
 8. Limite de máquina se resolve em resolução e duração, com aviso, não com física falsa.
 
 ## Entrega

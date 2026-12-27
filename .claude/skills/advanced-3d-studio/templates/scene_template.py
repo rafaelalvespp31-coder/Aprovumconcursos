@@ -15,8 +15,8 @@ def build_subject(col):
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--out", required=True); ap.add_argument("--res", default="960x540"); ap.add_argument("--samples", type=int, default=64); ap.add_argument("--lighting", default="commercial_product"); ap.add_argument("--no-render", action="store_true"); a = ap.parse_args(A.cli_args())
     sc = A.reset_scene(24); obs = build_subject(A.collection("SUBJECT")); bpy.context.view_layer.update(); lo, hi = A.world_bounds(obs); c = (lo + hi) / 2; r = (hi - lo).length / 2
-    import create_scene as C; m, n, o = A.new_material("SET"); n.set(o, "Surface", n.add("ShaderNodeBsdfPrincipled", inputs={"Base Color": (.115, .105, .095), "Roughness": .5}).outputs[0]); C.stage("sweep", c, r, lo[2], m)
-    A.make_light_rig(a.lighting, c, r, floor=lo[2]); rig = A.CameraRig(c, r, lens=85, fstop=8); w, h = map(int, a.res.split("x")); sc.render.resolution_x, sc.render.resolution_y = w, h; rig.key(1, az=-28, el=12, dist=rig.fit_box(lo, hi, az=-28, el=12))
+    import create_scene as C; m, n, o = A.new_material("SET"); n.set(o, "Surface", n.add("ShaderNodeBsdfPrincipled", inputs={"Base Color": (.115, .105, .095), "Roughness": .5}).outputs[0]); floor_ob = C.stage("sweep", c, r, lo[2], m)
+    A.make_light_rig(a.lighting, c, r, floor=lo[2], stage=floor_ob); rig = A.CameraRig(c, r, lens=85, fstop=8); w, h = map(int, a.res.split("x")); sc.render.resolution_x, sc.render.resolution_y = w, h; rig.key(1, az=-28, el=12, dist=rig.fit_box(lo, hi, az=-28, el=12))
     A.apply_render_preset(sc, "lookdev", (w, h), a.samples); os.makedirs(a.out + "/renders/preview", exist_ok=True); print("salvo", A.save_blend(a.out + "/cena.blend"))
     if not a.no_render: sc.render.filepath = os.path.abspath(a.out + "/renders/preview/look.png"); bpy.ops.render.render(write_still=True); assert os.path.getsize(sc.render.filepath) > 1000; print("render", sc.render.filepath)
 main()

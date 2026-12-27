@@ -36,3 +36,6 @@ O compositor tenta abrir EGL e aborta: use `scene.render.compositor_device = "CP
 
 ## Gerenciamento de cor
 AgX com look `Medium High Contrast` é o padrão. EXR sai linear, sem look: aplique na montagem. Para casar com o three.js, veja `engine-b/viewer/materials.js`: o cinza médio está em 0,606 na escala logarítmica do three e em 0,4 na do Blender, então o pivô do contraste muda.
+
+## Poça de luz ao lado do produto
+Painel lateral baixo e alto como uma porta ilumina o chão ao lado do assunto e abre uma mancha branca no quadro. Reduzir `spread` não resolve: concentra a luz. Passe `stage=` a `make_light_rig()`: os painéis abaixo de 25 graus deixam de iluminar o cenário por light linking (`receiver_collection` com `EXCLUDE`) e continuam desenhando o contorno do vidro.

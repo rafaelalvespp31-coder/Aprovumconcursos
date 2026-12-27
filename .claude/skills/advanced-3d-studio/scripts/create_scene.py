@@ -90,7 +90,7 @@ def stage(kind, center, r, floor, mat):
         bm = bmesh.new(); bmesh.ops.create_cone(bm, cap_ends=True, segments=192, radius1=1.35 * r, radius2=1.35 * r, depth=1.2 * r)
         me = bpy.data.meshes.new("SET_pedestal"); bm.to_mesh(me); bm.free(); ob = A.link(bpy.data.objects.new("SET_pedestal", me), col); ob.location.z = -0.6 * r
         smooth_by_angle(ob); b = ob.modifiers.new("Bevel", "BEVEL"); b.width, b.segments, b.limit_method = 0.012 * r, 4, "ANGLE"
-    ob.location += Vector((center[0], center[1], floor)); ob.data.materials.append(mat)
+    ob.location += Vector((center[0], center[1], floor)); ob.data.materials.append(mat); return ob
 
 
 def main():
@@ -116,9 +116,9 @@ def main():
         else:                                                        # papel de estúdio: liso, sem textura que dispute atenção
             sm, n, o = A.new_material("MAT_stage"); g = spec.get("stage_color", [0.03, 0.031, 0.035])
             n.set(o, "Surface", n.add("ShaderNodeBsdfPrincipled", inputs={"Base Color": g, "Roughness": 0.42, "IOR": 1.45}).outputs[0])
-        stage(st, ctr, r, lo.z, sm)
+        floor_ob = stage(st, ctr, r, lo.z, sm)
     hdri = os.path.join(base, spec["hdri"]) if spec.get("hdri") else None
-    A.make_light_rig(spec.get("lighting", "commercial_product"), ctr, r, spec.get("power", 1.0), hdri, floor=None if st == "none" else lo.z); sc.view_settings.exposure = spec.get("exposure", 0.0)
+    A.make_light_rig(spec.get("lighting", "commercial_product"), ctr, r, spec.get("power", 1.0), hdri, floor=None if st == "none" else lo.z, stage=None if st == "none" else floor_ob); sc.view_settings.exposure = spec.get("exposure", 0.0)
     c = spec.get("camera", {}); rig = A.CameraRig(ctr, r, c.get("lens", 85), c.get("fstop", 11)); az, el = c.get("az", -18), c.get("el", 10)
     rig.focus.location = ctr + A.polar((0, 0, 0), min(r, 0.5 * min(hi - lo)), az, el); dist = rig.fit_box(lo, hi, az, el, c.get("margin", 1.3))
     if sc.frame_end > 1: rig.move(c.get("move", "dolly_in"), 1, sc.frame_end, c.get("intensity", 1.0), az=az, el=el, dist=dist)

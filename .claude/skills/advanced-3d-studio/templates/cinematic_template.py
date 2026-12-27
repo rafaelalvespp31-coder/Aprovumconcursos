@@ -22,7 +22,7 @@ def main():
     for fr in range(f0, f1 + 1):
         s = ease((fr - f0) / (f1 - f0)) * K
         for k, sk in enumerate(keys, 1): sk.value = max(0, 1 - abs(s - k)); sk.keyframe_insert("value", frame=fr)
-    r = .72; m, n, o = A.new_material("SET"); n.set(o, "Surface", n.add("ShaderNodeBsdfPrincipled", inputs={"Base Color": (.05, .052, .06), "Roughness": .38}).outputs[0]); C.stage("sweep", (0, 0, 0), r, -.56, m); A.make_light_rig(a.lighting, (0, 0, 0), r, floor=-.56); w, h = map(int, a.res.split("x")); sc.render.resolution_x, sc.render.resolution_y = w, h; rig = A.CameraRig((0, 0, 0), r, lens=60, fstop=5.6); rig.move(a.move, 1, N, el=14)
+    r = .72; m, n, o = A.new_material("SET"); n.set(o, "Surface", n.add("ShaderNodeBsdfPrincipled", inputs={"Base Color": (.05, .052, .06), "Roughness": .38}).outputs[0]); floor_ob = C.stage("sweep", (0, 0, 0), r, -.56, m); A.make_light_rig(a.lighting, (0, 0, 0), r, floor=-.56, stage=floor_ob); w, h = map(int, a.res.split("x")); sc.render.resolution_x, sc.render.resolution_y = w, h; rig = A.CameraRig((0, 0, 0), r, lens=60, fstop=5.6); rig.move(a.move, 1, N, el=14)
     A.apply_render_preset(sc, "animation_cpu", (w, h), a.samples); os.makedirs(a.out + "/renders/preview", exist_ok=True); print("salvo", A.save_blend(a.out + "/plano.blend"))
     if a.preview:
         for t, fr in (("inicio", 1), ("meio", N // 2), ("fim", N)): sc.frame_set(fr); sc.render.filepath = os.path.abspath(f"{a.out}/renders/preview/{t}.png"); bpy.ops.render.render(write_still=True); assert os.path.getsize(sc.render.filepath) > 1000; print("render", sc.render.filepath)
