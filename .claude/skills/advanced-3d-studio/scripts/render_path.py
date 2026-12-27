@@ -29,7 +29,7 @@ def main():
     if not (a.out or a.save): ap.error("informe --out ou --save")
     j = json.load(open(a.path)); K = sorted(j.get("keys", []), key=lambda k: k["t"])
     if j.get("format") != "a3d-path/1" or len(K) < 2: raise SystemExit("trajetória inválida: esperado a3d-path/1 com 2 pontos ou mais")
-    A.ensure_cycles(); bpy.ops.wm.open_mainfile(filepath=os.path.abspath(a.blend), load_ui=False); sc = bpy.context.scene; w, h = map(int, a.res.split("x")); A.apply_render_preset(sc, a.preset, (w, h), a.samples); sc.timeline_markers.clear(); sc.render.fps = a.fps
+    A.ensure_cycles(); bpy.ops.wm.open_mainfile(filepath=os.path.abspath(a.blend), load_ui=False); sc = bpy.context.scene; w, h = map(int, a.res.split("x")); A.apply_render_preset(sc, a.preset, (w, h), a.samples); A.image_output(sc, "PNG"); sc.render.use_file_extension = False; sc.timeline_markers.clear(); sc.render.fps = a.fps
     cd = bpy.data.cameras.new("CAM_path"); cam = A.link(bpy.data.objects.new("CAM_path", cd)); cam.rotation_mode = "QUATERNION"; cd.sensor_fit, cd.clip_start, cd.clip_end = "VERTICAL", .05, 8000; sc.camera = cam; f = curve(K); N = max(2, round((K[-1]["t"] - K[0]["t"]) * a.fps) + 1); sc.frame_start, sc.frame_end = 1, N; z = lambda p: Vector((p[0], -p[2], p[1])); last = None
     for i in range(N):
         s = f(K[0]["t"] + i / a.fps); p, l = z(s["pos"]), z(s["look"]); q = (l - p).to_track_quat("-Z", "Y")

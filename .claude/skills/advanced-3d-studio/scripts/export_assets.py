@@ -63,6 +63,19 @@ def tri_count(objs):
     return n
 
 
+def bake_modifiers(objs):
+    """O exportador glTF só aplica modificadores se NENHUM objeto tiver shape keys. Aqui eles são aplicados
+    por objeto, em memória; ficam de fora os que têm shape keys ou armadura, que precisam continuar animáveis."""
+    dg = bpy.context.evaluated_depsgraph_get(); todo, cache = [], {}
+    for o in objs:
+        if o.type != "MESH" or not o.modifiers or o.data.shape_keys or any(m.type == "ARMATURE" for m in o.modifiers): continue
+        key = o.data.name if [m.name for m in o.modifiers] == ["a3d_decimate"] else o.name     # cópias iguais seguem compartilhando a malha
+        if key not in cache: cache[key] = bpy.data.meshes.new_from_object(o.evaluated_get(dg), preserve_all_data_layers=True, depsgraph=dg)
+        todo.append((o, cache[key]))
+    for o, me in todo: o.modifiers.clear(); o.data = me
+    bpy.context.view_layer.update()
+
+
 def models(a):
     src = os.path.abspath(a.blend); os.makedirs(a.out, exist_ok=True); stem = os.path.splitext(os.path.basename(src))[0]; res, fail = [], False
     for fmt in a.formats.split(","):
@@ -91,8 +104,10 @@ def models(a):
                     d = o.modifiers.new("a3d_decimate", "DECIMATE"); d.ratio = a.max_tris / before
             for o in objs: o.select_set(True)
             bpy.context.view_layer.update()
+        keyed = any(o.type == "MESH" and o.data.shape_keys for o in objs)
+        if fmt == "glb" and keyed: bake_modifiers(objs)
         want = tri_count(objs); kw = dict(filepath=out)
-        if fmt == "glb": bpy.ops.export_scene.gltf(**kw, export_format="GLB", use_selection=True, export_apply=not any(o.type == "MESH" and o.data.shape_keys for o in objs), export_yup=True)
+        if fmt == "glb": bpy.ops.export_scene.gltf(**kw, export_format="GLB", use_selection=True, export_apply=not keyed, export_yup=True)
         elif fmt == "fbx": bpy.ops.export_scene.fbx(**kw, use_selection=True, use_mesh_modifiers=True, path_mode="COPY", embed_textures=True, bake_anim=a.anim, object_types={"MESH", "ARMATURE", "EMPTY", "OTHER"})
         elif fmt == "obj": bpy.ops.wm.obj_export(**kw, export_selected_objects=True, apply_modifiers=True)
         elif fmt == "usd": bpy.ops.wm.usd_export(**kw, selected_objects_only=True)
