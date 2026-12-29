@@ -49,9 +49,9 @@ export const LAY: Record<"m" | "d", Record<string, Pos>> = {
    "w": 82
   },
   "esfera": {
-   "x": 217.0,
-   "y": 744.0,
-   "w": 496.0
+   "x": 248.0,
+   "y": 748.0,
+   "w": 434.0
   },
   "aneis": {
    "x": 77.0,
@@ -96,9 +96,9 @@ export const LAY: Record<"m" | "d", Record<string, Pos>> = {
  },
  "d": {
   "esfera": {
-   "x": 761.6,
-   "y": 176.8,
-   "w": 396.8
+   "x": 771.6,
+   "y": 132.0,
+   "w": 376.8
   },
   "aneis": {
    "x": 649.6,

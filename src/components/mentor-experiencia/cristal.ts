@@ -30,7 +30,7 @@ vec3 perto(vec3 d, float y){ return normalize(d - vec3(0., .50*smoothstep(-.35, 
 vec3 estudio(vec3 d, float r){ return sala(d, r)*mix(1.15, .10, smoothstep(-.15, .7, d.z)) + caixas(d, r) + vec3(.62, .018, .009)*smoothstep(.45, 1., dot(d, normalize(vec3(.05, -1., .25)))); }`;
 export const FILME = `vec3 filme(vec3 x){ x *= .92; return pow(clamp((x*(2.51*x + .03))/(x*(2.43*x + .59) + .14), 0., 1.), vec3(1./2.2)); }`;
 /** Materiais físicos: distribuição GGX, visibilidade aproximada e Fresnel de Schlick. */
-const PBR = `float ggx(float nh, float a){ a *= a; float d = nh*nh*(a*a - 1.) + 1.; return a*a/(3.1416*d*d + 1e-5); }
+export const PBR = `float ggx(float nh, float a){ a *= a; float d = nh*nh*(a*a - 1.) + 1.; return a*a/(3.1416*d*d + 1e-5); }
 vec3 brilho(vec3 n, vec3 V, vec3 L, float rug, vec3 f0){ vec3 H = normalize(L + V); float nl = max(dot(n, L), 0.), lh = max(dot(L, H), .1); return (f0 + (1. - f0)*pow(1. - lh, 5.))*ggx(max(dot(n, H), 0.), rug)*nl*.25/(lh*lh*(rug + .5)); }
 const vec3 L1 = vec3(-.605, .644, .468), L2 = vec3(.955, .125, .270), L3 = vec3(.122, .835, -.530);`;
 /** Os corpos mais acesos da rede são lâmpadas de verdade: posição no globo e força. */

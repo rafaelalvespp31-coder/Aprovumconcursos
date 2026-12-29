@@ -117,14 +117,14 @@ function Hero({ desk, dados, demo, base }: { desk: boolean } & PropsHero) {
   );
   const mask = (n: string, sd: number) => ({ "--m": `url(${IMG}${n}.webp)`, "--sd": `${sd}s` }) as CSSProperties;
   // posições da voz e da descida, em unidades de arte
-  const pos = desk ? { voz: { x: 960, y: 702 }, vl: { x: 110, y: 254, w: 143 }, dv: { x: 272, y: 74, h: 80 } } : { voz: { x: 470.5, y: 1282 }, vl: { x: 75, y: 322, w: 129 }, dv: { x: 219, y: 114, h: 98 } };
+  const pos = desk ? { voz: { x: 960, y: 742 }, vl: { x: 110, y: 254, w: 143 }, dv: { x: 272, y: 74, h: 80 } } : { voz: { x: 465, y: 1424 }, vl: { x: 75, y: 322, w: 129 }, dv: { x: 219, y: 114, h: 98 } };
 
   return (
     <main className="ho in" data-m={k}>
       <FundoArte arte="sala" centro="[data-esfera]" />
       {PRE.map((n) => <link key={n} rel="preload" as="image" href={n} />)}
       <div className="ho-hero" data-m={k} ref={wrap} data-viva={esfera ? "" : undefined} data-aberta={aberta ? "" : undefined}>
-        <div className="hx" style={{ aspectRatio: `${W} / ${desk ? 800 : 1448}` }}>
+        <div className="hx" style={{ aspectRatio: `${W} / ${desk ? 826 : 1552}` }}>
           {el("caveira", "fade", 0.1, 1)}
           {/* esfera: abre a experiência do Mentor */}
           {el("esfera", "pop", 0.25, 4, "", (
@@ -134,7 +134,7 @@ function Hero({ desk, dados, demo, base }: { desk: boolean } & PropsHero) {
                 <span className="hx-alvo" ref={alvo} aria-hidden="true">
                   {/* a mesma cena, parada: aparece antes da viva e onde ela não pode rodar */}
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img className="hx-ref" src="/mentor-esfera/campo.webp" alt="" draggable={false} width={1200} height={965} decoding="async" />
+                  <img className="hx-ref" src="/mentor-esfera/campo.webp" alt="" draggable={false} width={1000} height={1089} decoding="async" />
                   <span className="hx-viva" ref={casa} />
                 </span>
               </span>

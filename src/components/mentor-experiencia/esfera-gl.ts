@@ -1,5 +1,5 @@
 import { ALVOS, criarMaquina, type Alvo, type Estado, type Maquina } from "./estado";
-import { DESCE_F, DISCO_V, FILME, FUNDO_F, LUZ, malhaMarca, MARCA_F, MARCA_V, NFOCOS, POEIRA_F, POEIRA_V, QUADRO, REDE_F, REDE_V, SALA, SOBE_F, TELA_V, VIDRO_F, VIDRO_V, VOLUME_F } from "./cristal";
+import { DESCE_F, DISCO_V, FILME, FUNDO_F, LUZ, malhaMarca, MARCA_F, MARCA_V, NFOCOS, PBR, POEIRA_F, POEIRA_V, QUADRO, REDE_F, REDE_V, SALA, SOBE_F, TELA_V, VIDRO_F, VIDRO_V, VOLUME_F } from "./cristal";
 import { redeNervosa } from "./neuronios";
 import { criarDimensao, type Dimensao } from "./dimensao/dimensao";
 
@@ -30,7 +30,7 @@ export interface EsferaViva {
   tela: HTMLCanvasElement;
   quadro: Quadro;
   maquina: Maquina;
-  /** o campo 4D embaixo dela */
+  /** a base 4D embaixo dela */
   dimensao: Dimensao;
   /** empurrão a partir de um ponto (coordenadas de tela): a esfera balança e uma onda corre pelo vidro */
   onda: (x: number, y: number, forca?: number) => void;
@@ -59,7 +59,7 @@ export function criarEsferaViva({ aoPronto, aoPerder, aoMudar }: { aoPronto: () 
     const l = new Map<string, WebGLUniformLocation | null>(); return { p, u: (n: string) => { if (!l.has(n)) l.set(n, gl.getUniformLocation(p, n)); return l.get(n)!; } };
   };
   const pF = montar(DISCO_V, FUNDO_F), pM = montar(MARCA_V, MARCA_F), pR = montar(REDE_V, REDE_F), pP = montar(POEIRA_V, POEIRA_F), pL = montar(DISCO_V, VOLUME_F), pD = montar(TELA_V, DESCE_F), pS = montar(TELA_V, SOBE_F), pV = montar(VIDRO_V, VIDRO_F), progs = [pF, pM, pR, pP, pL, pD, pS, pV], pc = montar(VERT, FRAG_CASCA);
-  const movel = matchMedia("(pointer: coarse)").matches, dimensao = criarDimensao(gl, montar, LUZ, FILME, movel);
+  const movel = matchMedia("(pointer: coarse)").matches, dimensao = criarDimensao(gl, montar, LUZ, PBR, FILME, movel);
   if (falhas.length) { if (process.env.NODE_ENV !== "production") console.error(falhas.join("\n")); return null; }
   const vazio = gl.createVertexArray()!, vM = gl.createVertexArray()!, vR = gl.createVertexArray()!, buffers = [0, 1, 2].map(() => gl.createBuffer()!), marca = malhaMarca(), rede = redeNervosa(11, 26, movel ? 4 : 5, !movel); // no celular o fio tem 4 faces e menos detalhe do que o olho alcança nele
   gl.bindVertexArray(vM); gl.bindBuffer(gl.ARRAY_BUFFER, buffers[0]!); gl.bufferData(gl.ARRAY_BUFFER, marca, gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 28, 0); gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 28, 16);
@@ -138,7 +138,7 @@ export function criarEsferaViva({ aoPronto, aoPerder, aoMudar }: { aoPronto: () 
     gl.useProgram(pS.p); gl.uniform1i(pS.u("uI"), 1); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
     for (const i of [2, 1]) { const de = i === 2 ? desce[3]! : desce[2]!; em(i === 2 ? desce[2]! : desce[1]!); tex(1, de.tx); gl.uniform2f(pS.u("uPx"), 1 / de.n, 1 / de.n); quad(); }
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-    // 4. o campo 4D, que reflete o interior recém-desenhado
+    // 4. a base 4D, que reflete o interior recém-desenhado
     const campo = { dt, raio: quadro.r * dpr, cx: quadro.cx * dpr, cy: quadro.cy * dpr, W: tela.width, H: tela.height, flutua, brilho, som: calor, gira: at.gira, escuro: escuro ? 1 : 0, amb, sala, interior: limpa!.tx, vao: vazio, nitidez }, temCampo = dimensao.preparar(campo);
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.disable(gl.DEPTH_TEST);
     // 5. na tela: o campo, a pele que se expande e o cristal
