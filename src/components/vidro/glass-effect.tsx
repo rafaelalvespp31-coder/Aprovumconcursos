@@ -75,7 +75,7 @@ export function GlassEffect({ spacing = 14, nascer, ref }: { spacing?: number; /
 
   return (
     <div ref={camada} className="gx" style={{ inset: -FOLGA }} aria-hidden="true">
-      <svg className="gx-sombra"><defs><mask id={`${id}m`}><rect width="100%" height="100%" fill="#fff" /><path data-traco="" fill="#000" /></mask></defs><g mask={`url(#${id}m)`}><path data-traco="" className="gx-cai" /></g></svg>
+      <svg className="gx-sombra"><defs><mask id={`${id}m`} maskUnits="userSpaceOnUse" x="0" y="0" width="100%" height="100%"><rect width="100%" height="100%" fill="#fff" /><path data-traco="" fill="#000" /></mask></defs><g mask={`url(#${id}m)`}><path data-traco="" className="gx-cai" /></g></svg>
       <div ref={fundo} className="gx-vidro">
         <svg>
           <defs>

@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
-import { MentorVoz, type EstadoVoz } from "@/components/mentor/mentor-voz";
-import type { Bands } from "@/components/mentor/skull-orb-fx";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
+import dynamic from "next/dynamic";
+import type { MentorPanelState } from "@/components/mentor/types";
+import { criarEsferaViva, MARGEM, type EsferaViva } from "@/components/mentor-experiencia/esfera-gl";
 import { releaseStaleScrollLock, watchStuckScroll } from "@/lib/scroll-lock";
 import { Acessos, type AgoraDoAluno } from "./inicio/acessos";
 import { FundoArte } from "@/components/fundo/fundo-arte";
@@ -13,77 +14,54 @@ import "@fontsource-variable/archivo/wdth.css";
 import "./inicio/inicio.css";
 
 /**
- * Página inicial. Capa: caveira, esfera do Mentor (botão de voz), logo e título em camadas. O fundo é um estúdio liso e um palco de laca preta
- * sob a esfera, em 3D (WebGL, só redesenha ao rolar ou com voz). Abaixo, os três acessos.
+ * Página inicial. Capa: caveira, esfera do Mentor (viva; ao toque abre a experiência do Mentor), logo e título em camadas. O fundo é um estúdio liso e um palco de laca preta
+ * sob a esfera, em 3D (WebGL, só redesenha ao rolar). Abaixo, os três acessos.
  * Celular: arte 941x1672. Desktop (≥1000px): arte 1672x941.
  */
 const IMG = "/hero/n/";
 const PRE = [`${IMG}caveira.webp`, "/mentor-esfera/esfera-recortada.webp", `${IMG}logo-nome.webp`, `${IMG}logo-simbolo.webp`];
 
-const AVISO: Partial<Record<EstadoVoz["fase"], string>> = {
-  plano: "Mentor por voz: planos pagos",
-  esgotado: "Seu tempo de voz de hoje acabou",
-  indisponivel: "Voz indisponível agora",
-};
+const carregarExperiencia = () => import("@/components/mentor-experiencia/experiencia");
+const MentorExperiencia = dynamic(() => carregarExperiencia().then((m) => m.MentorExperiencia), { ssr: false });
 
+interface PropsHero { dados: Promise<AgoraDoAluno>; /** galeria: dados do Mentor em memória */ demo?: MentorPanelState | undefined; base?: string }
 
 type Anim = "fade" | "drop" | "lt" | "pop";
 const vars = (p: { x: number; y: number; w: number }, d: number, extra?: CSSProperties) =>
   ({ "--x": p.x, "--y": p.y, "--w": p.w, "--d": `${d}s`, ...extra }) as CSSProperties;
 
-function Hero({ desk, dados }: { desk: boolean; dados: Promise<AgoraDoAluno> }) {
+function Hero({ desk, dados, demo, base }: { desk: boolean } & PropsHero) {
   const k = desk ? "d" : "m";
   const P = LAY[k];
   const { W } = ART[k];
   const wrap = useRef<HTMLDivElement>(null);
-  const [falando, setFalando] = useState(false);
-  const [est, setEst] = useState<EstadoVoz | null>(null);
-  const [aviso, setAviso] = useState<string | null>(null);
-  const nivelRef = useRef<(() => Bands) | null>(null);
-  const fase = falando ? est?.fase ?? "carregando" : "pronto";
-  const aoVivo = fase === "ao-vivo";
-  const conectando = falando && (fase === "carregando" || fase === "conectando");
-  const mentorFala = aoVivo && !!est?.speaking;
-  const estado = (x: EstadoVoz) => {
-    setEst(x);
-    // plano gratuito, saldo esgotado ou falha: a conversa não abre, os botões voltam ao normal e o motivo aparece embaixo
-    if (x.fase === "plano" || x.fase === "esgotado" || x.fase === "indisponivel" || x.fase === "erro" || x.fase === "encerrada") {
-      setAviso(x.msg ?? AVISO[x.fase] ?? null);
-      queueMicrotask(() => setFalando(false));
-    }
-  };
-  // a esfera é a arte aprovada (imagem em alta resolução); o toque só vibra e a voz acende o neon via --nv
-  const toque = () => {
-    try { navigator.vibrate?.(12); } catch { /* sem feedback tátil: a interação segue igual */ }
-  };
-  const alternar = () => {
-    if (conectando) return;
-    if (falando) { setFalando(false); setEst(null); return; }
-    setEst(null); setAviso(null); setFalando(true);
-  };
-  // a energia real do áudio (voz do Mentor / microfone) vira --nv (0..1): a esfera e as frestas do fundo pulsam. Sem conversa, nada roda.
-  const flags = useRef({ aoVivo: false, fala: false });
-  const voz = useRef(0);
-  useEffect(() => { flags.current = { aoVivo, fala: mentorFala }; }, [aoVivo, mentorFala]);
+  // ---------- a esfera viva: a arte aprovada com o vidro em movimento; a imagem continua por baixo como reserva ----------
+  const casa = useRef<HTMLSpanElement>(null), alvo = useRef<HTMLSpanElement>(null), [esfera, setEsfera] = useState<EsferaViva | null>(null);
+  const [aberta, setAberta] = useState<{ toque: { x: number; y: number } | null; voz: boolean } | null>(null);
+  const pousar = useCallback((e: EsferaViva) => { const c = casa.current, a = alvo.current; if (!c || !a) return; if (e.tela.parentElement !== c) c.append(e.tela); const r = a.offsetWidth / 2, m = r * MARGEM; Object.assign(e.quadro, { cx: m, cy: m, r, pf: 0 }); e.medir(); e.calma(true); }, []);
   useEffect(() => {
-    const el = wrap.current;
-    if (!el || !falando) return;
-    const reduz = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    let raf = 0, env = 0, ult = -1;
-    const laco = () => {
-      raf = requestAnimationFrame(laco);
-      const { aoVivo: vivo, fala } = flags.current;
-      let alvo = 0;
-      const b = vivo ? nivelRef.current?.() : null;
-      if (b) alvo = fala ? Math.min(1, (b.me ?? b.vol ?? 0) * 1.7) : Math.min(1, (b.mic ?? 0) * 0.9);
-      env += (alvo - env) * (alvo > env ? 0.5 : 0.09);
-      const v = reduz ? env * 0.3 : env;
-      voz.current = v;
-      if (Math.abs(v - ult) > 0.004) { ult = v; el.style.setProperty("--nv", v.toFixed(3)); }
+    if (document.documentElement.hasAttribute("data-leve") || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let e: EsferaViva | null = null, morta = false;
+    const comecar = () => {
+      if (morta) return;
+      e = criarEsferaViva({ aoPronto: () => { if (e) setEsfera(e); }, aoPerder: () => { e?.destruir(); e = null; setEsfera(null); } }); if (e) pousar(e);
     };
-    raf = requestAnimationFrame(laco);
-    return () => { cancelAnimationFrame(raf); voz.current = 0; el.style.setProperty("--nv", "0"); };
-  }, [falando]);
+    // a capa abre primeiro; a esfera acorda logo depois
+    const t = setTimeout(comecar, 500), ro = new ResizeObserver(() => { if (e && e.tela.parentElement === casa.current) pousar(e); }); if (alvo.current) ro.observe(alvo.current);
+    // o app percebeu que o aparelho está sofrendo: a esfera volta a ser a imagem (se ela estiver em uso, espera a próxima visita)
+    const mo = new MutationObserver(() => { if (e && e.tela.parentElement === casa.current && document.documentElement.hasAttribute("data-leve")) { mo.disconnect(); setEsfera(null); e.destruir(); e = null; } }); mo.observe(document.documentElement, { attributes: true, attributeFilter: ["data-leve"] });
+    return () => { morta = true; clearTimeout(t); ro.disconnect(); mo.disconnect(); setEsfera(null); e?.destruir(); };
+  }, [pousar]);
+  useEffect(() => { const t = setTimeout(() => void carregarExperiencia(), 2500); return () => clearTimeout(t); }, []);
+  const origem = useCallback(() => alvo.current?.getBoundingClientRect() ?? null, []);
+  const preparar = () => { void carregarExperiencia().then((m) => { if (!demo) m.adiantar(); }); };
+  const encostar = (e: React.PointerEvent) => { try { navigator.vibrate?.(12); } catch { /* sem feedback tátil: a interação segue igual */ } esfera?.maquina.entrar("pressao"); esfera?.ponteiro(e.clientX, e.clientY, true); preparar(); };
+  const largar = () => { esfera?.maquina.sair("pressao"); esfera?.soltar(); };
+  // teclado e leitor de tela não têm ponto de toque: a onda nasce no centro
+  const abrir = (e: React.MouseEvent, voz: boolean) => { const o = origem(); setAberta({ voz, toque: !voz && e.detail > 0 ? { x: e.clientX, y: e.clientY } : o ? { x: o.left + o.width / 2, y: voz ? o.bottom - 4 : o.top + o.height / 2 } : null }); };
+  const fechou = useCallback(() => { setAberta(null); }, []);
+  // de volta: a esfera pousa no lugar dela antes de a tela ser pintada
+  useLayoutEffect(() => { if (!aberta && esfera) pousar(esfera); }, [aberta, esfera, pousar]);
   // a página inicial nunca pode chegar com a rolagem presa por uma janela aberta na tela anterior
   useEffect(() => { releaseStaleScrollLock(); return watchStuckScroll(); }, []);
 
@@ -125,11 +103,6 @@ function Hero({ desk, dados }: { desk: boolean; dados: Promise<AgoraDoAluno> }) 
     return () => { document.removeEventListener("scroll", on, true); window.removeEventListener("resize", on); cancelAnimationFrame(raf); };
   }, []);
 
-  const nomeVoz = aoVivo ? "Encerrar conversa com o Mentor IA" : conectando ? "Conectando ao Mentor IA" : "Falar com o Mentor IA";
-  // estado real do Mentor: o texto da cápsula acompanha a conversa de voz (ou o motivo de ela não abrir)
-  const faseOff = !falando && (est?.fase === "plano" || est?.fase === "esgotado" || est?.fase === "indisponivel" || est?.fase === "erro") ? est.fase : null;
-  const statusMentor = aoVivo ? (mentorFala ? "Falando" : "Ouvindo") : conectando ? "Conectando" : faseOff === "plano" ? "Plano Premium" : faseOff === "esgotado" ? "Saldo esgotado" : faseOff ? "Indisponível" : "Online agora";
-  const estadoVoz = aoVivo ? (mentorFala ? "fala" : "ouve") : conectando ? "conectando" : "parado";
   // eslint-disable-next-line @next/next/no-img-element
   const Img = (n: string) => <img src={`${IMG}${n}.webp`} alt="" draggable={false} />;
   // camadas: nome, animação de entrada, atraso (s), z
@@ -140,30 +113,25 @@ function Hero({ desk, dados }: { desk: boolean; dados: Promise<AgoraDoAluno> }) 
   );
   const mask = (n: string, sd: number) => ({ "--m": `url(${IMG}${n}.webp)`, "--sd": `${sd}s` }) as CSSProperties;
   // posições da voz e da descida, em unidades de arte
-  const pos = desk ? { voz: { x: 960, y: 640 }, av: 748, vl: { x: 110, y: 254, w: 143 }, dv: { x: 272, y: 74, h: 80 } } : { voz: { x: 470.5, y: 1252 }, av: 1412, vl: { x: 75, y: 322, w: 129 }, dv: { x: 219, y: 114, h: 98 } };
+  const pos = desk ? { voz: { x: 960, y: 640 }, vl: { x: 110, y: 254, w: 143 }, dv: { x: 272, y: 74, h: 80 } } : { voz: { x: 470.5, y: 1252 }, vl: { x: 75, y: 322, w: 129 }, dv: { x: 219, y: 114, h: 98 } };
 
   return (
     <main className="ho in" data-m={k}>
-      <FundoArte arte="estudio" centro="[data-esfera]" voz={voz} falando={aoVivo} />
+      <FundoArte arte="estudio" centro="[data-esfera]" />
       {PRE.map((n) => <link key={n} rel="preload" as="image" href={n} />)}
-      <div className="ho-hero" data-m={k} ref={wrap} data-voz={aoVivo ? (mentorFala ? "fala" : "ouve") : conectando ? "con" : undefined}>
+      <div className="ho-hero" data-m={k} ref={wrap} data-viva={esfera ? "" : undefined} data-aberta={aberta ? "" : undefined}>
         <div className="hx" style={{ aspectRatio: `${W} / ${desk ? 800 : 1448}` }}>
           {el("caveira", "fade", 0.1, 1)}
-          {/* esfera: botão da conversa por voz */}
+          {/* esfera: abre a experiência do Mentor */}
           {el("esfera", "pop", 0.25, 4, "", (
-            <button type="button" className="hx-bt" style={{ borderRadius: "50%" }} aria-pressed={aoVivo} disabled={conectando} onClick={alternar} onPointerDown={toque} aria-label={nomeVoz}>
+            <button type="button" className="hx-bt" style={{ borderRadius: "50%" }} aria-haspopup="dialog" aria-expanded={!!aberta} aria-label="Abrir o Mentor IA" data-testid="inicio-esfera" onClick={(e) => abrir(e, false)} onFocus={preparar}
+              onPointerEnter={(e) => { if (e.pointerType !== "touch") { esfera?.maquina.entrar("atencao"); preparar(); } }} onPointerMove={(e) => esfera?.ponteiro(e.clientX, e.clientY, e.buttons > 0)} onPointerDown={encostar} onPointerUp={largar} onPointerCancel={largar} onPointerLeave={() => { esfera?.maquina.sair(); esfera?.soltar(); }}>
               <span className="hx-esfera-w" data-esfera="">
                 <span className="hx-ref">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img className="hx-ref-base" src="/mentor-esfera/esfera-recortada.webp" alt="" draggable={false} width={1214} height={1295} decoding="async" />
-                  {/* camadas extraídas da mesma arte: só acendem com a voz (opacidade 0 em repouso) */}
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img className="hx-ref-luz n" src="/mentor-esfera/neon-vermelho.webp" alt="" draggable={false} width={1214} height={1295} loading="lazy" />
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img className="hx-ref-luz h" src="/mentor-esfera/halo-neon-vermelho.webp" alt="" draggable={false} width={1214} height={1295} loading="lazy" />
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img className="hx-ref-luz r" src="/mentor-esfera/reflexos-brancos.webp" alt="" draggable={false} width={1214} height={1295} loading="lazy" />
                 </span>
+                <span className="hx-alvo" ref={alvo} aria-hidden="true"><span className="hx-viva" ref={casa} /></span>
               </span>
             </button>
           ))}
@@ -180,15 +148,14 @@ function Hero({ desk, dados }: { desk: boolean; dados: Promise<AgoraDoAluno> }) 
             </p>
             <p className="hx-slg"><span>Estude. Evolua.</span><strong>Conquiste.</strong></p>
           </div>
-          {/* o botão da conversa: logo abaixo da esfera; o rótulo mostra o estado real */}
-          <button type="button" className="in-falar" aria-pressed={aoVivo} disabled={conectando} onClick={alternar} onPointerDown={toque} aria-label={nomeVoz} data-estado={estadoVoz} data-off={faseOff ?? undefined} style={{ "--x": pos.voz.x, "--y": pos.voz.y } as CSSProperties}>
+          {/* o botão da conversa: logo abaixo da esfera; abre a experiência já na voz */}
+          <button type="button" className="in-falar" aria-haspopup="dialog" onClick={(e) => abrir(e, true)} onPointerDown={preparar} onFocus={preparar} aria-label="Falar com o Mentor IA" style={{ "--x": pos.voz.x, "--y": pos.voz.y } as CSSProperties}>
             <i className="in-onda" aria-hidden="true"><b /><b /><b /><b /><b /></i>
-            <span><strong>{aoVivo ? "Encerrar conversa" : "Falar com o Mentor"}</strong><small role="status" aria-live="polite">{statusMentor}</small></span>
+            <span><strong>Falar com o Mentor</strong><small>Conversa por voz</small></span>
           </button>
-          <p className="in-aviso" style={{ "--y": pos.av } as CSSProperties} role="status" aria-live="polite">{falando ? null : aviso}</p>
           <h1 className="hx-sr">Seu futuro começa aqui. Estude. Evolua. Conquiste. Fale com seu Mentor IA.</h1>
         </div>
-        {falando && <MentorVoz semTela autoStart boasVindas onEstado={estado} onLevel={(fn) => { nivelRef.current = fn; }} />}
+        {aberta && <MentorExperiencia esfera={esfera} origem={origem} toque={aberta.toque} vozJa={aberta.voz} demo={demo} base={base ?? ""} aoFechar={fechou} />}
       </div>
       <Acessos dados={dados} />
     </main>
@@ -198,7 +165,7 @@ function Hero({ desk, dados }: { desk: boolean; dados: Promise<AgoraDoAluno> }) 
 const assinarDesk = (f: () => void) => { const m = matchMedia("(min-width:1000px)"); m.addEventListener("change", f); return () => m.removeEventListener("change", f); };
 
 /** Celular: arte vertical. Desktop (≥1000px): arte horizontal, capa em cima e os cartões embaixo. */
-export function HeroOperador({ dados }: { dados: Promise<AgoraDoAluno> }) {
+export function HeroOperador(p: PropsHero) {
   const desk = useSyncExternalStore(assinarDesk, () => matchMedia("(min-width:1000px)").matches, () => false);
-  return <Hero key={desk ? "d" : "m"} desk={desk} dados={dados} />;
+  return <Hero key={desk ? "d" : "m"} desk={desk} {...p} />;
 }
