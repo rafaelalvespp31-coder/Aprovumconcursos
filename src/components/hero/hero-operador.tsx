@@ -39,7 +39,10 @@ function Hero({ desk, dados, demo, base }: { desk: boolean } & PropsHero) {
   // ---------- a esfera viva: um globo de cristal em 3D com uma rede nervosa dentro; o retrato dela fica por baixo como reserva ----------
   const casa = useRef<HTMLSpanElement>(null), alvo = useRef<HTMLSpanElement>(null), [esfera, setEsfera] = useState<EsferaViva | null>(null);
   const [aberta, setAberta] = useState<{ toque: { x: number; y: number } | null; voz: boolean } | null>(null);
-  const pousar = useCallback((e: EsferaViva) => { const c = casa.current, a = alvo.current; if (!c || !a) return; if (e.tela.parentElement !== c) c.append(e.tela); const r = a.offsetWidth / 2, m = r * MARGEM; Object.assign(e.quadro, { cx: m, cy: m, r, pf: 0 }); e.medir(); e.calma(true); }, []);
+  const pousar = useCallback((e: EsferaViva) => { const c = casa.current, a = alvo.current; if (!c || !a) return; if (e.tela.parentElement !== c) c.append(e.tela); const r = a.offsetWidth / 2, m = r * MARGEM; const b = document.querySelector(".base-viva");
+    // o prato no meio da base (medido na arte): a esfera flutua em cima dele, então a distância entre os dois muda o tempo todo
+    const prato = () => { const p = b?.getBoundingClientRect(), o = a.getBoundingClientRect(); return p && p.width > 40 ? ([p.left + p.width * 0.502 - o.left - o.width / 2, p.top + p.height * 0.353 - o.top - o.height / 2, p.width * 0.222, p.height * 0.131] as const) : null; };
+    Object.assign(e.quadro, { cx: m, cy: m, r, pf: 0, prato }); e.medir(); e.calma(true); }, []);
   useEffect(() => {
     if (document.documentElement.hasAttribute("data-leve") || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     let e: EsferaViva | null = null, morta = false;

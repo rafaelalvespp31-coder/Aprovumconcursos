@@ -17,8 +17,9 @@ test("a ação vira a pergunta e a resposta traz links reais", async ({ page }) 
   await d.getByRole("button", { name: "Voltar ao começo" }).click(); await expect(d.getByRole("button", { name: /Conversar com meu mentor/ })).toBeVisible();
 });
 test("fecha com Esc no meio da abertura, devolve o foco e a rolagem, e abre de novo", async ({ page }) => {
+  test.slow(); // a placa de vídeo do teste é simulada: a esfera desenha a dois quadros por segundo
   await page.goto("/dev/galeria/hero"); await page.waitForTimeout(900); const b = page.getByTestId("inicio-esfera"), inertes = () => page.evaluate(() => document.querySelectorAll("[inert]").length), antes = await inertes();
-  for (const espera of [150, 500, 1500]) { await b.click(); await expect(page.getByTestId("mentor-experiencia")).toBeAttached(); await page.waitForTimeout(espera); await page.keyboard.press("Escape"); await expect(page.getByTestId("mentor-experiencia")).toHaveCount(0); await expect(b).toBeFocused(); }
+  for (const espera of [150, 500, 1500]) { await b.click(); await expect(page.getByTestId("mentor-experiencia")).toBeAttached(); await page.waitForTimeout(espera); await page.keyboard.press("Escape"); await expect(page.getByTestId("mentor-experiencia")).toHaveCount(0, { timeout: 25_000 }); await expect(b).toBeFocused(); }
   expect(await inertes()).toBe(antes); expect(await page.evaluate(() => document.documentElement.style.overflow)).toBe("");
   await page.evaluate(() => window.scrollTo(0, 400)); await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(100);
 });
