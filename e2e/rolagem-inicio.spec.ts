@@ -26,3 +26,10 @@ test("página inicial: a aula em andamento primeiro, depois os destinos, com lin
   await page.goto("/dev/galeria/hero?vazio=1");
   await expect(page.getByTestId("inicio-agora")).toHaveAttribute("href", "/nova-trilha");
 });
+
+test("Concursos e Matérias são cards em pé, com o título inteiro e um filme que responde ao toque", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("aprovum-leve", "0")); await page.goto("/dev/galeria/hero"); await expect(async () => page.locator(".in-q").first().scrollIntoViewIfNeeded({ timeout: 2000 })).toPass(); await page.evaluate(() => document.documentElement.removeAttribute("data-leve"));
+  for (const c of await page.locator(".in-q").all()) { const b = (await c.boundingBox())!; expect(b.height / b.width).toBeGreaterThan(1.5); expect(await c.locator("h3").evaluate((h) => h.scrollWidth - h.clientWidth)).toBeLessThanOrEqual(0); await expect(c.locator(".in-filme img")).toHaveJSProperty("complete", true); }
+  const tela = page.locator(".in-q canvas").first(); if (!(await tela.evaluate((c) => "on" in (c as HTMLElement).dataset))) return; // aparelho lento: fica o cartaz
+  const foto = () => tela.evaluate((c) => (c as HTMLCanvasElement).toDataURL("image/webp", 0.2)), antes = await foto(); await page.locator(".in-q").first().dispatchEvent("pointerdown", { button: 0, clientX: 80, clientY: 500, pointerType: "touch" }); await expect.poll(async () => (await foto()) !== antes).toBe(true);
+});

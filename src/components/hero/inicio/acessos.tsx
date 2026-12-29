@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { Suspense, use, useEffect, useRef, useSyncExternalStore } from "react";
+import { FilmeCard } from "./filme-card";
 import { montarLaca } from "./laca";
 
 /** O que a página inicial sabe do aluno: o nome e a aula em andamento (null = ainda não começou nenhuma). */
@@ -9,6 +10,8 @@ export interface AgoraDoAluno { nome: string | null; aula: { href: string; titul
 
 const Seta = ({ t = 18 }: { t?: number }) => <svg viewBox="0 0 24 24" width={t} height={t} fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>;
 const EXTRAS = [{ nome: "Desempenho", href: "/desempenho" }, { nome: "Plano", rotulo: "Plano de estudos", href: "/meu-plano-de-estudo" }, { nome: "Relatórios", href: "/meu-plano-de-estudo/desempenho" }];
+
+const SIRENE = { pasta: "sirene", quadros: 18, volta: true }, LIVROS = { pasta: "livros", quadros: 24 };
 
 const nada = () => () => {};
 const saudacao = () => { const h = new Date().getHours(); return h >= 5 && h < 12 ? "Bom dia" : h >= 12 && h < 18 ? "Boa tarde" : "Boa noite"; };
@@ -46,7 +49,7 @@ const Cena = ({ src }: { src: string }) => (
   </span>
 );
 
-/** Página inicial abaixo da esfera: primeiro o que fazer agora, depois os três destinos. Quatro placas de laca preta, a mesma da esfera e do palco, cada uma com a sua cena. */
+/** Página inicial abaixo da esfera: primeiro o que fazer agora, depois os três destinos. Concursos e Matérias são dois cards altos com um filme em 3D que responde à rolagem e ao dedo. */
 export function Acessos({ dados }: { dados: Promise<AgoraDoAluno> }) {
   const grade = useRef<HTMLDivElement>(null);
   useEffect(() => (grade.current ? montarLaca(grade.current) : undefined), []);
@@ -60,12 +63,12 @@ export function Acessos({ dados }: { dados: Promise<AgoraDoAluno> }) {
           <i className="in-lente in-t" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M8 5.200v13.600a1 1 0 0 0 1.530.850l10.900-6.800a1 1 0 0 0 0-1.700L9.530 4.350A1 1 0 0 0 8 5.200z" /></svg></i>
         </article>
         <article className="in-cel in-q" data-cel="sirene">
-          <Cena src="/inicio/laca-sirene.webp" />
+          <FilmeCard filme={SIRENE} />
           <h3 className="in-t"><Link href="/concursos" className="in-link">Concursos</Link></h3><p className="in-t">Policiais</p>
           <i className="in-lente in-t" aria-hidden="true"><Seta /></i>
         </article>
         <article className="in-cel in-q" data-cel="livros">
-          <Cena src="/inicio/laca-livros.webp" />
+          <FilmeCard filme={LIVROS} />
           <h3 className="in-t"><Link href="/materias" className="in-link">Matérias</Link></h3><p className="in-t">Por disciplina</p>
           <i className="in-lente in-t" aria-hidden="true"><Seta /></i>
         </article>
