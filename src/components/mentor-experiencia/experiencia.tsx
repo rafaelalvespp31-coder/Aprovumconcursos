@@ -16,16 +16,21 @@ import { formatClock } from "@/domain/mentor/voice";
 import { mentorPanelAction } from "@/app/(app)/mentor/actions";
 import { RETRATO, type EsferaViva, type Quadro } from "./esfera-gl";
 import type { Base } from "./estado";
-import { ACOES, linhaDaAcao, responder, sugestoes, type AcaoId, type Resposta } from "./leitura";
+import { responder, sugestoes, type Item, type Resposta } from "./leitura";
+import { MenuRadial, type ControleMenu } from "./menu-radial";
+import { painel, type RecursoId } from "./recursos";
 import "@fontsource-variable/mona-sans/wdth.css";
 import "./experiencia.css";
+import "./menu-radial.css";
 
 /**
  * Aprovum Mentor Experience. A esfera da página inicial não vira outra coisa: a pele de vidro dela se solta, cresce e traz o ambiente,
  * enquanto a própria esfera viaja até o lugar que ocupa aqui dentro. Fechar faz o caminho de volta.
+ * Ao assentar no centro, ela solta oito botões (menu-radial.tsx): conversa, plano, questões, revisão, desempenho, planejamento, objetivos e
+ * dicas (recursos.ts). Voltar traz a esfera e o menu de novo.
  * O que o Mentor diz vem do motor de recomendações do app e a voz é a mesma de sempre (MentorVoz): nenhum serviço novo.
  */
-type Modo = "inicio" | "conversa" | "voz";
+type Modo = "inicio" | "conversa" | "voz" | "recurso";
 interface Volta { id: number; pergunta: string; resposta: Resposta | null }
 const AVISO: Partial<Record<EstadoVoz["fase"], string>> = { plano: "O Mentor por voz faz parte dos planos pagos.", esgotado: "Seu tempo de voz de hoje acabou. Ele volta amanhã.", indisponivel: "A voz está indisponível agora. Tente mais tarde." };
 const calmo = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -42,6 +47,7 @@ export function MentorExperiencia({ esfera, origem, toque, vozJa = false, demo, 
   const raiz = useRef<HTMLDivElement>(null), ambiente = useRef<HTMLDivElement>(null), palco = useRef<HTMLDivElement>(null), assento = useRef<HTMLButtonElement>(null), figura = useRef<HTMLDivElement>(null), rolo = useRef<HTMLDivElement>(null), campo = useRef<HTMLInputElement>(null);
   const [modo, setModo] = useState<Modo>(vozJa ? "voz" : "inicio"), [dados, setDados] = useState<MentorPanelState | null>(() => demo ?? (guardado && Date.now() - guardado.em < 60_000 ? guardado.dados : null));
   const [voltas, setVoltas] = useState<Volta[]>(() => memoria), [texto, setTexto] = useState(""), [voz, setVoz] = useState<EstadoVoz | null>(null), [ligada, setLigada] = useState(vozJa), [aviso, setAviso] = useState<{ fase: EstadoVoz["fase"]; msg: string } | null>(null);
+  const [recurso, setRecurso] = useState<Exclude<RecursoId, "conversar">>("plano"), menu = useRef<ControleMenu>(null), deRotulo = useRef<DOMRect | null>(null), [jaAbriu, setJaAbriu] = useState(false);
   const caminho = usePathname(), ok = dados?.state === "ok" ? dados : null, abriu = useRef(false), saindo = useRef(false), tl = useRef<gsap.core.Timeline | null>(null), solto = useRef<(() => void) | null>(null), salto = useRef<DOMRect | null>(null);
   // sem WebGL, a mesma coreografia move a imagem da esfera
   const quadroRef = useRef<Quadro>(esfera?.quadro ?? { cx: 0, cy: 0, r: 1, px: 0, py: 0, pr: 0, pf: 0 });
@@ -69,8 +75,7 @@ export function MentorExperiencia({ esfera, origem, toque, vozJa = false, demo, 
       tl.current = gsap.timeline({ id: "mentor-abertura", onUpdate: () => { aplicar(); recorte(q.pr); }, onComplete: () => { abriu.current = true; recorte(null); q.pf = 0; Object.assign(q, lugar()); aplicar(); } })
         .to(q, { pf: 1, duration: 0.16, ease: "none" }, 0.02).to(q, { pr: longe, duration: 0.86, ease: "power2.inOut" }, 0.04).to(q, { pf: 0, duration: 0.24, ease: "none" }, 0.7)
         .to(q, { r: Math.max(de.r * 1.2, fim.r * 1.08), duration: 0.4, ease: "power2.out" }, 0.08).to(q, { r: fim.r, duration: 0.62, ease: "power3.inOut" }, 0.46).to(q, { cx: fim.cx, cy: fim.cy, duration: 0.86, ease: "power3.inOut" }, 0.2)
-        .fromTo(".mx-entra", { opacity: 0, y: 34 }, { opacity: 1, y: 0, duration: 0.62, stagger: 0.05, ease: "power3.out", clearProps: "transform,opacity" }, 0.56)
-        .fromTo(".mx-linha>span", { yPercent: 112 }, { yPercent: 0, duration: 0.8, stagger: 0.08, ease: "power4.out", clearProps: "transform" }, 0.5);
+        .fromTo(".mx-entra", { opacity: 0, y: 34 }, { opacity: 1, y: 0, duration: 0.62, stagger: 0.05, ease: "power3.out", clearProps: "transform,opacity" }, 0.56);
     }, el);
     el.focus({ preventScroll: true });
     return () => { ctx.revert(); fora.forEach((e) => { e.inert = false; }); solto.current?.(); foco?.focus({ preventScroll: true }); };
@@ -86,7 +91,7 @@ export function MentorExperiencia({ esfera, origem, toque, vozJa = false, demo, 
     const q = quadroRef.current, el = raiz.current!, fim = () => { aoFechar(); depois?.(); }, o = origem(); tl.current?.kill();
     if (calmo() || !o) { gsap.to(el, { opacity: 0, duration: 0.16, onComplete: fim }); return; }
     const a = el.getBoundingClientRect(), para = { cx: o.left - a.left + o.width / 2, cy: o.top - a.top + o.height / 2, r: o.width / 2 }, longe = Math.hypot(Math.max(para.cx, a.width - para.cx), Math.max(para.cy, a.height - para.cy)) * 1.08;
-    if (abriu.current) q.pr = longe; esfera?.soltar(); esfera?.maquina.entrar("recolhe"); q.px = para.cx; q.py = para.cy;
+    if (abriu.current) q.pr = longe; esfera?.soltar(); esfera?.maquina.entrar("recolhe"); esfera?.dimensao.menu(0); esfera?.dimensao.mostrar(1); menu.current?.recolher(0.3); q.px = para.cx; q.py = para.cy;
     gsap.killTweensOf(q); el.dataset.sai = "";
     tl.current = gsap.timeline({ id: "mentor-fechamento", onUpdate: () => { aplicar(); recorte(q.pr); }, onComplete: fim })
       .to(el.querySelectorAll(".mx-corpo,.mx-topo,.mx-baixo"), { opacity: 0, duration: 0.16, ease: "none", overwrite: true }, 0)
@@ -125,30 +130,35 @@ export function MentorExperiencia({ esfera, origem, toque, vozJa = false, demo, 
   useEffect(() => {
     if (!pensando || !ok) return; const t = setTimeout(() => { setVoltas((v) => v.map((x) => (x.resposta ? x : { ...x, resposta: responder(x.pergunta, ok) }))); esfera?.maquina.entrar("confirma"); }, calmo() ? 0 : 420); return () => clearTimeout(t);
   }, [pensando, ok, esfera]);
-  const agir = (id: AcaoId, e: React.MouseEvent) => {
-    esfera?.onda(e.clientX, e.clientY, 0.6); const a = ACOES.find((x) => x.id === id)!; if (a.pergunta) return perguntar(a.pergunta, e.currentTarget.querySelector("strong")!.getBoundingClientRect());
-    setModo("conversa"); if (matchMedia("(pointer: fine)").matches) campo.current?.focus(); else campo.current?.focus({ preventScroll: true });
+  const voltar = () => { if (ligada) { setLigada(false); setVoz(null); } setAviso(null); deRotulo.current = null; setJaAbriu(true); setModo("inicio"); };
+  const escolher = (id: RecursoId, rotulo: DOMRect, x: number, y: number) => {
+    esfera?.onda(x, y, 0.5); deRotulo.current = rotulo; setAviso(null); setJaAbriu(true);
+    if (id === "conversar") { setModo("conversa"); requestAnimationFrame(() => campo.current?.focus({ preventScroll: true })); return; }
+    setRecurso(id); setModo("recurso"); requestAnimationFrame(() => raiz.current?.querySelector<HTMLElement>("[data-voltar]")?.focus({ preventScroll: true }));
   };
+  // o campo 4D acompanha: recua com o menu aberto e descansa quando há outra coisa na tela
+  useEffect(() => { if (saindo.current) return; esfera?.dimensao.menu(1); esfera?.dimensao.mostrar(modo === "inicio" ? 1 : 0); }, [modo, esfera]);
 
   // ---------- voz: a mesma conversa da página inicial ----------
   const nivel = useRef<(() => Bands) | null>(null), vozRef = useRef<EstadoVoz | null>(null), aoVivo = ligada && voz?.fase === "ao-vivo", conectando = ligada && !aoVivo;
   const aoEstado = (x: EstadoVoz) => {
     vozRef.current = x; setVoz(x); const falhou = x.fase === "plano" || x.fase === "esgotado" || x.fase === "indisponivel" || x.fase === "erro" || x.fase === "encerrada" || (x.fase === "pronto" && !!x.msg);
-    if (falhou) { const m = x.msg ?? AVISO[x.fase]; setAviso(m ? { fase: x.fase, msg: m } : null); queueMicrotask(() => { setLigada(false); if (x.fase === "encerrada" && !m) setModo("inicio"); }); }
+    if (falhou) { const m = x.msg ?? AVISO[x.fase]; setAviso(m ? { fase: x.fase, msg: m } : null); queueMicrotask(() => { setLigada(false); if (x.fase === "encerrada" && !m) { setJaAbriu(true); setModo("inicio"); } }); }
   };
   const falar = () => { setAviso(null); setVoz(null); vozRef.current = null; setModo("voz"); setLigada(true); };
-  const desligar = () => { setLigada(false); setVoz(null); setModo(voltas.length ? "conversa" : "inicio"); };
+  const desligar = () => { setLigada(false); setVoz(null); setJaAbriu(true); setModo(voltas.length ? "conversa" : "inicio"); };
   useEffect(() => {
     const b: Base = aoVivo ? (voz?.speaking ? "fala" : "escuta") : conectando || pensando ? "pensa" : "repouso"; esfera?.maquina.base(b);
     esfera?.nivel(aoVivo ? () => { const n = nivel.current?.(); return !n ? 0 : vozRef.current?.speaking ? Math.min(1, (n.me ?? n.vol ?? 0) * 1.7) : Math.min(1, (n.mic ?? 0) * 0.9); } : null);
     if (raiz.current) raiz.current.dataset.esfera = b;
   }, [aoVivo, conectando, pensando, voz?.speaking, esfera]);
-  const status = aoVivo ? (voz?.speaking ? "Falando" : "Ouvindo") : conectando ? "Conectando" : pensando ? "Pensando" : modo === "conversa" ? "Mentor" : "";
+  const status = aoVivo ? (voz?.speaking ? "Falando" : "Ouvindo") : conectando ? "Conectando" : pensando ? "Pensando" : modo === "conversa" || modo === "recurso" ? "Mentor" : "";
 
-  // ---------- teclado ----------
+  // ---------- teclado: Esc volta ao menu; no menu, fecha ----------
+  const escRef = useRef<(() => void) | null>(null); useEffect(() => { escRef.current = modo === "recurso" || modo === "conversa" ? voltar : null; });
   useEffect(() => {
     const t = (e: KeyboardEvent) => {
-      if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); fechar(); return; }
+      if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); if (escRef.current) escRef.current(); else fechar(); return; }
       if (e.key !== "Tab") return; const f = [...raiz.current!.querySelectorAll<HTMLElement>("a[href],button:not(:disabled),input")].filter((x) => x.offsetParent !== null && x.tabIndex >= 0), a = f[0], z = f[f.length - 1]; if (!a || !z) return;
       if (e.shiftKey && (document.activeElement === a || document.activeElement === raiz.current)) { e.preventDefault(); z.focus(); } else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); }
     };
@@ -167,33 +177,24 @@ export function MentorExperiencia({ esfera, origem, toque, vozJa = false, demo, 
   ) : null;
 
   return createPortal(
-    <div ref={raiz} className="mx" role="dialog" aria-modal="true" aria-labelledby="mx-titulo" tabIndex={-1} data-modo={modo} data-testid="mentor-experiencia">
+    <div ref={raiz} className="mx" role="dialog" aria-modal="true" aria-labelledby="mx-titulo" tabIndex={-1} data-modo={modo} data-testid="mentor-experiencia" onClick={(e) => { if (modo === "inicio" && !(e.target as Element).closest("button,a,input")) fechar(); }}>
       <div ref={ambiente} className="mx-ambiente" aria-hidden="true" />
       <div ref={palco} className="mx-palco" aria-hidden="true">{!esfera && <div ref={figura} className="mx-figura">{/* a arte da esfera, para aparelhos sem WebGL ou em modo leve */}<img src={RETRATO} alt="" width={1000} height={1000} draggable={false} /></div>}</div>
 
       <header className="mx-topo mx-entra">
-        {modo !== "inicio" ? <button type="button" className="mx-redondo" onClick={() => { if (ligada) { setLigada(false); setVoz(null); } setAviso(null); setModo("inicio"); }} aria-label="Voltar ao começo"><ArrowLeft aria-hidden /></button> : <span />}
+        {modo !== "inicio" ? <button type="button" className="mx-redondo" data-voltar="" onClick={voltar} aria-label="Voltar ao menu"><ArrowLeft aria-hidden /></button> : <span />}
         <p className="mx-status" role="status" aria-live="polite" data-ativo={aoVivo || conectando || pensando ? "" : undefined}>{status}{aoVivo && voz && !voz.unlimited ? <span aria-hidden="true">{formatClock(voz.left)}</span> : null}</p>
         <button type="button" className="mx-redondo" onClick={() => fechar()} aria-label="Fechar o Mentor" data-testid="mx-fechar"><X aria-hidden /></button>
       </header>
 
-      <button ref={assento} type="button" className="mx-assento" onClick={ligada ? desligar : falar} aria-label={ligada ? "Encerrar a conversa por voz" : "Falar com o Mentor por voz"}
+      <button ref={assento} type="button" className="mx-assento" onClick={modo === "inicio" ? () => fechar() : modo === "recurso" ? voltar : ligada ? desligar : falar} aria-label={modo === "inicio" ? "Fechar o menu" : modo === "recurso" ? "Voltar ao menu" : ligada ? "Encerrar a conversa por voz" : "Falar com o Mentor por voz"}
         onPointerEnter={(e) => { if (e.pointerType !== "touch") esfera?.maquina.entrar("atencao"); }} onPointerMove={(e) => esfera?.ponteiro(e.clientX, e.clientY, e.buttons > 0)} onPointerDown={(e) => { esfera?.maquina.entrar("pressao"); esfera?.ponteiro(e.clientX, e.clientY, true); }} onPointerUp={(e) => { esfera?.maquina.sair("pressao"); esfera?.soltar(); esfera?.onda(e.clientX, e.clientY); }} onPointerCancel={() => { esfera?.maquina.sair("pressao"); esfera?.soltar(); }} onPointerLeave={() => { esfera?.maquina.sair(); esfera?.soltar(); }} />
 
+      {modo === "inicio" && <MenuRadial ref={menu} centro={assento} dados={ok} atraso={jaAbriu ? 0.34 : 0.6} aoEscolher={escolher} />}
+
       <main className="mx-corpo" ref={rolo}>
-        <h2 id="mx-titulo" className={modo === "inicio" ? "mx-titulo" : "mx-oculto"}><span className="mx-linha"><span>Olá! Sou seu</span></span> <span className="mx-linha"><span>Mentor Aprovum.</span></span></h2>
-        {modo === "inicio" && (
-          <>
-            <p className="mx-sub mx-entra">Vamos transformar seus objetivos em um plano de aprovação.</p>
-            {vazio ?? (
-              <ul className="mx-acoes mx-entra">
-                {ACOES.map((a) => (
-                  <li key={a.id}><button type="button" onClick={(e) => agir(a.id, e)} data-acao={a.id} disabled={pensando}><span><strong>{a.titulo}</strong><small data-espera={ok ? undefined : ""}>{ok ? linhaDaAcao(a.id, ok) : "Lendo o seu progresso"}</small></span><ChevronRight aria-hidden /></button></li>
-                ))}
-              </ul>
-            )}
-          </>
-        )}
+        <h2 id="mx-titulo" className="mx-oculto">Mentor Aprovum</h2>
+        {modo === "recurso" && (vazio ?? (ok ? <PainelRecurso key={recurso} id={recurso} dados={ok} deRef={deRotulo} base={base} aoSair={ir} /> : <p className="mx-convite" role="status">Lendo o seu progresso.</p>))}
         {modo === "conversa" && (
           <div className="mx-conversa" aria-live="polite" data-testid="mx-conversa">
             {!voltas.length && <p className="mx-convite mx-entra">{ok?.name ? `${ok.name}, o` : "O"} que você quer saber sobre os seus estudos?</p>}
@@ -213,7 +214,7 @@ export function MentorExperiencia({ esfera, origem, toque, vozJa = false, demo, 
         )}
       </main>
 
-      <footer className="mx-baixo mx-entra">
+      {modo !== "inicio" && modo !== "recurso" && <footer className="mx-baixo mx-entra">
         {modo === "conversa" && !pensando && ok && <div className="mx-sugestoes" role="group" aria-label="Perguntas prontas">{sugestoes(voltas.map((v) => v.pergunta)).map((s) => <button key={s.label} type="button" onClick={(e) => perguntar(s.text, e.currentTarget.getBoundingClientRect())}>{s.label}</button>)}</div>}
         <div className="mx-barra">
           <GlassEffect spacing={11} />
@@ -224,12 +225,44 @@ export function MentorExperiencia({ esfera, origem, toque, vozJa = false, demo, 
           </form>
           <button type="button" className="mx-mic" data-glass="" data-glass-toque="" aria-pressed={ligada} onClick={ligada ? desligar : falar} aria-label={ligada ? "Encerrar a conversa por voz" : "Falar por voz"}>{ligada ? <PhoneOff aria-hidden /> : <Mic aria-hidden />}</button>
         </div>
-      </footer>
+      </footer>}
       {ligada && <MentorVoz semTela autoStart boasVindas onEstado={aoEstado} onLevel={(f) => { nivel.current = f; }} />}
     </div>, document.body);
 }
 
 /** Uma pergunta e a resposta dela: a frase tocada viaja até virar a pergunta; as palavras do Mentor chegam no ritmo da leitura. */
+function Itens({ itens, base, aoSair, aoFazer }: { itens: readonly Item[]; base: string; aoSair: () => void; aoFazer?: (f: "voz" | "equipe") => void }) {
+  if (!itens.length) return null;
+  return (
+    <ul className="mx-itens">
+      {itens.map((i, k) => {
+        const dentro = <><span><strong>{i.titulo}</strong><small>{i.detalhe}</small>{i.valor !== undefined && <span className="mx-medida" aria-hidden="true"><i style={{ width: `${Math.max(3, i.valor)}%` }} /></span>}</span>{(i.href || i.faz) && <em>{i.acao ?? "Abrir"}<ChevronRight aria-hidden /></em>}</>;
+        return <li key={k}>{i.href ? <Link href={`${base}${i.href}`} onClick={aoSair}>{dentro}</Link> : i.faz && aoFazer ? <button type="button" onClick={() => aoFazer(i.faz!)}>{dentro}</button> : <div>{dentro}</div>}</li>;
+      })}
+    </ul>
+  );
+}
+
+/** Um recurso aberto pelo menu: o rótulo tocado vira o título, os números reais entram e a tecla leva à tela completa. */
+function PainelRecurso({ id, dados, deRef, base, aoSair }: { id: Exclude<RecursoId, "conversar">; dados: Extract<MentorPanelState, { state: "ok" }>; deRef: React.RefObject<DOMRect | null>; base: string; aoSair: () => void }) {
+  const raiz = useRef<HTMLElement>(null), [hoje] = useState(() => new Date().getDay()), p = painel(id, dados, hoje);
+  useLayoutEffect(() => {
+    if (calmo()) return; const el = raiz.current!, h = el.querySelector<HTMLElement>("h3")!, o = deRef.current, b = h.getBoundingClientRect();
+    const t = gsap.timeline({ id: "recurso" }).fromTo(h, o ? { x: o.left + o.width / 2 - b.left, y: o.top - b.top, xPercent: -20, scale: 0.42, opacity: 0.4 } : { y: 40, opacity: 0 }, { x: 0, y: 0, xPercent: 0, scale: 1, opacity: 1, duration: 0.62, ease: "power3.out", clearProps: "transform,opacity" })
+      .fromTo(el.querySelectorAll(".mx-texto,.mx-fatos>div,.mx-itens>li,.mx-abrir"), { opacity: 0, y: 26 }, { opacity: 1, y: 0, duration: 0.5, stagger: 0.04, ease: "power3.out", clearProps: "transform,opacity" }, 0.16).fromTo(el.querySelectorAll(".mx-medida i"), { scaleX: 0 }, { scaleX: 1, duration: 0.9, stagger: 0.06, ease: "power3.out" }, 0.4);
+    return () => { t.progress(1).kill(); };
+  }, [deRef]);
+  return (
+    <section ref={raiz} className="mx-recurso" data-testid="mx-recurso" data-recurso={id}>
+      <h3 className="mx-convite">{p.titulo}</h3>
+      {p.fatos.length > 0 && <dl className="mx-fatos">{p.fatos.map((f) => <div key={f.rotulo}><dt>{f.rotulo}</dt><dd>{f.valor}</dd></div>)}</dl>}
+      {p.texto && <p className="mx-texto">{p.texto}</p>}
+      <Itens itens={p.itens} base={base} aoSair={aoSair} />
+      <Link className="mx-tecla mx-abrir" href={`${base}${p.abrir.href}`} onClick={aoSair}>{p.abrir.rotulo}</Link>
+    </section>
+  );
+}
+
 function Troca({ v, nova, saltoRef, base, aoSair, aoFazer }: { v: Volta; nova: boolean; saltoRef: React.RefObject<DOMRect | null>; base: string; aoSair: () => void; aoFazer: (f: "voz" | "equipe") => void }) {
   const raiz = useRef<HTMLElement>(null), r = v.resposta, entrou = useRef(!nova || !!r);
   useLayoutEffect(() => {
@@ -249,14 +282,7 @@ function Troca({ v, nova, saltoRef, base, aoSair, aoFazer }: { v: Volta; nova: b
       {r && (
         <div data-testid="mx-resposta" data-intencao={r.intencao}>
           {r.texto.map((t, k) => <p key={k} className="mx-dito"><span className="mx-oculto">{t}</span><span aria-hidden="true">{t.split(" ").map((w, i) => <span key={i}><i>{w}</i> </span>)}</span></p>)}
-          {r.itens.length > 0 && (
-            <ul className="mx-itens">
-              {r.itens.map((i, k) => {
-                const dentro = <><span><strong>{i.titulo}</strong><small>{i.detalhe}</small>{i.valor !== undefined && <span className="mx-medida" aria-hidden="true"><i style={{ width: `${Math.max(3, i.valor)}%` }} /></span>}</span>{(i.href || i.faz) && <em>{i.acao ?? "Abrir"}<ChevronRight aria-hidden /></em>}</>;
-                return <li key={k}>{i.href ? <Link href={`${base}${i.href}`} onClick={aoSair}>{dentro}</Link> : i.faz ? <button type="button" onClick={() => aoFazer(i.faz!)}>{dentro}</button> : <div>{dentro}</div>}</li>;
-              })}
-            </ul>
-          )}
+          <Itens itens={r.itens} base={base} aoSair={aoSair} aoFazer={aoFazer} />
         </div>
       )}
     </article>

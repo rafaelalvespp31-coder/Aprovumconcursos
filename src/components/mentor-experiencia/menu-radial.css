@@ -1,0 +1,26 @@
+/* Menu radial da esfera. Cada botão é uma gota do mesmo vidro da barra: desfoca o que passa atrás, tem espessura na borda e um fio de luz. */
+.mr{position:absolute;z-index:1;inset:var(--cima) 0 var(--baixo);isolation:isolate;visibility:hidden;--b:62px;--l:100px}
+.mr .mr-no{position:absolute;display:flex;flex-direction:column;align-items:center;width:var(--l);translate:-50% -50%;outline:0;touch-action:manipulation;color:var(--tx)}
+.mr-bolha{position:relative;flex:none;display:grid;place-items:center;width:var(--b);height:var(--b);border-radius:50%;background:linear-gradient(180deg,rgb(var(--g)/.56),rgb(var(--g)/.30) 55%,rgb(var(--g)/.42));backdrop-filter:blur(11px) saturate(1.9);box-shadow:inset 0 0 9px 1px rgb(255 255 255/var(--esp)),0 1px 2px rgb(14 14 18/.08),0 14px 22px -9px var(--sombra);transition:color .2s,scale .3s cubic-bezier(.2,1.5,.4,1)}
+.mr{--g:255 255 255;--esp:.55}html[data-tema="escuro"] .mr{--g:58 58 66;--esp:.12}
+/* o fio: reflexo no alto à esquerda e embaixo à direita */
+.mr-bolha::after{content:"";position:absolute;inset:0;padding:1.4px;border-radius:50%;background:linear-gradient(135deg,#fff,rgb(255 255 255/.25) 32%,rgb(255 255 255/.16) 66%,rgb(255 255 255/.92));-webkit-mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);pointer-events:none}html[data-tema="escuro"] .mr-bolha::after{opacity:.6}
+.mr-bolha svg{width:25px;height:25px;transition:scale .25s cubic-bezier(.2,.8,.2,1)}
+.mr .mr-no b{display:flex;align-items:flex-start;justify-content:center;height:40px;padding-top:6px;font-size:14.5px;font-weight:640;font-stretch:101%;letter-spacing:-.03em;line-height:1.12;text-align:center;text-wrap:balance}
+/* selo: só quando há revisão vencida de verdade */
+.mr-bolha i{position:absolute;right:-1px;top:-1px;display:grid;place-items:center;min-width:21px;height:21px;padding:0 6px;border-radius:11px;font-style:normal;font-size:12.5px;font-weight:740;font-variant-numeric:tabular-nums;color:#fff;background:#d00a03}
+.mr-no:active .mr-bolha{scale:.92;transition-duration:.07s}
+.mr .mr-no:focus-visible{outline:0}.mr-no:focus-visible .mr-bolha{outline:3px solid var(--tx);outline-offset:3px}
+/* escolhido: a gota enche de vermelho */
+.mr-bolha::before{content:"";position:absolute;inset:3px;z-index:-1;border-radius:50%;background:linear-gradient(180deg,#ee1a10,#c40600);opacity:0;scale:.5;transition:opacity .14s,scale .26s cubic-bezier(.2,.9,.2,1)}
+.mr-no[data-escolhido] .mr-bolha{color:#fff}.mr-no[data-escolhido] .mr-bolha::before{opacity:1;scale:1}
+@media(hover:hover) and (pointer:fine){.mr-no:hover .mr-bolha{color:var(--vm)}.mr-no:hover .mr-bolha svg{scale:1.09}.mr-no[data-escolhido]:hover .mr-bolha{color:#fff}}
+.mr-recado{position:absolute;left:20px;right:20px;top:100%;height:44px;display:flex;align-items:center;justify-content:center;gap:.4em;font-size:15.5px;font-weight:450;letter-spacing:-.018em;text-align:center;color:var(--tx2)}.mr-recado strong{flex:none;font-weight:680;color:var(--tx)}.mr-recado span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(max-width:375px){.mr{--b:58px;--l:92px}.mr .mr-no b{height:38px;font-size:13.8px}}
+@media(max-width:339px){.mr{--b:54px;--l:84px}.mr .mr-no b{height:36px;font-size:13px}}
+@media(max-height:460px){.mr{--b:54px;--l:104px}.mr .mr-no b{height:38px;font-size:14px}.mr-recado{display:none}}
+@media(min-width:640px) and (max-width:999px) and (min-height:461px){.mr{--b:72px;--l:130px}.mr .mr-no b{height:42px;font-size:16.5px}.mr-bolha svg{width:28px;height:28px}}
+@media(min-width:1000px){.mr{--b:84px;--l:160px}.mr .mr-no b{height:44px;font-size:17px}.mr-bolha svg{width:32px;height:32px}.mr-recado{font-size:17px;height:56px}}
+html[data-leve] .mr{--g:250 250 252}html[data-leve][data-tema="escuro"] .mr{--g:48 49 56}html[data-leve] .mr-bolha{backdrop-filter:none!important;background:rgb(var(--g)/.94)}
+@media(prefers-reduced-transparency:reduce){.mr-bolha{backdrop-filter:none;background:rgb(var(--g))}}
+@media(prefers-contrast:more),(forced-colors:active){.mr-bolha{outline:1.5px solid}}

@@ -13,11 +13,11 @@ export const NFOCOS = 5;
 export const DIST = 6.4; // distância da câmera em raios (perspectiva suave, como uma lente longa)
 
 /**
- * O que o vidro reflete: a sala da página de verdade (panorama 360° renderizado do lugar onde a esfera está, com a base de lâminas embaixo)
+ * O que o vidro reflete: a sala da página de verdade (panorama 360° renderizado do lugar onde a esfera está)
  * e, por cima, as caixas de luz do estúdio em HDR: grande no alto à esquerda, tira à direita, contraluz e o rebote vermelho da base.
  */
 export const SALA = "/mentor-esfera/estudio.webp";
-const LUZ = `uniform sampler2D uSala; uniform float uAmb;
+export const LUZ = `uniform sampler2D uSala; uniform float uAmb;
 float cx(vec3 d, vec3 k, vec3 x, vec2 t, float s){ float z = dot(d, k); if (z <= .02) return 0.; vec3 y = cross(k, x); vec2 p = vec2(dot(d, x), dot(d, y))/z; vec2 q = smoothstep(t + s, t - s, abs(p)), m = p/t; return q.x*q.y*(.10 + 1.15*exp(-dot(m, m)*1.7)); }
 vec3 sala(vec3 d, float r){ return textureLod(uSala, vec2(.5 + atan(d.x, -d.z)*.15915494, .5 - asin(clamp(d.y, -1., 1.))*.31830989), r*8.).rgb*uAmb; }
 vec3 caixas(vec3 d, float r){ float s = .02 + r*1.3;
@@ -25,10 +25,10 @@ vec3 caixas(vec3 d, float r){ float s = .02 + r*1.3;
   c += vec3(19., 19.1, 19.6)*cx(d, normalize(vec3(.92, .12, .26)), normalize(vec3(-.27, 0., .96)), vec2(.055, 1.15), s*.7);
   c += vec3(13., 13., 13.4)*cx(d, normalize(vec3(.12, .82, -.52)), vec3(1., 0., 0.), vec2(1.1, .10), s);
   return c + vec3(2.1, 2.1, 2.2)*cx(d, normalize(vec3(-.95, -.18, .12)), normalize(vec3(.12, 0., .99)), vec2(.10, .75), s); }
-/* a base está logo abaixo do globo: quem reflete perto dela enxerga as lâminas, não a parede */
+/* o chão está logo abaixo do globo: quem reflete perto dele enxerga o chão, não a parede */
 vec3 perto(vec3 d, float y){ return normalize(d - vec3(0., .50*smoothstep(-.35, -1., y), 0.)); }
 vec3 estudio(vec3 d, float r){ return sala(d, r)*mix(1.15, .10, smoothstep(-.15, .7, d.z)) + caixas(d, r) + vec3(.62, .018, .009)*smoothstep(.45, 1., dot(d, normalize(vec3(.05, -1., .25)))); }`;
-const FILME = `vec3 filme(vec3 x){ x *= .92; return pow(clamp((x*(2.51*x + .03))/(x*(2.43*x + .59) + .14), 0., 1.), vec3(1./2.2)); }`;
+export const FILME = `vec3 filme(vec3 x){ x *= .92; return pow(clamp((x*(2.51*x + .03))/(x*(2.43*x + .59) + .14), 0., 1.), vec3(1./2.2)); }`;
 /** Materiais físicos: distribuição GGX, visibilidade aproximada e Fresnel de Schlick. */
 const PBR = `float ggx(float nh, float a){ a *= a; float d = nh*nh*(a*a - 1.) + 1.; return a*a/(3.1416*d*d + 1e-5); }
 vec3 brilho(vec3 n, vec3 V, vec3 L, float rug, vec3 f0){ vec3 H = normalize(L + V); float nl = max(dot(n, L), 0.), lh = max(dot(L, H), .1); return (f0 + (1. - f0)*pow(1. - lh, 5.))*ggx(max(dot(n, H), 0.), rug)*nl*.25/(lh*lh*(rug + .5)); }
@@ -89,22 +89,18 @@ void main(){ vec3 c = vec3(0.); for (int i = 0; i < 4; i++) { vec2 d = vec2(i & 
 
 /**
  * A óptica do cristal: refração com dispersão na borda, a segunda imagem invertida que a parede de trás devolve, reflexos da sala e das
- * caixas de luz, volume, bloom e, fora do globo, o reflexo plano dele no prato polido da base. Só aqui a cena vira cor de tela.
+ * caixas de luz, volume e bloom. Só aqui a cena vira cor de tela.
  */
 export const VIDRO_V = `#version 300 es
 precision highp float; uniform vec2 uTela; uniform vec3 uE; out vec2 p;
 void main(){ vec2 v = vec2(gl_VertexID & 1, gl_VertexID >> 1); p = (v*uTela - uE.xy)/uE.z*vec2(1., -1.); gl_Position = vec4(v*vec2(2., -2.) + vec2(-1., 1.), 0., 1.); }`;
 export const VIDRO_F = `#version 300 es
-precision highp float; in vec2 p; out vec4 o; uniform float uBri, uBase, uNivel; uniform vec4 uPrato; uniform vec3 uE; uniform sampler2D uI, uVol, uGlow; ${PELE} ${LUZ} ${FILME}
+precision highp float; in vec2 p; out vec4 o; uniform float uBri, uNivel; uniform vec3 uE; uniform sampler2D uI, uVol, uGlow; ${PELE} ${LUZ} ${FILME}
 vec2 uv(vec2 q){ return q*${(0.5 / QUADRO).toFixed(5)} + .5; }
 vec3 dentro(vec2 q, float l){ return textureLod(uI, uv(q*min(1., .985/max(length(q), .01))), l).rgb; }
 float gr(vec2 x){ return fract(52.9829189*fract(dot(x, vec2(.06711056, .00583715)))); }
 void main(){ vec2 q = pele(p); float r = length(q), px = 1./uE.z, al = smoothstep(1. + px*.6, 1. - px*.9, r); vec4 s = vec4(0.);
   if (al < 1.) {
-    // reflexo plano: o prato da base é um espelho escuro logo abaixo; devolve o globo de cabeça para baixo, mais forte quanto mais rasante
-    if (uBase > .01 && p.y < -.6) { float ch = uPrato.y; vec2 e = (p - uPrato.xy)/uPrato.zw; float d = length(e), pr = smoothstep(1., .93, d); if (pr > 0.) {
-        vec2 m = vec2((p.x - uPrato.x*.7)*1.16, -(p.y - ch*1.7)*1.16); float dm = length(m), corpo = smoothstep(1., .965, dm), fr = mix(.30, .86, smoothstep(-1.2, .9, e.y)); vec3 c = dentro(m, uNivel + 1.2)*.9*smoothstep(1., .1, e.y) + estudio(reflect(vec3(0., 0., -1.), vec3(m, sqrt(max(0., 1. - min(dm*dm, .99))))), .05)*.045;
-        float luz = exp(-dot(p - uPrato.xy, p - uPrato.xy)*7.); vec3 g = filme(c*fr + vec3(.55, .03, .015)*luz*(.10 + uBri*.10)); s = vec4(g*corpo + vec3(.42, .02, .01)*luz*.22*(1. - corpo), corpo*fr*.94)*pr*uBase; } }
     // o que transborda do globo para fora
     vec3 h = texture(uGlow, clamp(uv(q), .0, 1.)).rgb*smoothstep(1.05, 1., r); s += vec4(min(h*.5, .25), 0.)*(1. - s.a); }
   if (al > 0.) {
