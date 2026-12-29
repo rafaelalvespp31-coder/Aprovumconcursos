@@ -11,7 +11,7 @@ export interface AgoraDoAluno { nome: string | null; aula: { href: string; titul
 const Seta = ({ t = 18 }: { t?: number }) => <svg viewBox="0 0 24 24" width={t} height={t} fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>;
 const EXTRAS = [{ nome: "Desempenho", href: "/desempenho" }, { nome: "Plano", rotulo: "Plano de estudos", href: "/meu-plano-de-estudo" }, { nome: "Relatórios", href: "/meu-plano-de-estudo/desempenho" }];
 
-const SIRENE = { pasta: "sirene", quadros: 18, volta: true }, LIVROS = { pasta: "livros", quadros: 24 };
+const SIRENE = { pasta: "sirene", quadros: 18, w: 396, h: 684, volta: true, cartaz: 2 }, LIVROS = { pasta: "livros", quadros: 24, w: 396, h: 684, cartaz: 17 }, AULA = { pasta: "aula", quadros: 24, w: 720, h: 450, cartaz: 12 }, PASTAS = { pasta: "pastas", quadros: 18, w: 800, h: 218, cartaz: 9 };
 
 const nada = () => () => {};
 const saudacao = () => { const h = new Date().getHours(); return h >= 5 && h < 12 ? "Bom dia" : h >= 12 && h < 18 ? "Boa tarde" : "Boa noite"; };
@@ -32,7 +32,7 @@ function Agora({ dados }: { dados: Promise<AgoraDoAluno> }) {
   if (!a) return <><p className="in-agora-t">Monte seu primeiro estudo</p><p className="in-agora-s">Diga o assunto e a banca: suas aulas ficam aqui.</p><Link href="/nova-trilha" className="in-cobre" aria-label="Montar meu primeiro estudo" data-testid="inicio-agora" /></>;
   return (
     <>
-      <p className="in-agora-t">{a.titulo}</p>
+      <p className="in-agora-t" data-pagina={(a.feitas / Math.max(1, a.total)).toFixed(3)}>{a.titulo}</p>
       <p className="in-agora-s">{a.estudo}</p>
       <div className="in-agora-pe"><Regua feitas={a.feitas} total={a.total} /><span>{a.feitas} de {a.total}{a.minutos > 0 && ` · ${a.minutos} min`}</span></div>
       <Link href={a.href} className="in-cobre" aria-label={`Continuar: ${a.titulo}`} data-testid="inicio-agora" />
@@ -40,16 +40,7 @@ function Agora({ dados }: { dados: Promise<AgoraDoAluno> }) {
   );
 }
 
-/** A cena que preenche a placa e o reflexo da luz de estúdio, que corre com a rolagem. */
-const Cena = ({ src }: { src: string }) => (
-  <span className="in-cena" aria-hidden="true">
-    {/* eslint-disable-next-line @next/next/no-img-element -- arte decorativa, já em WebP no tamanho de uso */}
-    <img src={src} alt="" loading="lazy" decoding="async" draggable={false} />
-    <i />
-  </span>
-);
-
-/** Página inicial abaixo da esfera: primeiro o que fazer agora, depois os três destinos. Concursos e Matérias são dois cards altos com um filme em 3D que responde à rolagem e ao dedo. */
+/** Página inicial abaixo da esfera: primeiro o que fazer agora, depois os três destinos. Cada card tem um filme em 3D que responde à rolagem e ao dedo; Concursos e Matérias ficam em pé, e o livro da aula abre na página em que o aluno parou. */
 export function Acessos({ dados }: { dados: Promise<AgoraDoAluno> }) {
   const grade = useRef<HTMLDivElement>(null);
   useEffect(() => (grade.current ? montarLaca(grade.current) : undefined), []);
@@ -58,7 +49,7 @@ export function Acessos({ dados }: { dados: Promise<AgoraDoAluno> }) {
       <Suspense fallback={<h2 id="in-t" className="in-espera">Olá. <b>Carregando seu estudo.</b></h2>}><Titulo dados={dados} /></Suspense>
       <div ref={grade} className="in-grade">
         <article className="in-cel in-agora" data-cel="folhas">
-          <Cena src="/inicio/laca-aula.webp" />
+          <FilmeCard filme={AULA} />
           <div className="in-t in-agora-c"><Suspense fallback={<span className="in-sr" role="status">Carregando sua aula</span>}><Agora dados={dados} /></Suspense></div>
           <i className="in-lente in-t" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M8 5.200v13.600a1 1 0 0 0 1.530.850l10.900-6.800a1 1 0 0 0 0-1.700L9.530 4.350A1 1 0 0 0 8 5.200z" /></svg></i>
         </article>
@@ -73,7 +64,7 @@ export function Acessos({ dados }: { dados: Promise<AgoraDoAluno> }) {
           <i className="in-lente in-t" aria-hidden="true"><Seta /></i>
         </article>
         <article className="in-cel in-largo" data-cel="laminas">
-          <Cena src="/inicio/laca-pasta.webp" />
+          <FilmeCard filme={PASTAS} />
           <h3 className="in-t"><Link href="/trilhas" className="in-link">Meu Estudo</Link></h3>
           <div className="in-extras in-t">{EXTRAS.map((x) => <Link key={x.href} href={x.href} aria-label={x.rotulo}>{x.nome}</Link>)}</div>
           <i className="in-lente in-t" aria-hidden="true"><Seta /></i>
