@@ -2,8 +2,10 @@
 
 import Link from "next/link";
 import { Suspense, use, useEffect, useRef, useSyncExternalStore } from "react";
+import { CARREIRAS } from "@/domain/concursos-busca";
 import { FilmeCard } from "./filme-card";
 import { montarLaca } from "./laca";
+import { Card4D, type Item4D } from "./quarta/card-4d";
 
 /** O que a página inicial sabe do aluno: o nome e a aula em andamento (null = ainda não começou nenhuma). */
 export interface AgoraDoAluno { nome: string | null; aula: { href: string; titulo: string; estudo: string; feitas: number; total: number; minutos: number } | null }
@@ -11,7 +13,11 @@ export interface AgoraDoAluno { nome: string | null; aula: { href: string; titul
 const Seta = ({ t = 18 }: { t?: number }) => <svg viewBox="0 0 24 24" width={t} height={t} fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>;
 const EXTRAS = [{ nome: "Desempenho", href: "/desempenho" }, { nome: "Plano", rotulo: "Plano de estudos", href: "/meu-plano-de-estudo" }, { nome: "Relatórios", href: "/meu-plano-de-estudo/desempenho" }];
 
-const SIRENE = { pasta: "sirene", quadros: 18, w: 396, h: 684, volta: true, cartaz: 2 }, LIVROS = { pasta: "livros", quadros: 24, w: 396, h: 684, cartaz: 17 }, AULA = { pasta: "aula", quadros: 24, w: 720, h: 450, cartaz: 12 }, PASTAS = { pasta: "pastas", quadros: 18, w: 800, h: 218, cartaz: 9 };
+const AULA = { pasta: "aula", quadros: 24, w: 720, h: 450, cartaz: 12 }, PASTAS = { pasta: "pastas", quadros: 18, w: 800, h: 218, cartaz: 9 };
+
+// cada passo do sólido é um destino de verdade: a lista já filtrada pela carreira ou pela disciplina
+const CARREIRAS_4D: Item4D[] = CARREIRAS.filter((c) => c.id !== "outras").map((c) => ({ nome: c.label, href: `/concursos/lista?carreira=${c.id}` }));
+const MATERIAS_4D: Item4D[] = ["Direito Penal", "Processual Penal", "Direito Constitucional", "Direito Administrativo", "Língua Portuguesa", "Raciocínio Lógico", "Informática", "Direitos Humanos"].map((nome) => ({ nome, href: `/materias?busca=${encodeURIComponent(nome)}` }));
 
 const nada = () => () => {};
 const saudacao = () => { const h = new Date().getHours(); return h >= 5 && h < 12 ? "Bom dia" : h >= 12 && h < 18 ? "Boa tarde" : "Boa noite"; };
@@ -40,7 +46,7 @@ function Agora({ dados }: { dados: Promise<AgoraDoAluno> }) {
   );
 }
 
-/** Página inicial abaixo da esfera: primeiro o que fazer agora, depois os três destinos. Cada card tem um filme em 3D que responde à rolagem e ao dedo; Concursos e Matérias ficam em pé, e o livro da aula abre na página em que o aluno parou. */
+/** Página inicial abaixo da esfera: primeiro o que fazer agora, depois os três destinos. Cada card tem um filme em 3D que responde à rolagem e ao dedo; Concursos e Matérias são sólidos vivos em quatro dimensões, e o livro da aula abre na página em que o aluno parou. */
 export function Acessos({ dados }: { dados: Promise<AgoraDoAluno> }) {
   const grade = useRef<HTMLDivElement>(null);
   useEffect(() => (grade.current ? montarLaca(grade.current) : undefined), []);
@@ -53,16 +59,8 @@ export function Acessos({ dados }: { dados: Promise<AgoraDoAluno> }) {
           <div className="in-t in-agora-c"><Suspense fallback={<span className="in-sr" role="status">Carregando sua aula</span>}><Agora dados={dados} /></Suspense></div>
           <i className="in-lente in-t" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M8 5.200v13.600a1 1 0 0 0 1.530.850l10.900-6.800a1 1 0 0 0 0-1.700L9.530 4.350A1 1 0 0 0 8 5.200z" /></svg></i>
         </article>
-        <article className="in-cel in-q" data-cel="sirene">
-          <FilmeCard filme={SIRENE} />
-          <h3 className="in-t"><Link href="/concursos" className="in-link">Concursos</Link></h3><p className="in-t">Policiais</p>
-          <i className="in-lente in-t" aria-hidden="true"><Seta /></i>
-        </article>
-        <article className="in-cel in-q" data-cel="livros">
-          <FilmeCard filme={LIVROS} />
-          <h3 className="in-t"><Link href="/materias" className="in-link">Matérias</Link></h3><p className="in-t">Por disciplina</p>
-          <i className="in-lente in-t" aria-hidden="true"><Seta /></i>
-        </article>
+        <Card4D forma="cubo" titulo="Concursos" href="/concursos" itens={CARREIRAS_4D} cartaz="/inicio/4d/cubo.webp" />
+        <Card4D forma="fibras" titulo="Matérias" href="/materias" itens={MATERIAS_4D} cartaz="/inicio/4d/fibras.webp" />
         <article className="in-cel in-largo" data-cel="laminas">
           <FilmeCard filme={PASTAS} />
           <h3 className="in-t"><Link href="/trilhas" className="in-link">Meu Estudo</Link></h3>

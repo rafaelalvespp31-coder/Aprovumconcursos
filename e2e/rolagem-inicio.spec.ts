@@ -27,9 +27,12 @@ test("página inicial: a aula em andamento primeiro, depois os destinos, com lin
   await expect(page.getByTestId("inicio-agora")).toHaveAttribute("href", "/nova-trilha");
 });
 
-test("Concursos e Matérias são cards em pé, com o título inteiro e um filme que responde ao toque", async ({ page }) => {
-  await page.addInitScript(() => localStorage.setItem("aprovum-leve", "0")); await page.goto("/dev/galeria/hero"); await expect(async () => page.locator(".in-q").first().scrollIntoViewIfNeeded({ timeout: 2000 })).toPass(); await page.evaluate(() => document.documentElement.removeAttribute("data-leve"));
-  for (const c of await page.locator(".in-q").all()) { const b = (await c.boundingBox())!; expect(b.height / b.width).toBeGreaterThan(1.5); expect(await c.locator("h3").evaluate((h) => h.scrollWidth - h.clientWidth)).toBeLessThanOrEqual(0); await expect(c.locator(".in-filme img")).toHaveJSProperty("complete", true); }
-  const tela = page.locator(".in-q canvas").first(); if (!(await tela.evaluate((c) => "on" in (c as HTMLElement).dataset))) return; // aparelho lento: fica o cartaz
-  const foto = () => tela.evaluate((c) => (c as HTMLCanvasElement).toDataURL("image/webp", 0.2)), antes = await foto(); await page.locator(".in-q").first().dispatchEvent("pointerdown", { button: 0, clientX: 80, clientY: 500, pointerType: "touch" }); await expect.poll(async () => (await foto()) !== antes).toBe(true);
+test("Concursos e Matérias são cards em pé com um sólido 4D: girar troca o item, e girar não conta como toque no link", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("aprovum-leve", "0")); await page.goto("/dev/galeria/hero"); await expect(async () => page.locator(".q4").first().scrollIntoViewIfNeeded({ timeout: 2000 })).toPass();
+  for (const [i, titulo, primeiro, href] of [[0, "Concursos", "Polícia Militar", "/concursos/lista?carreira=pm"], [1, "Matérias", "Direito Penal", "/materias?busca=Direito%20Penal"]] as const) {
+    const c = page.locator(".q4").nth(i), nome = c.locator(".q4-nome"), b = (await c.boundingBox())!; expect(b.height / b.width).toBeGreaterThan(1.5); expect(await c.locator("h3").evaluate((h) => h.scrollWidth - h.clientWidth)).toBeLessThanOrEqual(0);
+    const titl = c.getByRole("link", { name: titulo, exact: true }); await titl.focus(); if ((await nome.innerText()) === primeiro) await expect(nome).toHaveAttribute("href", href);
+    const antes = await nome.innerText(); await page.keyboard.press("ArrowRight"); await expect.poll(() => nome.innerText(), { timeout: 20_000 }).not.toBe(antes);
+    const url = page.url(); await page.mouse.move(b.x + b.width * 0.8, b.y + b.height * 0.4); await page.mouse.down(); await page.mouse.move(b.x + b.width * 0.4, b.y + b.height * 0.4, { steps: 5 }); await page.mouse.up(); await page.waitForTimeout(300); expect(page.url()).toBe(url);
+  }
 });

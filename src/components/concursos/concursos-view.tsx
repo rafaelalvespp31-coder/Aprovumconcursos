@@ -32,7 +32,10 @@ export function ConcursosView({
   toggleFavorite,
   toggleAlert,
   erro = false,
+  carreira,
 }: {
+  /** carreira já filtrada ao chegar por um atalho */
+  carreira?: string | undefined;
   contests: Contest[];
   today: string;
   favorites?: string[];
@@ -45,7 +48,7 @@ export function ConcursosView({
   const toast = usePastelToast();
   const router = useRouter();
   const root = useRef<HTMLDivElement>(null);
-  const [f, setF] = useState<Filtros>(FILTROS_VAZIOS);
+  const [f, setF] = useState<Filtros>(() => (carreira ? { ...FILTROS_VAZIOS, carreira } : FILTROS_VAZIOS));
   const [ordem, setOrdem] = useState<Ordem>("relevancia");
   const [favs, setFavs] = useState(() => new Set(favorites));
   const [alertSet, setAlertSet] = useState(() => new Set(alerts));

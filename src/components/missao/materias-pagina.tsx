@@ -8,7 +8,7 @@ import "./central-missao.css";
 import "./catalogo-pagina.css";
 
 /** Página própria de Matérias: abre direto no carrossel de livros (sem passar pela antiga Central). */
-export function MateriasPagina({ materias }: { materias: MateriaCatalogo[] }) {
+export function MateriasPagina({ materias, busca = "" }: { materias: MateriaCatalogo[]; /** termo já buscado ao chegar por um atalho */ busca?: string }) {
   return (
     <main className="hm" data-folha="materias">
       <div className="hm-folha" role="region" aria-label="Matérias">
@@ -22,7 +22,7 @@ export function MateriasPagina({ materias }: { materias: MateriaCatalogo[] }) {
               </div>
               <p className="cat-sub">Organize seus estudos e domine cada conteúdo da sua preparação.</p>
             </header>
-            <PainelEscolha concursos={[]} materias={materias} somente="materias" />
+            <PainelEscolha concursos={[]} materias={materias} somente="materias" busca={busca} />
           </div>
         </div>
       </div>
