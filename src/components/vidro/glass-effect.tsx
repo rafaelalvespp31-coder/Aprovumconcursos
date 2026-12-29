@@ -20,6 +20,8 @@ export interface ControleVidro {
   acompanhar: (ms: number) => void;
 }
 interface Mola { e: number; ve: number; te: number; x: number; vx: number; tx: number; y: number; vy: number; ty: number }
+/** raio do canto em px; porcentagem é da largura da peça */
+const raioDe = (r: string, w: number) => (parseFloat(r) || 0) * (r.includes("%") ? w / 100 : 1);
 const FOLGA = 30; // px em volta do contêiner para a peça poder crescer e a sombra cair
 
 export function GlassEffect({ spacing = 14, nascer, ref }: { spacing?: number; /** seletor da peça que brota do vidro na entrada */ nascer?: string; ref?: Ref<ControleVidro> }) {
@@ -36,7 +38,7 @@ export function GlassEffect({ spacing = 14, nascer, ref }: { spacing?: number; /
       const o = cx.getBoundingClientRect(), z = o.width / (cx.offsetWidth || 1) || 1; W = cx.offsetWidth; H = cx.offsetHeight; const ps: Peca[] = [];
       for (const el of pai.querySelectorAll<HTMLElement>("[data-glass]")) {
         const b = el.getBoundingClientRect(); if (!b.width) continue; const m = mola(el), w = b.width / z + m.e * 2, h = b.height / z + m.e * 2; if (w < 4 || h < 4) continue;
-        ps.push({ x: (b.left - o.left) / z - m.e + m.x, y: (b.top - o.top) / z - m.e + m.y, w, h, r: Math.min(w / 2, h / 2, (parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0) + m.e) });
+        ps.push({ x: (b.left - o.left) / z - m.e + m.x, y: (b.top - o.top) / z - m.e + m.y, w, h, r: Math.min(w / 2, h / 2, raioDe(getComputedStyle(el).borderTopLeftRadius, b.width / z) + m.e) });
       }
       for (const el of pai.querySelectorAll<HTMLElement>("[data-glass-furo]")) {
         const b = el.getBoundingClientRect(), op = Number(getComputedStyle(el).opacity); if (!b.width || op < 0.02) continue; const f = (Number(el.dataset.glassFuro) || 5) * op - (1 - op) * (b.width / z / 2), w = b.width / z + f * 2; if (w < 4) continue;

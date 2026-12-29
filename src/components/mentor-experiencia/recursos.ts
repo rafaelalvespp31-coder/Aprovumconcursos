@@ -76,20 +76,11 @@ export function painel(id: Exclude<RecursoId, "conversar">, d: MentorData, /** d
   return { titulo: "Dicas do Mentor", texto: itens.length ? "Cada dica vem de um dado seu, escrito embaixo dela." : d.result.allDone ? "Você está em dia. Nada pendente agora." : "Ainda não tenho dados seus para dar uma dica. Comece um estudo e eu passo a acompanhar.", fatos: [], itens: itens.length || d.result.allDone ? itens : [COMECAR], abrir: { rotulo: "Abrir meus estudos", href: "/trilhas" } };
 }
 
-export interface Lugar { x: number; y: number }
-/**
- * Onde cada botão pousa, em px a partir do centro da esfera (centro do botão com o rótulo). Não é um círculo encolhido: em pé, a elipse usa
- * a altura que sobra e os de cima e de baixo se abrem para os rótulos não se tocarem; com pouca altura (celular deitado), viram dois arcos,
- * um de cada lado da esfera.
- */
-export function lugares(largura: number, altura: number, r: number, /** diâmetro do botão */ b: number, /** largura do rótulo */ l: number, /** altura do rótulo */ hl: number): Lugar[] {
-  const h = b + hl, lim = largura / 2 - l / 2 - 8, ryMax = altura / 2 - h / 2, emPe = ryMax >= Math.max(r + h / 2 + 8, h * 1.35);
-  let p: number[][];
-  if (emPe) {
-    const rx = Math.min(lim, Math.max(r + b / 2 + 26, r * (largura > 900 ? 2.5 : 1.9))), ry = Math.min(ryMax, Math.max(r + h / 2 + 22, h * 1.72)), dx = Math.min(rx, Math.max(rx * 0.86, l + 6)), dy = Math.min(ry - h * 0.42, Math.max(h + 10, ry * 0.6));
-    p = [[0, -ry], [dx, -dy], [rx, 0], [dx, dy], [0, ry], [-dx, dy], [-rx, 0], [-dx, -dy]];
-  } else {
-    const b2 = lim, a = Math.min(b2 - l - 8, Math.max(r + l / 2 + 16, b2 * 0.52)), y = Math.min(ryMax, h / 2 + 4); p = [[a, -y], [b2, -y], [b2, y], [a, y], [-a, y], [-b2, y], [-b2, -y], [-a, -y]];
-  }
-  return p.map(([x, y]) => ({ x: Math.round(x!), y: Math.round(y!) }));
+/** Medidas da roda de vidro, em px: diâmetro, raio da esfera no centro, raio do furo em volta dela, raio onde ficam os itens e tamanho da lente. */
+export interface Roda { d: number; esfera: number; furo: number; itens: number; lente: number; /** largura do rótulo e tamanho da letra */ l: number; letra: number; icone: number }
+/** A maior roda que cabe na área livre. Tudo dentro dela é proporção do diâmetro, então nada se sobrepõe em tela nenhuma. */
+export function medirRoda(largura: number, altura: number): Roda {
+  const d = Math.max(264, Math.min(largura - 14, altura, 600)), f = (v: number) => Math.round(d * v); return { d: Math.round(d), esfera: f(0.198), furo: f(0.226), itens: f(0.360), lente: f(0.315), l: f(0.245), letra: Math.round(Math.max(11.4, Math.min(18, d * 0.0342)) * 10) / 10, icone: f(d > 460 ? 0.058 : 0.066) };
 }
+/** Centro de cada item, a partir do centro da roda, em sentido horário desde o alto. */
+export const itensDaRoda = (r: number, n = RECURSOS.length) => Array.from({ length: n }, (_, i) => { const a = (i / n) * Math.PI * 2 - Math.PI / 2; return { x: Math.round(r * Math.cos(a)), y: Math.round(r * Math.sin(a)) }; });

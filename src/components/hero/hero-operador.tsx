@@ -134,7 +134,7 @@ function Hero({ desk, dados, demo, base }: { desk: boolean } & PropsHero) {
                 <span className="hx-alvo" ref={alvo} aria-hidden="true">
                   {/* a mesma cena, parada: aparece antes da viva e onde ela não pode rodar */}
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img className="hx-ref" src="/mentor-esfera/campo.webp" alt="" draggable={false} width={1000} height={1089} decoding="async" />
+                  <img className="hx-ref" src="/mentor-esfera/campo.webp" alt="" draggable={false} width={1000} height={1133} decoding="async" />
                   <span className="hx-viva" ref={casa} />
                 </span>
               </span>

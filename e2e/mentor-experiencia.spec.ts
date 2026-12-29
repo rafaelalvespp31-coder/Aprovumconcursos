@@ -5,7 +5,7 @@ const leve = (page: Page) => page.addInitScript(() => localStorage.setItem("apro
 const abrir = async (page: Page, q = "") => { await leve(page); await page.goto(`/dev/galeria/hero${q}`); await page.waitForTimeout(900); await page.getByTestId("inicio-esfera").click(); const d = page.getByTestId("mentor-experiencia"); await expect(d.getByRole("button", { name: "Dicas do Mentor" })).toBeVisible(); await page.waitForTimeout(1500); return d; };
 const OITO = [["conversar", "Conversar com o Mentor", ""], ["plano", "Meu plano de estudos", "/meu-plano-de-estudo"], ["questoes", "Questões recomendadas", "/questoes"], ["revisao", "Revisão inteligente", "/revisoes"], ["desempenho", "Meu desempenho", "/desempenho"], ["planejamento", "Planejamento", "/meu-plano-de-estudo/cronograma"], ["objetivos", "Meus objetivos", "/desempenho"], ["dicas", "Dicas do Mentor", "/trilhas"]] as const;
 
-test("a esfera solta oito botões em volta dela, inteiros na tela e sem se cobrir", async ({ page }) => {
+test("a esfera solta uma roda com oito portas em volta dela, inteiros na tela e sem se cobrir", async ({ page }) => {
   const d = await abrir(page), v = page.viewportSize()!; await expect(d.locator(".mr-no")).toHaveCount(8);
   const q = await d.locator(".mr-no").evaluateAll((l) => l.map((e) => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom] as [number, number, number, number]; }));
   q.forEach(([l, t, r, b], i) => { expect(l).toBeGreaterThanOrEqual(0); expect(t).toBeGreaterThanOrEqual(0); expect(r).toBeLessThanOrEqual(v.width); expect(b).toBeLessThanOrEqual(v.height); q.slice(i + 1).forEach((o) => expect(r <= o[0] + 1 || o[2] <= l + 1 || b <= o[1] + 1 || o[3] <= t + 1).toBe(true)); });
@@ -33,6 +33,11 @@ test("a conversa responde com os dados do aluno; Esc volta ao menu e, no menu, f
 test("tocar fora fecha o menu; tocar na esfera também", async ({ page }) => {
   let d = await abrir(page); await page.mouse.click(12, page.viewportSize()!.height - 8); await expect(d).toHaveCount(0);
   await page.getByTestId("inicio-esfera").click(); d = page.getByTestId("mentor-experiencia"); await expect(d.getByRole("button", { name: "Dicas do Mentor" })).toBeVisible(); await page.waitForTimeout(1500); await d.getByRole("button", { name: "Fechar o menu" }).click(); await expect(d).toHaveCount(0);
+});
+test("girar o dedo em volta da esfera escolhe a porta de baixo dele; soltar no meio não escolhe", async ({ page }) => {
+  const d = await abrir(page), c = (await d.locator(".mr-roda").boundingBox())!, x = c.x + c.width / 2, y = c.y + c.height / 2, r = c.width * 0.37, em = (g: number) => [x + r * Math.sin((g * Math.PI) / 180), y - r * Math.cos((g * Math.PI) / 180)] as const;
+  await page.mouse.move(...em(0)); await page.mouse.down(); for (let g = 15; g <= 90; g += 15) await page.mouse.move(...em(g)); await page.mouse.move(x, y, { steps: 4 }); await page.mouse.up(); await expect(d.getByTestId("menu-radial")).toBeVisible(); await page.waitForTimeout(700); await expect(d.getByTestId("mx-recurso")).toHaveCount(0);
+  await page.mouse.move(...em(0)); await page.mouse.down(); for (let g = 15; g <= 180; g += 15) await page.mouse.move(...em(g)); await page.mouse.up(); await expect(d.getByTestId("mx-recurso")).toHaveAttribute("data-recurso", "desempenho");
 });
 test("as setas andam em volta da esfera", async ({ page }) => {
   const d = await abrir(page); await d.getByRole("button", { name: "Conversar com o Mentor" }).focus(); await page.keyboard.press("ArrowRight"); await expect(d.getByRole("button", { name: "Meu plano de estudos" })).toBeFocused(); await page.keyboard.press("ArrowLeft"); await page.keyboard.press("ArrowLeft"); await expect(d.getByRole("button", { name: "Dicas do Mentor" })).toBeFocused(); await page.keyboard.press("Enter"); await expect(d.getByTestId("mx-recurso")).toHaveAttribute("data-recurso", "dicas");
