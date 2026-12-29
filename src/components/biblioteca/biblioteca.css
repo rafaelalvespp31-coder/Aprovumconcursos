@@ -1,4 +1,4 @@
-/* Biblioteca (página Matérias). Estúdio cinza ou grafite, laca preta, prata e um vermelho só. As capas e o pop-up são feitos de cartão-resposta. */
+/* Biblioteca (página Matérias). Estúdio cinza ou grafite, laca preta, prata e um vermelho só. As capas são cenas 3D do objeto de cada matéria. */
 .bb{--tx:#0c0c0e;--tx2:#4a4b53;--fio:rgba(12,12,16,.14);--vm:#c90a02;--papel:#f5f3ed;--tinta:#17171b;position:relative;isolation:isolate;padding:calc(env(safe-area-inset-top) + 14px) 0 calc(var(--menu-h,84px) + 40px);color:var(--tx);font-family:"Mona Sans Variable",system-ui,sans-serif;-webkit-font-smoothing:antialiased}.bb>.bb-topo,.bb>.bb-acha,.bb-leg{width:100%;max-width:1180px;margin-inline:auto}
 html[data-tema="escuro"] .bb{--tx:#f4f4f6;--tx2:#b2b3bc;--fio:rgba(255,255,255,.16);--vm:#ff5a4f}
 .bb :where(h1,h2,p,ul,ol){margin:0;padding:0;list-style:none}.bb :is(h1,h2){font-family:inherit!important;color:inherit}.bb :where(button,input){font:inherit;color:inherit;border:0;background:none;padding:0;margin:0;letter-spacing:inherit}.bb :where(button,a){cursor:pointer;-webkit-tap-highlight-color:transparent}.bb :is(button,a):focus-visible{outline:3px solid var(--tx);outline-offset:3px}
@@ -27,11 +27,14 @@ html[data-tema="escuro"] .bb{--tx:#f4f4f6;--tx2:#b2b3bc;--fio:rgba(255,255,255,.
 .bb-topo.bb-f{padding:0;left:3%;width:94%;top:calc(var(--D)/-2 + 3px);height:var(--D);transform:rotateX(90deg);background:repeating-linear-gradient(90deg,#e3170d 0 1.4px,#a30a04 1.4px 2.4px)}
 .bb-sombra{left:calc((var(--w) - var(--D))/2 - 10px);bottom:-7px;width:calc(var(--D) + 20px);height:22px;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.8),transparent);opacity:var(--o);transform:rotateY(90deg) translateZ(calc(var(--w)/2))}
 .bb-lomb,.bb-capa{position:absolute;inset:0;display:block;overflow:hidden;background:#111 center/100% 100% no-repeat}
-[data-couro="preto"]{--cb:#0e0e10;--ct:#f4f4f6}[data-couro="vermelho"]{--cb:#b10a04;--ct:#fff}[data-couro="claro"]{--cb:#dedcd6;--ct:#111114}
+[data-couro="preto"]{--cb:#0e0e10;--ct:#f4f4f6}[data-couro="vermelho"]{--cb:#b10a04;--ct:#fff}[data-couro="claro"]{--cb:#d9d7d2;--ct:#111114}
 .bb-verso{background:linear-gradient(140deg,rgba(255,255,255,.14),transparent 45%,rgba(0,0,0,.4)),var(--cb)}.bb-tabua{background:var(--cb)}
 /* título impresso: grande, largo, moderno */
-.bb-capa>b{position:absolute;left:11%;right:8%;top:6.2%;font-size:min(calc(var(--D,200px)*.138),calc(var(--D,200px)*1.34/var(--mp)));font-weight:780;font-stretch:112%;letter-spacing:-.05em;line-height:.96;text-align:left;color:var(--ct,#fff)}
-.bb-logo{position:absolute;display:block;height:auto;-webkit-user-drag:none;pointer-events:none}.bb-capa>.bb-logo{right:8%;bottom:2.2%;width:25%}
+.bb-capa>b{position:absolute;left:10.5%;right:7%;top:5.4%;font-size:min(calc(var(--D,200px)*.142),calc(var(--D,200px)*1.38/var(--mp)));font-weight:780;font-stretch:112%;letter-spacing:-.052em;line-height:.94;text-align:left;color:var(--ct,#fff)}.bb-capa:not([data-couro="claro"])>b{text-shadow:0 1px 5px rgba(0,0,0,.28)}
+.bb-logo{position:absolute;display:block;height:auto;-webkit-user-drag:none;pointer-events:none}.bb-capa>.bb-logo{right:7%;bottom:3%;width:25%}
+/* vinco da lombada, verniz e canto iluminado: é um livro, não um cartaz */
+.bb-capa::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(0,0,0,.34) 0,rgba(255,255,255,.16) 1.2%,transparent 3.4%,rgba(0,0,0,.42) 5.2%,rgba(255,255,255,.14) 6.4%,transparent 8.4%),linear-gradient(118deg,rgba(255,255,255,.2),transparent 26%,transparent 62%,rgba(255,255,255,.07) 74%,transparent 86%);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),inset -1px 0 0 rgba(255,255,255,.12),inset 0 -2px 3px rgba(0,0,0,.35)}
+.bb-capa>.bb-alt{left:10.5%;top:auto;bottom:4.6%;translate:none;display:flex;gap:calc(var(--D,200px)*.014)}.bb-alt[data-letras] i{display:grid;place-items:center;width:calc(var(--D,200px)*.072);height:calc(var(--D,200px)*.072);border-width:max(1px,calc(var(--D,200px)*.0052));font-style:normal;font-size:calc(var(--D,200px)*.04);font-weight:740;line-height:1;color:var(--ct);opacity:.86}.bb-alt[data-letras] i[data-on]{opacity:1;color:#fff}[data-couro="vermelho"]>.bb-alt[data-letras] i[data-on]{color:#b10a04}
 /* lombada: a questão com uma alternativa marcada, o título e a logo */
 .bb-lomb{background:linear-gradient(90deg,rgba(0,0,0,.5),rgba(255,255,255,.12) 20%,transparent 46%,transparent 66%,rgba(0,0,0,.5)),var(--cb)}.bb-lomb[data-couro="claro"]{background:linear-gradient(90deg,rgba(0,0,0,.34),rgba(255,255,255,.55) 22%,transparent 50%,rgba(0,0,0,.36)),var(--cb)}.bb-lomb[data-couro="vermelho"]::before{content:"";position:absolute;inset:88% 0 0;background:linear-gradient(90deg,#030303,#232327 22%,#0c0c0e 60%,#020202)}
 .bb-alt{position:absolute;left:50%;top:4%;display:grid;gap:calc(var(--H)*.0085);translate:-50% 0}.bb-alt i{box-sizing:border-box;width:calc(var(--H)*.026);height:calc(var(--H)*.026);border-radius:50%;border:1.4px solid var(--ct);opacity:.62}.bb-alt i[data-on]{opacity:1;border:0;background:radial-gradient(circle at 34% 28%,#ffb3aa,#ee1a10 34%,#9c0500);box-shadow:0 1px 2px rgba(0,0,0,.6)}[data-couro="vermelho"] .bb-alt i[data-on]{background:radial-gradient(circle at 34% 28%,#fff,#e4e4e8 45%,#a9a9b1)}
@@ -83,20 +86,15 @@ html[data-tema="escuro"] .bb{--tx:#f4f4f6;--tx2:#b2b3bc;--fio:rgba(255,255,255,.
   .bb-palco{height:clamp(360px,54svh,560px)}.bb-leg{grid-template-columns:1fr auto;align-items:center;padding:28px 8px 0}.bb-txt{text-align:left;min-height:98px}.bb-lido{justify-content:flex-start}
   /* livro inteiro à vista: rosto à esquerda, sumário à direita */
   .bb-obra{--lp:min(500px,43vw);left:50%;right:auto;width:var(--lp);top:max(30px,calc(50% - 390px));bottom:max(84px,calc(50% - 350px))}.bb-x{top:22px;right:24px}
-  .bb-porta-v{padding:0 46px;display:flex;flex-direction:column;justify-content:center}.bb-porta-v .bb-rosto{border:0;padding:0}.bb-porta-v .bb-pop{position:relative;right:auto;top:auto;width:min(270px,46%);margin:0 0 44px}.bb-porta-v .bb-rosto h2{font-size:clamp(46px,4.6vw,66px)}.bb-porta-v p{margin-top:18px;font-size:19px}.bb-porta-v .bb-lido{margin-top:24px;font-size:17px}.bb-pag{padding:0 26px 0 34px}.bb-cab{font-size:20px}.bb-pe{bottom:22px}
+  .bb-porta-v{padding:0 46px;display:flex;flex-direction:column;justify-content:center}.bb-porta-v .bb-rosto{border:0;padding:0}.bb-porta-v .bb-pop{position:relative;right:auto;top:auto;width:min(380px,78%);margin:0 0 18px -18px}.bb-porta-v .bb-rosto h2{font-size:clamp(46px,4.6vw,66px)}.bb-porta-v p{margin-top:18px;font-size:19px}.bb-porta-v .bb-lido{margin-top:24px;font-size:17px}.bb-pag{padding:0 26px 0 34px}.bb-cab{font-size:20px}.bb-pe{bottom:22px}
 }
 @media(max-height:560px) and (orientation:landscape){.bb-obra{top:10px;bottom:60px;right:70px}}
 @media(prefers-reduced-motion:reduce){.bb-txt,.bb-gira{animation:none}.bb *,.bb-aberto *{transition:none!important}}
 @media(forced-colors:active){.bb-abrir,.bb-seta,.bb-x,.bb-pe button{border:1px solid}}
 
 /* o que está de quina não mostra gravação nem fita: só a cor */
-.bb-livro :is(.bb-capa>b,.bb-capa>.bb-logo,.bb-fita){opacity:clamp(0,calc(var(--o)*1.9 - .5),1)}
-/* ---- o pop-up: cartão-resposta que se levanta da página */
-.bb-pop{--gx:0;--gy:0;position:absolute;right:2px;top:20px;width:122px;perspective:620px;perspective-origin:50% 30%}.bb-pop i{display:block}
-.bb-pop-som{position:absolute;left:-6%;right:-10%;bottom:-9px;height:30px;transform-origin:50% 100%;background:radial-gradient(closest-side,rgba(0,0,0,.42),transparent)}
-.bb-cartao{container-type:inline-size;position:relative;aspect-ratio:1/1.06;transform-origin:50% 100%;transform-style:preserve-3d;rotate:x 0deg}
-.bb-cartao::before{content:"";position:absolute;inset:0;border-radius:3px;background:repeating-linear-gradient(180deg,#17171b 0 2.4cqw,transparent 2.4cqw 5.05cqw) 3cqw 7cqw/4.4cqw 90cqw no-repeat,linear-gradient(170deg,#fff,#ecebe6);box-shadow:0 0 0 .7px rgba(0,0,0,.16),0 9px 15px -5px rgba(0,0,0,.4);transform:rotateY(calc(var(--gx)*9deg)) rotateX(calc(var(--gy)*-8deg))}
-.bb-aneis,.bb-bolhas{position:absolute;left:10cqw;top:7cqw;width:88cqw;height:88cqw;transform:rotateY(calc(var(--gx)*9deg)) rotateX(calc(var(--gy)*-8deg)) translateZ(1px)}
-.bb-aneis{background:radial-gradient(circle,transparent 1.35cqw,rgba(23,23,27,.34) 1.4cqw 1.62cqw,transparent 1.7cqw) .7cqw .7cqw/4.553cqw 4.485cqw}
-.bb-bolhas{background:center/100% 100% no-repeat;transform:rotateY(calc(var(--gx)*9deg)) rotateX(calc(var(--gy)*-8deg)) translateZ(13px);filter:drop-shadow(-1px 4px 2.5px rgba(60,0,0,.42))}
-.bb-caneta{position:absolute;left:0;top:0;width:0;height:0;transform:translate3d(50cqw,99cqw,30px) rotate(-54deg)}.bb-caneta img{position:absolute;left:-1cqw;top:-4.2cqw;max-width:none;width:84cqw;height:auto;filter:drop-shadow(-4px 7px 3px rgba(0,0,0,.36))}
+.bb-livro .bb-fita{opacity:clamp(0,calc(var(--o)*1.9 - .5),1)}
+/* ---- o pop-up: o objeto da capa se levanta da página */
+.bb-pop{--gx:0;--gy:0;position:absolute;right:-8px;top:6px;width:150px;aspect-ratio:1;perspective:700px;perspective-origin:50% 40%}
+.bb-pop-som{position:absolute;display:block;left:8%;right:4%;bottom:-3%;height:13%;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.42),transparent)}
+.bb-vira{position:absolute;inset:0;transform-style:preserve-3d;transform:rotateY(calc(var(--gx)*14deg)) rotateX(calc(var(--gy)*-12deg)) translateZ(20px)}.bb-obj{display:block;width:100%;height:100%;max-width:none;transform-origin:50% 100%;-webkit-user-drag:none}

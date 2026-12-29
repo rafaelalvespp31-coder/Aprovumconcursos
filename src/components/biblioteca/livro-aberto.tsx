@@ -85,7 +85,7 @@ export function LivroAberto({ v, de, assunto, aoFechar }: { v: Volume; /** onde 
   }, []);
   const fechar = useCallback(() => {
     if (saindo.current) return; saindo.current = true; if (calmo()) { gsap.to(raiz.current, { opacity: 0, duration: 0.15, onComplete: aoFechar }); return; }
-    const t = gsap.timeline({ onComplete: aoFechar }); t.to(".bb-pe,.bb-x,.bb-abas", { opacity: 0, duration: 0.15, overwrite: true }, 0).to(".bb-cartao", { rotationX: -96, duration: 0.24, ease: "power2.in", overwrite: true }, 0).to(".bb-pop-som", { opacity: 0, duration: 0.2 }, 0).to(capa.current, { rotationY: 0, duration: 0.6, ease: "power2.inOut", overwrite: true }, 0);
+    const t = gsap.timeline({ onComplete: aoFechar }); t.to(".bb-pe,.bb-x,.bb-abas", { opacity: 0, duration: 0.15, overwrite: true }, 0).to(".bb-obj", { rotationX: -88, yPercent: 30, scale: 0.6, duration: 0.24, ease: "power2.in", overwrite: true }, 0).to(".bb-pop-som", { opacity: 0, duration: 0.2 }, 0).to(capa.current, { rotationY: 0, duration: 0.6, ease: "power2.inOut", overwrite: true }, 0);
     if (de) t.to(livro.current, { ...encaixe(de), duration: 0.6, ease: "power3.inOut", overwrite: true }, 0.34); else t.to(livro.current, { y: 40, opacity: 0, duration: 0.3, overwrite: true }, 0.4); t.to(".bb-veu", { opacity: 0, duration: 0.36, ease: "none", overwrite: true }, 0.5);
   }, [aoFechar, de, encaixe]);
   useEffect(() => {
@@ -95,7 +95,7 @@ export function LivroAberto({ v, de, assunto, aoFechar }: { v: Volume; /** onde 
 
   const rosto = (
     <header className="bb-rosto">
-      <Popup nome={v.m.nome} apos={apos} /><h2 style={{ "--mp": Math.max(8, ...v.m.nome.split(" ").map((w) => w.length)) } as React.CSSProperties}>{v.m.nome}</h2>
+      <Popup objeto={v.objeto} apos={apos} /><h2 style={{ "--mp": Math.max(8, ...v.m.nome.split(" ").map((w) => w.length)) } as React.CSSProperties}>{v.m.nome}</h2>
       <p>{plural(v.m.assuntos.length, "assunto", "assuntos")}, {plural(v.m.aulas, "aula", "aulas")}{v.m.minutos > 0 && `, ${formatarDuracao(v.m.minutos)}`}</p>
       {v.m.progresso !== null && <div className="bb-lido" data-zero={pct ? undefined : ""}><span role="progressbar" aria-label="Concluído" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}><i style={{ width: `${pct}%` }} /></span>{pct ? `${pct}% concluído` : "Ainda não começou"}</div>}
     </header>

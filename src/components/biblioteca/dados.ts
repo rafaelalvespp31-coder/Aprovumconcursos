@@ -2,11 +2,15 @@ import { grupoDaMateria, type AssuntoCatalogo, type MateriaCatalogo } from "@/do
 
 /** Regras puras da biblioteca: encadernação, filtros, busca por assunto e paginação do sumário. */
 export type Couro = "preto" | "vermelho" | "claro";
-export interface Volume { m: MateriaCatalogo; couro: Couro; /** 0 a 1: livro mais grosso tem mais aulas */ grossura: number; /** 0,94 a 1: cada livro tem a sua altura */ altura: number }
-const COUROS: Couro[] = ["preto", "vermelho", "preto", "claro"];
-/** A encadernação vem da posição no catálogo inteiro: não muda quando o aluno filtra. */
+export interface Volume { m: MateriaCatalogo; /** objeto 3D da capa */ objeto: string; couro: Couro; /** alternativa marcada na lombada (0 a 4) */ certa: number; /** 0 a 1: livro mais grosso tem mais aulas */ grossura: number; /** 0,94 a 1: cada livro tem a sua altura */ altura: number }
+/** Cada matéria tem o seu objeto, sempre o mesmo. A primeira regra que casar vale. */
+const OBJETOS: Array<[RegExp, string]> = [[/processual/, "Malhete"], [/penal/, "Algemas"], [/constituc/, "Congresso"], [/administr/, "Carimbo"], [/crimin|medicina|pericia/, "Lupa"], [/legisla|seguranca|estatuto/, "Distintivo"], [/inform/, "Chip"], [/raciocinio|logic/, "Cubo"], [/matemat|estatist|contab/, "Calculo"], [/portugu/, "Pena"], [/redac/, "Caderno"], [/transito|ctb/, "Semaforo"], [/atualid|geopol|geograf/, "Globo"], [/histor/, "Ampulheta"], [/human|etica|cidadan/, "Corrente"], [/direito/, "Balanca"]];
+const COURO: Record<string, Couro> = { Algemas: "preto", Congresso: "preto", Chip: "preto", Balanca: "preto", Globo: "preto", Semaforo: "preto", Malhete: "vermelho", Pena: "vermelho", Lupa: "vermelho", Distintivo: "vermelho", Caderno: "vermelho", Carimbo: "claro", Cubo: "claro", Calculo: "claro", Ampulheta: "claro", Corrente: "claro" };
+const SOBRA = ["Caderno", "Balanca", "Ampulheta"];
+export function objetoDe(nome: string): string { const t = dobrar(nome); return OBJETOS.find(([r]) => r.test(t))?.[1] ?? SOBRA[t.length % SOBRA.length]!; }
+/** A encadernação vem do nome e do catálogo inteiro: não muda quando o aluno filtra. */
 export function encadernar(ms: readonly MateriaCatalogo[]): Volume[] {
-  const max = Math.max(1, ...ms.map((m) => m.aulas)); return ms.map((m, i) => ({ m, couro: COUROS[i % COUROS.length]!, grossura: Math.sqrt(m.aulas / max), altura: 1 - ((i * 7) % 4) * 0.018 }));
+  const max = Math.max(1, ...ms.map((m) => m.aulas)); return ms.map((m, i) => { const objeto = objetoDe(m.nome); return { m, objeto, couro: COURO[objeto]!, certa: (i * 3 + 1) % 5, grossura: Math.sqrt(m.aulas / max), altura: 1 - ((i * 7) % 4) * 0.018 }; });
 }
 export const FILTROS = [["todas", "Todas"], ["andamento", "Em andamento"], ["comecar", "A começar"], ["concluidas", "Concluídas"], ["basicas", "Básicas"], ["especificas", "Específicas"]] as const;
 export type Filtro = (typeof FILTROS)[number][0];

@@ -4,8 +4,7 @@ import Link from "next/link";
 import { Suspense, use, useEffect, useRef, useSyncExternalStore } from "react";
 import { FilmeCard } from "./filme-card";
 import { montarLaca } from "./laca";
-import { Codigo } from "./prova/codigo";
-import { Prancheta } from "./prova/prancheta";
+import { CardCena } from "./cena/card-cena";
 
 /** O que a página inicial sabe do aluno: o nome e a aula em andamento (null = ainda não começou nenhuma). */
 export interface AgoraDoAluno { nome: string | null; aula: { href: string; titulo: string; estudo: string; feitas: number; total: number; minutos: number } | null }
@@ -42,7 +41,7 @@ function Agora({ dados }: { dados: Promise<AgoraDoAluno> }) {
   );
 }
 
-/** Página inicial abaixo da esfera: primeiro o que fazer agora, depois os três destinos. Cada card tem um filme em 3D que responde à rolagem e ao dedo; Concursos é uma prancheta com folhas de prova e Matérias, um código que se folheia; o livro da aula abre na página em que o aluno parou. */
+/** Página inicial abaixo da esfera: primeiro o que fazer agora, depois os três destinos. Cada card tem um filme em 3D que responde à rolagem e ao dedo; Concursos (o caderno de prova, do lacre ao carimbo) e Matérias (o livro que solta os objetos das disciplinas) são cenas filmadas; o livro da aula abre na página em que o aluno parou. */
 export function Acessos({ dados }: { dados: Promise<AgoraDoAluno> }) {
   const grade = useRef<HTMLDivElement>(null);
   useEffect(() => (grade.current ? montarLaca(grade.current) : undefined), []);
@@ -55,8 +54,8 @@ export function Acessos({ dados }: { dados: Promise<AgoraDoAluno> }) {
           <div className="in-t in-agora-c"><Suspense fallback={<span className="in-sr" role="status">Carregando sua aula</span>}><Agora dados={dados} /></Suspense></div>
           <i className="in-lente in-t" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M8 5.200v13.600a1 1 0 0 0 1.530.850l10.900-6.800a1 1 0 0 0 0-1.700L9.530 4.350A1 1 0 0 0 8 5.200z" /></svg></i>
         </article>
-        <Prancheta />
-        <Codigo />
+        <CardCena cena="concursos" titulo="Concursos" acao="Ver editais" href="/concursos" />
+        <CardCena cena="materias" titulo="Matérias" acao="Abrir estante" href="/materias" />
         <article className="in-cel in-largo" data-cel="laminas">
           <FilmeCard filme={PASTAS} />
           <h3 className="in-t"><Link href="/trilhas" className="in-link">Meu Estudo</Link></h3>

@@ -50,7 +50,7 @@ export function Estante({ vols, inicial, fora, aoAbrir }: { vols: Volume[]; /** 
         <div className="bb-fila">
           {vols.map((x, i) => (
             <button key={x.m.slug} ref={(el) => { els.current[i] = el; }} type="button" className="bb-livro" data-couro={x.couro} data-fora={fora === x.m.slug ? "" : undefined} data-vez={i === vez ? "" : undefined} tabIndex={i === vez ? 0 : -1} aria-label={`Abrir o livro de ${x.m.nome}`} onClick={() => { if (e.current.andou > 6) return; trazer(i); }}>
-              <span className="bb-f bb-dorso"><Lombada v={x} i={i} /></span><span className="bb-f bb-frente"><Capa v={x} />{(x.m.progresso ?? 0) >= 0.5 && <i className="bb-fita" style={{ "--p": (x.m.progresso ?? 0) / 100 } as React.CSSProperties} />}</span><span className="bb-f bb-verso" data-couro={x.couro} /><span className="bb-f bb-corte" /><span className="bb-f bb-topo" /><span className="bb-f bb-sombra" />
+              <span className="bb-f bb-dorso"><Lombada v={x} /></span><span className="bb-f bb-frente"><Capa v={x} />{(x.m.progresso ?? 0) >= 0.5 && <i className="bb-fita" style={{ "--p": (x.m.progresso ?? 0) / 100 } as React.CSSProperties} />}</span><span className="bb-f bb-verso" data-couro={x.couro} /><span className="bb-f bb-corte" /><span className="bb-f bb-topo" /><span className="bb-f bb-sombra" />
             </button>
           ))}
         </div>
