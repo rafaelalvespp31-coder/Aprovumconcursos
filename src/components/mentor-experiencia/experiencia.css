@@ -12,8 +12,8 @@ html[data-tema="escuro"] .mx{--tx:#f5f5f7;--tx2:#b3b4bd;--chao:#101013;--luz:#2b
 .mx-ambiente{position:absolute;inset:0;overflow:hidden;background:radial-gradient(calc(var(--er,90px)*5.6) calc(var(--er,90px)*4.8) at var(--ex,50%) var(--ey,30%),var(--luz),var(--chao) 92%),var(--chao)}
 .mx-ambiente::after{content:"";position:absolute;left:var(--ex);top:calc(var(--ey) + var(--er)*1.3);width:calc(var(--er)*1.7);height:calc(var(--er)*.3);translate:-50% -50%;border-radius:50%;background:radial-gradient(closest-side,var(--sombra),transparent);opacity:.8}
 .mx-palco{position:absolute;inset:0;pointer-events:none}.mx-palco canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
-/* reserva sem WebGL: 100 px de raio, escalada pela mesma coreografia (centro da esfera na arte: 580, 563 de 1214 x 1295) */
-.mx-figura{position:absolute;left:0;top:0;width:0;height:0}.mx-figura img{position:absolute;max-width:none;width:293.95px;height:auto;left:-140.44px;top:-136.32px}
+/* reserva sem WebGL: 100 px de raio, escalada pela mesma coreografia (o retrato tem 2,6 raios de lado) */
+.mx-figura{position:absolute;left:0;top:0;width:0;height:0}.mx-figura img{position:absolute;max-width:none;width:260px;height:auto;left:-130px;top:-130px}
 
 .mx-topo{position:absolute;z-index:3;left:0;right:0;top:env(safe-area-inset-top);height:64px;padding:0 14px;display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;gap:10px}
 .mx-redondo{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:linear-gradient(180deg,var(--placa),var(--placa2));backdrop-filter:blur(14px) saturate(1.6);box-shadow:inset 0 1px 0 var(--quina),inset 0 0 0 1px var(--fio),0 10px 18px -12px var(--sombra);transition:scale .2s cubic-bezier(.2,.8,.2,1)}.mx-redondo svg{width:20px;height:20px}.mx-redondo:active{scale:.93;transition-duration:.07s}

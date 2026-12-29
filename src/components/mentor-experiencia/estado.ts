@@ -8,26 +8,26 @@ export type Passageiro = "atencao" | "pressao" | "despertar" | "expansao" | "con
 export type Estado = Base | Passageiro;
 
 export interface Alvo {
-  /** velocidade do líquido por dentro */ fluxo: number;
-  /** quanto o líquido se desloca */ corrente: number;
-  /** microdeformação do contorno */ pele: number;
-  /** luz dos filamentos */ brilho: number;
-  /** luz que percorre os filamentos (pensando) */ varre: number;
-  /** quanto o nível da voz move a superfície */ voz: number;
+  /** tamanho da rede dentro do globo */ rede: number;
+  /** velocidade com que a rede gira em volta da marca */ gira: number;
+  /** velocidade dos impulsos */ fluxo: number;
+  /** luz da rede */ brilho: number;
+  /** disparos em cadeia (pensando) */ varre: number;
+  /** quanto o nível da voz move o cristal e a rede */ voz: number;
   /** compressão (pressão do dedo) */ aperto: number;
 }
 
 export const ALVOS: Record<Estado, Alvo> = {
-  repouso: { fluxo: 0.55, corrente: 0.55, pele: 0.5, brilho: 0.1, varre: 0, voz: 0, aperto: 0 },
-  atencao: { fluxo: 0.8, corrente: 0.7, pele: 0.8, brilho: 0.24, varre: 0, voz: 0, aperto: -0.018 },
-  pressao: { fluxo: 0.9, corrente: 0.8, pele: 0.4, brilho: 0.3, varre: 0, voz: 0, aperto: 0.065 },
-  despertar: { fluxo: 1.6, corrente: 1.15, pele: 1.5, brilho: 0.55, varre: 0, voz: 0, aperto: -0.03 },
-  expansao: { fluxo: 1.9, corrente: 1.2, pele: 1.7, brilho: 0.6, varre: 0, voz: 0, aperto: 0 },
-  escuta: { fluxo: 0.7, corrente: 0.7, pele: 0.8, brilho: 0.22, varre: 0, voz: 0.6, aperto: 0 },
-  pensa: { fluxo: 1.7, corrente: 1.1, pele: 0.7, brilho: 0.16, varre: 1, voz: 0, aperto: 0 },
-  fala: { fluxo: 1.1, corrente: 0.95, pele: 1, brilho: 0.34, varre: 0, voz: 1, aperto: 0 },
-  confirma: { fluxo: 1, corrente: 0.9, pele: 1.1, brilho: 0.5, varre: 0, voz: 0, aperto: -0.035 },
-  recolhe: { fluxo: 0.8, corrente: 0.7, pele: 1.2, brilho: 0.2, varre: 0, voz: 0, aperto: 0 },
+  repouso: { rede: 1.2, gira: 0.1, fluxo: 0.55, brilho: 0.42, varre: 0, voz: 0, aperto: 0 },
+  atencao: { rede: 1.22, gira: 0.16, fluxo: 0.85, brilho: 0.6, varre: 0, voz: 0, aperto: -0.018 },
+  pressao: { rede: 1.12, gira: 0.05, fluxo: 1.1, brilho: 0.85, varre: 0.3, voz: 0, aperto: 0.06 },
+  despertar: { rede: 1.27, gira: 1.5, fluxo: 1.9, brilho: 1.15, varre: 1, voz: 0, aperto: -0.035 },
+  expansao: { rede: 1.27, gira: 1.0, fluxo: 1.8, brilho: 1.0, varre: 0.8, voz: 0, aperto: 0 },
+  escuta: { rede: 1.2, gira: 0.08, fluxo: 0.7, brilho: 0.55, varre: 0, voz: 0.6, aperto: 0 },
+  pensa: { rede: 1.17, gira: 0.55, fluxo: 1.8, brilho: 0.65, varre: 1, voz: 0, aperto: 0 },
+  fala: { rede: 1.22, gira: 0.14, fluxo: 1.2, brilho: 0.7, varre: 0, voz: 1, aperto: 0 },
+  confirma: { rede: 1.25, gira: 0.3, fluxo: 1.3, brilho: 0.95, varre: 0.4, voz: 0, aperto: -0.03 },
+  recolhe: { rede: 1.14, gira: 0.5, fluxo: 0.9, brilho: 0.6, varre: 0, voz: 0, aperto: 0 },
 };
 
 /** Tempo (s) dos estados que terminam sozinhos. Os outros duram enquanto o gesto durar. */

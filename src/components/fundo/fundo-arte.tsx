@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { corGL, ligar, programa, semMovimento, TELA, type Prog } from "@/components/meu-estudo/laminas/motor";
+import { FOCAL, RECORTE } from "./base-viva";
 import "./fundo-arte.css";
 
 /**
@@ -46,9 +47,11 @@ interface Props {
   falando?: boolean;
   /** avisa a cada quadro desenhado (os cartões de vidro acompanham) */
   aoDesenhar?: () => void;
+  /** peça viva encaixada na arte "estudio" (a base da esfera): recebe a posição por --bx, --by e --bw */
+  children?: React.ReactNode;
 }
 
-export function FundoArte({ arte, cor = "#ea0d06", centro, voz, falando = false, aoDesenhar }: Props) {
+export function FundoArte({ arte, cor = "#ea0d06", centro, voz, falando = false, aoDesenhar, children }: Props) {
   const cv = useRef<HTMLCanvasElement>(null), pedirRef = useRef<() => void>(() => {});
   const vivo = useRef({ falando, aoDesenhar });
   useEffect(() => { vivo.current = { falando, aoDesenhar }; pedirRef.current(); });
@@ -80,8 +83,13 @@ export function FundoArte({ arte, cor = "#ea0d06", centro, voz, falando = false,
     const medir = () => {
       // a arte é macia: 1,25× no celular e 1× no computador já saem nítidos, e o quadro fica leve
       const S = c.clientWidth > 900 ? 1 : Math.min(1.25, window.devicePixelRatio || 1), w = Math.round(c.clientWidth * S), h = Math.round(c.clientHeight * S); if (!w) return;
-      const e = centro ? document.querySelector(centro) : null, r = c.getBoundingClientRect(); if (e && r.width) { const q = e.getBoundingClientRect(); alvo = [(q.left + q.width / 2 - r.left) / r.width, (q.top + (info.solto ? -r.top : window.scrollY) + q.height / 2) / r.height]; }
+      const e = centro ? document.querySelector(centro) : null, r = c.getBoundingClientRect(), z = r.width / (c.clientWidth || 1) || 1; if (e && r.width) { const q = e.getBoundingClientRect(); alvo = [(q.left + q.width / 2 - r.left) / r.width, (q.top + (info.solto ? -r.top : window.scrollY) + q.height / 2) / r.height]; }
       if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
+      if (arte === "estudio" && c.parentElement) { // onde o recorte da base cai na tela: o mesmo enquadramento do shader, em px da página
+        const v = w <= h, A = v ? [760, 1560, FOCAL.m] as const : [1500, 950, FOCAL.d] as const, asp = A[0] / A[1], ac = w / h, e = ac > asp ? [1, asp / ac] as const : [ac / asp, 1] as const, k = A[2] / FOCAL.m;
+        const px = (X: number, Y: number) => [((((X - 380) * k + A[0] / 2) / A[0] - info.fuga[0]) / e[0] + alvo[0]) * r.width / z, ((((Y - 780) * k + A[1] / 2) / A[1] - info.fuga[1]) / e[1] + alvo[1]) * r.height / z] as const, a = px(RECORTE.x, RECORTE.y), b = px(RECORTE.x + RECORTE.w, RECORTE.y + RECORTE.h), st = c.parentElement.style;
+        st.setProperty("--bx", `${a[0]}px`); st.setProperty("--by", `${a[1]}px`); st.setProperty("--bw", `${b[0] - a[0]}px`);
+      }
       const novo = info.par ? `${arte}-${w > h ? "d" : "m"}` : arte;
       if (novo !== nome) { nome = novo; void Promise.all([baixar(`/fundos/${novo}.webp`), baixar(`/fundos/${novo}-z.webp`)]).then((p) => { if (!morto && nome === novo) { imgs = p; pedir(); } }, () => {}); }
       if (imgs) { cancelAnimationFrame(raf); raf = 0; quadro(); }
@@ -95,5 +103,5 @@ export function FundoArte({ arte, cor = "#ea0d06", centro, voz, falando = false,
     };
   }, [arte, cor, centro, voz]);
   const par = ARTES[arte]?.par, solto = ARTES[arte]?.solto;
-  return <div className="fundo-arte" data-solto={solto ? "" : undefined} style={{ "--arte-m": `url(/fundos/${arte}${par ? "-m" : ""}.webp)`, "--arte-d": `url(/fundos/${arte}${par ? "-d" : ""}.webp)` } as React.CSSProperties} aria-hidden="true"><canvas ref={cv} /></div>;
+  return <div className="fundo-arte" data-solto={solto ? "" : undefined} style={{ "--arte-m": `url(/fundos/${arte}${par ? "-m" : ""}.webp)`, "--arte-d": `url(/fundos/${arte}${par ? "-d" : ""}.webp)` } as React.CSSProperties} aria-hidden="true"><canvas ref={cv} />{children}</div>;
 }

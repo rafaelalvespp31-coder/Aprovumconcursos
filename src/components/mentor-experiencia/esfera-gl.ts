@@ -1,54 +1,20 @@
 import { ALVOS, criarMaquina, type Alvo, type Estado, type Maquina } from "./estado";
+import { DISCO_V, FUNDO_F, malhaMarca, MARCA_F, MARCA_V, REDE_F, REDE_V, VIDRO_F } from "./cristal";
+import { redeNervosa } from "./neuronios";
 
 /**
- * A esfera do Mentor viva. A arte aprovada (public/mentor-esfera) é a textura; o que muda é o vidro em volta dela: volume que gira com o
- * ponteiro, líquido que corre por dentro, ondas que nascem no toque, borda com leve dispersão. O símbolo do centro nunca é deformado.
- * WebGL2 puro (sem biblioteca), um único contexto: a tela vai da página inicial para a experiência e volta, sem recriar nada.
+ * A esfera do Mentor viva: um globo de cristal em 3D (cristal.ts) com uma rede nervosa dentro (neuronios.ts). Ela se volta para quem olha,
+ * os neurônios perto do dedo disparam, o toque corre pelo vidro e a voz move tudo. WebGL2 puro, um único contexto: a tela vai da página
+ * inicial para a experiência e volta.
  */
-const ARTE = { w: 1214, h: 1295, cx: 580, cy: 563, r: 413 } as const;
-export const CAMADAS = { base: "/mentor-esfera/esfera-recortada.webp", neon: "/mentor-esfera/neon-vermelho.webp", luz: "/mentor-esfera/reflexos-brancos.webp" } as const;
+/** Retrato da própria esfera, para aparelhos sem WebGL ou em modo leve. */
+export const RETRATO = "/mentor-esfera/cristal.webp";
 /** Área desenhada em volta da esfera, em raios. */
 export const MARGEM = 1.3;
 
 const VERT = `#version 300 es
-uniform vec2 uTela; uniform vec3 uE; uniform float uTudo; out vec2 p;
-void main(){ vec2 a = vec2(gl_VertexID & 1, gl_VertexID >> 1)*2. - 1.; vec2 px = mix(uE.xy + a*uE.z*${MARGEM.toFixed(2)}, (a*.5 + .5)*uTela, uTudo); p = (px - uE.xy)/uE.z; gl_Position = vec4(px/uTela*vec2(2., -2.) + vec2(-1., 1.), 0., 1.); }`;
-const FRAG = `#version 300 es
-precision highp float; in vec2 p; out vec4 o;
-uniform float uT, uLiq, uCor, uPele, uBri, uVar, uVoz, uLevel, uPx; uniform vec2 uGiro, uLuz; uniform vec4 uOnda[4]; uniform vec3 uToque; uniform sampler2D uBase, uNeon, uRefl;
-const vec2 T = vec2(${ARTE.w}., ${ARTE.h}.);
-vec2 uv(vec2 s){ return (vec2(${ARTE.cx}., ${ARTE.cy}.) + s*${ARTE.r}.)/T; }
-void main(){
-  float a = atan(p.y, p.x), r0 = length(p);
-  // pele: ondulação lenta do contorno; com a voz, a superfície vibra em harmônicos mais altos
-  float v = uLevel*uVoz, def = uPele*.0062*(sin(2.*a - uT*.8 + 1.) + .7*sin(3.*a + uT*1.1) + .35*sin(5.*a - uT*1.7)) + v*.016*(sin(6.*a + uT*7.) *.5 + sin(4.*a - uT*5.2)*.6 + .55);
-  vec2 q = p/(1. + def);
-  // toque: o vidro cede em volta do dedo
-  vec2 dt = q - uToque.xy; q += dt*uToque.z*exp(-dot(dt, dt)*5.);
-  float r = length(q); if (r > 1.03) discard;
-  float z = sqrt(max(0., 1. - r*r)), selo = .3 + .7*smoothstep(.9, 1.5, length((q - vec2(.085, -.03))/vec2(.46, .32))); vec3 n0 = vec3(q, z), n = n0; float glint = 0.;
-  // ondas: anéis que correm pela superfície a partir do ponto tocado (distância medida sobre a esfera)
-  for (int i = 0; i < 4; i++) { vec4 w = uOnda[i]; if (w.w <= .001) continue; vec3 c = vec3(w.xy, sqrt(max(0., 1. - dot(w.xy, w.xy)))); float cs = clamp(dot(n0, c), -1., 1.), d = acos(cs), f = d - w.z*2.7; vec3 g = n0*cs - c; g /= max(length(g), .02);
-    float h = w.w*cos(f*15.)*exp(-f*f*16.)*exp(-w.z*1.25)*smoothstep(.0, .12, d); n += g*h*.26*selo; glint += h; }
-  n = normalize(n);
-  // volume: a arte está presa à esfera e gira com ela; perto da borda ela fica parada, como a luz na quina do vidro
-  float cy = cos(uGiro.x), sy = sin(uGiro.x), cx = cos(uGiro.y), sx = sin(uGiro.y);
-  vec3 m = vec3(cy*n.x - sy*n.z, n.y, sy*n.x + cy*n.z); m = vec3(m.x, cx*m.y - sx*m.z, sx*m.y + cx*m.z);
-  float pr = 1. - pow(r, 5.); vec2 s = mix(q + (n.xy - n0.xy), m.xy, pr);
-  // líquido: só fora do símbolo
-  float livre = smoothstep(.95, 1.75, length((s - vec2(.085, -.03))/vec2(.46, .32))), k = uCor*.05*livre*(1. - pow(min(r, 1.), 4.));
-  vec2 fl = vec2(sin(s.y*3.3 + uLiq*.9) + .6*sin(s.y*5.7 - uLiq*1.3 + s.x*2.), sin(s.x*2.9 - uLiq*.75 + 1.7) + .6*sin(s.x*5.1 + uLiq*1.1 - s.y*2.3)); s += fl*k;
-  s /= max(1., length(s)/.997);
-  float disp = .0035*pow(min(r, 1.), 5.) + abs(glint)*.004; vec4 c1 = texture(uBase, uv(s)); vec3 c = vec3(texture(uBase, uv(s*(1. - disp))).r, c1.g, texture(uBase, uv(s*(1. + disp))).b);
-  // filamentos: estão mais fundo no vidro, por isso andam um pouco menos que a superfície
-  vec2 sn = s - uGiro.xy*vec2(1., -1.)*.03 + fl*k*.5; vec3 ne = texture(uNeon, uv(sn)).rgb*texture(uNeon, uv(sn)).a;
-  float passa = mix(1., pow(.5 + .5*sin(a - uT*2.6 + r*2.2), 4.)*3.2, uVar); c += ne*(uBri + v*.75)*passa;
-  // luz de estúdio: acompanha o ponteiro e acende a crista das ondas
-  vec3 L = normalize(vec3(uLuz, 1.15)); float es = pow(max(dot(n, normalize(L + vec3(0., 0., 1.))), 0.), 70.);
-  vec4 rf = texture(uRefl, uv(s)); c += rf.rgb*rf.a*(max(glint, 0.)*.5 + v*.12) + vec3(1., .985, .98)*(es*.13 + max(glint, 0.)*.34*(.35 + .65*z)) + vec3(.9, .92, 1.)*pow(1. - z, 4.)*.07;
-  c *= 1. - max(-glint, 0.)*.32;
-  float al = c1.a*smoothstep(1. + uPx*1.2, 1. - uPx*.6, r); o = vec4(c*al, al);
-}`;
+uniform vec2 uTela; uniform vec3 uE; out vec2 p;
+void main(){ vec2 px = (vec2(gl_VertexID & 1, gl_VertexID >> 1))*uTela; p = (px - uE.xy)/uE.z; gl_Position = vec4(px/uTela*vec2(2., -2.) + vec2(-1., 1.), 0., 1.); }`;
 /** A pele de vidro que se solta da esfera e cresce levando o ambiente: só a borda é desenhada, o ambiente é HTML recortado no mesmo raio. */
 const FRAG_CASCA = `#version 300 es
 precision highp float; in vec2 p; out vec4 o; uniform float uT, uLarg, uForca;
@@ -63,13 +29,15 @@ export interface EsferaViva {
   tela: HTMLCanvasElement;
   quadro: Quadro;
   maquina: Maquina;
-  /** onda a partir de um ponto (coordenadas de tela) */
+  /** empurrão a partir de um ponto (coordenadas de tela): a esfera balança e uma onda corre pelo vidro */
   onda: (x: number, y: number, forca?: number) => void;
-  /** ponteiro sobre a esfera (coordenadas de tela) ou nulo quando sai; `aperta` afunda o vidro ali */
+  /** ponteiro sobre a esfera (coordenadas de tela) ou nulo quando sai; os neurônios perto do dedo acendem, mais ainda com `aperta` */
   ponteiro: (x: number, y: number, aperta?: boolean) => void;
   soltar: () => void;
   /** energia real do áudio, 0 a 1 */
   nivel: (f: (() => number) | null) => void;
+  /** como ela está agora: a base gira e acende junto */
+  vida: () => { gira: number; brilho: number; som: number };
   /** economia: com a esfera quieta na página, 30 quadros por segundo bastam */
   calma: (sim: boolean) => void;
   /** recalcula o tamanho depois de mudar de lugar ou de tamanho */
@@ -80,73 +48,81 @@ export interface EsferaViva {
 
 export function criarEsferaViva({ aoPronto, aoPerder, aoMudar }: { aoPronto: () => void; aoPerder: () => void; aoMudar?: (e: Estado) => void }): EsferaViva | null {
   const tela = document.createElement("canvas"); tela.setAttribute("aria-hidden", "true"); tela.className = "esfera-viva";
-  const gl = tela.getContext("webgl2", { alpha: true, antialias: false, premultipliedAlpha: true, powerPreference: "high-performance" }); if (!gl) return null;
+  const gl = tela.getContext("webgl2", { alpha: true, antialias: true, depth: true, premultipliedAlpha: true, powerPreference: "high-performance" }); if (!gl) return null;
   const compilar = (tipo: number, src: string) => { const s = gl.createShader(tipo)!; gl.shaderSource(s, src); gl.compileShader(s); return s; };
-  const montar = (frag: string) => { const p = gl.createProgram()!; for (const s of [compilar(gl.VERTEX_SHADER, VERT), compilar(gl.FRAGMENT_SHADER, frag)]) { gl.attachShader(p, s); gl.deleteShader(s); } gl.linkProgram(p); return p; };
-  const pe = montar(FRAG), pc = montar(FRAG_CASCA);
-  if (!gl.getProgramParameter(pe, gl.LINK_STATUS) || !gl.getProgramParameter(pc, gl.LINK_STATUS)) { if (process.env.NODE_ENV !== "production") console.error(gl.getProgramInfoLog(pe), gl.getProgramInfoLog(pc)); return null; }
-  const locais = new Map<string, WebGLUniformLocation | null>(), u = (p: WebGLProgram, n: string) => { const k = (p === pe ? "e" : "c") + n; if (!locais.has(k)) locais.set(k, gl.getUniformLocation(p, n)); return locais.get(k)!; };
-  const vao = gl.createVertexArray(); gl.bindVertexArray(vao); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+  const falhas: string[] = [], montar = (vert: string, frag: string) => {
+    const p = gl.createProgram()!; for (const s of [compilar(gl.VERTEX_SHADER, vert), compilar(gl.FRAGMENT_SHADER, frag)]) { gl.attachShader(p, s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) falhas.push(gl.getShaderInfoLog(s) ?? "?"); gl.deleteShader(s); } gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) falhas.push(gl.getProgramInfoLog(p) ?? "?");
+    const l = new Map<string, WebGLUniformLocation | null>(); return { p, u: (n: string) => { if (!l.has(n)) l.set(n, gl.getUniformLocation(p, n)); return l.get(n)!; } };
+  };
+  const pF = montar(DISCO_V, FUNDO_F), pM = montar(MARCA_V, MARCA_F), pR = montar(REDE_V, REDE_F), pV = montar(DISCO_V, VIDRO_F), pc = montar(VERT, FRAG_CASCA);
+  if (falhas.length) { if (process.env.NODE_ENV !== "production") console.error(falhas.join("\n")); return null; }
+  const vazio = gl.createVertexArray()!, vM = gl.createVertexArray()!, vR = gl.createVertexArray()!, buffers = [0, 1, 2].map(() => gl.createBuffer()!), marca = malhaMarca(), rede = redeNervosa(11, 26, matchMedia("(pointer: coarse)").matches ? 4 : 5); // no celular o fio tem 4 faces: não se nota e pesa menos
+  gl.bindVertexArray(vM); gl.bindBuffer(gl.ARRAY_BUFFER, buffers[0]!); gl.bufferData(gl.ARRAY_BUFFER, marca, gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 28, 0); gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 28, 16);
+  gl.bindVertexArray(vR); gl.bindBuffer(gl.ARRAY_BUFFER, buffers[1]!); gl.bufferData(gl.ARRAY_BUFFER, rede.vertices, gl.STATIC_DRAW); for (const [i, n, o] of [[0, 3, 0], [1, 3, 12], [2, 4, 24]] as const) { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, n, gl.FLOAT, false, 40, o); } gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, buffers[2]!); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, rede.indices, gl.STATIC_DRAW);
+  gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.depthFunc(gl.LEQUAL);
 
   const quadro: Quadro = { cx: 0, cy: 0, r: 1, px: 0, py: 0, pr: 0, pf: 0 }, maquina = criarMaquina(aoMudar);
-  const at: Alvo = { ...ALVOS.repouso }, vel = { aperto: 0 }, ondas = [0, 1, 2, 3].map(() => ({ x: 0, y: 0, t: 0, f: 0 })), alvoP = { x: 0, y: 0, z: 0 }, p = { x: 0, y: 0, z: 0 }, luz = { x: -0.55, y: -0.75 };
-  let raf = 0, morto = false, parado = false, prontas = 0, ant = 0, t = 0, liq = 0, nv = 0, dpr = 1, ler: (() => number) | null = null, economia = true, prox = 0;
-
-  const texturas = [CAMADAS.base, CAMADAS.neon, CAMADAS.luz].map((src, i) => {
-    const tx = gl.createTexture()!, im = new Image(); im.decoding = "async";
-    im.onload = () => {
-      if (morto) return; gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, tx); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, im); gl.generateMipmap(gl.TEXTURE_2D);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-      if (++prontas === 3) { desenhar(0); aoPronto(); pedir(); }
-    };
-    im.onerror = () => { if (!morto) aoPerder(); };
-    im.src = src; return tx;
-  });
+  const at: Alvo = { ...ALVOS.repouso }, vel = { aperto: 0, rede: 0 }, ondas = [0, 1, 2].map(() => ({ x: 0, y: 0, t: 0, f: 0 })), choque = { x: 0, y: 0, v: 0, w: 0 }, alvoP = { x: 0, y: 0, z: 0 }, p = { x: 0, y: 0, z: 0 };
+  let raf = 0, morto = false, parado = false, pronta = false, ant = 0, t = 0, liq = 0, volta = 0, nv = 0, dpr = 1, ler: (() => number) | null = null, economia = true, prox = 0;
 
   const medir = () => {
     const w = tela.clientWidth, h = tela.clientHeight; if (!w || !h) return;
     dpr = Math.min(window.devicePixelRatio || 1, w * h > 160_000 ? 1.75 : 2); const W = Math.round(w * dpr), H = Math.round(h * dpr);
-    if (tela.width !== W || tela.height !== H) { tela.width = W; tela.height = H; if (prontas === 3) desenhar(0); }
+    if (tela.width !== W || tela.height !== H) { tela.width = W; tela.height = H; if (pronta) desenhar(0); }
   };
   const desenhar = (dt: number) => {
-    maquina.passar(dt); const a = ALVOS[maquina.estado], k = 1 - Math.exp(-dt * 6);
-    for (const c of ["fluxo", "corrente", "pele", "brilho", "varre", "voz"] as const) at[c] += (a[c] - at[c]) * k;
-    // compressão: mola, com retorno elástico curto
-    vel.aperto += ((a.aperto - at.aperto) * 260 - vel.aperto * 17) * dt; at.aperto += vel.aperto * dt;
-    t += dt; liq += dt * at.fluxo * 1.5; const v = ler ? Math.min(1, Math.max(0, ler())) : 0; nv += (v - nv) * (v > nv ? 0.45 : 0.1);
-    const kp = 1 - Math.exp(-dt * 7); p.x += (alvoP.x - p.x) * kp; p.y += (alvoP.y - p.y) * kp; p.z += (alvoP.z - p.z) * (1 - Math.exp(-dt * 16));
-    const resp = Math.sin(t * 1.05), r = quadro.r * dpr * (1 - at.aperto + resp * 0.006 + nv * at.voz * 0.045);
-    gl.viewport(0, 0, tela.width, tela.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+    maquina.passar(dt); const a = ALVOS[maquina.estado], k = 1 - Math.exp(-dt * 5);
+    for (const c of ["gira", "fluxo", "brilho", "varre", "voz"] as const) at[c] += (a[c] - at[c]) * k;
+    // tamanho da rede e compressão são molas: passam um pouco do ponto e assentam
+    for (const [c, r, m] of [["rede", 90, 11], ["aperto", 260, 17]] as const) { vel[c] += ((a[c] - at[c]) * r - vel[c] * m) * dt; at[c] += vel[c] * dt; }
+    for (const [c, v] of [["x", "v"], ["y", "w"]] as const) { choque[v] += (-choque[c] * 120 - choque[v] * 9) * dt; choque[c] += choque[v] * dt; }
+    t += dt; liq += dt * at.fluxo * 1.6; volta += dt * at.gira; const v = ler ? Math.min(1, Math.max(0, ler())) : 0; nv += (v - nv) * (v > nv ? 0.5 : 0.14);
+    const kp = 1 - Math.exp(-dt * 6); p.x += (alvoP.x - p.x) * kp; p.y += (alvoP.y - p.y) * kp; p.z += (alvoP.z - p.z) * (1 - Math.exp(-dt * 12));
+    const resp = Math.sin(t * 0.95), som = nv * at.voz, raio = quadro.r * dpr * (1 - at.aperto + som * 0.02);
+    // olha para o ponteiro; sem ninguém, vagueia devagar
+    const yaw = p.x * 0.42 + Math.sin(t * 0.37) * 0.07 + choque.x, tilt = p.y * 0.38 + Math.sin(t * 0.29 + 1) * 0.05 + choque.y, cy = Math.cos(yaw), sy = Math.sin(yaw), cx = Math.cos(tilt), sx = Math.sin(tilt);
+    const giro = [cy, sx * sy, -cx * sy, 0, cx, sx, sy, -sx * cy, cx * cy];
+    // a rede gira em volta da marca, num eixo um pouco tombado, e acompanha o olhar
+    const a1 = yaw * 1.3 + volta, a2 = tilt * 1.2 + 0.18, c1 = Math.cos(a1), s1 = Math.sin(a1), c2 = Math.cos(a2), s2 = Math.sin(a2), giroRede = [c1, s2 * s1, -c2 * s1, 0, c2, s2, s1, -s2 * c1, c2 * c1];
+    gl.viewport(0, 0, tela.width, tela.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.disable(gl.DEPTH_TEST);
     if (quadro.pf > 0.002) {
-      const larg = Math.min(0.34, (26 + quadro.pr * 0.05) / Math.max(1, quadro.pr)); gl.useProgram(pc); gl.uniform2f(u(pc, "uTela"), tela.width, tela.height); gl.uniform3f(u(pc, "uE"), quadro.px * dpr, quadro.py * dpr, quadro.pr * dpr); gl.uniform1f(u(pc, "uTudo"), 1);
-      gl.uniform1f(u(pc, "uT"), t); gl.uniform1f(u(pc, "uLarg"), larg); gl.uniform1f(u(pc, "uForca"), quadro.pf); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      const larg = Math.min(0.34, (26 + quadro.pr * 0.05) / Math.max(1, quadro.pr)); gl.bindVertexArray(vazio); gl.useProgram(pc.p); gl.uniform2f(pc.u("uTela"), tela.width, tela.height); gl.uniform3f(pc.u("uE"), quadro.px * dpr, quadro.py * dpr, quadro.pr * dpr);
+      gl.uniform1f(pc.u("uT"), t); gl.uniform1f(pc.u("uLarg"), larg); gl.uniform1f(pc.u("uForca"), quadro.pf); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     }
-    gl.useProgram(pe); gl.uniform1i(u(pe, "uBase"), 0); gl.uniform1i(u(pe, "uNeon"), 1); gl.uniform1i(u(pe, "uRefl"), 2); gl.uniform1f(u(pe, "uTudo"), 0); gl.uniform2f(u(pe, "uTela"), tela.width, tela.height); gl.uniform3f(u(pe, "uE"), quadro.cx * dpr, quadro.cy * dpr, r);
-    gl.uniform1f(u(pe, "uT"), t); gl.uniform1f(u(pe, "uLiq"), liq); gl.uniform1f(u(pe, "uCor"), at.corrente); gl.uniform1f(u(pe, "uPele"), at.pele); gl.uniform1f(u(pe, "uBri"), at.brilho + resp * 0.035); gl.uniform1f(u(pe, "uVar"), at.varre); gl.uniform1f(u(pe, "uVoz"), at.voz); gl.uniform1f(u(pe, "uLevel"), nv); gl.uniform1f(u(pe, "uPx"), 1 / r);
-    gl.uniform2f(u(pe, "uGiro"), p.x * 0.3 + Math.sin(t * 0.42) * 0.05, -p.y * 0.26 + Math.sin(t * 0.33 + 1) * 0.04); gl.uniform2f(u(pe, "uLuz"), luz.x + p.x * 0.7, luz.y + p.y * 0.7); gl.uniform3f(u(pe, "uToque"), p.x, p.y, p.z);
-    const o: number[] = []; for (const w of ondas) { if (w.f) { w.t += dt; if (w.t > 2.4) w.f = 0; } o.push(w.x, w.y, w.t, w.f); } gl.uniform4fv(u(pe, "uOnda"), o);
-    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    const brilho = at.brilho * (1 + resp * 0.08) + som * 0.5, o: number[] = []; for (const w of ondas) { if (w.f) { w.t += dt; if (w.t > 2.4) w.f = 0; } o.push(w.x, w.y, w.t, w.f); }
+    const comum = (g: typeof pR) => { gl.useProgram(g.p); gl.uniformMatrix3fv(g.u("uGiro"), false, giro); gl.uniform2f(g.u("uTela"), tela.width, tela.height); gl.uniform3f(g.u("uE"), quadro.cx * dpr, quadro.cy * dpr, raio); gl.uniform1f(g.u("uBri"), brilho); gl.uniform1f(g.u("uT"), t); gl.uniform1f(g.u("uVar"), at.varre); gl.uniform1f(g.u("uNv"), som); };
+    const disco = (g: typeof pR) => { comum(g); gl.bindVertexArray(vazio); gl.uniform4fv(g.u("uOnda"), o); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); };
+    disco(pF); gl.enable(gl.DEPTH_TEST);
+    comum(pM); gl.bindVertexArray(vM); gl.uniform1f(pM.u("uMarca"), 0.44); gl.uniform1f(pM.u("uAlto"), 0.02); gl.drawArrays(gl.TRIANGLES, 0, marca.length / 7);
+    comum(pR); gl.bindVertexArray(vR); gl.uniformMatrix3fv(pR.u("uRede"), false, giroRede); gl.uniform1f(pR.u("uEsc"), at.rede + resp * 0.006 + som * 0.03); gl.uniform1f(pR.u("uPulso"), liq * 0.42);
+    const d = Math.min(0.95, Math.hypot(p.x, p.y)); gl.uniform3f(pR.u("uDedo"), p.z > 0.05 ? p.x * p.z : 0, p.z > 0.05 ? -p.y * p.z : 0, p.z > 0.05 ? Math.sqrt(1 - d * d) * p.z : 0); gl.drawElements(gl.TRIANGLES, rede.indices.length, gl.UNSIGNED_INT, 0);
+    gl.disable(gl.DEPTH_TEST); disco(pV);
   };
   const quieta = () => economia && maquina.estado === "repouso" && !ondas.some((w) => w.f) && Math.abs(vel.aperto) < 0.02 && Math.abs(alvoP.x - p.x) + Math.abs(alvoP.y - p.y) < 0.02;
   const laco = (agora: number) => {
     raf = 0; if (morto || parado || document.hidden) return; raf = requestAnimationFrame(laco);
+    if (economia && agora < rolou) return; // a rolagem da página tem prioridade
     if (quieta() && agora < prox && prox - agora < 60) return; prox = agora + 30;
     const dt = Math.min(0.05, Math.max(0, ant ? (agora - ant) / 1000 : 0.016)); ant = agora; desenhar(dt);
   };
-  const pedir = () => { if (!raf && !morto && !parado && prontas === 3) { ant = 0; raf = requestAnimationFrame(laco); } };
+  const pedir = () => { if (!raf && !morto && !parado && pronta) { ant = 0; raf = requestAnimationFrame(laco); } };
   const local = (x: number, y: number) => { const b = tela.getBoundingClientRect(), ex = b.width / (tela.clientWidth || 1), X = (x - b.left) / ex - quadro.cx, Y = (y - b.top) / ex - quadro.cy, d = Math.hypot(X, Y) / quadro.r, k = 1 / (quadro.r * Math.max(1, d / 0.92)); return [X * k, Y * k] as const; };
+  let rolou = 0; const rolar = () => { rolou = performance.now() + 120; }; window.addEventListener("scroll", rolar, { passive: true });
   const vis = () => { if (!document.hidden) pedir(); }; document.addEventListener("visibilitychange", vis);
   const perdeu = (e: Event) => { e.preventDefault(); if (!morto) { parado = true; aoPerder(); } }; tela.addEventListener("webglcontextlost", perdeu);
   let visto = true; const io = new IntersectionObserver((es) => { visto = es[es.length - 1]!.isIntersecting; if (!visto) { cancelAnimationFrame(raf); raf = 0; } else pedir(); }); io.observe(tela);
   const ro = new ResizeObserver(medir); ro.observe(tela);
+  // tudo é calculado: a esfera está pronta assim que o tamanho é conhecido
+  requestAnimationFrame(() => { if (morto) return; pronta = true; medir(); desenhar(0); aoPronto(); pedir(); });
   return {
     tela, quadro, maquina, medir,
-    onda: (x, y, forca = 1) => { const [a, b] = local(x, y), w = ondas.reduce((m, c) => (c.f === 0 ? c : m.f === 0 || m.t > c.t ? m : c)); w.x = a; w.y = b; w.t = 0; w.f = forca; pedir(); },
-    ponteiro: (x, y, aperta = false) => { [alvoP.x, alvoP.y] = local(x, y); alvoP.z = aperta ? 0.34 : 0; pedir(); },
+    onda: (x, y, forca = 1) => { const [a, b] = local(x, y); choque.v += a * 3.4 * forca; choque.w += b * 3.4 * forca; vel.rede += 0.7 * forca; const w = ondas.reduce((m, c) => (c.f === 0 ? c : m.f === 0 || m.t > c.t ? m : c)); w.x = a; w.y = -b; w.t = 0; w.f = forca; pedir(); },
+    ponteiro: (x, y, aperta = false) => { [alvoP.x, alvoP.y] = local(x, y); alvoP.z = aperta ? 1 : 0.6; pedir(); },
     soltar: () => { alvoP.x = 0; alvoP.y = 0; alvoP.z = 0; },
     nivel: (f) => { ler = f; },
+    vida: () => ({ gira: at.gira, brilho: at.brilho, som: nv * at.voz }),
     calma: (s) => { economia = s; },
     pausar: (s) => { parado = s; if (s) { cancelAnimationFrame(raf); raf = 0; } else pedir(); },
-    destruir: () => { morto = true; cancelAnimationFrame(raf); io.disconnect(); ro.disconnect(); document.removeEventListener("visibilitychange", vis); tela.removeEventListener("webglcontextlost", perdeu); texturas.forEach((x) => gl.deleteTexture(x)); gl.deleteProgram(pe); gl.deleteProgram(pc); gl.deleteVertexArray(vao); gl.getExtension("WEBGL_lose_context")?.loseContext(); tela.remove(); },
+    destruir: () => { morto = true; cancelAnimationFrame(raf); io.disconnect(); ro.disconnect(); window.removeEventListener("scroll", rolar); document.removeEventListener("visibilitychange", vis); tela.removeEventListener("webglcontextlost", perdeu); for (const g of [pF, pM, pR, pV, pc]) gl.deleteProgram(g.p); for (const v of [vazio, vM, vR]) gl.deleteVertexArray(v); buffers.forEach((b) => gl.deleteBuffer(b)); gl.getExtension("WEBGL_lose_context")?.loseContext(); tela.remove(); },
   };
 }

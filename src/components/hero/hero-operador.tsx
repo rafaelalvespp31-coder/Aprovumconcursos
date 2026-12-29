@@ -7,6 +7,7 @@ import { criarEsferaViva, MARGEM, type EsferaViva } from "@/components/mentor-ex
 import { releaseStaleScrollLock, watchStuckScroll } from "@/lib/scroll-lock";
 import { Acessos, type AgoraDoAluno } from "./inicio/acessos";
 import { FundoArte } from "@/components/fundo/fundo-arte";
+import { BaseViva } from "@/components/fundo/base-viva";
 import { ART, LAY } from "./hero-layout";
 import "./hero-operador.css";
 import "./hero-esfera.css";
@@ -19,7 +20,7 @@ import "./inicio/inicio.css";
  * Celular: arte 941x1672. Desktop (≥1000px): arte 1672x941.
  */
 const IMG = "/hero/n/";
-const PRE = [`${IMG}caveira.webp`, "/mentor-esfera/esfera-recortada.webp", `${IMG}logo-nome.webp`, `${IMG}logo-simbolo.webp`];
+const PRE = [`${IMG}caveira.webp`, "/mentor-esfera/cristal.webp", `${IMG}logo-nome.webp`, `${IMG}logo-simbolo.webp`];
 
 const carregarExperiencia = () => import("@/components/mentor-experiencia/experiencia");
 const MentorExperiencia = dynamic(() => carregarExperiencia().then((m) => m.MentorExperiencia), { ssr: false });
@@ -35,7 +36,7 @@ function Hero({ desk, dados, demo, base }: { desk: boolean } & PropsHero) {
   const P = LAY[k];
   const { W } = ART[k];
   const wrap = useRef<HTMLDivElement>(null);
-  // ---------- a esfera viva: a arte aprovada com o vidro em movimento; a imagem continua por baixo como reserva ----------
+  // ---------- a esfera viva: um globo de cristal em 3D com uma rede nervosa dentro; o retrato dela fica por baixo como reserva ----------
   const casa = useRef<HTMLSpanElement>(null), alvo = useRef<HTMLSpanElement>(null), [esfera, setEsfera] = useState<EsferaViva | null>(null);
   const [aberta, setAberta] = useState<{ toque: { x: number; y: number } | null; voz: boolean } | null>(null);
   const pousar = useCallback((e: EsferaViva) => { const c = casa.current, a = alvo.current; if (!c || !a) return; if (e.tela.parentElement !== c) c.append(e.tela); const r = a.offsetWidth / 2, m = r * MARGEM; Object.assign(e.quadro, { cx: m, cy: m, r, pf: 0 }); e.medir(); e.calma(true); }, []);
@@ -59,6 +60,9 @@ function Hero({ desk, dados, demo, base }: { desk: boolean } & PropsHero) {
   const largar = () => { esfera?.maquina.sair("pressao"); esfera?.soltar(); };
   // teclado e leitor de tela não têm ponto de toque: a onda nasce no centro
   const abrir = (e: React.MouseEvent, voz: boolean) => { const o = origem(); setAberta({ voz, toque: !voz && e.detail > 0 ? { x: e.clientX, y: e.clientY } : o ? { x: o.left + o.width / 2, y: voz ? o.bottom - 4 : o.top + o.height / 2 } : null }); };
+  // a base gira com a esfera; quando a experiência cobre a página, descansa
+  const vida = useCallback(() => esfera?.vida() ?? null, [esfera]), [coberta, setCoberta] = useState(false);
+  useEffect(() => { const t = setTimeout(() => setCoberta(!!aberta), aberta ? 1100 : 0); return () => clearTimeout(t); }, [aberta]);
   const fechou = useCallback(() => { setAberta(null); }, []);
   // de volta: a esfera pousa no lugar dela antes de a tela ser pintada
   useLayoutEffect(() => { if (!aberta && esfera) pousar(esfera); }, [aberta, esfera, pousar]);
@@ -113,11 +117,11 @@ function Hero({ desk, dados, demo, base }: { desk: boolean } & PropsHero) {
   );
   const mask = (n: string, sd: number) => ({ "--m": `url(${IMG}${n}.webp)`, "--sd": `${sd}s` }) as CSSProperties;
   // posições da voz e da descida, em unidades de arte
-  const pos = desk ? { voz: { x: 960, y: 640 }, vl: { x: 110, y: 254, w: 143 }, dv: { x: 272, y: 74, h: 80 } } : { voz: { x: 470.5, y: 1252 }, vl: { x: 75, y: 322, w: 129 }, dv: { x: 219, y: 114, h: 98 } };
+  const pos = desk ? { voz: { x: 960, y: 702 }, vl: { x: 110, y: 254, w: 143 }, dv: { x: 272, y: 74, h: 80 } } : { voz: { x: 470.5, y: 1282 }, vl: { x: 75, y: 322, w: 129 }, dv: { x: 219, y: 114, h: 98 } };
 
   return (
     <main className="ho in" data-m={k}>
-      <FundoArte arte="estudio" centro="[data-esfera]" />
+      <FundoArte arte="estudio" centro="[data-esfera]"><BaseViva vida={vida} parada={coberta} /></FundoArte>
       {PRE.map((n) => <link key={n} rel="preload" as="image" href={n} />)}
       <div className="ho-hero" data-m={k} ref={wrap} data-viva={esfera ? "" : undefined} data-aberta={aberta ? "" : undefined}>
         <div className="hx" style={{ aspectRatio: `${W} / ${desk ? 800 : 1448}` }}>
@@ -129,7 +133,7 @@ function Hero({ desk, dados, demo, base }: { desk: boolean } & PropsHero) {
               <span className="hx-esfera-w" data-esfera="">
                 <span className="hx-ref">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img className="hx-ref-base" src="/mentor-esfera/esfera-recortada.webp" alt="" draggable={false} width={1214} height={1295} decoding="async" />
+                  <img className="hx-ref-base" src="/mentor-esfera/cristal.webp" alt="" draggable={false} width={1000} height={1000} decoding="async" />
                 </span>
                 <span className="hx-alvo" ref={alvo} aria-hidden="true"><span className="hx-viva" ref={casa} /></span>
               </span>

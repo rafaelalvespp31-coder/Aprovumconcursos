@@ -14,7 +14,7 @@ import type { MentorPanelState } from "@/components/mentor/types";
 import { ABRIR_EQUIPE } from "@/components/mentor/equipe-popup";
 import { formatClock } from "@/domain/mentor/voice";
 import { mentorPanelAction } from "@/app/(app)/mentor/actions";
-import { CAMADAS, type EsferaViva, type Quadro } from "./esfera-gl";
+import { RETRATO, type EsferaViva, type Quadro } from "./esfera-gl";
 import type { Base } from "./estado";
 import { ACOES, linhaDaAcao, responder, sugestoes, type AcaoId, type Resposta } from "./leitura";
 import "@fontsource-variable/mona-sans/wdth.css";
@@ -169,7 +169,7 @@ export function MentorExperiencia({ esfera, origem, toque, vozJa = false, demo, 
   return createPortal(
     <div ref={raiz} className="mx" role="dialog" aria-modal="true" aria-labelledby="mx-titulo" tabIndex={-1} data-modo={modo} data-testid="mentor-experiencia">
       <div ref={ambiente} className="mx-ambiente" aria-hidden="true" />
-      <div ref={palco} className="mx-palco" aria-hidden="true">{!esfera && <div ref={figura} className="mx-figura">{/* a arte da esfera, para aparelhos sem WebGL ou em modo leve */}<img src={CAMADAS.base} alt="" width={1214} height={1295} draggable={false} /></div>}</div>
+      <div ref={palco} className="mx-palco" aria-hidden="true">{!esfera && <div ref={figura} className="mx-figura">{/* a arte da esfera, para aparelhos sem WebGL ou em modo leve */}<img src={RETRATO} alt="" width={1000} height={1000} draggable={false} /></div>}</div>
 
       <header className="mx-topo mx-entra">
         {modo !== "inicio" ? <button type="button" className="mx-redondo" onClick={() => { if (ligada) { setLigada(false); setVoz(null); } setAviso(null); setModo("inicio"); }} aria-label="Voltar ao começo"><ArrowLeft aria-hidden /></button> : <span />}

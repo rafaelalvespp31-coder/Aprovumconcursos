@@ -100,3 +100,5 @@ body:has(.in) .as-faixa{background:none}
 /* esfera viva: o alvo é o contorno exato da esfera na arte; a tela tem folga em volta para o vidro poder se deformar */
 .hx-alvo{position:absolute;left:.99%;top:.1cqw;width:98%;aspect-ratio:1;border-radius:50%;pointer-events:none}.hx-viva{position:absolute;inset:-15%}.hx-viva canvas{display:block;width:100%;height:100%}
 .ho-hero:is([data-viva],[data-aberta]) .hx-ref{visibility:hidden}.ho-hero[data-aberta] .hx-esfera-w{animation-play-state:paused}
+/* o retrato tem a mesma folga da tela viva: 1000 px para 2,6 raios */
+.in .hx-esfera-w .hx-ref img{width:127.4%;left:-13.7%;top:-14.6cqw}
