@@ -1,4 +1,5 @@
 import { LOGO_A, LOGO_ASPECT, LOGO_CHECK } from "@/components/hero/logo-3d-shapes";
+import { PAREDE } from "./neuronios";
 import { ShapeUtils } from "./triangular";
 
 /**
@@ -8,7 +9,7 @@ import { ShapeUtils } from "./triangular";
 export const DIST = 6.4; // distância da câmera em raios (perspectiva suave, como uma lente longa)
 
 /** Luz de estúdio analítica: o que o vidro reflete. Caixa grande no alto à esquerda, tira à direita, contraluz e o rebote vermelho da base. */
-const ESTUDIO = `
+const LUZ = `
 float cx(vec3 d, vec3 k, vec3 x, vec2 t, float s){ float z = dot(d, k); if (z <= .02) return 0.; vec3 y = cross(k, x); vec2 p = vec2(dot(d, x), dot(d, y))/z; vec2 q = smoothstep(t + s, t - s, abs(p)), m = p/t; return q.x*q.y*(.42 + .85*exp(-dot(m, m)*1.3)); }
 vec3 estudio(vec3 d, float r){
   float s = .025 + r*1.3; vec3 c = mix(vec3(.07, .07, .08), vec3(.50, .50, .53), smoothstep(-.35, .95, d.y)); c = mix(c, vec3(.34, .34, .36), smoothstep(-.1, -.9, d.y)*.8);
@@ -18,8 +19,10 @@ vec3 estudio(vec3 d, float r){
   c += vec3(8., 8., 8.3)*cx(d, normalize(vec3(.12, .82, -.52)), vec3(1., 0., 0.), vec2(1.1, .10), s);
   c += vec3(2.1, 2.1, 2.2)*cx(d, normalize(vec3(-.95, -.18, .12)), normalize(vec3(.12, 0., .99)), vec2(.10, .75), s);
   c += vec3(.62, .018, .009)*smoothstep(.45, 1., dot(d, normalize(vec3(.05, -1., .25))));
-  return c; }
-vec3 filme(vec3 x){ x *= .92; return pow(clamp((x*(2.51*x + .03))/(x*(2.43*x + .59) + .14), 0., 1.), vec3(1./2.2)); }`;
+  return c; }`;
+const FILME = `vec3 filme(vec3 x){ x *= .92; return pow(clamp((x*(2.51*x + .03))/(x*(2.43*x + .59) + .14), 0., 1.), vec3(1./2.2)); }`;
+const ESTUDIO = `${LUZ}
+${FILME}`;
 const CAMERA = `uniform mat3 uGiro; uniform vec2 uTela; uniform vec3 uE; const float D = ${DIST.toFixed(2)};
 vec4 projeta(vec3 w){ float k = D/(D - w.z)*.985; vec2 px = uE.xy + vec2(w.x, -w.y)*k*uE.z; return vec4(px/uTela*vec2(2., -2.) + vec2(-1., 1.), -w.z*.28, 1.); }`;
 
@@ -47,27 +50,44 @@ void main(){ vec2 q = pele(p); float r = length(q); if (r > 1.) discard; float z
   float al = smoothstep(1., 1. - fwidth(r)*1.6, r), esc = max(-cr, 0.)*.35 + smoothstep(.93, .985, r)*smoothstep(1., .985, r)*.30; vec3 g = filme(c); o = vec4(g*al, clamp(max(g.r, max(g.g, g.b))*.8 + esc, 0., 1.)*al); }`;
 
 export const REDE_V = `#version 300 es
-precision highp float; layout(location=0) in vec3 a; layout(location=1) in vec3 n; layout(location=2) in vec4 k; ${CAMERA} uniform float uT, uEsc; uniform mat3 uRede; out vec3 vN, vP, vL; out vec4 vK;
-void main(){ vec3 q = a + .006*sin(a.yzx*7. + uT*vec3(.7, .9, .6)); vL = a; vec3 w = uRede*q*uEsc; float l = dot(w.xy, w.xy); w.xy *= 1.16 - .17*l; // o vidro amplia o centro
+precision highp float; layout(location=0) in vec3 a; layout(location=1) in vec3 n; layout(location=2) in vec4 k; ${CAMERA} uniform float uT, uEsc; uniform mat3 uRede; out vec3 vN, vP, vL; out vec4 vK; out vec2 vF;
+void main(){
+  // fio mais fino que um pixel é desenhado com um pixel e fica proporcionalmente mais transparente: sem isso ele cintila quando gira
+  float r = k.w, px = uE.z*uEsc, rr = max(r, .62/px); vec3 q = a + n*(rr - r); vF = vec2(r/rr, smoothstep(70., 210., uE.z));
+  // a rede cresce e respira, mas as raízes continuam presas ao cristal
+  float preso = smoothstep(.56, ${PAREDE.toFixed(3)}, length(a)); q += .006*(1. - preso)*sin(a.yzx*7. + uT*vec3(.35, .45, .3)); vL = a; vec3 w = uRede*q*mix(uEsc, 1.2, preso); float l = dot(w.xy, w.xy); w.xy *= 1.16 - .17*l; // o vidro amplia o centro
   vN = uRede*n; vP = w; vK = k; gl_Position = projeta(w); }`;
-/** Tecido vivo: claro por fora, translúcido e vermelho onde é fino, úmido; os impulsos são pontos de luz que correm pelo fio. */
+/**
+ * Tecido vivo: úmido, claro onde é grosso, translúcido e vermelho onde é fino. A luz vem de dentro e é contínua: só desliza, bem devagar,
+ * ao longo dos fios. Nada pisca.
+ */
 export const REDE_F = `#version 300 es
-precision highp float; in vec3 vN, vP, vL; in vec4 vK; out vec4 o; uniform float uBri, uVar, uNv, uT, uPulso; uniform vec3 uDedo; ${ESTUDIO}
+precision highp float; in vec3 vN, vP, vL; in vec4 vK; in vec2 vF; out vec4 o; uniform float uBri, uVar, uNv, uT, uPulso; uniform vec3 uDedo; ${FILME}
 float h(vec3 q){ return sin(q.x)*sin(q.y)*sin(q.z); }
 void main(){
-  vec3 V = normalize(vec3(0., 0., ${DIST.toFixed(2)}) - vP), n = normalize(vN); if (dot(n, V) < 0.) n = -n; float corpo = vK.z; vec3 q = vL*95.; n = normalize(n + .22*vec3(h(q), h(q.yzx + 2.), h(q.zxy + 4.)) + .12*vec3(h(q*2.7), h(q.yzx*2.7), h(q.zxy*2.7)));
-  float nv_ = max(dot(n, V), 0.), borda = pow(1. - nv_, 2.2), dif = max(dot(n, normalize(vec3(-.6, .65, .5)))*.6 + .4, 0.), fundo = smoothstep(-.82, .55, vP.z), fino = smoothstep(.012, .002, vK.w);
-  vec3 tec = mix(vec3(.60, .20, .16), vec3(.34, .030, .018), fino), c = tec*(dif*.62 + .06) + vec3(.95, .10, .045)*borda*(.42 + .5*fino) + estudio(reflect(-V, n), .22)*.035;
-  c += corpo*vec3(1., .20, .07)*(.10 + uBri*.55)*pow(nv_, 1.6); // o núcleo da célula, visto através dela
-  // impulsos: cada neurônio dispara na sua fase; a voz e o pensamento disparam todos com mais frequência
-  float s = vK.x, f = fract(uPulso*(.55 + .5*vK.y) + vK.y*7.), x = s - f*1.05, onda = exp(-x*x*900.) + .35*exp(-max(-x, 0.)*16.)*step(x, 0.), x2 = s - fract(f + .5)*1.05, o2 = exp(-x2*x2*900.)*clamp(uVar + uNv*1.4, 0., 1.);
-  float disp = corpo*(exp(-f*7.) + .6*uNv); c += vec3(2.6, 1.05, .62)*(onda*(1. - corpo) + o2)*(.75 + uBri*.8 + uNv) + vec3(2.2, .55, .22)*disp*(.35 + .65*nv_);
-  // perto do dedo, a rede acende
-  float perto = exp(-dot(vP - uDedo*.8, vP - uDedo*.8)*7.)*step(.1, length(uDedo)); c += vec3(1.5, .42, .17)*perto*(.35 + .65*nv_);
-  c += vec3(.55, .03, .012)*uBri*.30;
-  c = mix(vec3(.010, .0012, .0012), c, mix(.05, 1., pow(fundo, 1.35))); 
+  vec3 V = normalize(vec3(0., 0., ${DIST.toFixed(2)}) - vP), n = normalize(vN); if (dot(n, V) < 0.) n = -n; float corpo = vK.z*step(vK.z, 1.), raiz = step(1.5, vK.z);
+  // relevo da membrana: dobras largas e um grão fino, que somem quando a esfera fica pequena
+  float fino = smoothstep(.011, .0015, vK.w), mancha = 0.;
+  if (fino < .75 && vF.y > .02) { vec3 q = vL*88. + 1.4*vec3(h(vL.yzx*41.), h(vL.zxy*37.), h(vL*43.)); n += vF.y*(1. - .82*fino)*.20*vec3(h(q), h(q.yzx + 2.), h(q.zxy + 4.));
+    if (corpo > .5) { n += vF.y*.16*vec3(h(q*2.9), h(q.yzx*2.9 + 1.), h(q.zxy*2.9 + 3.)); mancha = smoothstep(.25, .75, h(vL*61. + 1.3)*2.2); } n = normalize(n); }
+  float nv_ = max(dot(n, V), 0.), borda = pow(1. - nv_, 2.4), luz = dot(n, normalize(vec3(-.6, .65, .5))), dif = pow(max(luz*.60 + .40, 0.), 1.7), fundo = smoothstep(-.95, .70, vP.z), tom = fract(vK.y*7.31);
+  // cada nervo tem o seu tom, do marfim rosado ao vinho; vasinhos escuros marcam os corpos
+  vec3 tec = mix(mix(vec3(.80, .50, .41), vec3(.46, .085, .062), smoothstep(.15, .85, tom)), vec3(.25, .020, .014), fino*.72); tec = mix(tec, vec3(.42, .10, .075), raiz*.45); tec *= 1. - .38*vF.y*mancha;
+  vec3 c = tec*(dif*1.05 + .022); c += vec3(.62, .055, .026)*borda*(.26 + .40*fino); // luz que atravessa a beira
+  vec3 R = reflect(-V, n); float k1 = max(dot(R, normalize(vec3(-.62, .66, .48))), 0.), k2 = max(dot(R, normalize(vec3(.92, .12, .26))), 0.), e = mix(26., 7., fino);
+  c += (vec3(9.)*pow(k1, e) + vec3(5.)*pow(k2, e) + .22)*(1. - .6*fino)*(.034 + .16*pow(1. - nv_, 4.)); // película úmida: as duas caixas de luz do estúdio
+  c += vec3(.85, .13, .05)*pow(max(-luz, 0.), 1.5)*.16; // rebote do interior
+  // dentro do corpo: citoplasma quente e o núcleo, um disco mais denso com o nucléolo no meio
+  float nuc = smoothstep(.86, .93, nv_), nucl = smoothstep(.985, .993, nv_); c += corpo*(vec3(.95, .23, .09)*(.10 + uBri*.36)*pow(nv_, 1.5) - vec3(.30, .16, .10)*nuc*.40 + vec3(.95, .42, .24)*nucl*.38);
+  // a luz interna: constante, com uma variação larga e lenta que desliza pelo fio
+  float onda = .5 + .5*sin(vK.x*7.5 - uPulso*2.2 + vK.y*6.2832), vivo = .80 + mix(.12, .26, uVar)*(onda - .5) + uVar*.22 + uNv*.45; c += vec3(.95, .15, .055)*uBri*vivo*(.085 + .13*fino*(1. - raiz*.4))*(.45 + .55*nv_);
+  // perto do dedo, a rede esquenta
+  float perto = exp(-dot(vP - uDedo*.8, vP - uDedo*.8)*6.)*step(.1, length(uDedo)); c += vec3(1.15, .33, .14)*perto*length(uDedo)*(.30 + .55*nv_);
+  // onde a raiz encosta, o vidro da borda devolve um pouco de luz clara
+  c += raiz*vec3(.55, .30, .27)*smoothstep(.80, .98, length(vP.xy))*.30;
+  c = mix(vec3(.0085, .0011, .0011), c, mix(.03, 1.08, pow(fundo, 1.9)));
   // na frente da marca, os fios ficam quase transparentes: ela sempre se lê
-  float al = 1. - .88*smoothstep(-.05, .25, vP.z)*smoothstep(.62, .34, length(vP.xy*vec2(1., 1.35))); o = vec4(filme(c)*al, al); }`;
+  float al = (1. - .90*smoothstep(-.05, .25, vP.z)*smoothstep(.62, .34, length(vP.xy*vec2(1., 1.35))))*mix(vF.x, 1., .12)*(1. - raiz*.18*step(.4, vP.z)); o = vec4(filme(c)*al, al); }`;
 
 export const MARCA_V = `#version 300 es
 precision highp float; layout(location=0) in vec4 a; layout(location=1) in vec3 n; ${CAMERA} uniform float uMarca, uAlto; out vec3 vN, vP; flat out float vT;

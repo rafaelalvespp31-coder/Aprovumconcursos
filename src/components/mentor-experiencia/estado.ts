@@ -10,9 +10,9 @@ export type Estado = Base | Passageiro;
 export interface Alvo {
   /** tamanho da rede dentro do globo */ rede: number;
   /** velocidade com que a rede gira em volta da marca */ gira: number;
-  /** velocidade dos impulsos */ fluxo: number;
+  /** velocidade com que a luz desliza pelos fios */ fluxo: number;
   /** luz da rede */ brilho: number;
-  /** disparos em cadeia (pensando) */ varre: number;
+  /** luz mais viva nos fios (pensando) */ varre: number;
   /** quanto o nível da voz move o cristal e a rede */ voz: number;
   /** compressão (pressão do dedo) */ aperto: number;
 }

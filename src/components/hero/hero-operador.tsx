@@ -43,14 +43,16 @@ function Hero({ desk, dados, demo, base }: { desk: boolean } & PropsHero) {
   useEffect(() => {
     if (document.documentElement.hasAttribute("data-leve") || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     let e: EsferaViva | null = null, morta = false;
+    // a imagem assume primeiro e só depois a tela viva sai de cena: sem isso a esfera sumiria por um quadro
+    const trocar = () => { const velha = e; e = null; if (!velha) return; velha.pausar(true); setEsfera(null); setTimeout(() => velha.destruir(), 260); };
     const comecar = () => {
       if (morta) return;
-      e = criarEsferaViva({ aoPronto: () => { if (e) setEsfera(e); }, aoPerder: () => { e?.destruir(); e = null; setEsfera(null); } }); if (e) pousar(e);
+      e = criarEsferaViva({ aoPronto: () => { if (e) setEsfera(e); }, aoPerder: () => trocar() }); if (e) pousar(e);
     };
     // a capa abre primeiro; a esfera acorda logo depois
     const t = setTimeout(comecar, 500), ro = new ResizeObserver(() => { if (e && e.tela.parentElement === casa.current) pousar(e); }); if (alvo.current) ro.observe(alvo.current);
     // o app percebeu que o aparelho está sofrendo: a esfera volta a ser a imagem (se ela estiver em uso, espera a próxima visita)
-    const mo = new MutationObserver(() => { if (e && e.tela.parentElement === casa.current && document.documentElement.hasAttribute("data-leve")) { mo.disconnect(); setEsfera(null); e.destruir(); e = null; } }); mo.observe(document.documentElement, { attributes: true, attributeFilter: ["data-leve"] });
+    const mo = new MutationObserver(() => { if (e && e.tela.parentElement === casa.current && document.documentElement.hasAttribute("data-leve")) { mo.disconnect(); trocar(); } }); mo.observe(document.documentElement, { attributes: true, attributeFilter: ["data-leve"] });
     return () => { morta = true; clearTimeout(t); ro.disconnect(); mo.disconnect(); setEsfera(null); e?.destruir(); };
   }, [pousar]);
   useEffect(() => { const t = setTimeout(() => void carregarExperiencia(), 2500); return () => clearTimeout(t); }, []);

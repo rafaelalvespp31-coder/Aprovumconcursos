@@ -3,8 +3,8 @@ import { DISCO_V, FUNDO_F, malhaMarca, MARCA_F, MARCA_V, REDE_F, REDE_V, VIDRO_F
 import { redeNervosa } from "./neuronios";
 
 /**
- * A esfera do Mentor viva: um globo de cristal em 3D (cristal.ts) com uma rede nervosa dentro (neuronios.ts). Ela se volta para quem olha,
- * os neurônios perto do dedo disparam, o toque corre pelo vidro e a voz move tudo. WebGL2 puro, um único contexto: a tela vai da página
+ * A esfera do Mentor viva: um globo de cristal em 3D (cristal.ts) com uma rede nervosa presa à parede dele (neuronios.ts). Ela se volta para quem olha,
+ * os nervos perto do dedo esquentam, o toque corre pelo vidro e a voz move tudo. WebGL2 puro, um único contexto: a tela vai da página
  * inicial para a experiência e volta.
  */
 /** Retrato da própria esfera, para aparelhos sem WebGL ou em modo leve. */
@@ -56,14 +56,15 @@ export function criarEsferaViva({ aoPronto, aoPerder, aoMudar }: { aoPronto: () 
   };
   const pF = montar(DISCO_V, FUNDO_F), pM = montar(MARCA_V, MARCA_F), pR = montar(REDE_V, REDE_F), pV = montar(DISCO_V, VIDRO_F), pc = montar(VERT, FRAG_CASCA);
   if (falhas.length) { if (process.env.NODE_ENV !== "production") console.error(falhas.join("\n")); return null; }
-  const vazio = gl.createVertexArray()!, vM = gl.createVertexArray()!, vR = gl.createVertexArray()!, buffers = [0, 1, 2].map(() => gl.createBuffer()!), marca = malhaMarca(), rede = redeNervosa(11, 26, matchMedia("(pointer: coarse)").matches ? 4 : 5); // no celular o fio tem 4 faces: não se nota e pesa menos
+  const movel = matchMedia("(pointer: coarse)").matches;
+  const vazio = gl.createVertexArray()!, vM = gl.createVertexArray()!, vR = gl.createVertexArray()!, buffers = [0, 1, 2].map(() => gl.createBuffer()!), marca = malhaMarca(), rede = redeNervosa(11, 26, movel ? 4 : 5, !movel); // no celular o fio tem 4 faces e menos detalhe do que o olho alcança nele
   gl.bindVertexArray(vM); gl.bindBuffer(gl.ARRAY_BUFFER, buffers[0]!); gl.bufferData(gl.ARRAY_BUFFER, marca, gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 28, 0); gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 28, 16);
   gl.bindVertexArray(vR); gl.bindBuffer(gl.ARRAY_BUFFER, buffers[1]!); gl.bufferData(gl.ARRAY_BUFFER, rede.vertices, gl.STATIC_DRAW); for (const [i, n, o] of [[0, 3, 0], [1, 3, 12], [2, 4, 24]] as const) { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, n, gl.FLOAT, false, 40, o); } gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, buffers[2]!); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, rede.indices, gl.STATIC_DRAW);
   gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.depthFunc(gl.LEQUAL);
 
   const quadro: Quadro = { cx: 0, cy: 0, r: 1, px: 0, py: 0, pr: 0, pf: 0 }, maquina = criarMaquina(aoMudar);
   const at: Alvo = { ...ALVOS.repouso }, vel = { aperto: 0, rede: 0 }, ondas = [0, 1, 2].map(() => ({ x: 0, y: 0, t: 0, f: 0 })), choque = { x: 0, y: 0, v: 0, w: 0 }, alvoP = { x: 0, y: 0, z: 0 }, p = { x: 0, y: 0, z: 0 };
-  let raf = 0, morto = false, parado = false, pronta = false, ant = 0, t = 0, liq = 0, volta = 0, nv = 0, dpr = 1, ler: (() => number) | null = null, economia = true, prox = 0;
+  let raf = 0, morto = false, parado = false, pronta = false, ant = 0, t = 0, liq = 0, volta = 0, nv = 0, calor = 0, dpr = 1, ler: (() => number) | null = null, economia = true, prox = 0;
 
   const medir = () => {
     const w = tela.clientWidth, h = tela.clientHeight; if (!w || !h) return;
@@ -76,7 +77,7 @@ export function criarEsferaViva({ aoPronto, aoPerder, aoMudar }: { aoPronto: () 
     // tamanho da rede e compressão são molas: passam um pouco do ponto e assentam
     for (const [c, r, m] of [["rede", 90, 11], ["aperto", 260, 17]] as const) { vel[c] += ((a[c] - at[c]) * r - vel[c] * m) * dt; at[c] += vel[c] * dt; }
     for (const [c, v] of [["x", "v"], ["y", "w"]] as const) { choque[v] += (-choque[c] * 120 - choque[v] * 9) * dt; choque[c] += choque[v] * dt; }
-    t += dt; liq += dt * at.fluxo * 1.6; volta += dt * at.gira; const v = ler ? Math.min(1, Math.max(0, ler())) : 0; nv += (v - nv) * (v > nv ? 0.5 : 0.14);
+    t += dt; liq += dt * at.fluxo * 1.6; volta += dt * at.gira; const v = ler ? Math.min(1, Math.max(0, ler())) : 0; nv += (v - nv) * (v > nv ? 0.5 : 0.14); calor += (nv * at.voz - calor) * (1 - Math.exp(-dt * 2.2)); // a luz segue a voz devagar: sobe e desce, sem piscar
     const kp = 1 - Math.exp(-dt * 6); p.x += (alvoP.x - p.x) * kp; p.y += (alvoP.y - p.y) * kp; p.z += (alvoP.z - p.z) * (1 - Math.exp(-dt * 12));
     const resp = Math.sin(t * 0.95), som = nv * at.voz, raio = quadro.r * dpr * (1 - at.aperto + som * 0.02);
     // olha para o ponteiro; sem ninguém, vagueia devagar
@@ -89,12 +90,12 @@ export function criarEsferaViva({ aoPronto, aoPerder, aoMudar }: { aoPronto: () 
       const larg = Math.min(0.34, (26 + quadro.pr * 0.05) / Math.max(1, quadro.pr)); gl.bindVertexArray(vazio); gl.useProgram(pc.p); gl.uniform2f(pc.u("uTela"), tela.width, tela.height); gl.uniform3f(pc.u("uE"), quadro.px * dpr, quadro.py * dpr, quadro.pr * dpr);
       gl.uniform1f(pc.u("uT"), t); gl.uniform1f(pc.u("uLarg"), larg); gl.uniform1f(pc.u("uForca"), quadro.pf); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     }
-    const brilho = at.brilho * (1 + resp * 0.08) + som * 0.5, o: number[] = []; for (const w of ondas) { if (w.f) { w.t += dt; if (w.t > 2.4) w.f = 0; } o.push(w.x, w.y, w.t, w.f); }
+    const brilho = at.brilho * (1 + resp * 0.025) + calor * 0.4, o: number[] = []; for (const w of ondas) { if (w.f) { w.t += dt; if (w.t > 2.4) w.f = 0; } o.push(w.x, w.y, w.t, w.f); }
     const comum = (g: typeof pR) => { gl.useProgram(g.p); gl.uniformMatrix3fv(g.u("uGiro"), false, giro); gl.uniform2f(g.u("uTela"), tela.width, tela.height); gl.uniform3f(g.u("uE"), quadro.cx * dpr, quadro.cy * dpr, raio); gl.uniform1f(g.u("uBri"), brilho); gl.uniform1f(g.u("uT"), t); gl.uniform1f(g.u("uVar"), at.varre); gl.uniform1f(g.u("uNv"), som); };
     const disco = (g: typeof pR) => { comum(g); gl.bindVertexArray(vazio); gl.uniform4fv(g.u("uOnda"), o); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); };
     disco(pF); gl.enable(gl.DEPTH_TEST);
     comum(pM); gl.bindVertexArray(vM); gl.uniform1f(pM.u("uMarca"), 0.44); gl.uniform1f(pM.u("uAlto"), 0.02); gl.drawArrays(gl.TRIANGLES, 0, marca.length / 7);
-    comum(pR); gl.bindVertexArray(vR); gl.uniformMatrix3fv(pR.u("uRede"), false, giroRede); gl.uniform1f(pR.u("uEsc"), at.rede + resp * 0.006 + som * 0.03); gl.uniform1f(pR.u("uPulso"), liq * 0.42);
+    comum(pR); gl.bindVertexArray(vR); gl.uniformMatrix3fv(pR.u("uRede"), false, giroRede); gl.uniform1f(pR.u("uEsc"), at.rede + resp * 0.006 + som * 0.03); gl.uniform1f(pR.u("uPulso"), liq * 0.42); gl.uniform1f(pR.u("uNv"), calor);
     const d = Math.min(0.95, Math.hypot(p.x, p.y)); gl.uniform3f(pR.u("uDedo"), p.z > 0.05 ? p.x * p.z : 0, p.z > 0.05 ? -p.y * p.z : 0, p.z > 0.05 ? Math.sqrt(1 - d * d) * p.z : 0); gl.drawElements(gl.TRIANGLES, rede.indices.length, gl.UNSIGNED_INT, 0);
     gl.disable(gl.DEPTH_TEST); disco(pV);
   };
@@ -120,7 +121,7 @@ export function criarEsferaViva({ aoPronto, aoPerder, aoMudar }: { aoPronto: () 
     ponteiro: (x, y, aperta = false) => { [alvoP.x, alvoP.y] = local(x, y); alvoP.z = aperta ? 1 : 0.6; pedir(); },
     soltar: () => { alvoP.x = 0; alvoP.y = 0; alvoP.z = 0; },
     nivel: (f) => { ler = f; },
-    vida: () => ({ gira: at.gira, brilho: at.brilho, som: nv * at.voz }),
+    vida: () => ({ gira: at.gira, brilho: at.brilho, som: calor }),
     calma: (s) => { economia = s; },
     pausar: (s) => { parado = s; if (s) { cancelAnimationFrame(raf); raf = 0; } else pedir(); },
     destruir: () => { morto = true; cancelAnimationFrame(raf); io.disconnect(); ro.disconnect(); window.removeEventListener("scroll", rolar); document.removeEventListener("visibilitychange", vis); tela.removeEventListener("webglcontextlost", perdeu); for (const g of [pF, pM, pR, pV, pc]) gl.deleteProgram(g.p); for (const v of [vazio, vM, vR]) gl.deleteVertexArray(v); buffers.forEach((b) => gl.deleteBuffer(b)); gl.getExtension("WEBGL_lose_context")?.loseContext(); tela.remove(); },
