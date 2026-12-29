@@ -1,65 +1,28 @@
-/* ===== Menu inferior glass (arte de referência 2048 x 768; faixa útil 2048 x 392). Sem cápsula: cada peça é uma camada sobre vidro que só desfoca o conteúdo da página. ===== */
-:root { --ma-wv: min(calc(100vw - 8px), 560px); --ma-nav: calc(var(--ma-wv) * 392 / 2048); --ma-d: calc(var(--ma-wv) * 270 / 2048);
-  --ma-bot: calc(env(safe-area-inset-bottom, 0px) + 2px);
-  --menu-h: calc(var(--ma-bot) + var(--ma-nav) * 0.86 + 8px); --ma-ease: cubic-bezier(.22, 1, .36, 1); }
+/* ===== Menu inferior: barra e gota central de vidro líquido (GlassEffect). As cores seguem o fundo: data-tom="escuro" em .ma. ===== */
+:root { --ma-wv: min(calc(100vw - 20px), 460px); --ma-h: 62px; --ma-d: 78px; --ma-ay: 38px; /* centro da gota, a partir da base */
+  --ma-bot: calc(max(env(safe-area-inset-bottom, 0px) - 10px, 0px) + 10px); --menu-h: calc(var(--ma-bot) + var(--ma-h) + 10px); --ma-ease: cubic-bezier(.22, 1, .36, 1); }
 .ma, .ma *, .ma *::before, .ma *::after, .ma-mais, .ma-mais *, .ma-mais *::before, .ma-mais *::after { box-sizing: border-box; }
-.ma { position: fixed; left: 50%; bottom: var(--ma-bot); z-index: 60; width: var(--ma-wv); transform: translateX(-50%); pointer-events: none; }
-.ma-barra { position: relative; width: 100%; aspect-ratio: 2048 / 392; pointer-events: none; -webkit-user-select: none; user-select: none; animation: ma-entra 0.55s var(--ma-ease) both; }
-.ma-barra img { position: absolute; display: block; max-width: none; pointer-events: none; -webkit-user-drag: none; }
-@keyframes ma-entra { from { opacity: 0; transform: translateY(14px) scale(0.96); } }
-
-/* Vidro: backdrop-filter único por lado; a máscara (alfa da própria arte) dissolve as bordas, sem contorno nem cápsula */
-.ma-vidro { position: absolute; display: block; pointer-events: none; border-radius: calc(var(--ma-nav) * 0.27); border: 1px solid rgb(255 255 255 / 0.4); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.5), inset 0 -10px 18px -12px rgb(0 0 0 / 0.25), 0 10px 26px -14px rgb(0 0 0 / 0.5);
-  background: linear-gradient(180deg, rgb(255 255 255 / 0.22), rgb(255 255 255 / 0.06) 45%, rgb(14 14 20 / 0.1) 100%), rgb(40 40 52 / 0.18);
-  -webkit-backdrop-filter: blur(5px) saturate(1.4); backdrop-filter: blur(5px) saturate(1.4); }
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .ma-vidro { background: rgb(28 28 36 / 0.78); } }
-.ma-sep { opacity: 0.8; }
-
-/* Abas: área de toque + ícone e rótulo recortados da arte */
-.ma-i { position: absolute; z-index: 2; display: block; padding: 0; border: 0; background: none; text-decoration: none; pointer-events: auto; cursor: pointer; -webkit-tap-highlight-color: transparent; outline: none; border-radius: 18%; min-width: 44px; min-height: 44px; }
-.ma-i img { opacity: 0.9; filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.5)); transition: transform 0.22s var(--ma-ease), opacity 0.22s, filter 0.22s; transform-origin: 50% 60%; }
-.ma-i:active img { transform: scale(0.9); transition-duration: 0.12s; }
-.ma-i:focus-visible { outline: 2px solid rgb(255 255 255 / 0.85); outline-offset: -3px; }
-@media (hover: hover) { .ma-i:hover img { opacity: 1; } }
-.ma-i.on img { opacity: 1; filter: drop-shadow(0 0 6px rgb(255 255 255 / 0.5)) drop-shadow(0 1px 2px rgb(0 0 0 / 0.5)); }
-/* microanimação de cada ícone ao ficar ativo */
-.ma-i.on[data-aba="inicio"] .ma-ic { animation: ma-pulo 0.5s var(--ma-ease); }
-.ma-i.on[data-aba="redacao"] .ma-ic { animation: ma-ia 0.6s var(--ma-ease); }
-.ma-i.on[data-aba="questoes"] .ma-ic { animation: ma-play 0.45s var(--ma-ease); }
-.ma-i.on[data-aba="mais"] .ma-ic { animation: ma-gira 0.4s var(--ma-ease); }
-@keyframes ma-pulo { 40% { transform: translateY(-9%) scale(1.06); } }
-@keyframes ma-ia { 30% { transform: scale(1.14); filter: drop-shadow(0 0 10px rgb(255 70 80 / 0.8)); } }
-@keyframes ma-play { 30% { transform: rotate(-14deg) scale(1.06); } 65% { transform: rotate(8deg) scale(1.04); } }
-@keyframes ma-gira { 50% { transform: rotate(45deg) scale(1.08); } 100% { transform: rotate(90deg); } }
-/* indicador da aba ativa: um ponto branco discreto que desliza (sem neon) */
-.ma-ponto { position: absolute; z-index: 1; top: calc((588 - 258) / 392 * 100%); width: calc(26 / 2048 * 100%); aspect-ratio: 1; border-radius: 50%; background: #fff; box-shadow: 0 0 6px 1px rgb(255 255 255 / 0.55); pointer-events: none; transition: left 0.45s var(--ma-ease), opacity 0.2s; }
-/* iluminação discreta atrás de Redação IA e Questões */
-.ma-lz { position: absolute; pointer-events: none; background: radial-gradient(closest-side, rgb(255 52 64 / 0.2), transparent); opacity: 0.55; transition: opacity 0.3s; }
-.ma-lz.on { opacity: 1; }
-
-/* Botão central */
-.ma-centro { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
-.ma-halo { position: absolute; border-radius: 50%; background: radial-gradient(closest-side, rgb(255 28 44 / 0.0) 46%, rgb(255 28 44 / 0.5) 58%, rgb(229 9 24 / 0.2) 78%, transparent 100%); opacity: 0.85; animation: ma-pulsa 4.2s ease-in-out infinite; transition: opacity 0.2s; }
-@keyframes ma-pulsa { 0%, 100% { opacity: 0.7; } 50% { opacity: 1; } }
-/* flares finos nas laterais do botão (como na referência) */
-.ma-flare { position: absolute; height: calc(14 / 392 * 100%); width: calc(170 / 2048 * 100%); background: radial-gradient(closest-side, rgb(255 70 70 / 0.85), rgb(255 30 40 / 0.35) 55%, transparent); filter: blur(0.4px); opacity: 0.8; }
-.ma-fl-a { left: calc(805 / 2048 * 100%); top: calc((378 - 258) / 392 * 100%); } .ma-fl-b { left: calc(1085 / 2048 * 100%); top: calc((378 - 258) / 392 * 100%); }
-.ma-fl-c { left: calc(805 / 2048 * 100%); top: calc((552 - 258) / 392 * 100%); } .ma-fl-d { left: calc(1085 / 2048 * 100%); top: calc((552 - 258) / 392 * 100%); }
-.ma-botao { position: absolute; inset: 0; transform-origin: calc(1027 / 2048 * 100%) calc((465 - 258) / 392 * 100%); animation: ma-botao-entra 0.7s 0.1s var(--ma-ease) both; transition: transform 0.2s var(--ma-ease); }
-@keyframes ma-botao-entra { from { opacity: 0; transform: scale(0.7); } }
-html[data-ma-press] .ma-botao { transform: scale(0.94); transition-duration: 0.1s; }
-html[data-ma-press] .ma-halo { opacity: 1; animation-play-state: paused; }
-/* reflexo metálico que corre pelo aro (só transform; máscara = alfa do próprio aro) */
-.ma-brilho { position: absolute; overflow: hidden; pointer-events: none; -webkit-mask: var(--m) 0 0 / 100% 100% no-repeat; mask: var(--m) 0 0 / 100% 100% no-repeat; }
-/* o botão pode ser sobreposto por 'halo' vermelho puro, sem competir com as laterais */
-.ma-brilho::before { content: ""; position: absolute; top: -20%; bottom: -20%; left: 0; width: 38%; background: linear-gradient(105deg, transparent 20%, rgb(255 255 255 / 0.55) 50%, transparent 80%); transform: translateX(-130%); animation: ma-corre 7s 1.5s ease-in-out infinite; }
-@keyframes ma-corre { 0% { transform: translateX(-130%); } 18%, 100% { transform: translateX(330%); } }
-
-/* Toque do botão central (área transparente; o Mentor flutuante fica por cima) */
-.ma-a { pointer-events: auto; position: absolute; left: 50%; bottom: calc(var(--ma-nav) * 0.4719 - var(--ma-d) / 2); z-index: 3; width: var(--ma-d); height: var(--ma-d); transform: translateX(-50%); border-radius: 50%; text-decoration: none; -webkit-tap-highlight-color: transparent; outline: none; }
-.ma-a:focus-visible { outline: 2px solid rgb(255 255 255 / 0.9); outline-offset: 3px; box-shadow: 0 0 0 5px rgb(229 9 24 / 0.5); }
-@media (hover: hover) { .ma-a:hover ~ * { } }
-html[data-menu-app] .ma-barra:has(~ .ma-a:hover) .ma-halo { opacity: 0.85; }
+.ma { --tx: #131316; --vm: #cf0a04; position: fixed; left: 50%; bottom: var(--ma-bot); z-index: 60; width: var(--ma-wv); height: var(--ma-h); transform: translateX(-50%); isolation: isolate; pointer-events: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; font-family: "Mona Sans Variable", "Archivo Variable", system-ui, sans-serif; }
+.ma[data-tom="escuro"] { --tx: #fff; --vm: #ff6a60; }
+.ma-barra { --x: -200; position: absolute; inset: 0; display: grid; grid-template-columns: 1fr 1fr 74px 1fr 1fr; padding: 0 5px; border-radius: 31px; pointer-events: auto; touch-action: none; }
+.ma-i[data-aba="questoes"] { grid-column: 4; }
+.ma-i { --p: 0; position: relative; display: grid; grid-template-rows: 28px auto; align-content: center; justify-items: center; gap: 1px; min-width: 0; padding: 0; border: 0; background: none; text-decoration: none; cursor: pointer; color: var(--tx); outline: none; -webkit-tap-highlight-color: transparent; transition: color .25s; }
+.ma-i[data-on] { color: var(--vm); }
+.ma-i span { font-size: 11.5px; font-weight: 640; letter-spacing: -.02em; line-height: 1.15; white-space: nowrap; }
+/* o desenho aprovado de cada ícone vira máscara: assim ele ganha a cor certa para o fundo */
+.ma-ic { width: 34px; height: 28px; background: currentColor; -webkit-mask: var(--m) center / contain no-repeat; mask: var(--m) center / contain no-repeat; transform: scale(calc(1.04 + var(--p) * .1)); }
+.ma-barra[data-solta] .ma-ic { transform: scale(calc(1.04 + var(--p) * .34)) translateY(calc(var(--p) * -1px)); }
+.ma-i:focus-visible::after { content: ""; position: absolute; inset: 5px 2px; border-radius: 26px; box-shadow: 0 0 0 2.5px var(--tx); }
+/* a lente da aba: pousada é só um sombreado no vidro; na mão, sai da barra e vira uma gota clara */
+.ma-lente { position: absolute; left: 0; top: 5px; width: 72px; height: 52px; border-radius: 27px; opacity: 0; translate: calc(var(--x) * 1px - 36px) 0; background: rgb(12 12 16 / .1); transition: opacity .25s, scale .38s cubic-bezier(.3, 1.6, .5, 1), background .25s, box-shadow .25s; }
+.ma-barra[data-lente] .ma-lente { opacity: 1; } .ma[data-tom="escuro"] .ma-lente { background: rgb(255 255 255 / .15); }
+.ma .ma-barra[data-solta] .ma-lente { scale: 1.16 1.3; background: linear-gradient(180deg, rgb(255 255 255 / .34), rgb(255 255 255 / .1)); box-shadow: inset 0 1.2px 1px rgb(255 255 255 / .95), inset 0 -1px 1px rgb(255 255 255 / .6), inset 0 0 9px rgb(255 255 255 / .45), 0 7px 16px -5px rgb(0 0 0 / .42); }
+.ma-gota { position: absolute; left: 50%; bottom: calc(var(--ma-ay) - var(--ma-d) / 2); width: var(--ma-d); height: var(--ma-d); margin-left: calc(var(--ma-d) / -2); border-radius: 50%; }
+.ma-disco { position: absolute; left: 50%; top: 50%; width: 78px; height: auto; max-width: none; translate: -50% -49%; transition: scale .3s cubic-bezier(.3, 1.6, .5, 1); -webkit-user-drag: none; }
+html[data-ma-press] .ma-disco { scale: .93; transition-duration: .1s; }
+/* toque da gota (transparente; o Mentor flutuante fica por cima) */
+.ma-a { pointer-events: auto; position: absolute; z-index: 3; left: 50%; bottom: calc(var(--ma-ay) - var(--ma-d) / 2); width: var(--ma-d); height: var(--ma-d); transform: translateX(-50%); border-radius: 50%; text-decoration: none; -webkit-tap-highlight-color: transparent; outline: none; }
+.ma-a:focus-visible { box-shadow: 0 0 0 3px var(--tx); }
 
 /* Mais */
 .ma-mais { position: fixed; inset: 0; z-index: 90; display: flex; align-items: flex-end; justify-content: center; }
@@ -79,14 +42,14 @@ html[data-menu-app] .ma-barra:has(~ .ma-a:hover) .ma-halo { opacity: 0.85; }
 
 .ma-mais li a.bv { border-radius: inherit; }
 
-
-@media (prefers-reduced-motion: reduce) { .ma-mais-folha, .ma-mais-fundo, .ma-barra, .ma-botao, .ma-halo, .ma-brilho::before, .ma-i img, .ma-ponto { animation: none !important; transition: none !important; } .ma-i.on .ma-ic { animation: none !important; } }
+@media (max-width: 359px) { .ma-i span { font-size: 10.5px; } }
+@media (prefers-reduced-motion: reduce) { .ma-mais-folha, .ma-mais-fundo, .ma *, .ma-i { animation: none !important; transition: none !important; } }
 /* Desktop: o menu é o da barra lateral / do cabeçalho (não duplica a navegação) */
 @media (min-width: 1000px) { .ma { display: none; } :root { --menu-h: 0px; } }
 
 /* O Mentor flutuante se encaixa no A: bolha totalmente transparente por cima (toque, selo e avisos), sem anel nem brilho próprio */
 @media (max-width: 999px) {
-  html[data-menu-app] .mentor-flut { left: calc(50% - var(--ma-d) / 2) !important; right: auto !important; top: auto !important; translate: none; width: var(--ma-d) !important; height: var(--ma-d) !important; bottom: calc(var(--ma-bot) + var(--ma-nav) * 0.4719 - var(--ma-d) / 2) !important; z-index: 70; transform: none !important; opacity: 1 !important; }
+  html[data-menu-app] .mentor-flut { left: calc(50% - var(--ma-d) / 2) !important; right: auto !important; top: auto !important; translate: none; width: var(--ma-d) !important; height: var(--ma-d) !important; bottom: calc(var(--ma-bot) + var(--ma-ay) - var(--ma-d) / 2) !important; z-index: 70; transform: none !important; opacity: 1 !important; }
   html[data-menu-app] .mentor-flut .mentor-bolha, html[data-menu-app] .mentor-flut .mentor-bolha.mentor-piscando, html[data-menu-app] .mentor-flut .mentor-bolha.mentor-pulso { position: absolute; inset: 0; margin: 0; width: 100%; height: 100%; translate: none; transform: none !important; background: transparent !important; box-shadow: none !important; animation: none !important; border: 0 !important; }
   html[data-menu-app] .mentor-flut .mentor-bolha > :not(.mentor-badge):not(.mentor-bolha-carregando) { opacity: 0; }
   html[data-menu-app] .mentor-flut .mentor-bolha-carregando { inset: 0; }
@@ -101,28 +64,3 @@ html[data-menu-app] .ma-barra:has(~ .ma-a:hover) .ma-halo { opacity: 0.85; }
 html[data-menu-app] .mentor-flut .mentor-aviso:not(.mentor-aviso-conc):not(.mentor-aviso-equipe) { background: rgb(255 255 255 / 0.82); border: 1px solid rgb(255 255 255 / 0.9); color: #0d0e12; text-shadow: none; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); box-shadow: 0 6px 16px -10px rgb(0 0 0 / 0.35) !important; }
 /* Aviso "Fale com a nossa Equipe": fundo escuro com texto claro (no vidro branco o texto sumia) */
 html[data-menu-app] .mentor-flut .mentor-aviso.mentor-aviso-equipe { background: #0b0b0d; border: 2px solid #e10600; color: #fff; -webkit-backdrop-filter: none; backdrop-filter: none; }
-.ma-halo, .ma-flare { display: none; } /* sem neon vermelho no botão central */
-
-/* Lente (zoom leve + desfoque) onde o navegador aceita filtro SVG no backdrop-filter (Chromium); nos demais fica o desfoque comum */
-html[data-ma-lente] .ma-vidro { -webkit-backdrop-filter: url(#ma-lente) saturate(1.5) brightness(1.04); backdrop-filter: url(#ma-lente) saturate(1.5) brightness(1.04); }
-
-/* ===== Bolinha da aba ativa (animação de troca): variáveis animadas por GSAP em .ma-barra =====
-   --bx posição da bolinha (% da barra) · --by altura (unid. do canvas) · --bs escala · --bo opacidade · --bi opacidade do ícone
-   --nx / --nr centro (% do vidro) e abertura (0..1) do encaixe recortado no topo do vidro */
-.ma-barra { --bx: 50; --by: 0; --bs: 1; --bo: 0; --bi: 1; --nx: 50; --nr: 0; --sq: 0; --bd: calc(var(--ma-wv) / 2048); }
-.ma-ponto { display: none; }
-.ma .ma-vidro { -webkit-mask-image: radial-gradient(circle at calc(var(--nx) * 1%) 0, transparent calc(var(--nr) * 125 * var(--bd) - 0.6px), #000 calc(var(--nr) * 125 * var(--bd) + 0.6px));
-  mask-image: radial-gradient(circle at calc(var(--nx) * 1%) 0, transparent calc(var(--nr) * 125 * var(--bd) - 0.6px), #000 calc(var(--nr) * 125 * var(--bd) + 0.6px)); }
-/* a máscara também corta a sombra do vidro: ela passa para uma camada própria (sem recorte) */
-.ma .ma-vidro { box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.5), inset 0 -10px 18px -12px rgb(0 0 0 / 0.25); }
-.ma-encaixe { position: absolute; z-index: 1; overflow: hidden; pointer-events: none; border-radius: calc(var(--ma-nav) * 0.27); }
-.ma-aro { position: absolute; left: calc(var(--nx) * 1%); top: 0; width: calc(var(--nr) * 12.98%); aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%;
-  border: 1px solid rgb(255 255 255 / 0.42); box-shadow: inset 0 0 10px rgb(0 0 0 / 0.5), 0 0 6px rgb(255 255 255 / 0.12); }
-.ma-bola { position: absolute; z-index: 4; left: calc(var(--bx) * 1%); top: calc((372 - 258) / 392 * 100%); width: calc(210 / 2048 * 100%); aspect-ratio: 1; display: grid; place-items: center; border-radius: 50%; pointer-events: none;
-  opacity: var(--bo); transform: translate(-50%, calc(-50% + var(--by) * var(--bd))) scale(calc(var(--bs) * (1 + var(--sq) * 0.08)), calc(var(--bs) * (1 - var(--sq) * 0.12)));
-  background: radial-gradient(circle at 34% 26%, #ff9b92 0, #ff3b30 26%, #d3000f 62%, #7d0009 100%);
-  box-shadow: inset 0 1.5px 1px rgb(255 255 255 / 0.75), inset 0 -5px 9px rgb(70 0 4 / 0.6), 0 7px 14px -4px rgb(0 0 0 / 0.65), 0 0 0 1px rgb(255 255 255 / 0.18), 0 0 12px rgb(255 40 30 / 0.4); }
-.ma-bola img { width: 58%; height: 58%; object-fit: contain; opacity: var(--bi); filter: drop-shadow(0 1px 1px rgb(60 0 4 / 0.55)); -webkit-user-drag: none; }
-/* o ícone da aba ativa mora dentro da bolinha: a aba fica só com o rótulo */
-.ma-i.on[data-aba] .ma-ic { opacity: 0; animation: none; transition: opacity 0.2s; }
-@media (prefers-reduced-motion: reduce) { .ma-bola, .ma-aro { transition: none; } }

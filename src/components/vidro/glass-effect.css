@@ -1,0 +1,13 @@
+/* Vidro "regular": desfoca e satura o que passa atrás, com cor própria suficiente para ler sobre qualquer fundo. O formato vem do contorno (clip-path). */
+.gx{--gx-c:255 255 255;--gx-a:.4;--gx-tinta:transparent;position:absolute;z-index:-1;pointer-events:none;opacity:0;transition:opacity .2s}.gx[data-on]{opacity:1}
+[data-tom="escuro"]>.gx{--gx-c:30 30 35;--gx-a:.5}
+.gx svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.gx-vidro{position:absolute;inset:0;background:linear-gradient(var(--gx-tinta),var(--gx-tinta)),linear-gradient(180deg,rgb(var(--gx-c)/calc(var(--gx-a) + .1)),rgb(var(--gx-c)/calc(var(--gx-a) - .07)) 55%,rgb(var(--gx-c)/var(--gx-a)));backdrop-filter:blur(11px) saturate(1.9) var(--lente,);transition:background .3s}
+html[data-leve] .gx .gx-vidro{backdrop-filter:blur(11px) saturate(1.9) var(--lente,)!important}
+/* espessura: a luz acumula perto da borda; o fio é o reflexo do canto superior esquerdo e do inferior direito */
+.gx-corpo{fill:none;stroke:#fff;stroke-width:13;stroke-opacity:.3;filter:blur(4px)}[data-tom="escuro"]>.gx .gx-corpo{stroke-opacity:.13}
+.gx-fio{fill:none;stroke-width:2.6}[data-tom="escuro"]>.gx .gx-fio{stroke-opacity:.62}
+.gx-cai{fill:#000;opacity:.27;transform:translateY(9px);filter:blur(12px)}[data-tom="escuro"]>.gx .gx-cai{opacity:.5}
+@media(prefers-reduced-transparency:reduce){.gx{--gx-a:.97}.gx-vidro{backdrop-filter:none}}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.gx{--gx-a:.95}}
+@media(prefers-reduced-motion:reduce){.gx,.gx-vidro{transition:none}}

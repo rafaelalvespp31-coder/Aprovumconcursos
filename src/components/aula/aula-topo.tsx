@@ -1,12 +1,11 @@
 "use client";
 
 import { forwardRef, useCallback, useEffect, useId, useRef, type MouseEventHandler, type MutableRefObject, type ReactNode } from "react";
-import { ArrowRight } from "lucide-react";
 import { formatHMS } from "@/domain/study-clock";
 import { useStudyClock } from "@/components/pastel/use-study-clock";
 import type { Bands } from "@/components/mentor/skull-orb-fx";
 import { iniciarVozRadio } from "./voz-radio";
-import { ligarLente, ligarTom } from "./vidro";
+import { GlassEffect } from "@/components/vidro/glass-effect";
 import "./aula-topo.css";
 
 type Ferr = {
@@ -47,10 +46,8 @@ function Cartao({ f, i, radio }: { f: Ferr; i: number; radio?: boolean }) {
   return (
     <button type="button" className={`at-cartao ${f.ligado ? "is-on" : ""}`} style={{ "--bi": `var(--b${i}, 0)` } as React.CSSProperties} onMouseDown={(e) => e.preventDefault()} onClick={f.onClick} aria-label={f.aria} aria-expanded={f.expandido} title={f.tip} data-testid={f.testid}>
       {radio ? <canvas className="at-radio" aria-hidden /> : null}
-      <Img n={`${f.arte}-vidro`} className="at-cartao-arte at-arte-escura" />
-      <Img n={`${f.arte}-claro`} className="at-cartao-arte at-arte-clara" />
+      <span className="at-arte" aria-hidden><Img n={`${f.arte}-vidro`} className="at-arte-escura" /><Img n={`${f.arte}-claro`} className="at-arte-clara" /></span>
       <b>{f.titulo}</b>
-      <span className="at-seta" aria-hidden><ArrowRight strokeWidth={2.4} /></span>
       <small className="at-so-leitor">{f.sub}</small>
       {f.badge ? <span className="at-badge" aria-hidden>{f.badge}</span> : null}
     </button>
@@ -59,7 +56,7 @@ function Cartao({ f, i, radio }: { f: Ferr; i: number; radio?: boolean }) {
 
 /**
  * Barra de ferramentas da aula (layout aprovado), acoplada ao cabeçalho fixo da plataforma: post-it, explicar, PDF,
- * lousas e Mentor. No celular os cinco cartões dividem a largura da tela, sem rolar para o lado.
+ * lousas e Mentor. É vidro líquido (GlassEffect): aberta, a gota do Mentor está unida à barra; ao rolar, a barra encolhe e a gota se solta.
  */
 export const AulaFerramentas = forwardRef<HTMLDivElement, AulaFerramentasProps>(function AulaFerramentas({ solta, postit, explicar, pdf, lousas, mentor, mentorAtivo, mentorFala, onMentor, level }, ref) {
   const raiz = useRef<HTMLDivElement | null>(null);
@@ -71,14 +68,6 @@ export const AulaFerramentas = forwardRef<HTMLDivElement, AulaFerramentasProps>(
     raiz.current = el;
     if (typeof ref === "function") ref(el); else if (ref) ref.current = el;
   }, [ref]);
-
-  // vidro líquido: onde o navegador permite, as bordas da barra refratam a página que passa por trás
-  const vidro = useRef<HTMLElement>(null);
-  const lente = useRef<SVGFilterElement>(null);
-  useEffect(() => (vidro.current && lente.current ? ligarLente(vidro.current, lente.current) : undefined), []);
-
-  // cada botão lê o fundo que passa atrás dele: sobre fundo escuro, ícone e nome ficam claros
-  useEffect(() => (raiz.current ? ligarTom(raiz.current) : undefined), []);
 
   // com o Mentor em conversa: a esfera, o sinal de rádio e os cartões seguem a voz (energia real do áudio)
   useEffect(() => {
@@ -93,27 +82,21 @@ export const AulaFerramentas = forwardRef<HTMLDivElement, AulaFerramentasProps>(
           <feTurbulence ref={turb} type="fractalNoise" baseFrequency="0.03 0.034" numOctaves="2" seed="3" result="n" />
           <feDisplacementMap ref={desloc} in="SourceGraphic" in2="n" scale="0" xChannelSelector="R" yChannelSelector="G" />
         </filter>
-        <filter ref={lente} id={`${filtroId}l`} filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" colorInterpolationFilters="sRGB">
-          <feImage result="mapa" preserveAspectRatio="none" />
-          <feDisplacementMap in="SourceGraphic" in2="mapa" scale="46" xChannelSelector="R" yChannelSelector="G" />
-        </filter>
       </svg>
-      <i ref={vidro} className="at-vidro" aria-hidden="true" />
-      <div className="at-ferr-t"><Img n="chave-vidro" className="at-chave" /><h2>Barra de ferramentas</h2></div>
+      <GlassEffect spacing={13} />
+      <h2 className="at-so-leitor">Barra de ferramentas</h2>
       <div className="at-grade" role="toolbar" aria-label="Barra de ferramentas de estudo">
-        <Cartao f={postit} i={0} radio={mentorAtivo} />
-        <Cartao f={explicar} i={1} radio={mentorAtivo} />
-        <Cartao f={pdf} i={2} radio={mentorAtivo} />
-        <Cartao f={lousas} i={3} radio={mentorAtivo} />
-        <div className="at-mentor-col">
-          <div className={`at-cartao at-mentor ${mentorAtivo ? "is-on" : ""}`} style={{ "--bi": "var(--b4, 0)" } as React.CSSProperties}>
-            {/* a mesma esfera da Central de Missão (gravada da própria cena: anel de fogo e fumaça), em laço contínuo; com o Mentor falando ela pulsa e deforma com a voz */}
-            <video ref={esfera} className="at-esfera" src="/home/aula-topo/esfera.mp4" poster="/home/aula-topo/esfera.webp" autoPlay loop muted playsInline preload="auto" aria-hidden tabIndex={-1} />
-            <div className="at-mentor-orbe">{mentor}</div>
-            <b>Mentor</b>
-            <button type="button" className="at-seta at-seta-v" onClick={onMentor} aria-label={mentorAtivo ? "Encerrar conversa com o Mentor" : "Falar com o Mentor"}><ArrowRight strokeWidth={2.4} aria-hidden /></button>
-            <small className="at-so-leitor">Falar com o Mentor</small>
-          </div>
+        <div className="at-pecas" data-glass="" data-glass-toque="">
+          <Cartao f={postit} i={0} radio={mentorAtivo} />
+          <Cartao f={explicar} i={1} radio={mentorAtivo} />
+          <Cartao f={pdf} i={2} radio={mentorAtivo} />
+          <Cartao f={lousas} i={3} radio={mentorAtivo} />
+        </div>
+        {/* a mesma esfera da Central de Missão (gravada da própria cena: anel de fogo e fumaça), em laço contínuo; com o Mentor falando ela pulsa e deforma com a voz */}
+        <div className="at-mentor" data-glass="" data-glass-toque="">
+          <span className="at-globo"><video ref={esfera} className="at-esfera" src="/home/aula-topo/esfera.mp4" poster="/home/aula-topo/esfera.webp" autoPlay loop muted playsInline preload="auto" aria-hidden tabIndex={-1} /></span>
+          <div className="at-mentor-orbe">{mentor}</div>
+          <button type="button" className="at-mentor-b" onClick={onMentor} aria-label={mentorAtivo ? "Encerrar conversa com o Mentor" : "Falar com o Mentor"}><b>{mentorAtivo ? "Encerrar" : "Mentor"}</b></button>
         </div>
       </div>
     </div>

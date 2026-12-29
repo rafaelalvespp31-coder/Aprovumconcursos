@@ -410,35 +410,28 @@ test.describe("casco pastel", () => {
     await expect(page).toHaveURL(/\/questoes\/cadernos\/11111111-/);
   });
 
-  test("menu inferior (celular): seis opções com Meu Plano e Minha área, rota ativa e navegação real", async ({ page }) => {
+  test("menu inferior (celular): aba ativa, toque, arrastar a lente até outra aba e folha Mais", async ({ page }) => {
+    await page.addInitScript(() => localStorage.setItem("na:aviso-cookies:v1", "1"));
     await page.setViewportSize({ width: 390, height: 800 });
-    await page.goto(`${G}/painel`);
+    await page.goto(`${G}/questoes`);
     const bar = page.getByTestId("menu-inferior");
-    const links = bar.getByRole("link");
-    await expect(links).toHaveCount(6);
-    const names = ["Painel", "Estudos", "Modo Jogo", "Questões", /Minha área/, "Meu Plano"];
-    for (const [k, n] of names.entries()) await expect(links.nth(k)).toHaveAccessibleName(n);
-    await expect(bar.locator(".bn-cel:visible .bn-txt")).toHaveText(["Painel", "Estudos", "Jogo", "Questões", "Minha área", "Meu Plano"]);
-    await expect(bar.getByRole("link", { name: "Painel" })).toHaveAttribute("aria-current", "page");
-    await expect(bar.getByRole("link", { name: "Revisões" })).toHaveCount(0);
-    await expect(bar.getByRole("link", { name: /Evolução/ })).toHaveCount(0);
-    await bar.getByRole("link", { name: "Meu Plano" }).click();
-    await expect(page).toHaveURL(new RegExp(`${G}/plano`));
-    await expect(bar.getByRole("link", { name: "Meu Plano" })).toHaveAttribute("aria-current", "page");
-    await bar.getByRole("link", { name: "Questões" }).click();
-    await expect(page).toHaveURL(new RegExp(`${G}/questoes$`));
     await expect(bar.getByRole("link", { name: "Questões" })).toHaveAttribute("aria-current", "page");
-    // subpáginas mantêm a seção ativa
-    await page.goto(`${G}/questoes/cadernos/novo`);
-    await expect(bar.getByRole("link", { name: "Questões" })).toHaveAttribute("aria-current", "page");
-    // fixo no rodapé, sem rolagem lateral e acima da área segura
-    const box = await bar.boundingBox();
-    expect(box!.y + box!.height).toBeLessThanOrEqual(800);
-    expect(box!.y + box!.height).toBeGreaterThan(740);
-    // a lente vermelha acompanha a opção ativa
-    const lente = await bar.locator(".bn-lente").boundingBox();
-    const ativa = await bar.locator(".bn-cel-ativa").boundingBox();
-    expect(Math.abs(lente!.x - ativa!.x)).toBeLessThan(2);
+    await expect(bar.locator(".gx")).toHaveAttribute("data-on", "");
+    // o vidro cobre a barra e a gota num contorno só
+    expect(await bar.locator(".gx-fio").getAttribute("d")).toMatch(/^M[^M]+Z$/);
+    // arrastar de Questões até Redação IA abre a página
+    const c = async (n: string) => { const r = (await bar.getByRole("link", { name: n }).boundingBox())!; return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; };
+    const de = await c("Questões"), para = await c("Redação IA");
+    await page.mouse.move(de.x, de.y); await page.mouse.down(); await page.mouse.move(de.x - 60, de.y, { steps: 6 }); await page.mouse.move(para.x, para.y, { steps: 10 });
+    await expect.poll(async () => { const l = (await bar.locator(".ma-lente").boundingBox())!; return Math.abs(l.x + l.width / 2 - para.x); }).toBeLessThan(3);
+    await page.mouse.up();
+    await expect(page).toHaveURL(new RegExp(`${G}/redacao`));
+    await page.goto(`${G}/trilhas`);
+    await bar.getByRole("button", { name: "Mais opções" }).click();
+    await expect(page.getByRole("dialog", { name: "Mais opções" })).toBeVisible();
+    await page.keyboard.press("Escape");
+    const box = (await bar.boundingBox())!;
+    expect(box.y + box.height).toBeLessThanOrEqual(800);
     await noHorizontalScroll(page);
   });
 
