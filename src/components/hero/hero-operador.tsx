@@ -7,7 +7,6 @@ import { criarEsferaViva, type EsferaViva } from "@/components/mentor-experienci
 import { releaseStaleScrollLock, watchStuckScroll } from "@/lib/scroll-lock";
 import { Acessos, type AgoraDoAluno } from "./inicio/acessos";
 import { FundoArte } from "@/components/fundo/fundo-arte";
-import { apresentar } from "@/components/mentor-experiencia/dimensao/sequencia";
 import { gsap } from "@/motion/gsap";
 import { ART, LAY } from "./hero-layout";
 import "./hero-operador.css";
@@ -16,8 +15,8 @@ import "@fontsource-variable/archivo/wdth.css";
 import "./inicio/inicio.css";
 
 /**
- * Página inicial. Capa: caveira, esfera do Mentor (viva; ao toque abre a experiência do Mentor), logo e título em camadas. O fundo é um estúdio liso e um palco de laca preta
- * sob a esfera, em 3D (WebGL, só redesenha ao rolar). Abaixo, os três acessos.
+ * Página inicial. Capa: caveira, esfera do Mentor (viva; ao toque abre a experiência do Mentor), logo e título em camadas. O fundo é um estúdio liso; a esfera flutua
+ * sozinha e projeta a própria luz no chão. Abaixo, os três acessos.
  * Celular: arte 941x1672. Desktop (≥1000px): arte 1672x941.
  */
 const IMG = "/hero/n/";
@@ -40,7 +39,7 @@ function Hero({ desk, dados, demo, base }: { desk: boolean } & PropsHero) {
   // ---------- a esfera viva: um globo de cristal em 3D com uma rede nervosa dentro; o retrato dela fica por baixo como reserva ----------
   const casa = useRef<HTMLSpanElement>(null), alvo = useRef<HTMLSpanElement>(null), [esfera, setEsfera] = useState<EsferaViva | null>(null);
   const [aberta, setAberta] = useState<{ toque: { x: number; y: number } | null; voz: boolean } | null>(null);
-  const pousar = useCallback((e: EsferaViva) => { const c = casa.current, a = alvo.current; if (!c || !a) return; if (e.tela.parentElement !== c) c.append(e.tela); const r = a.offsetWidth / 2; Object.assign(e.quadro, { cx: r - c.offsetLeft, cy: r - c.offsetTop, r, pf: 0 }); e.medir(); e.calma(true); e.dimensao.menu(0); e.dimensao.mostrar(1); }, []);
+  const pousar = useCallback((e: EsferaViva) => { const c = casa.current, a = alvo.current; if (!c || !a) return; if (e.tela.parentElement !== c) c.append(e.tela); const r = a.offsetWidth / 2; Object.assign(e.quadro, { cx: r - c.offsetLeft, cy: r - c.offsetTop, r, pf: 0 }); e.medir(); e.calma(true); e.chao(1); }, []);
   useEffect(() => {
     if (document.documentElement.hasAttribute("data-leve") || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     let e: EsferaViva | null = null, morta = false;
@@ -48,7 +47,7 @@ function Hero({ desk, dados, demo, base }: { desk: boolean } & PropsHero) {
     const trocar = () => { const velha = e; e = null; if (!velha) return; velha.pausar(true); setEsfera(null); setTimeout(() => velha.destruir(), 260); };
     const comecar = () => {
       if (morta || document.documentElement.hasAttribute("data-leve")) return; // o aviso de aparelho lento pode chegar depois da página
-      e = criarEsferaViva({ aoPronto: () => { if (e) { setEsfera(e); apresentar(e.dimensao.cena); if (process.env.NODE_ENV !== "production") Object.assign(window, { __esfera: e, __gsap: gsap }); } }, aoPerder: () => trocar() }); if (e) pousar(e);
+      e = criarEsferaViva({ aoPronto: () => { if (e) { setEsfera(e); if (process.env.NODE_ENV !== "production") Object.assign(window, { __esfera: e, __gsap: gsap }); } }, aoPerder: () => trocar() }); if (e) pousar(e);
     };
     // a capa abre primeiro; a esfera acorda logo depois
     const t = setTimeout(comecar, 500), ro = new ResizeObserver(() => { if (e && e.tela.parentElement === casa.current) pousar(e); }); if (alvo.current) ro.observe(alvo.current);
@@ -117,14 +116,14 @@ function Hero({ desk, dados, demo, base }: { desk: boolean } & PropsHero) {
   );
   const mask = (n: string, sd: number) => ({ "--m": `url(${IMG}${n}.webp)`, "--sd": `${sd}s` }) as CSSProperties;
   // posições da voz e da descida, em unidades de arte
-  const pos = desk ? { voz: { x: 960, y: 742 }, vl: { x: 110, y: 254, w: 143 }, dv: { x: 272, y: 74, h: 80 } } : { voz: { x: 465, y: 1424 }, vl: { x: 75, y: 322, w: 129 }, dv: { x: 219, y: 114, h: 98 } };
+  const pos = desk ? { voz: { x: 960, y: 716 }, vl: { x: 110, y: 254, w: 143 }, dv: { x: 272, y: 74, h: 80 } } : { voz: { x: 465, y: 1418 }, vl: { x: 75, y: 322, w: 129 }, dv: { x: 219, y: 114, h: 98 } };
 
   return (
     <main className="ho in" data-m={k}>
       <FundoArte arte="sala" centro="[data-esfera]" />
       {PRE.map((n) => <link key={n} rel="preload" as="image" href={n} />)}
       <div className="ho-hero" data-m={k} ref={wrap} data-viva={esfera ? "" : undefined} data-aberta={aberta ? "" : undefined}>
-        <div className="hx" style={{ aspectRatio: `${W} / ${desk ? 826 : 1552}` }}>
+        <div className="hx" style={{ aspectRatio: `${W} / ${desk ? 806 : 1548}` }}>
           {el("caveira", "fade", 0.1, 1)}
           {/* esfera: abre a experiência do Mentor */}
           {el("esfera", "pop", 0.25, 4, "", (
@@ -134,7 +133,7 @@ function Hero({ desk, dados, demo, base }: { desk: boolean } & PropsHero) {
                 <span className="hx-alvo" ref={alvo} aria-hidden="true">
                   {/* a mesma cena, parada: aparece antes da viva e onde ela não pode rodar */}
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img className="hx-ref" src="/mentor-esfera/campo.webp" alt="" draggable={false} width={1000} height={1133} decoding="async" />
+                  <img className="hx-ref" src="/mentor-esfera/campo.webp" alt="" draggable={false} width={1000} height={956} decoding="async" />
                   <span className="hx-viva" ref={casa} />
                 </span>
               </span>

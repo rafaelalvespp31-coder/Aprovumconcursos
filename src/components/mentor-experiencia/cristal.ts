@@ -14,15 +14,15 @@ export const DIST = 6.4; // distância da câmera em raios (perspectiva suave, c
 
 /**
  * O que o vidro reflete: a sala da página de verdade (panorama 360° renderizado do lugar onde a esfera está)
- * e, por cima, as caixas de luz do estúdio em HDR: grande no alto à esquerda, tira à direita, contraluz e o rebote vermelho da base.
+ * e, por cima, as caixas de luz do estúdio em HDR: tira longa à esquerda, fio à direita, contraluz e o rebote vermelho da base.
  */
 export const SALA = "/mentor-esfera/estudio.webp";
 export const LUZ = `uniform sampler2D uSala; uniform float uAmb;
 float cx(vec3 d, vec3 k, vec3 x, vec2 t, float s){ float z = dot(d, k); if (z <= .02) return 0.; vec3 y = cross(k, x); vec2 p = vec2(dot(d, x), dot(d, y))/z; vec2 q = smoothstep(t + s, t - s, abs(p)), m = p/t; return q.x*q.y*(.10 + 1.15*exp(-dot(m, m)*1.7)); }
 vec3 sala(vec3 d, float r){ return textureLod(uSala, vec2(.5 + atan(d.x, -d.z)*.15915494, .5 - asin(clamp(d.y, -1., 1.))*.31830989), r*8.).rgb*uAmb; }
 vec3 caixas(vec3 d, float r){ float s = .02 + r*1.3;
-  vec3 c = vec3(27., 26.9, 26.4)*cx(d, normalize(vec3(-.62, .66, .48)), normalize(vec3(.62, .5, .1)), vec2(.42, .30), s);
-  c += vec3(19., 19.1, 19.6)*cx(d, normalize(vec3(.92, .12, .26)), normalize(vec3(-.27, 0., .96)), vec2(.055, 1.15), s*.7);
+  vec3 c = vec3(25., 25., 25.4)*cx(d, normalize(vec3(-.80, .42, .42)), normalize(vec3(.46, 0., .88)), vec2(.085, .82), s);
+  c += vec3(19., 19.1, 19.6)*cx(d, normalize(vec3(.92, .12, .26)), normalize(vec3(-.27, 0., .96)), vec2(.030, 1.05), s*.6);
   c += vec3(13., 13., 13.4)*cx(d, normalize(vec3(.12, .82, -.52)), vec3(1., 0., 0.), vec2(1.1, .10), s);
   return c + vec3(2.1, 2.1, 2.2)*cx(d, normalize(vec3(-.95, -.18, .12)), normalize(vec3(.12, 0., .99)), vec2(.10, .75), s); }
 /* o chão está logo abaixo do globo: quem reflete perto dele enxerga o chão, não a parede */
@@ -66,6 +66,18 @@ void main(){ float i = float(gl_VertexID) + 1., z = a1(i)*2. - 1., a = a1(i + 91
   vC = vec4(c*pow(tam*2./real, 2.)*(.10 + .55*f*f)/(1. + foco*foco*9.)*smoothstep(-.9, .1, q.z), 1.); }`;
 export const POEIRA_F = `#version 300 es
 precision mediump float; in vec4 vC; out vec4 o; void main(){ vec2 d = gl_PointCoord*2. - 1.; float k = max(0., 1. - dot(d, d)); o = vec4(vC.rgb*k*k, 0.); }`;
+
+/**
+ * Micropontos gravados a laser na parede do cristal, numa espiral de Fibonacci: quase somem no meio e aparecem para a borda. Uma faixa de luz
+ * larga passa por eles bem devagar; o dedo e as ondas do toque acendem os que estão perto.
+ */
+export const MALHA_V = `#version 300 es
+precision highp float; ${CAMERA} uniform float uT, uN, uNv; uniform mat3 uRede; uniform vec3 uDedo; uniform vec4 uOnda[3]; out vec4 vC;
+void main(){ float i = float(gl_VertexID) + .5, y = 1. - 2.*i/uN, a = i*2.39996323, h = sqrt(1. - y*y); vec3 q = uRede*vec3(h*cos(a), y, h*sin(a)); float r2 = dot(q.xy, q.xy), frente = smoothstep(-.25, .25, q.z);
+  float faixa = pow(.5 + .5*sin(dot(q, vec3(.5, 1.7, .3)) - uT*.32), 6.), dedo = length(uDedo)*exp(-dot(q - uDedo, q - uDedo)*9.)*step(.1, length(uDedo)), on = 0.;
+  for (int k = 0; k < 3; k++) { vec4 w = uOnda[k]; if (w.w < .002) continue; vec3 c = vec3(w.xy, sqrt(max(0., 1. - dot(w.xy, w.xy)))); float f = acos(clamp(dot(q, c), -1., 1.)) - w.z*2.2; on += w.w*exp(-f*f*40.)*exp(-w.z*1.1); }
+  float meio = smoothstep(.10, .85, r2), luz = (.055 + .34*meio*meio + .22*faixa)*mix(.30, 1., frente) + dedo*1.5 + on*1.5 + uNv*.35*faixa, tam = uE.z*(.0052 + .0030*faixa + .0050*min(1., dedo + on)), real = max(tam*2., 2.2);
+  gl_Position = projeta(q*.952); gl_PointSize = real; vC = vec4(mix(vec3(.86, .84, .86), vec3(1.6, .46, .26), clamp(dedo + on + faixa*.35, 0., 1.))*luz*pow(tam*2./real, 2.)*smoothstep(1., .93, r2), 1.); }`;
 
 /** Luz volumétrica: percorre o interior do globo somando o que a névoa espalha, do feixe da caixa de luz e de cada corpo aceso. */
 export const VOLUME_F = `#version 300 es
@@ -112,15 +124,29 @@ void main(){ vec2 q = pele(p); float r = length(q), px = 1./uE.z, al = smoothste
     vec3 i = normalize(vec3(b*.90, sqrt(max(0., 1. - dot(b, b)*.81)))); c += caixas(reflect(-V, i), .035)*vec3(.0060, .0050, .0048)*smoothstep(1., .9, r);
     vec3 v2 = normalize(vec3(-n.xy*.82, .42 + n.z*.5)); c += caixas(v2, .06)*vec3(.016, .012, .0125)*(1. - f)*smoothstep(1., .55, r);
     float aro = smoothstep(.905, .955, r)*smoothstep(1., .965, r); c *= 1. - .35*aro; c += sala(vec3(-b.x, b.y*.6, -.7), .35)*aro*.055;
+    // filme fino sobre o cristal: a cor muda com o ângulo, só perto da borda
+    float fx = .5 + .5*cos(6.2832*(1.7*z + .16*b.y + .12*b.x) + .6); vec3 filmeF = mix(mix(vec3(.50, .54, .86), vec3(.92, .86, .90), smoothstep(0., .55, fx)), vec3(1., .56, .42), smoothstep(.55, 1., fx)); float beira = smoothstep(.80, .975, r)*smoothstep(1., .985, r), claro = .35 + .65*max(dot(normalize(b + 1e-4), vec2(-.62, .78)), 0.); c += filmeF*beira*claro*.105*(.45 + uAmb);
+    // a parede tem uma face de dentro: um fio de luz fino e nítido marca onde ela começa
+    float fio = exp(-pow((r - .925)*uE.z/max(1.1, uE.z*.0034), 2.)), la = dot(normalize(b + 1e-4), vec2(-.55, .83)), lb = dot(normalize(b + 1e-4), vec2(.80, -.60)); c += fio*(vec3(.62, .60, .62)*pow(max(la, 0.), 5.) + vec3(.55, .13, .08)*pow(max(lb, 0.), 6.))*(.35 + .65*uAmb);
     vec3 R = reflect(-V, n); c = c*(1. - f) + (sala(perto(R, b.y), .10 + .45*smoothstep(-.3, -.9, b.y))*mix(1.15, .10, smoothstep(-.15, .7, R.z)) + caixas(R, .006))*f; c += vec3(1., .05, .02)*uBri*.03*pow(1. - z, 4.) + vec3(1., .97, .95)*max(cr, 0.)*.09*(.3 + .7*z); c *= 1. - .30*max(-cr, 0.);
     s = mix(s, vec4(filme(c), 1.), al); }
   o = s + (gr(gl_FragCoord.xy) - .5)/255.*s.a; }`;
+
+/** O chão: nenhum objeto, só a sombra macia da esfera e, dentro dela, a luz que o cristal junta (cáustica). */
+export const CHAO_F = `#version 300 es
+precision highp float; in vec2 p; out vec4 o; uniform float uForca, uEscuro, uAltura, uBri, uT;
+float gr(vec2 x){ return fract(52.9829189*fract(dot(x, vec2(.06711056, .00583715)))); }
+void main(){ vec2 q = vec2(p.x, (-p.y - 1.20)/.215); float l = length(q*vec2(1./.92, 1.)), perto = exp(-l*l*(3.4 - uAltura*9.)), longe = exp(-l*l*.62); float som = perto*.50 + longe*.20;
+  // a luz vem do alto à esquerda: o foco cai um pouco para a direita
+  vec2 c = q - vec2(.13 + .01*sin(uT*.3), .06); float rc = length(c*vec2(1.05, 1.25)), miolo = exp(-rc*rc*15.), halo = exp(-rc*rc*3.6), risco = exp(-pow((c.y - .10 - c.x*c.x*.9)*7., 2.))*exp(-c.x*c.x*9.);
+  float ca = clamp(miolo*.60 + halo*.30 + risco*.28, 0., 1.)*(.80 + .25*uBri); vec3 cor = mix(vec3(.80, .07, .03), vec3(1., .74, .62), clamp(miolo*.85 + risco*.5, 0., 1.));
+  float a = som*mix(.95, 1.5, uEscuro), k = ca*mix(.66, .50, uEscuro); o = vec4(cor*k, clamp(a*(1. - k) + k*mix(1., .55, uEscuro), 0., 1.))*uForca; o += (gr(gl_FragCoord.xy) - .5)/255.*o.a; }`;
 
 export const REDE_V = `#version 300 es
 precision highp float; layout(location=0) in vec3 a; layout(location=1) in vec3 n; layout(location=2) in vec4 k; ${CAMERA} uniform float uT, uEsc; uniform mat3 uRede; ${FOCOS} out vec3 vN, vP, vL; out vec4 vK; out vec2 vF, vCal;
 void main(){
   // fio mais fino que um pixel é desenhado com um pixel e fica proporcionalmente mais transparente: sem isso ele cintila quando gira
-  float r = k.w, px = uE.z*uEsc, rr = max(r, .62/px); vec3 q = a + n*(rr - r); vF = vec2(r/rr, smoothstep(70., 210., uE.z));
+  float r = k.w, px = uE.z*uEsc, rr = max(r, .56/px); vec3 q = a + n*(rr - r); vF = vec2(r/rr, smoothstep(70., 210., uE.z));
   // a rede cresce e respira, mas as raízes continuam presas ao cristal
   float preso = smoothstep(.56, ${PAREDE.toFixed(3)}, length(a)); q += .006*(1. - preso)*sin(a.yzx*7. + uT*vec3(.35, .45, .3)); vL = a; vec3 w = uRede*q*mix(uEsc, 1.2, preso); float l = dot(w.xy, w.xy); w.xy *= 1.16 - .17*l; // o vidro amplia o centro
   vN = uRede*n; vP = w; vK = k; gl_Position = projeta(w);
@@ -134,24 +160,29 @@ export const REDE_F = `#version 300 es
 precision highp float; in vec3 vN, vP, vL; in vec4 vK; in vec2 vF, vCal; out vec4 o; uniform float uBri, uVar, uNv, uT, uPulso; uniform vec3 uDedo; ${LUZ} ${PBR}
 float h(vec3 q){ return sin(q.x)*sin(q.y)*sin(q.z); }
 void main(){
-  vec3 V = normalize(vec3(0., 0., ${DIST.toFixed(2)}) - vP), n = normalize(vN); if (dot(n, V) < 0.) n = -n; float corpo = vK.z*step(vK.z, 1.), raiz = step(1.5, vK.z);
+  vec3 V = normalize(vec3(0., 0., ${DIST.toFixed(2)}) - vP), n = normalize(vN); if (dot(n, V) < 0.) n = -n; float corpo = vK.z*step(vK.z, 1.), trilho = step(2.5, vK.z), raiz = step(1.5, vK.z)*(1. - trilho);
   // relevo da membrana: dobras largas e um grão fino, que somem quando a esfera fica pequena
-  float fino = smoothstep(.011, .0015, vK.w), mancha = 0.;
+  float fino = smoothstep(.0052, .0007, vK.w), mancha = 0.;
   if (fino < .75 && vF.y > .02) { vec3 q = vL*88. + 1.4*vec3(h(vL.yzx*41.), h(vL.zxy*37.), h(vL*43.)); n += vF.y*(1. - .82*fino)*.20*vec3(h(q), h(q.yzx + 2.), h(q.zxy + 4.));
     if (corpo > .5) { n += vF.y*.16*vec3(h(q*2.9), h(q.yzx*2.9 + 1.), h(q.zxy*2.9 + 3.)); mancha = smoothstep(.25, .75, h(vL*61. + 1.3)*2.2); } n = normalize(n); }
   float nv_ = max(dot(n, V), 0.), borda = pow(1. - nv_, 2.4), luz = dot(n, normalize(vec3(-.6, .65, .5))), dif = pow(max(luz*.60 + .40, 0.), 1.7), fundo = smoothstep(-.95, .70, vP.z), tom = fract(vK.y*7.31);
   // cada nervo tem o seu tom, do marfim rosado ao vinho; vasinhos escuros marcam os corpos
-  vec3 tec = mix(mix(vec3(.80, .50, .41), vec3(.46, .085, .062), smoothstep(.15, .85, tom)), vec3(.25, .020, .014), fino*.72); tec = mix(tec, vec3(.42, .10, .075), raiz*.45); tec *= 1. - .38*vF.y*mancha;
-  vec3 c = tec*(dif*1.05 + .022); c += vec3(.62, .055, .026)*borda*(.26 + .40*fino); // luz que atravessa a beira
+  vec3 tec = mix(mix(vec3(.60, .30, .25), vec3(.33, .026, .022), smoothstep(.05, .60, tom)), vec3(.24, .008, .007), fino*.85); tec = mix(tec, vec3(.30, .035, .028), raiz*.6); tec *= 1. - .38*vF.y*mancha;
+  vec3 c = tec*(pow(dif, 1.25)*1.0 + .012); c += vec3(.62, .055, .026)*borda*(.26 + .40*fino); // luz que atravessa a beira
   // PBR: película úmida sobre o tecido, com as caixas de luz e a sala refletidas
   float rug = mix(.30, .52, fino); vec3 f0 = vec3(.034); c += (brilho(n, V, L1, rug, f0)*17. + brilho(n, V, L2, rug, f0)*8. + brilho(n, V, L3, rug, f0)*7.)*(1. - .65*fino); c += sala(reflect(-V, n), rug)*(.034 + .30*pow(1. - nv_, 5.))*(1. - .5*fino);
   c += vec3(.85, .13, .05)*pow(max(-luz, 0.), 1.5)*.16; // rebote do interior
   // dentro do corpo: citoplasma quente e o núcleo, um disco mais denso com o nucléolo no meio
-  float nuc = smoothstep(.86, .93, nv_), nucl = smoothstep(.985, .993, nv_); c += corpo*(vec3(.95, .23, .09)*(.10 + uBri*.36)*pow(nv_, 1.5) - vec3(.30, .16, .10)*nuc*.40 + vec3(.95, .42, .24)*nucl*.38);
+  float nuc = smoothstep(.86, .93, nv_), nucl = smoothstep(.985, .993, nv_); c += corpo*(vec3(1.15, .20, .065)*(.22 + uBri*.62)*pow(nv_, 1.9) - vec3(.30, .16, .10)*nuc*.40 + vec3(1.6, .86, .55)*nucl*.75);
+  // condutor: metal polido, prata ou cobre rosado, com o sinal andando por dentro em trechos curtos e lentos
+  if (trilho > .5) { vec3 m0 = mix(vec3(.62, .30, .21), vec3(.46, .45, .48), step(.62, tom)); float claro = .5 + .5*luz; c = m0*(.030 + .20*claro*claro + .22*pow(claro, 9.)); // fio fino demais para espelhar a sala: a luz corre por ele inteiro
+    float anda = fract(vK.x*1.35 - uPulso*.55 + vK.y), sinal = smoothstep(0., .20, anda)*smoothstep(.30, .20, anda); c += (mix(vec3(1.05, .070, .020), vec3(2.0, .72, .38), sinal*sinal*sinal)*sinal*(.55 + 1.1*uBri + uNv) + vec3(.55, .040, .014)*(.10 + .22*uBri))*(.40 + .60*nv_); }
   // luz emissiva: os corpos mais acesos brilham por dentro e iluminam os fios em volta deles
   c += tec*vec3(3.6, .95, .42)*vCal.x + corpo*vCal.y*(vec3(1.5, .30, .10)*nv_*nv_ + vec3(2.6, .95, .42)*pow(nv_, 9.));
   // a luz interna: constante, com uma variação larga e lenta que desliza pelo fio
   float onda = .5 + .5*sin(vK.x*7.5 - uPulso*2.2 + vK.y*6.2832), vivo = .80 + mix(.12, .26, uVar)*(onda - .5) + uVar*.22 + uNv*.45; c += vec3(.95, .15, .055)*uBri*vivo*(.085 + .13*fino*(1. - raiz*.4))*(.45 + .55*nv_);
+  // fibra óptica: um trecho de luz mais forte viaja devagar por dentro de cada fio, sem apagar o resto
+  float via = pow(.5 + .5*sin(vK.x*4.2 - uPulso*1.5 + tom*6.2832), 7.); c += mix(vec3(1.25, .20, .075), vec3(1.35, .62, .40), via)*via*(1. - corpo)*(1. - trilho)*pow(nv_, 1.6)*(.34 + .62*uBri + .7*uNv);
   // perto do dedo, a rede esquenta
   float perto = exp(-dot(vP - uDedo*.8, vP - uDedo*.8)*6.)*step(.1, length(uDedo)); c += vec3(1.15, .33, .14)*perto*length(uDedo)*(.30 + .55*nv_);
   // onde a raiz encosta, o vidro da borda devolve um pouco de luz clara

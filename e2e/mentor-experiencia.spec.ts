@@ -42,7 +42,7 @@ test("girar o dedo em volta da esfera escolhe a porta de baixo dele; soltar no m
 test("as setas andam em volta da esfera", async ({ page }) => {
   const d = await abrir(page); await d.getByRole("button", { name: "Conversar com o Mentor" }).focus(); await page.keyboard.press("ArrowRight"); await expect(d.getByRole("button", { name: "Meu plano de estudos" })).toBeFocused(); await page.keyboard.press("ArrowLeft"); await page.keyboard.press("ArrowLeft"); await expect(d.getByRole("button", { name: "Dicas do Mentor" })).toBeFocused(); await page.keyboard.press("Enter"); await expect(d.getByTestId("mx-recurso")).toHaveAttribute("data-recurso", "dicas");
 });
-test("a esfera viva e o campo 4D vão da página ao menu e voltam, sem erro", async ({ page }) => {
+test("a esfera viva e o chão dela vão da página ao menu e voltam, sem erro", async ({ page }) => {
   test.slow(); const erros: string[] = []; page.on("pageerror", (e) => erros.push(e.message)); page.on("console", (m) => { if (m.type() === "error" && /shader|webgl|GLSL|uniform/i.test(m.text())) erros.push(m.text()); });
   await page.addInitScript(() => { Object.defineProperty(navigator, "hardwareConcurrency", { value: 8 }); localStorage.setItem("aprovum-leve", "0"); }); await page.goto("/dev/galeria/hero"); await page.evaluate(() => document.documentElement.removeAttribute("data-leve")); await expect(page.locator(".hx-viva canvas.esfera-viva")).toBeAttached({ timeout: 20_000 });
   await page.getByTestId("inicio-esfera").click(); const d = page.getByTestId("mentor-experiencia"); await expect(d.locator("canvas.esfera-viva")).toBeAttached(); await expect(d.getByRole("button", { name: "Dicas do Mentor" })).toBeVisible({ timeout: 40_000 });

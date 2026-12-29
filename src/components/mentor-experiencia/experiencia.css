@@ -84,7 +84,7 @@ html[data-leve] .mx{--placa:#fbfbfc;--placa2:#f4f4f6}html[data-leve][data-tema="
 
 /* o menu: a esfera no centro, a roda de vidro em volta. --roda é o mesmo diâmetro de medirRoda() em recursos.ts */
 /* overflow visível: com hidden aqui, o Chrome perde o recorte do vidro da roda (o ambiente e a cena já se recortam sozinhos) */
-.mx[data-modo="inicio"]{overflow:visible;--cima:calc(env(safe-area-inset-top) + 64px);--baixo:calc(env(safe-area-inset-bottom) + 70px);--livre:calc(var(--vh,100dvh) - var(--cima) - var(--baixo));--roda:max(264px,min(100vw - 14px,var(--livre),600px));--d:calc(var(--roda)*.396);--ax:calc(50% - var(--d)/2);--ay:calc(var(--cima) + var(--livre)/2 - var(--d)/2)}
+.mx[data-modo="inicio"]{overflow:visible;--cima:calc(env(safe-area-inset-top) + 64px);--baixo:calc(env(safe-area-inset-bottom) + 70px);--livre:calc(var(--vh,100dvh) - var(--cima) - var(--baixo));--roda:max(264px,min(100vw - 14px,var(--livre),600px));--d:calc(var(--roda)*.344);--ax:calc(50% - var(--d)/2);--ay:calc(var(--cima) + var(--livre)/2 - var(--d)/2)}
 .mx[data-modo="inicio"] .mx-corpo{display:none}
 @media(max-height:460px){.mx[data-modo="inicio"]{--cima:calc(env(safe-area-inset-top) + 8px);--baixo:calc(env(safe-area-inset-bottom) + 8px)}}
 @media(min-width:1000px){.mx[data-modo="inicio"]{--cima:44px;--baixo:82px}}

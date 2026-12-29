@@ -91,7 +91,7 @@ export function MentorExperiencia({ esfera, origem, toque, vozJa = false, demo, 
     const q = quadroRef.current, el = raiz.current!, fim = () => { aoFechar(); depois?.(); }, o = origem(); tl.current?.kill();
     if (calmo() || !o) { gsap.to(el, { opacity: 0, duration: 0.16, onComplete: fim }); return; }
     const a = el.getBoundingClientRect(), para = { cx: o.left - a.left + o.width / 2, cy: o.top - a.top + o.height / 2, r: o.width / 2 }, longe = Math.hypot(Math.max(para.cx, a.width - para.cx), Math.max(para.cy, a.height - para.cy)) * 1.08;
-    if (abriu.current) q.pr = longe; esfera?.soltar(); esfera?.maquina.entrar("recolhe"); esfera?.dimensao.menu(0); esfera?.dimensao.mostrar(1); menu.current?.recolher(0.3); q.px = para.cx; q.py = para.cy;
+    if (abriu.current) q.pr = longe; esfera?.soltar(); esfera?.maquina.entrar("recolhe"); esfera?.chao(1); menu.current?.recolher(0.3); q.px = para.cx; q.py = para.cy;
     gsap.killTweensOf(q); el.dataset.sai = "";
     tl.current = gsap.timeline({ id: "mentor-fechamento", onUpdate: () => { aplicar(); recorte(q.pr); }, onComplete: fim })
       .to(el.querySelectorAll(".mx-corpo,.mx-topo,.mx-baixo"), { opacity: 0, duration: 0.16, ease: "none", overwrite: true }, 0)
@@ -137,7 +137,7 @@ export function MentorExperiencia({ esfera, origem, toque, vozJa = false, demo, 
     setRecurso(id); setModo("recurso"); requestAnimationFrame(() => raiz.current?.querySelector<HTMLElement>("[data-voltar]")?.focus({ preventScroll: true }));
   };
   // o campo 4D acompanha: recua com o menu aberto e descansa quando há outra coisa na tela
-  useEffect(() => { if (saindo.current) return; esfera?.dimensao.menu(1); esfera?.dimensao.mostrar(modo === "inicio" ? 1 : 0); }, [modo, esfera]);
+  useEffect(() => { if (saindo.current) return; esfera?.chao(0); }, [esfera]);
 
   // ---------- voz: a mesma conversa da página inicial ----------
   const nivel = useRef<(() => Bands) | null>(null), vozRef = useRef<EstadoVoz | null>(null), aoVivo = ligada && voz?.fase === "ao-vivo", conectando = ligada && !aoVivo;

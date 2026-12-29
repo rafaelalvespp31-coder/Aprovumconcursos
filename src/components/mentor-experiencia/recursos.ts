@@ -77,10 +77,16 @@ export function painel(id: Exclude<RecursoId, "conversar">, d: MentorData, /** d
 }
 
 /** Medidas da roda de vidro, em px: diâmetro, raio da esfera no centro, raio do furo em volta dela, raio onde ficam os itens e tamanho da lente. */
-export interface Roda { d: number; esfera: number; furo: number; itens: number; lente: number; /** largura do rótulo e tamanho da letra */ l: number; letra: number; icone: number }
+export interface Roda { d: number; esfera: number; furo: number; itens: number; lente: number; /** placas: raio de dentro, de fora e o vão entre elas */ r0: number; r1: number; vao: number; /** largura do rótulo e tamanho da letra */ l: number; letra: number; icone: number }
 /** A maior roda que cabe na área livre. Tudo dentro dela é proporção do diâmetro, então nada se sobrepõe em tela nenhuma. */
 export function medirRoda(largura: number, altura: number): Roda {
-  const d = Math.max(264, Math.min(largura - 14, altura, 600)), f = (v: number) => Math.round(d * v); return { d: Math.round(d), esfera: f(0.198), furo: f(0.226), itens: f(0.360), lente: f(0.315), l: f(0.245), letra: Math.round(Math.max(11.4, Math.min(18, d * 0.0342)) * 10) / 10, icone: f(d > 460 ? 0.058 : 0.066) };
+  const d = Math.max(264, Math.min(largura - 14, altura, 600)), f = (v: number) => Math.round(d * v); return { d: Math.round(d), esfera: f(0.172), furo: f(0.200), itens: f(0.331), lente: f(0.118), r0: f(0.206), r1: f(0.452), vao: f(0.017), l: f(0.225), letra: Math.round(Math.max(10.4, Math.min(16.5, d * 0.0326)) * 10) / 10, icone: f(d > 460 ? 0.052 : 0.058) };
+}
+/** Contorno de uma placa: um oitavo de anel com vão paralelo e cantos arredondados. Ângulo 0 no alto, sentido horário; origem no centro da roda, deslocada por `o`. */
+export function placa(i: number, r0: number, r1: number, vao: number, canto: number, n = RECURSOS.length, o = 0) {
+  const meio = (i / n) * Math.PI * 2, meia = Math.PI / n, a = (r: number) => meia - Math.asin(vao / 2 / r), p = (r: number, g: number) => `${(o + r * Math.sin(meio + g)).toFixed(2)} ${(o - r * Math.cos(meio + g)).toFixed(2)}`;
+  const A = a(r1), B = a(r0), ca = canto / r1, cb = (canto * 0.7) / r0, k0 = canto * 0.7;
+  return `M${p(r1, -A + ca)}A${r1} ${r1} 0 0 1 ${p(r1, A - ca)}Q${p(r1, A)} ${p(r1 - canto, a(r1 - canto))}L${p(r0 + k0, a(r0 + k0))}Q${p(r0, B)} ${p(r0, B - cb)}A${r0} ${r0} 0 0 0 ${p(r0, -B + cb)}Q${p(r0, -B)} ${p(r0 + k0, -a(r0 + k0))}L${p(r1 - canto, -a(r1 - canto))}Q${p(r1, -A)} ${p(r1, -A + ca)}Z`;
 }
 /** Centro de cada item, a partir do centro da roda, em sentido horário desde o alto. */
 export const itensDaRoda = (r: number, n = RECURSOS.length) => Array.from({ length: n }, (_, i) => { const a = (i / n) * Math.PI * 2 - Math.PI / 2; return { x: Math.round(r * Math.cos(a)), y: Math.round(r * Math.sin(a)) }; });
