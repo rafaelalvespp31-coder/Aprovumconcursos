@@ -628,12 +628,12 @@ export function StudyTools({
           mentorAtivo={panel === "mentor"}
           mentorFala={mentorFala}
           onMentor={abrirMentor}
-          postit={{ arte: "bloco", titulo: "Marcar Trecho", sub: "Post-it", ligado: armed || panel === "lista", badge: count, aria: "Post-it de revisão", tip: "Post-it: toque e selecione o trecho", testid: "st-postit", onClick: onPostitButton }}
-          explicar={{ arte: "lampada", titulo: "Tirar Dúvida", sub: "Explicar o trecho selecionado", aria: "Explicar o trecho selecionado", tip: "Explicar com IA: selecione uma palavra ou trecho", testid: "st-explicar", onClick: explain }}
-          pdf={{ arte: "lista", titulo: "Gerar Revisão", sub: "Meu PDF de Revisão", ligado: panel === "pdf", expandido: panel === "pdf", aria: "Meu PDF de Revisão", tip: "Meu PDF de Revisão", testid: "st-pdf", onClick: () => setPanel((p) => (p === "pdf" ? null : "pdf")) }}
+          postit={{ icone: "marcar", titulo: "Marcar trecho", sub: "Post-it", ligado: armed || panel === "lista", badge: count, aria: "Post-it de revisão", tip: "Post-it: toque e selecione o trecho", testid: "st-postit", onClick: onPostitButton }}
+          explicar={{ icone: "duvida", titulo: "Tirar dúvida", sub: "Explicar o trecho selecionado", aria: "Explicar o trecho selecionado", tip: "Explicar com IA: selecione uma palavra ou trecho", testid: "st-explicar", onClick: explain }}
+          pdf={{ icone: "revisao", titulo: "Gerar revisão", sub: "Meu PDF de Revisão", ligado: panel === "pdf", expandido: panel === "pdf", aria: "Meu PDF de Revisão", tip: "Meu PDF de Revisão", testid: "st-pdf", onClick: () => setPanel((p) => (p === "pdf" ? null : "pdf")) }}
           lousas={temLousa
-            ? { arte: "caneta", titulo: "Abrir Lousa", sub: "Quadro de treino", ligado: quadro, aria: "Abrir lousa de treino", tip: "Lousa para treinar cálculos: escreva à mão e ela vira letra de máquina", testid: "st-lousas", onClick: () => { setPanel(null); abrirQuadro(); } }
-            : { arte: "caneta", titulo: "Rever Explicação", sub: "Lousas do Mentor", ligado: panel === "lousas", expandido: panel === "lousas", aria: "Lousas do Mentor salvas", tip: "Explicações do Mentor na lousa, salvas para rever", testid: "st-lousas", onClick: () => setPanel((p) => (p === "lousas" ? null : "lousas")) }}
+            ? { icone: "caneta", titulo: "Abrir lousa", sub: "Quadro de treino", ligado: quadro, aria: "Abrir lousa de treino", tip: "Lousa para treinar cálculos: escreva à mão e ela vira letra de máquina", testid: "st-lousas", onClick: () => { setPanel(null); abrirQuadro(); } }
+            : { icone: "caneta", titulo: "Rever explicação", sub: "Lousas do Mentor", ligado: panel === "lousas", expandido: panel === "lousas", aria: "Lousas do Mentor salvas", tip: "Explicações do Mentor na lousa, salvas para rever", testid: "st-lousas", onClick: () => setPanel((p) => (p === "lousas" ? null : "lousas")) }}
           mentor={panel === "mentor"
             ? <MentorVoz getStudy={getStudy} autoStart orbOnly orbSize={70} onSpeaking={setMentorFala} onLousa={(dados, sync, vivo) => setLousa((a) => (dados === "fechar" ? null : dados === null ? (a?.dados ? a : { id: a?.id ?? Date.now(), dados: LOUSA_ERRO }) : dados === "pendente" ? (a?.dados ? a : { id: Date.now(), dados: null }) : { id: a?.id ?? Date.now(), dados, sync, vivo }))} onLevel={(fn) => { levelRef.current = fn; }} onClose={() => { setMentorFala(false); setPanel(null); }} />
             : <VozOrbRepouso size={70} onStart={abrirMentor} />}

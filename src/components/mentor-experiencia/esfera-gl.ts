@@ -9,8 +9,7 @@ import { criarDimensao, type Dimensao } from "./dimensao/dimensao";
  * do vidro são somados na composição. WebGL2 puro, um único contexto: a tela vai da página
  * inicial para a experiência e volta.
  */
-/** Retrato da própria esfera, para aparelhos sem WebGL ou em modo leve. */
-export const RETRATO = "/mentor-esfera/cristal.webp";
+export { RETRATO } from "./retrato";
 /** Área desenhada em volta da esfera, em raios. */
 export const MARGEM = 1.3;
 

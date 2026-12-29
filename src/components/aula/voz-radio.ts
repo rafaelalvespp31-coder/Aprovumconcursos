@@ -4,7 +4,7 @@ export interface AlvosVozRadio {
   /** raiz da barra: recebe --v (volume 0..1) e --b0..--b4 (energia por cartão, como um equalizador) */
   raiz: HTMLElement;
   /** esfera do Mentor: escala, brilho e deformação seguem a voz */
-  esfera: HTMLVideoElement | null;
+  esfera: HTMLElement | null;
   turbulencia: SVGFETurbulenceElement | null;
   deslocamento: SVGFEDisplacementMapElement | null;
   filtroId: string;
