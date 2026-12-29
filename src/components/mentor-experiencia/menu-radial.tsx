@@ -11,17 +11,17 @@ import { itensDaRoda, medirRoda, placa, RECURSOS, vencidas, type RecursoId } fro
 
 /**
  * O menu da esfera, em dois vidros. Oito placas foscas (glassmorphism) formam um anel em volta do cristal e desfocam os nervos ampliados que
- * passam atrás delas; em volta de tudo corre uma moldura de vidro líquido (GlassEffect). Uma gota dá a volta na moldura acendendo as placas
- * e depois segue o dedo: dá para tocar direto ou girar em volta da esfera e soltar. Quem abre cada recurso é a experiência.
+ * passam atrás delas; em volta de tudo corre uma moldura de vidro líquido (GlassEffect). A moldura nasce na borda da esfera e descobre as
+ * placas ao crescer; depois uma gota segue o dedo por ela: dá para tocar direto ou girar em volta da esfera e soltar. Quem abre cada recurso é a experiência.
  */
 const ICONE: Record<RecursoId, LucideIcon> = { conversar: MessageCircle, plano: Route, questoes: ListChecks, revisao: RefreshCw, desempenho: ChartNoAxesColumn, planejamento: CalendarDays, objetivos: Target, dicas: Lightbulb };
 const calmo = () => matchMedia("(prefers-reduced-motion: reduce)").matches, N = RECURSOS.length, PASSO = 360 / N;
-export interface ControleMenu { /** recolhe a roda para dentro da esfera */ recolher: (dur?: number) => void }
+export interface ControleMenu { /** recolhe a roda para dentro da esfera; devolve em quantos segundos ela termina */ recolher: (dur?: number) => number }
 
 export function MenuRadial({ centro, dados, atraso, aoEscolher, ref }: {
   /** a esfera: a roda se forma em volta dela */ centro: React.RefObject<HTMLElement | null>;
   dados: MentorData | null; /** segundos até o vidro sair */ atraso: number;
-  aoEscolher: (id: RecursoId, rotulo: DOMRect, x: number, y: number) => void; ref?: Ref<ControleMenu>;
+  aoEscolher: (id: RecursoId, x: number, y: number) => void; ref?: Ref<ControleMenu>;
 }) {
   const raiz = useRef<HTMLElement>(null), roda = useRef<HTMLDivElement>(null), lente = useRef<HTMLSpanElement>(null), vidro = useRef<ControleVidro>(null), escolheu = useRef(false), atrasoIni = useRef(atraso), aberta = useRef(false), [foco, setFoco] = useState<number | null>(null), ultimo = useRef<number | null>(null);
   const placas = () => [...roda.current!.querySelectorAll<SVGGElement>(".mr-placa")];
@@ -44,32 +44,32 @@ export function MenuRadial({ centro, dados, atraso, aoEscolher, ref }: {
   useLayoutEffect(() => {
     medir(); const el = raiz.current!, r = roda.current!; if (calmo()) { gsap.set(el, { autoAlpha: 1 }); aberta.current = true; return; }
     const ctx = gsap.context(() => {
-      const l = botoes(), p = lupa.current, partes = l.map((b) => b.querySelectorAll("svg,b"));
-      gsap.timeline({ id: "menu-radial", delay: atrasoIni.current, onUpdate: () => { pintar(); vidro.current?.acompanhar(90); }, onComplete: () => { aberta.current = true; vidro.current?.acompanhar(400); } })
-        .set(el, { autoAlpha: 1 }, 0).fromTo(r, { "--abre": 0 }, { "--abre": 1, duration: 0.85, ease: "back.out(1.35)" }, 0)
-        .fromTo(".mr-fosco", { opacity: 0 }, { opacity: 1, duration: 0.5, ease: "none", clearProps: "opacity" }, 0.3).fromTo(".mr-nervos", { opacity: 0, scale: 0.5, rotation: -50 }, { opacity: 1, scale: 1, rotation: 0, duration: 1.2, ease: "power3.out", clearProps: "transform,opacity" }, 0)
-        .fromTo(placas(), { opacity: 0, scale: 0.55 }, { opacity: 1, scale: 1, duration: 0.5, stagger: 0.062, ease: "back.out(1.7)", transformOrigin: "50% 50%", clearProps: "transform,opacity" }, 0.24)
-        .fromTo(p, { ang: -30, g: 0 }, { ang: 360, duration: 1.15, ease: "power2.inOut" }, 0.18).to(p, { g: 1, duration: 0.3, ease: "power2.out" }, 0.18).to(p, { g: 0, duration: 0.42, ease: "power2.in" }, 0.98)
-        // cada porta acende quando a lente passa por ela
-        .fromTo(".mr-no>i", { opacity: 0, scale: 0.3 }, { opacity: 1, scale: 1, duration: 0.3, ease: "back.out(2.4)", clearProps: "transform,opacity" }, 0.72)
-        .fromTo(partes.map((x) => x[0]!), { opacity: 0, scale: 0.4 }, { opacity: 1, scale: 1, duration: 0.42, stagger: 0.062, ease: "back.out(2.2)", clearProps: "transform,opacity" }, 0.34)
-        .fromTo(partes.map((x) => x[1]!), { opacity: 0, y: -6, filter: "blur(4px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.36, stagger: 0.062, ease: "power2.out", clearProps: "transform,opacity,filter" }, 0.42)
-        .fromTo(".mr-recado", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.45, ease: "power3.out", clearProps: "transform,opacity" }, 0.8);
+      const l = botoes(), partes = l.map((b) => b.querySelectorAll("svg,b"));
+      // o anel nasce na borda da esfera e cresce; o que ele descobre já está no lugar. Rótulos entram em sequência, sem voar
+      gsap.timeline({ id: "menu-radial", delay: atrasoIni.current, onUpdate: () => vidro.current?.acompanhar(60), onComplete: () => vidro.current?.acompanhar(300) })
+        .set(el, { autoAlpha: 1 }, 0).fromTo(".mr-roda>.gx,.mr-abre", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.09, ease: "none", clearProps: "opacity,visibility" }, 0)
+        .fromTo(r, { "--abre": 0 }, { "--abre": 1, duration: 0.6, ease: "power3.out" }, 0).call(() => { aberta.current = true; }, undefined, 0.42)
+        .fromTo(partes.map((x) => [...x]).flat(), { opacity: 0 }, { opacity: 1, duration: 0.26, stagger: 0.016, ease: "power1.out", clearProps: "opacity" }, 0.16)
+        .fromTo(".mr-no>i", { opacity: 0, scale: 0.4 }, { opacity: 1, scale: 1, duration: 0.3, ease: "back.out(2)", clearProps: "transform,opacity" }, 0.5)
+        .fromTo(".mr-recado", { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out", clearProps: "transform,opacity" }, 0.34);
     }, el);
     return () => ctx.revert();
   }, [medir, pintar]);
   useEffect(() => { const ro = new ResizeObserver(medir); ro.observe(raiz.current!); return () => ro.disconnect(); }, [medir]);
 
-  const recolher = useCallback((dur = 0.32) => {
-    const r = roda.current; if (calmo() || !r) return; gsap.getById("menu-radial")?.kill(); gsap.killTweensOf(lupa.current); gsap.to(lupa.current, { g: 0, duration: dur * 0.5, onUpdate: pintar });
-    gsap.to(r.querySelectorAll(".mr-no:not([data-escolhido]) :is(svg,b,i)"), { opacity: 0, duration: dur * 0.45, ease: "none", overwrite: true }); gsap.to(r.querySelectorAll(".mr-placa:not([data-escolhido]),.mr-fosco,.mr-nervos"), { opacity: 0, duration: dur * 0.7, ease: "none", overwrite: true }); gsap.to(r, { "--abre": 0, duration: dur, delay: 0.03, ease: "power3.in", overwrite: true, onUpdate: () => vidro.current?.acompanhar(90) }); gsap.to(raiz.current!.querySelector(".mr-recado"), { opacity: 0, duration: 0.14, overwrite: true });
+  const recolher = useCallback((dur = 0.26) => {
+    const r = roda.current, el = raiz.current; if (calmo() || !r || !el) return 0; escolheu.current = true; const abrindo = gsap.getById("menu-radial"); abrindo?.kill(); if (getComputedStyle(el).visibility === "hidden") return 0; // ainda nem tinha nascido
+    gsap.killTweensOf(lupa.current); gsap.to(lupa.current, { g: 0, duration: dur * 0.4, onUpdate: pintar });
+    gsap.to(r.querySelectorAll(".mr-no:not([data-escolhido]) :is(svg,b,i)"), { opacity: 0, duration: dur * 0.5, ease: "none", overwrite: true }); gsap.to(el.querySelector(".mr-recado"), { opacity: 0, duration: dur * 0.5, overwrite: true });
+    // o caminho inverso da abertura: o anel se fecha na borda da esfera e some ali
+    gsap.to(r, { "--abre": 0, duration: dur, ease: "power2.in", overwrite: true, onUpdate: () => vidro.current?.acompanhar(60) }); gsap.to(r, { autoAlpha: 0, duration: dur * 0.3, delay: dur * 0.74, ease: "none" }); return dur;
   }, [pintar]);
   useImperativeHandle(ref, () => ({ recolher }), [recolher]);
 
   const tocar = (i: number, b: HTMLButtonElement) => {
-    if (escolheu.current) return; escolheu.current = true; const id = RECURSOS[i]!.id, r = b.querySelector("b")!.getBoundingClientRect(), o = b.getBoundingClientRect(), x = o.left + o.width / 2, y = o.top + o.height / 2; b.dataset.escolhido = placas()[i]!.dataset.escolhido = ""; if (calmo()) return aoEscolher(id, r, x, y);
-    gsap.killTweensOf(lupa.current); const p = lupa.current, alvo = i * PASSO; p.ang = alvo + ((((p.ang - alvo) % 360) + 540) % 360) - 180; gsap.to(p, { ang: alvo, g: 1.12, duration: 0.26, ease: "back.out(1.8)", onUpdate: pintar });
-    gsap.delayedCall(0.3, () => recolher(0.26)); gsap.delayedCall(0.5, () => aoEscolher(id, r, x, y));
+    if (escolheu.current) return; escolheu.current = true; const id = RECURSOS[i]!.id, o = b.getBoundingClientRect(), x = o.left + o.width / 2, y = o.top + o.height / 2; b.dataset.escolhido = placas()[i]!.dataset.escolhido = ""; if (calmo()) return aoEscolher(id, x, y);
+    gsap.killTweensOf(lupa.current); const p = lupa.current, alvo = i * PASSO; p.ang = alvo + ((((p.ang - alvo) % 360) + 540) % 360) - 180; gsap.to(p, { ang: alvo, g: 0, duration: 0.2, ease: "power2.out", onUpdate: pintar });
+    gsap.delayedCall(0.22, () => { recolher(0.26); gsap.to(b, { opacity: 0, duration: 0.1, delay: 0.16 }); gsap.delayedCall(0.27, () => aoEscolher(id, x, y)); });
   };
 
   // ---------- a lente segue o dedo em volta da esfera ----------
@@ -95,10 +95,11 @@ export function MenuRadial({ centro, dados, atraso, aoEscolher, ref }: {
   return (
     <nav ref={raiz} className="mr" aria-label="O que você quer abrir" data-testid="menu-radial">
       <div ref={roda} className="mr-roda" style={{ "--abre": 1 } as CSSProperties}>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img className="mr-nervos" src={RETRATO} alt="" width={1000} height={1000} draggable={false} />
         <GlassEffect ref={vidro} spacing={9} />
         <span className="mr-disco" data-glass="" aria-hidden /><span ref={lente} className="mr-giro" aria-hidden><span className="mr-lente" data-glass="" /></span><span className="mr-furo" data-glass-furo="1" aria-hidden />
+        <div className="mr-abre">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img className="mr-nervos" src={RETRATO} alt="" width={1000} height={1000} draggable={false} />
         <span className="mr-caixa" aria-hidden><span className="mr-fosco" /></span>
         <svg className="mr-vidro" aria-hidden>
           <defs>
@@ -108,6 +109,7 @@ export function MenuRadial({ centro, dados, atraso, aoEscolher, ref }: {
           </defs>
           {RECURSOS.map((r, i) => <g key={r.id} className="mr-placa" onClick={() => tocar(i, botoes()[i]!)}><path className="mr-corpo" /><path className="mr-aceso" /><path className="mr-fio" /></g>)}
         </svg>
+        </div>
         <ul>
           {RECURSOS.map((r, i) => {
             const I = ICONE[r.id];

@@ -80,7 +80,7 @@ export function painel(id: Exclude<RecursoId, "conversar">, d: MentorData, /** d
 export interface Roda { d: number; esfera: number; furo: number; itens: number; lente: number; /** placas: raio de dentro, de fora e o vão entre elas */ r0: number; r1: number; vao: number; /** largura do rótulo e tamanho da letra */ l: number; letra: number; icone: number }
 /** A maior roda que cabe na área livre. Tudo dentro dela é proporção do diâmetro, então nada se sobrepõe em tela nenhuma. */
 export function medirRoda(largura: number, altura: number): Roda {
-  const d = Math.max(264, Math.min(largura - 14, altura, 600)), f = (v: number) => Math.round(d * v); return { d: Math.round(d), esfera: f(0.172), furo: f(0.200), itens: f(0.331), lente: f(0.118), r0: f(0.206), r1: f(0.452), vao: f(0.017), l: f(0.225), letra: Math.round(Math.max(10.4, Math.min(16.5, d * 0.0326)) * 10) / 10, icone: f(d > 460 ? 0.052 : 0.058) };
+  const d = Math.max(264, Math.min(largura - 14, altura, 600)), f = (v: number) => Math.round(d * v); return { d: Math.round(d), esfera: f(0.172), furo: f(0.200), itens: f(0.331), lente: f(0.082), r0: f(0.206), r1: f(0.452), vao: f(0.017), l: f(0.225), letra: Math.round(Math.max(10.4, Math.min(16.5, d * 0.0326)) * 10) / 10, icone: f(d > 460 ? 0.052 : 0.058) };
 }
 /** Contorno de uma placa: um oitavo de anel com vão paralelo e cantos arredondados. Ângulo 0 no alto, sentido horário; origem no centro da roda, deslocada por `o`. */
 export function placa(i: number, r0: number, r1: number, vao: number, canto: number, n = RECURSOS.length, o = 0) {

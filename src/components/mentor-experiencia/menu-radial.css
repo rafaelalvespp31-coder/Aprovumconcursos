@@ -1,20 +1,22 @@
 /* Menu da esfera: oito placas de vidro fosco e, em volta, a moldura de vidro líquido (GlassEffect: disco, gota e furo). */
 .mr{position:absolute;z-index:1;inset:var(--cima) 0 var(--baixo);isolation:isolate;visibility:hidden;pointer-events:none}
-.mr-roda{--k:calc(.42 + var(--abre)*.58);position:absolute;isolation:isolate;width:var(--d);height:var(--d);margin:calc(var(--d)/-2) 0 0 calc(var(--d)/-2);touch-action:none;color:var(--tx);-webkit-user-select:none;user-select:none}
+.mr-roda{--diam:calc(var(--furo) + var(--d)*.075 + (var(--d)*.925 - var(--furo))*var(--abre));position:absolute;isolation:isolate;width:var(--d);height:var(--d);margin:calc(var(--d)/-2) 0 0 calc(var(--d)/-2);touch-action:none;color:var(--tx);-webkit-user-select:none;user-select:none}
 .mr-roda>.gx{--gx-a:.30}[data-tom="escuro"]>.gx{--gx-a:.42}
 .mr-roda>:is(.mr-disco,.mr-furo){position:absolute;left:50%;top:50%;translate:-50% -50%;border-radius:50%}
-.mr-disco{width:calc(var(--d)*var(--k));height:calc(var(--d)*var(--k));pointer-events:auto;cursor:pointer}.mr-roda>.mr-furo{width:calc(var(--d)*var(--k)*.918);height:calc(var(--d)*var(--k)*.918)}
+.mr-disco{width:var(--diam);height:var(--diam);pointer-events:auto;cursor:pointer}.mr-roda>.mr-furo{width:calc(var(--diam) - var(--d)*.082);height:calc(var(--diam) - var(--d)*.082)}
+/* a abertura: tudo já está no lugar e o anel de vidro, ao crescer, descobre as placas; dentro do furo a esfera nunca é coberta */
+.mr-abre{position:absolute;inset:0;pointer-events:none;clip-path:circle(calc(var(--diam)/2 - var(--d)*.03))}
 /* atrás do vidro: o mesmo cristal, ampliado. É o que as placas desfocam e o que aparece nítido nos vãos */
-.mr-nervos{position:absolute;z-index:-2;left:50%;top:50%;max-width:none;width:calc(var(--d)*var(--k)*1.27);height:calc(var(--d)*var(--k)*1.27);margin:calc(var(--d)*var(--k)*-.635) 0 0 calc(var(--d)*var(--k)*-.635);pointer-events:none;-webkit-mask:radial-gradient(circle,transparent calc(var(--furo)*.5*var(--k)),#000 calc(var(--furo)*.5*var(--k) + 1px));mask:radial-gradient(circle,transparent calc(var(--furo)*.5*var(--k)),#000 calc(var(--furo)*.5*var(--k) + 1px))}
-.mr-caixa,.mr-vidro{position:absolute;inset:0;transform:scale(var(--k))}.mr-caixa{pointer-events:none}.mr-fosco{position:absolute;inset:0;background:rgb(var(--fc)/var(--fa));backdrop-filter:blur(13px) saturate(1.7)}
+.mr-nervos{position:absolute;z-index:-1;left:50%;top:50%;max-width:none;width:calc(var(--d)*1.27);height:calc(var(--d)*1.27);margin:calc(var(--d)*-.635) 0 0 calc(var(--d)*-.635);pointer-events:none;-webkit-mask:radial-gradient(circle,transparent calc(var(--furo)*.5),#000 calc(var(--furo)*.5 + 1px));mask:radial-gradient(circle,transparent calc(var(--furo)*.5),#000 calc(var(--furo)*.5 + 1px))}
+.mr-caixa,.mr-vidro{position:absolute;inset:0}.mr-caixa{pointer-events:none}.mr-fosco{position:absolute;inset:0;background:rgb(var(--fc)/var(--fa));backdrop-filter:blur(13px) saturate(1.7)}
 .mr-roda{--fc:250 250 252;--fa:.60;--l0:.62;--l1:.10;--l2:.26}html[data-tema="escuro"] .mr-roda{--fc:20 20 25;--fa:.50;--l0:.26;--l1:.03;--l2:.09}
 .mr-vidro{width:100%;height:100%;overflow:visible;pointer-events:none}.mr-placa{--q:0;pointer-events:auto;cursor:pointer}.mr-placa path{transform-box:fill-box;transform-origin:50% 50%;transform:scale(calc(1 + var(--q)*.022))}
 .mr-corpo{fill:url(#mr-luz)}.mr-aceso{fill:#fff;opacity:calc(var(--q)*.42);transition:opacity .16s}html[data-tema="escuro"] .mr-aceso{opacity:calc(var(--q)*.15)}
 .mr-fio{fill:none;stroke:url(#mr-quina);stroke-width:1.5}html[data-tema="escuro"] .mr-fio{stroke-opacity:.6}
 .mr-placa[data-escolhido] .mr-aceso{fill:url(#mr-brasa);opacity:1!important}.mr-placa[data-escolhido] path{transform:scale(1.05);transition:transform .34s cubic-bezier(.3,1.6,.5,1)}
 @media(prefers-reduced-transparency:reduce){.mr-roda{--fa:.96}.mr-fosco{backdrop-filter:none}}
-.mr-giro{--g:0;position:absolute;left:50%;top:50%;width:0;height:0;pointer-events:none}.mr-lente{position:absolute;left:0;top:calc(var(--r)*var(--k)*-1);width:calc(var(--tl)*var(--g));height:calc(var(--tl)*var(--g));translate:-50% -50%;border-radius:50%}
-.mr .mr-no{--q:0;position:absolute;left:50%;top:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;width:var(--l);min-height:calc(var(--ic) + var(--letra)*2.24 + 8px);transform:translate(-50%,-50%) translate(calc(var(--x)*var(--k)),calc(var(--y)*var(--k)));outline:0;pointer-events:auto;touch-action:none;color:var(--tx);transition:color .16s}
+.mr-giro{--g:0;position:absolute;left:50%;top:50%;width:0;height:0;pointer-events:none}.mr-lente{position:absolute;left:0;top:calc(var(--r)*-1);width:calc(var(--tl)*var(--g));height:calc(var(--tl)*var(--g));translate:-50% -50%;border-radius:50%}
+.mr .mr-no{--q:0;position:absolute;left:50%;top:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;width:var(--l);min-height:calc(var(--ic) + var(--letra)*2.24 + 8px);transform:translate(-50%,-50%) translate(var(--x),var(--y));outline:0;pointer-events:auto;touch-action:none;color:var(--tx);transition:color .16s}
 
 .mr-no svg{position:relative;flex:none;width:var(--ic);height:var(--ic);transform:scale(calc(1 + var(--q)*.16));transition:transform .16s}
 .mr-no b{position:relative;display:block;font-size:var(--letra);font-weight:650;letter-spacing:-.034em;line-height:1.1;text-align:center;text-wrap:balance;transform:translateY(calc(var(--q)*3px))}

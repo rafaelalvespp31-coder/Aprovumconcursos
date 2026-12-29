@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
-import dynamic from "next/dynamic";
 import type { MentorPanelState } from "@/components/mentor/types";
 import { criarEsferaViva, type EsferaViva } from "@/components/mentor-experiencia/esfera-gl";
 import { releaseStaleScrollLock, watchStuckScroll } from "@/lib/scroll-lock";
@@ -23,7 +22,7 @@ const IMG = "/hero/n/";
 const PRE = [`${IMG}caveira.webp`, "/mentor-esfera/campo.webp", `${IMG}logo-nome.webp`, `${IMG}logo-simbolo.webp`];
 
 const carregarExperiencia = () => import("@/components/mentor-experiencia/experiencia");
-const MentorExperiencia = dynamic(() => carregarExperiencia().then((m) => m.MentorExperiencia), { ssr: false });
+type Experiencia = Awaited<ReturnType<typeof carregarExperiencia>>["MentorExperiencia"];
 
 interface PropsHero { dados: Promise<AgoraDoAluno>; /** galeria: dados do Mentor em memória */ demo?: MentorPanelState | undefined; base?: string }
 
@@ -38,8 +37,10 @@ function Hero({ desk, dados, demo, base }: { desk: boolean } & PropsHero) {
   const wrap = useRef<HTMLDivElement>(null);
   // ---------- a esfera viva: um globo de cristal em 3D com uma rede nervosa dentro; o retrato dela fica por baixo como reserva ----------
   const casa = useRef<HTMLSpanElement>(null), alvo = useRef<HTMLSpanElement>(null), [esfera, setEsfera] = useState<EsferaViva | null>(null);
+  // guardada em estado, e não em Suspense: o React segura a troca de um Suspense por 300 ms e a abertura começava atrasada
+  const [MentorExperiencia, setExperiencia] = useState<Experiencia | null>(null);
   const [aberta, setAberta] = useState<{ toque: { x: number; y: number } | null; voz: boolean } | null>(null);
-  const pousar = useCallback((e: EsferaViva) => { const c = casa.current, a = alvo.current; if (!c || !a) return; if (e.tela.parentElement !== c) c.append(e.tela); const r = a.offsetWidth / 2; Object.assign(e.quadro, { cx: r - c.offsetLeft, cy: r - c.offsetTop, r, pf: 0 }); e.medir(); e.calma(true); e.chao(1); }, []);
+  const pousar = useCallback((e: EsferaViva) => { const c = casa.current, a = alvo.current; if (!c || !a) return; if (e.tela.parentElement !== c) c.append(e.tela); const r = a.offsetWidth / 2; Object.assign(e.quadro, { cx: r - c.offsetLeft, cy: r - c.offsetTop, r }); e.medir(); e.calma(true); e.chao(1); }, []);
   useEffect(() => {
     if (document.documentElement.hasAttribute("data-leve") || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     let e: EsferaViva | null = null, morta = false;
@@ -55,13 +56,13 @@ function Hero({ desk, dados, demo, base }: { desk: boolean } & PropsHero) {
     const mo = new MutationObserver(() => { if (e && e.tela.parentElement === casa.current && document.documentElement.hasAttribute("data-leve")) { mo.disconnect(); trocar(); } }); mo.observe(document.documentElement, { attributes: true, attributeFilter: ["data-leve"] });
     return () => { morta = true; clearTimeout(t); ro.disconnect(); mo.disconnect(); setEsfera(null); e?.destruir(); };
   }, [pousar]);
-  useEffect(() => { const t = setTimeout(() => void carregarExperiencia(), 2500); return () => clearTimeout(t); }, []);
+  useEffect(() => { const t = setTimeout(() => void carregarExperiencia().then((m) => setExperiencia(() => m.MentorExperiencia)), 2500); return () => clearTimeout(t); }, []);
   const origem = useCallback(() => alvo.current?.getBoundingClientRect() ?? null, []);
-  const preparar = () => { void carregarExperiencia().then((m) => { if (!demo) m.adiantar(); }); };
+  const preparar = () => { void carregarExperiencia().then((m) => { setExperiencia(() => m.MentorExperiencia); if (!demo) m.adiantar(); }); };
   const encostar = (e: React.PointerEvent) => { try { navigator.vibrate?.(12); } catch { /* sem feedback tátil: a interação segue igual */ } esfera?.maquina.entrar("pressao"); esfera?.ponteiro(e.clientX, e.clientY, true); preparar(); };
   const largar = () => { esfera?.maquina.sair("pressao"); esfera?.soltar(); };
   // teclado e leitor de tela não têm ponto de toque: a onda nasce no centro
-  const abrir = (e: React.MouseEvent, voz: boolean) => { const o = origem(); setAberta({ voz, toque: !voz && e.detail > 0 ? { x: e.clientX, y: e.clientY } : o ? { x: o.left + o.width / 2, y: voz ? o.bottom - 4 : o.top + o.height / 2 } : null }); };
+  const abrir = (e: React.MouseEvent, voz: boolean) => { preparar(); const o = origem(); setAberta({ voz, toque: !voz && e.detail > 0 ? { x: e.clientX, y: e.clientY } : o ? { x: o.left + o.width / 2, y: voz ? o.bottom - 4 : o.top + o.height / 2 } : null }); };
   const fechou = useCallback(() => { setAberta(null); }, []);
   // de volta: a esfera pousa no lugar dela antes de a tela ser pintada
   useLayoutEffect(() => { if (!aberta && esfera) pousar(esfera); }, [aberta, esfera, pousar]);
@@ -122,7 +123,7 @@ function Hero({ desk, dados, demo, base }: { desk: boolean } & PropsHero) {
     <main className="ho in" data-m={k}>
       <FundoArte arte="sala" centro="[data-esfera]" />
       {PRE.map((n) => <link key={n} rel="preload" as="image" href={n} />)}
-      <div className="ho-hero" data-m={k} ref={wrap} data-viva={esfera ? "" : undefined} data-aberta={aberta ? "" : undefined}>
+      <div className="ho-hero" data-m={k} ref={wrap} data-viva={esfera ? "" : undefined} data-aberta={aberta && MentorExperiencia ? "" : undefined}>
         <div className="hx" style={{ aspectRatio: `${W} / ${desk ? 806 : 1548}` }}>
           {el("caveira", "fade", 0.1, 1)}
           {/* esfera: abre a experiência do Mentor */}
@@ -159,7 +160,7 @@ function Hero({ desk, dados, demo, base }: { desk: boolean } & PropsHero) {
           </button>
           <h1 className="hx-sr">Seu futuro começa aqui. Estude. Evolua. Conquiste. Fale com seu Mentor IA.</h1>
         </div>
-        {aberta && <MentorExperiencia esfera={esfera} origem={origem} toque={aberta.toque} vozJa={aberta.voz} demo={demo} base={base ?? ""} aoFechar={fechou} />}
+        {aberta && MentorExperiencia && <MentorExperiencia esfera={esfera} origem={origem} toque={aberta.toque} vozJa={aberta.voz} demo={demo} base={base ?? ""} aoFechar={fechou} />}
       </div>
       <Acessos dados={dados} />
     </main>

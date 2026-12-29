@@ -46,7 +46,7 @@ void main(){ vec2 a = vec2(gl_VertexID & 1, gl_VertexID >> 1)*2. - 1.; p = a*${Q
 const PELE = `uniform float uT, uNv; uniform vec4 uOnda[3];
 vec2 pele(vec2 p){ float a = atan(p.y, p.x); return p/(1. + .0035*(sin(2.*a - uT*.8 + 1.) + .7*sin(3.*a + uT*1.1)) + uNv*.012*(sin(6.*a + uT*7.)*.5 + sin(4.*a - uT*5.2)*.6 + .5)); }
 vec3 ondas(vec3 n0, out float crista){ vec3 n = n0; crista = 0.; for (int i = 0; i < 3; i++) { vec4 w = uOnda[i]; if (w.w < .002) continue; vec3 c = vec3(w.xy, sqrt(max(0., 1. - dot(w.xy, w.xy)))); float cs = clamp(dot(n0, c), -1., 1.), d = acos(cs), f = d - w.z*2.6; vec3 g = n0*cs - c; g /= max(length(g), .02);
-  float h = w.w*cos(f*15.)*exp(-f*f*16.)*exp(-w.z*1.3)*smoothstep(0., .12, d); n += g*h*.22; crista += h; } return normalize(n); }`;
+  float h = w.w*cos(f*9.)*exp(-f*f*14.)*exp(-w.z*1.3)*smoothstep(0., .12, d); n += g*h*.075*smoothstep(.30, .75, length(n0.xy)); crista += h; } return normalize(n); }`;
 /** O fundo do globo: o vidro fumê visto por dentro. Na borda ele dobra a parede clara da sala, e é isso que mostra a espessura. */
 export const FUNDO_F = `#version 300 es
 precision highp float; in vec2 p; out vec4 o; uniform float uBri, uNv; ${LUZ}
@@ -117,7 +117,7 @@ void main(){ vec2 q = pele(p); float r = length(q), px = 1./uE.z, al = smoothste
     vec3 h = texture(uGlow, clamp(uv(q), .0, 1.)).rgb*smoothstep(1.05, 1., r); s += vec4(min(h*.5, .25), 0.)*(1. - s.a); }
   if (al > 0.) {
     vec2 b = q*min(1., .9995/max(r, .01)); float z = sqrt(1. - dot(b, b)), cr; vec3 n0 = vec3(b, z), n = ondas(n0, cr), V = vec3(0., 0., 1.); float f = .04 + .96*pow(1. - max(n.z, 0.), 5.), k = smoothstep(.45, 1., r); k *= k;
-    vec2 t = b - (n.xy - n0.xy)*.55; vec3 c = vec3(dentro(t*(1. - .030*k), 0.).r, dentro(t*(1. - .037*k), 0.).g, dentro(t*(1. - .045*k), 0.).b);
+    vec2 t = b - (n.xy - n0.xy)*.55; vec3 c = vec3(dentro(t*(1. - .030*k), uNivel*.8).r, dentro(t*(1. - .037*k), uNivel*.8).g, dentro(t*(1. - .045*k), uNivel*.8).b);
     c += dentro(-b*.78, uNivel + 1.5)*(.03 + .42*pow(1. - z, 1.6))*smoothstep(1., .86, r); // a segunda imagem
     c += texture(uVol, uv(b)).rgb + texture(uGlow, uv(b)).rgb*.30;
     // a casca tem espessura: por dentro, outra superfície devolve a luz um pouco menor e mais fraca
@@ -128,7 +128,7 @@ void main(){ vec2 q = pele(p); float r = length(q), px = 1./uE.z, al = smoothste
     float fx = .5 + .5*cos(6.2832*(1.7*z + .16*b.y + .12*b.x) + .6); vec3 filmeF = mix(mix(vec3(.50, .54, .86), vec3(.92, .86, .90), smoothstep(0., .55, fx)), vec3(1., .56, .42), smoothstep(.55, 1., fx)); float beira = smoothstep(.80, .975, r)*smoothstep(1., .985, r), claro = .35 + .65*max(dot(normalize(b + 1e-4), vec2(-.62, .78)), 0.); c += filmeF*beira*claro*.105*(.45 + uAmb);
     // a parede tem uma face de dentro: um fio de luz fino e nítido marca onde ela começa
     float fio = exp(-pow((r - .925)*uE.z/max(1.1, uE.z*.0034), 2.)), la = dot(normalize(b + 1e-4), vec2(-.55, .83)), lb = dot(normalize(b + 1e-4), vec2(.80, -.60)); c += fio*(vec3(.62, .60, .62)*pow(max(la, 0.), 5.) + vec3(.55, .13, .08)*pow(max(lb, 0.), 6.))*(.35 + .65*uAmb);
-    vec3 R = reflect(-V, n); c = c*(1. - f) + (sala(perto(R, b.y), .10 + .45*smoothstep(-.3, -.9, b.y))*mix(1.15, .10, smoothstep(-.15, .7, R.z)) + caixas(R, .006))*f; c += vec3(1., .05, .02)*uBri*.03*pow(1. - z, 4.) + vec3(1., .97, .95)*max(cr, 0.)*.09*(.3 + .7*z); c *= 1. - .30*max(-cr, 0.);
+    vec3 R = reflect(-V, n); c = c*(1. - f) + (sala(perto(R, b.y), .10 + .45*smoothstep(-.3, -.9, b.y))*mix(1.15, .10, smoothstep(-.15, .7, R.z)) + caixas(R, .006))*f; c += vec3(1., .05, .02)*uBri*.03*pow(1. - z, 4.) + vec3(1., .97, .95)*max(cr, 0.)*.055*(.3 + .7*z); c *= 1. - .10*max(-cr, 0.);
     s = mix(s, vec4(filme(c), 1.), al); }
   o = s + (gr(gl_FragCoord.xy) - .5)/255.*s.a; }`;
 
