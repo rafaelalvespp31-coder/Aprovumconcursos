@@ -1,5 +1,6 @@
 /** Uma peça de vidro: retângulo arredondado em px (círculo = raio metade do lado). */
-export interface Peca { x: number; y: number; w: number; h: number; r: number }
+export interface Peca { x: number; y: number; w: number; h: number; r: number; /** em vez de somar vidro, abre um encaixe nele */ furo?: boolean }
+const QUINA = 11; // px do arredondado onde o encaixe encontra a borda
 
 const sd = (p: Peca, x: number, y: number) => {
   const qx = Math.abs(x - p.x - p.w / 2) - p.w / 2 + p.r, qy = Math.abs(y - p.y - p.h / 2) - p.h / 2 + p.r;
@@ -8,7 +9,8 @@ const sd = (p: Peca, x: number, y: number) => {
 /** Distância até a borda do conjunto (negativa dentro). Peças a menos de `k` px uma da outra se unem num gargalo líquido. */
 export function distancia(ps: readonly Peca[], k: number, x: number, y: number) {
   let d = Infinity;
-  for (const p of ps) { const b = sd(p, x, y); if (d === Infinity) { d = b; continue; } const h = k > 0 ? Math.max(k - Math.abs(d - b), 0) / k : 0; d = Math.min(d, b) - (h * h * k) / 4; }
+  for (const p of ps) { if (p.furo) continue; const b = sd(p, x, y); if (d === Infinity) { d = b; continue; } const h = k > 0 ? Math.max(k - Math.abs(d - b), 0) / k : 0; d = Math.min(d, b) - (h * h * k) / 4; }
+  for (const p of ps) { if (!p.furo) continue; const b = -sd(p, x, y), h = Math.max(QUINA - Math.abs(d - b), 0) / QUINA; d = Math.max(d, b) + (h * h * QUINA) / 4; }
   return d;
 }
 

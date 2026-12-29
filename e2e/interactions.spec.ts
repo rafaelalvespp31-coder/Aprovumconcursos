@@ -410,7 +410,7 @@ test.describe("casco pastel", () => {
     await expect(page).toHaveURL(/\/questoes\/cadernos\/11111111-/);
   });
 
-  test("menu inferior (celular): aba ativa, toque, arrastar a lente até outra aba e folha Mais", async ({ page }) => {
+  test("menu inferior (celular): aba ativa, a bolinha voa até a aba tocada e folha Mais", async ({ page }) => {
     await page.addInitScript(() => localStorage.setItem("na:aviso-cookies:v1", "1"));
     await page.setViewportSize({ width: 390, height: 800 });
     await page.goto(`${G}/questoes`);
@@ -419,13 +419,13 @@ test.describe("casco pastel", () => {
     await expect(bar.locator(".gx")).toHaveAttribute("data-on", "");
     // o vidro cobre a barra e a gota num contorno só
     expect(await bar.locator(".gx-fio").getAttribute("d")).toMatch(/^M[^M]+Z$/);
-    // arrastar de Questões até Redação IA abre a página
-    const c = async (n: string) => { const r = (await bar.getByRole("link", { name: n }).boundingBox())!; return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; };
-    const de = await c("Questões"), para = await c("Redação IA");
-    await page.mouse.move(de.x, de.y); await page.mouse.down(); await page.mouse.move(de.x - 60, de.y, { steps: 6 }); await page.mouse.move(para.x, para.y, { steps: 10 });
-    await expect.poll(async () => { const l = (await bar.locator(".ma-lente").boundingBox())!; return Math.abs(l.x + l.width / 2 - para.x); }).toBeLessThan(3);
-    await page.mouse.up();
-    await expect(page).toHaveURL(new RegExp(`${G}/redacao`));
+    // a bolinha vermelha mora na aba atual, com um encaixe no vidro; o toque a leva para a outra
+    const bola = bar.locator(".ma-bola"), meio = async (l: typeof bola) => { const r = (await l.boundingBox())!; return r.x + r.width / 2; };
+    const aba = (n: string) => bar.getByRole("link", { name: n });
+    await expect.poll(async () => Math.abs((await meio(bola)) - (await meio(aba("Questões"))))).toBeLessThan(2);
+    const antes = await meio(aba("Redação IA")); await aba("Redação IA").click();
+    await expect.poll(async () => Math.abs((await meio(bola)) - antes)).toBeLessThan(2);
+    await expect(page).toHaveURL(new RegExp(`${G}/redacao`), { timeout: 20_000 });
     await page.goto(`${G}/trilhas`);
     await bar.getByRole("button", { name: "Mais opções" }).click();
     await expect(page.getByRole("dialog", { name: "Mais opções" })).toBeVisible();

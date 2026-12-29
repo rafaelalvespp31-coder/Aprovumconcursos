@@ -11,19 +11,21 @@ import "./glass-effect.css";
  * funde peças próximas (GlassContainer, `spacing`).
  *
  * Uso: `<GlassEffect spacing={14} />` como primeiro filho de um contêiner posicionado; cada peça de vidro é um descendente com
- * `data-glass` (e `data-glass-toque` se reage ao dedo). O contêiner recebe `data-tom="escuro"` quando o fundo atrás é escuro.
+ * `data-glass` (e `data-glass-toque` se reage ao dedo). `data-glass-furo` faz o contrário: o vidro se abre em volta do elemento. O contêiner recebe `data-tom="escuro"` quando o fundo atrás é escuro.
  */
 export interface ControleVidro {
   /** Aperta uma peça como se o dedo estivesse nela (para toques que caem em outro elemento por cima). */
   apertar: (peca: HTMLElement | null, sim: boolean) => void;
+  /** Redesenha a cada quadro por `ms`, enquanto uma peça ou um encaixe anda por animação própria. */
+  acompanhar: (ms: number) => void;
 }
 interface Mola { e: number; ve: number; te: number; x: number; vx: number; tx: number; y: number; vy: number; ty: number }
 const FOLGA = 30; // px em volta do contêiner para a peça poder crescer e a sombra cair
 
 export function GlassEffect({ spacing = 14, nascer, ref }: { spacing?: number; /** seletor da peça que brota do vidro na entrada */ nascer?: string; ref?: Ref<ControleVidro> }) {
   const camada = useRef<HTMLDivElement>(null), fundo = useRef<HTMLDivElement>(null), filtro = useRef<SVGFilterElement>(null), id = `gx${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
-  const controle = useRef<ControleVidro["apertar"]>(() => {});
-  useImperativeHandle(ref, () => ({ apertar: (p, s) => controle.current(p, s) }), []);
+  const controle = useRef<ControleVidro>({ apertar: () => {}, acompanhar: () => {} });
+  useImperativeHandle(ref, () => ({ apertar: (p, s) => controle.current.apertar(p, s), acompanhar: (ms) => controle.current.acompanhar(ms) }), []);
 
   useEffect(() => {
     const cx = camada.current!, vidro = fundo.current!, pai = cx.parentElement!, calmo = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -35,6 +37,10 @@ export function GlassEffect({ spacing = 14, nascer, ref }: { spacing?: number; /
       for (const el of pai.querySelectorAll<HTMLElement>("[data-glass]")) {
         const b = el.getBoundingClientRect(); if (!b.width) continue; const m = mola(el), w = b.width / z + m.e * 2, h = b.height / z + m.e * 2; if (w < 4 || h < 4) continue;
         ps.push({ x: (b.left - o.left) / z - m.e + m.x, y: (b.top - o.top) / z - m.e + m.y, w, h, r: Math.min(w / 2, h / 2, (parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0) + m.e) });
+      }
+      for (const el of pai.querySelectorAll<HTMLElement>("[data-glass-furo]")) {
+        const b = el.getBoundingClientRect(), op = Number(getComputedStyle(el).opacity); if (!b.width || op < 0.02) continue; const f = (Number(el.dataset.glassFuro) || 5) * op - (1 - op) * (b.width / z / 2), w = b.width / z + f * 2; if (w < 4) continue;
+        ps.push({ x: (b.left - o.left) / z - f, y: (b.top - o.top) / z - f, w, h: b.height / z + f * 2, r: w / 2, furo: true });
       }
       return ps;
     };
@@ -65,7 +71,7 @@ export function GlassEffect({ spacing = 14, nascer, ref }: { spacing?: number; /
     const baixo = (e: PointerEvent) => { com = (e.target as Element).closest?.<HTMLElement>("[data-glass-toque]") ?? null; if (com && !calmo) segue(com, e.clientX, e.clientY); };
     const move = (e: PointerEvent) => { if (com && !calmo) segue(com, e.clientX, e.clientY); }, sobe = () => { if (com) { com = null; solta(); } };
     pai.addEventListener("pointerdown", baixo); window.addEventListener("pointermove", move, { passive: true }); window.addEventListener("pointerup", sobe); window.addEventListener("pointercancel", sobe);
-    controle.current = (p, sim) => { if (!p || calmo) return; mola(p).te = sim ? -3.5 : 0; acordar(); };
+    controle.current = { apertar: (p, sim) => { if (!p || calmo) return; mola(p).te = sim ? -3.5 : 0; acordar(); }, acompanhar: acordar };
 
     const ro = new ResizeObserver(() => acordar(60)); ro.observe(pai); pai.querySelectorAll("[data-glass]").forEach((e) => ro.observe(e));
     const mo = new MutationObserver(() => acordar(520)); mo.observe(document.documentElement, { attributes: true, attributeFilter: ["data-st-compacta", "data-tema"] });

@@ -13,4 +13,10 @@ describe("contorno do vidro", () => {
     expect(pts.length).toBeGreaterThan(30);
     for (const [, x, y] of pts) expect(Math.abs(distancia([a], 0, Number(x), Number(y)))).toBeLessThan(0.5);
   });
+  it("o encaixe abre a borda onde a bola encosta e não muda nada longe dela", () => {
+    const barra: Peca = { x: 10, y: 40, w: 200, h: 50, r: 25 }, bola: Peca = { x: 80, y: 17, w: 46, h: 46, r: 23, furo: true };
+    expect(distancia([barra], 0, 103, 50)).toBeLessThan(0); expect(distancia([barra, bola], 0, 103, 50)).toBeGreaterThan(0);
+    expect(distancia([barra, bola], 0, 180, 65)).toBe(distancia([barra], 0, 180, 65)); expect(voltas(contorno([barra, bola], 0, 220, 100))).toBe(1);
+    expect(contorno([barra, { ...bola, y: -40 }], 0, 220, 100)).toBe(contorno([barra], 0, 220, 100));
+  });
 });
