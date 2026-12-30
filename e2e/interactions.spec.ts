@@ -410,7 +410,7 @@ test.describe("casco pastel", () => {
     await expect(page).toHaveURL(/\/questoes\/cadernos\/11111111-/);
   });
 
-  test("menu inferior (celular): aba ativa, a cápsula de vidro desliza até a aba tocada ou arrastada e folha Mais", async ({ page }) => {
+  test("menu inferior (celular): aba ativa, o globo de vidro vai até a aba tocada ou arrastada e folha Mais", async ({ page }) => {
     await page.addInitScript(() => localStorage.setItem("na:aviso-cookies:v1", "1"));
     await page.setViewportSize({ width: 390, height: 800 });
     await page.goto(`${G}/questoes`);
@@ -419,8 +419,8 @@ test.describe("casco pastel", () => {
     await expect(bar.locator(".gx")).toHaveAttribute("data-on", "");
     // o vidro cobre a barra e a gota num contorno só
     expect(await bar.locator(".gx-fio").getAttribute("d")).toMatch(/^M[^M]+Z$/);
-    // a cápsula de vidro mora na aba atual; o toque ou o arraste a levam para a outra
-    const bola = bar.locator(".ma-chave"), meio = async (l: typeof bola) => { const r = (await l.boundingBox())!; return r.x + r.width / 2; };
+    // o globo de cristal mora na aba atual; o toque ou o arraste o levam para a outra
+    const bola = bar.locator(".ma-globo"), meio = async (l: typeof bola) => { const r = (await l.boundingBox())!; return r.x + r.width / 2; };
     const aba = (n: string) => bar.getByRole("link", { name: n });
     await expect.poll(async () => Math.abs((await meio(bola)) - (await meio(aba("Questões"))))).toBeLessThan(2);
     const antes = await meio(aba("Redação IA")); await aba("Redação IA").click();

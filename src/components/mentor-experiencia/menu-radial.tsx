@@ -1,22 +1,20 @@
 "use client";
 
-import { useCallback, useEffect, useImperativeHandle, useLayoutEffect, useRef, useState, type CSSProperties, type Ref } from "react";
+import { useCallback, useEffect, useImperativeHandle, useLayoutEffect, useRef, useState, type Ref } from "react";
 import { CalendarDays, ChartNoAxesColumn, Lightbulb, ListChecks, MessageCircle, RefreshCw, Route, Target, type LucideIcon } from "lucide-react";
 import { gsap } from "@/motion/gsap";
-import { GlassEffect, type ControleVidro } from "@/components/vidro/glass-effect";
 import type { MentorData } from "@/components/mentor/types";
 import { linhaDaAcao } from "./leitura";
-import { NERVOS } from "./retrato";
-import { ligarRoda4d } from "./roda-4d";
-import { itensDaRoda, medirRoda, placa, RECURSOS, vencidas, type RecursoId, type Roda } from "./recursos";
+import { ligarOrbita4d, type Orbita4d } from "./orbita-4d";
+import { medirRoda, RECURSOS, vencidas, type RecursoId, type Roda } from "./recursos";
 
 /**
- * O menu da esfera, em dois vidros. Oito placas foscas (glassmorphism) formam um anel em volta do cristal e desfocam os nervos ampliados que
- * passam atrás delas; em volta de tudo corre uma moldura de vidro líquido (GlassEffect). A moldura nasce na borda da esfera e descobre as
- * placas ao crescer; depois uma gota segue o dedo por ela: dá para tocar direto ou girar em volta da esfera e soltar. Quem abre cada recurso é a experiência.
+ * O menu da esfera: oito globos de cristal em órbita, da mesma família dela. Eles brotam da esfera em espiral, um depois do outro, e ficam
+ * ligados a ela por filamentos. O dedo é um ímã: o globo perto dele cresce e vem para a frente, os vizinhos abrem espaço. Dá para tocar
+ * direto ou girar em volta da esfera e soltar. O movimento é todo daqui; o vidro é desenhado em orbita-4d.ts (sem WebGL, em CSS).
  */
 const ICONE: Record<RecursoId, LucideIcon> = { conversar: MessageCircle, plano: Route, questoes: ListChecks, revisao: RefreshCw, desempenho: ChartNoAxesColumn, planejamento: CalendarDays, objetivos: Target, dicas: Lightbulb };
-const calmo = () => matchMedia("(prefers-reduced-motion: reduce)").matches, N = RECURSOS.length, PASSO = 360 / N;
+const agora = () => performance.now(), calmo = () => matchMedia("(prefers-reduced-motion: reduce)").matches, N = RECURSOS.length, PASSO = 360 / N;
 export interface ControleMenu { /** recolhe a roda para dentro da esfera; devolve em quantos segundos ela termina */ recolher: (dur?: number) => number }
 
 export function MenuRadial({ centro, dados, atraso, aoEscolher, ref }: {
@@ -24,61 +22,63 @@ export function MenuRadial({ centro, dados, atraso, aoEscolher, ref }: {
   dados: MentorData | null; /** segundos até o vidro sair */ atraso: number;
   aoEscolher: (id: RecursoId, x: number, y: number) => void; ref?: Ref<ControleMenu>;
 }) {
-  const raiz = useRef<HTMLElement>(null), roda = useRef<HTMLDivElement>(null), lente = useRef<HTMLSpanElement>(null), vidro = useRef<ControleVidro>(null), escolheu = useRef(false), atrasoIni = useRef(atraso), aberta = useRef(false), [foco, setFoco] = useState<number | null>(null), ultimo = useRef<number | null>(null);
-  const placas = () => [...roda.current!.querySelectorAll<SVGGElement>(".mr-placa")];
+  const raiz = useRef<HTMLElement>(null), roda = useRef<HTMLDivElement>(null), escolheu = useRef(false), atrasoIni = useRef(atraso), aberta = useRef(false), [foco, setFoco] = useState<number | null>(null), ultimo = useRef<number | null>(null);
   const botoes = () => [...roda.current!.querySelectorAll<HTMLButtonElement>(".mr-no")];
-  /** a lente está em `ang` graus (0 = alto, horário) com força `g`; os itens perto dela crescem */
-  const lupa = useRef({ ang: 0, g: 0 }), medidas = useRef<Roda | null>(null);
-  const pintar = useCallback(() => {
-    const l = lente.current, r = roda.current; if (!l || !r) return; const { ang, g } = lupa.current; l.style.setProperty("--g", String(Math.max(0, g))); l.style.rotate = `${ang}deg`; vidro.current?.acompanhar(80); const pl = placas();
-    botoes().forEach((b, i) => { const d = Math.abs(((((ang - i * PASSO) % 360) + 540) % 360) - 180), q = Math.max(0, 1 - d / 40), v = (q * q * (3 - 2 * q) * Math.min(1, g)).toFixed(3); b.style.setProperty("--q", v); pl[i]!.style.setProperty("--q", v); });
-  }, []);
-  const medir = useCallback(() => {
-    const el = raiz.current, r = roda.current, c = centro.current; if (!el || !r || !c) return; const a = el.getBoundingClientRect(), o = c.getBoundingClientRect(), m = medirRoda(a.width, a.height), s = r.style; medidas.current = m;
-    s.left = `${o.left - a.left + o.width / 2}px`; s.top = `${o.top - a.top + o.height / 2}px`; for (const [k, v] of [["--d", m.d], ["--furo", m.furo * 2], ["--r", (m.d / 2 + m.r1) / 2], ["--tl", m.lente], ["--l", m.l], ["--letra", m.letra], ["--ic", m.icone]] as const) s.setProperty(k, `${v}px`);
-    // o recorte do desfoque é a soma das oito placas; o SVG desenha a luz e as bordas de cada uma
-    const canto = m.d * 0.034, c0 = m.d / 2, formas = RECURSOS.map((_, i) => placa(i, m.r0, m.r1, m.vao, canto)); placas().forEach((g, i) => g.querySelectorAll("path").forEach((x) => x.setAttribute("d", formas[i]!)));
-    r.querySelector(".mr-vidro")!.setAttribute("viewBox", `${-c0} ${-c0} ${m.d} ${m.d}`); r.querySelector<HTMLElement>(".mr-fosco")!.style.clipPath = `path("${RECURSOS.map((_, i) => placa(i, m.r0, m.r1, m.vao, canto, N, c0)).join("")}")`;
-    const p = itensDaRoda(m.itens); botoes().forEach((b, i) => { b.style.setProperty("--x", `${p[i]!.x}px`); b.style.setProperty("--y", `${p[i]!.y}px`); }); vidro.current?.acompanhar(160);
-  }, [centro]);
+  /** o ímã está em `ang` graus (0 = alto, horário) com força `g`; `b` é o nascimento de cada globo; `brasa`, o vermelho do escolhido */
+  const lupa = useRef({ ang: 0, g: 0 }), medidas = useRef<Roda | null>(null), nasce = useRef(RECURSOS.map(() => ({ b: 0 }))), fogo = useRef({ qual: -1, brasa: 0 }), vidro = useRef<Orbita4d | null>(null), sujo = useRef(0);
+  const pintar = useCallback(() => { sujo.current = agora() + 120; }, [sujo]);
+  const medirEm = useCallback((c: HTMLElement | null) => {
+    const el = raiz.current, r = roda.current; if (!el || !r || !c) return; const a = el.getBoundingClientRect(), o = c.getBoundingClientRect(), m = medirRoda(a.width, a.height), s = r.style; medidas.current = m;
+    s.left = `${o.left - a.left + o.width / 2}px`; s.top = `${o.top - a.top + o.height / 2}px`; for (const [k, v] of [["--d", m.d], ["--gl", m.globo * 2], ["--l", m.l], ["--letra", m.letra], ["--ic", m.icone]] as const) s.setProperty(k, `${v}px`); pintar();
+  }, [pintar]);
+  const medir = useRef(() => medirEm(centro.current));
 
+  // ---------- o quadro: posição de cada globo, rótulos em HTML e o vidro no canvas ----------
   useLayoutEffect(() => {
-    medir(); const el = raiz.current!, r = roda.current!; if (calmo()) { gsap.set(el, { autoAlpha: 1 }); aberta.current = true; return; }
+    medir.current(); const el = raiz.current!, l = botoes(), globos = new Float32Array(N * 4), vidas = new Float32Array(N * 2), parado = calmo() || document.documentElement.dataset.leve !== undefined; let t = 0, luz = -0.7, giro = 0, inclina = 0, antes = agora(), par = 0;
+    const lado = (v: number) => (((v % 360) + 540) % 360) - 180, passo = (a: number, b: number, x: number) => { const u = Math.min(1, Math.max(0, (x - a) / (b - a))); return u * u * (3 - 2 * u); };
+    const quadro = () => {
+      const h = agora(), dt = Math.min(0.05, (h - antes) / 1000), m = medidas.current; if (!m || document.hidden) { antes = h; return; } const mexe = h < sujo.current || nasce.current.some((n) => n.b !== 1); if (!mexe && (parado || (par ^= 1))) return; antes = h; t += dt;
+      const { ang, g } = lupa.current, quer = g > 0.05 ? (ang * Math.PI) / 180 : -0.7; luz += Math.atan2(Math.sin(quer - luz), Math.cos(quer - luz)) * (1 - Math.exp(-dt * 7)); giro += (inclina + Math.sin((ang * Math.PI) / 180) * g * 0.5 - giro) * (1 - Math.exp(-dt * 7));
+      l.forEach((e, i) => {
+        const b = nasce.current[i]!.b, w = lado(i * PASSO - ang) / PASSO, q = passo(0, 1, 1 - Math.abs(w) / 1.05) * Math.min(1.1, Math.max(0, g)), eu = i === fogo.current.qual ? fogo.current.brasa : 0, k = Math.min(1, Math.max(0, b));
+        // os vizinhos do globo em foco abrem espaço pela órbita; nascendo, todos vêm em espiral
+        const a = ((i * PASSO + 5.2 * g * w * Math.exp(-w * w * 0.62) - 58 * (1 - b)) * Math.PI) / 180, frente = Math.cos(((i * PASSO - ang) * Math.PI) / 180) * g, R = m.esfera * 0.5 + (m.itens - m.esfera * 0.5) * b, voa = parado ? 0 : k * 1.1;
+        const x = Math.sin(a) * R + Math.sin(t * 0.7 + i * 2.1) * voa, y = -Math.cos(a) * R + Math.cos(t * 0.6 + i * 1.7) * voa, z = (0.30 + 0.70 * b) * (1 + 0.115 * q + 0.018 * frente - 0.03 * Math.max(0, g) * (1 - q)) * (1 + eu * 0.07);
+        globos.set([x, y, m.globo * z, Math.min(1, q + eu)], i * 4); vidas.set([k, passo(0.02, 0.2, b)], i * 2); const s = e.style; s.transform = `translate(-50%,-50%) translate(${x.toFixed(2)}px,${y.toFixed(2)}px) scale(${z.toFixed(4)})`; s.setProperty("--q", q.toFixed(3)); s.setProperty("--v", passo(0.6, 0.96, b).toFixed(3)); s.setProperty("--p", vidas[i * 2 + 1]!.toFixed(3));
+      });
+      vidro.current?.desenhar({ d: m.d, esfera: m.esfera, anel: m.itens, globos, vidas, luz: [Math.sin(luz), -Math.cos(luz)], giro, t, escolhida: fogo.current.qual, brasa: fogo.current.brasa });
+    };
+    const inclinar = (e: DeviceOrientationEvent) => { if (parado || e.gamma === null) return; inclina = Math.max(-0.8, Math.min(0.8, e.gamma / 45)); }; window.addEventListener("deviceorientation", inclinar);
+    vidro.current = ligarOrbita4d(el, roda.current!, () => { pintar(); requestAnimationFrame(quadro); }); gsap.ticker.add(quadro); const mt = new MutationObserver(pintar); mt.observe(document.documentElement, { attributes: true, attributeFilter: ["data-tema"] });
+    return () => { gsap.ticker.remove(quadro); mt.disconnect(); window.removeEventListener("deviceorientation", inclinar); vidro.current?.fim(); vidro.current = null; };
+  }, [pintar]);
+  useLayoutEffect(() => {
+    const el = raiz.current!, vidas = nasce.current; if (calmo()) { vidas.forEach((v) => { v.b = 1; }); gsap.set(el, { autoAlpha: 1 }); aberta.current = true; pintar(); return; }
     const ctx = gsap.context(() => {
-      const l = botoes(), partes = l.map((b) => b.querySelectorAll("svg,b"));
-      // o anel nasce na borda da esfera e cresce; o que ele descobre já está no lugar. Rótulos entram em sequência, sem voar
-      gsap.timeline({ id: "menu-radial", delay: atrasoIni.current, onUpdate: () => vidro.current?.acompanhar(60), onComplete: () => vidro.current?.acompanhar(300) })
-        .set(el, { autoAlpha: 1 }, 0).fromTo(".mr-roda>.gx,.mr-abre", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.09, ease: "none", clearProps: "opacity,visibility" }, 0)
-        .fromTo(r, { "--abre": 0 }, { "--abre": 1, duration: 0.6, ease: "power3.out" }, 0).call(() => { aberta.current = true; }, undefined, 0.42)
-        .fromTo(partes.map((x) => [...x]).flat(), { opacity: 0 }, { opacity: 1, duration: 0.26, stagger: 0.016, ease: "power1.out", clearProps: "opacity" }, 0.16)
-        .fromTo(".mr-no>i", { opacity: 0, scale: 0.4 }, { opacity: 1, scale: 1, duration: 0.3, ease: "back.out(2)", clearProps: "transform,opacity" }, 0.5)
-        .fromTo(".mr-recado", { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out", clearProps: "transform,opacity" }, 0.34);
+      // a primeira gota sai quando a esfera assenta; cada uma estica, rompe o pescoço e passa um pouco do lugar antes de parar
+      gsap.timeline({ id: "menu-radial", delay: atrasoIni.current }).set(el, { autoAlpha: 1 }, 0).fromTo(vidas, { b: 0 }, { b: 1, duration: 0.74, stagger: 0.042, ease: "back.out(1.35)" }, 0).call(() => { aberta.current = true; }, undefined, 0.5)
+        .fromTo(".mr-no>i", { scale: 0.3 }, { scale: 1, duration: 0.34, ease: "back.out(2)", clearProps: "transform" }, 0.86).fromTo(".mr-recado", { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out", clearProps: "transform,opacity" }, 0.5);
     }, el);
     return () => ctx.revert();
-  }, [medir, pintar]);
-  // o vidro calculado (WebGL) assume quando a imagem dos nervos está pronta; sem ele fica o vidro em CSS
-  useLayoutEffect(() => {
-    const v = ligarRoda4d(raiz.current!, roda.current!, { medidas: () => medidas.current, lupa: () => lupa.current, pecas: () => vidro.current?.pecas() ?? { pecas: [], folga: 0 }, escolhida: () => placas().findIndex((p) => p.dataset.escolhido !== undefined) });
-    return () => v?.fim();
-  }, []);
-  useEffect(() => { const ro = new ResizeObserver(medir); ro.observe(raiz.current!); return () => ro.disconnect(); }, [medir]);
+  }, [pintar]);
+  useEffect(() => { const ro = new ResizeObserver(() => medir.current()); ro.observe(raiz.current!); return () => ro.disconnect(); }, []);
 
-  const recolher = useCallback((dur = 0.26) => {
-    const r = roda.current, el = raiz.current; if (calmo() || !r || !el) return 0; escolheu.current = true; const abrindo = gsap.getById("menu-radial"); abrindo?.kill(); if (getComputedStyle(el).visibility === "hidden") return 0; // ainda nem tinha nascido
-    gsap.killTweensOf(lupa.current); gsap.to(lupa.current, { g: 0, duration: dur * 0.4, onUpdate: pintar });
-    gsap.to(r.querySelectorAll(".mr-no:not([data-escolhido]) :is(svg,b,i)"), { opacity: 0, duration: dur * 0.5, ease: "none", overwrite: true }); gsap.to(el.querySelector(".mr-recado"), { opacity: 0, duration: dur * 0.5, overwrite: true });
-    // o caminho inverso da abertura: o anel se fecha na borda da esfera e some ali
-    gsap.to(r, { "--abre": 0, duration: dur, ease: "power2.in", overwrite: true, onUpdate: () => vidro.current?.acompanhar(60) }); gsap.to(r, { autoAlpha: 0, duration: dur * 0.3, delay: dur * 0.74, ease: "none" }); return dur;
+  const recolher = useCallback((dur = 0.28) => {
+    const el = raiz.current; if (calmo() || !el) return 0; escolheu.current = true; gsap.getById("menu-radial")?.kill(); if (getComputedStyle(el).visibility === "hidden") return 0; // ainda nem tinha nascido
+    gsap.killTweensOf(lupa.current); gsap.to(lupa.current, { g: 0, duration: dur * 0.5, onUpdate: pintar }); gsap.to(el.querySelector(".mr-recado"), { opacity: 0, duration: dur * 0.5, overwrite: true });
+    // o caminho inverso: a espiral se fecha e a esfera reabsorve as gotas
+    gsap.to(nasce.current, { b: 0, duration: dur * 0.8, stagger: (dur * 0.2) / N, ease: "power2.in", overwrite: true, onUpdate: pintar }); return dur;
   }, [pintar]);
   useImperativeHandle(ref, () => ({ recolher }), [recolher]);
 
   const tocar = (i: number, b: HTMLButtonElement) => {
-    if (escolheu.current) return; escolheu.current = true; const id = RECURSOS[i]!.id, o = b.getBoundingClientRect(), x = o.left + o.width / 2, y = o.top + o.height / 2; b.dataset.escolhido = placas()[i]!.dataset.escolhido = ""; if (calmo()) return aoEscolher(id, x, y);
-    gsap.killTweensOf(lupa.current); const p = lupa.current, alvo = i * PASSO; p.ang = alvo + ((((p.ang - alvo) % 360) + 540) % 360) - 180; gsap.to(p, { ang: alvo, g: 0, duration: 0.2, ease: "power2.out", onUpdate: pintar });
-    gsap.delayedCall(0.22, () => { recolher(0.26); gsap.to(b, { opacity: 0, duration: 0.1, delay: 0.16 }); gsap.delayedCall(0.27, () => aoEscolher(id, x, y)); });
+    if (escolheu.current) return; escolheu.current = true; const id = RECURSOS[i]!.id, o = b.getBoundingClientRect(), x = o.left + o.width / 2, y = o.top + o.height / 2; b.dataset.escolhido = ""; fogo.current.qual = i; if (calmo()) { fogo.current.brasa = 1; pintar(); return aoEscolher(id, x, y); }
+    gsap.killTweensOf(lupa.current); const p = lupa.current, alvo = i * PASSO; p.ang = alvo + ((((p.ang - alvo) % 360) + 540) % 360) - 180; gsap.to(p, { ang: alvo, g: 0.5, duration: 0.2, ease: "power2.out", onUpdate: pintar }); gsap.to(fogo.current, { brasa: 1, duration: 0.18, ease: "power2.out", onUpdate: pintar });
+    gsap.delayedCall(0.24, () => { recolher(0.28); gsap.delayedCall(0.28, () => aoEscolher(id, x, y)); });
   };
 
-  // ---------- a lente segue o dedo em volta da esfera ----------
+  // ---------- o ímã segue o dedo em volta da esfera ----------
   useEffect(() => {
     const r = roda.current!; if (calmo()) return; let de = false, andou = false, ang0 = 0, engole = false, dentro = false; const p = lupa.current;
     const angulo = (e: PointerEvent) => { const b = r.getBoundingClientRect(); return { a: (Math.atan2(e.clientX - b.left - b.width / 2, -(e.clientY - b.top - b.height / 2)) * 180) / Math.PI, d: Math.hypot(e.clientX - b.left - b.width / 2, e.clientY - b.top - b.height / 2) / (b.width / 2 || 1) }; };
@@ -100,22 +100,7 @@ export function MenuRadial({ centro, dados, atraso, aoEscolher, ref }: {
 
   return (
     <nav ref={raiz} className="mr" aria-label="O que você quer abrir" data-testid="menu-radial">
-      <div ref={roda} className="mr-roda" style={{ "--abre": 1 } as CSSProperties}>
-        <GlassEffect ref={vidro} spacing={9} />
-        <span className="mr-disco" data-glass="" aria-hidden /><span ref={lente} className="mr-giro" aria-hidden><span className="mr-lente" data-glass="" /></span><span className="mr-furo" data-glass-furo="1" aria-hidden />
-        <div className="mr-abre">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img className="mr-nervos" src={NERVOS} alt="" width={1000} height={1000} draggable={false} />
-        <span className="mr-caixa" aria-hidden><span className="mr-fosco" /></span>
-        <svg className="mr-vidro" aria-hidden>
-          <defs>
-            <linearGradient id="mr-luz" gradientUnits="objectBoundingBox" x1=".1" y1="0" x2=".7" y2="1"><stop offset="0" stopColor="#fff" stopOpacity="var(--l0)" /><stop offset=".5" stopColor="#fff" stopOpacity="var(--l1)" /><stop offset="1" stopColor="#fff" stopOpacity="var(--l2)" /></linearGradient>
-            <linearGradient id="mr-quina" gradientUnits="objectBoundingBox" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#fff" /><stop offset=".42" stopColor="#fff" stopOpacity=".22" /><stop offset="1" stopColor="#fff" stopOpacity=".7" /></linearGradient>
-            <radialGradient id="mr-brasa" cx=".36" cy=".2" r=".95"><stop offset="0" stopColor="#ff4a3b" /><stop offset=".4" stopColor="#ea160c" /><stop offset="1" stopColor="#b00500" /></radialGradient>
-          </defs>
-          {RECURSOS.map((r, i) => <g key={r.id} className="mr-placa" onClick={() => tocar(i, botoes()[i]!)}><path className="mr-corpo" /><path className="mr-aceso" /><path className="mr-fio" /></g>)}
-        </svg>
-        </div>
+      <div ref={roda} className="mr-roda">
         <ul>
           {RECURSOS.map((r, i) => {
             const I = ICONE[r.id];
