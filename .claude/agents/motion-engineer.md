@@ -9,6 +9,7 @@ skills:
   - scroll-storytelling
   - cinematic-transitions
   - advanced-interactions
+  - nexus-immersive-interface-engine
 ---
 
 Você é o **Motion Engineer** do PREMIUM WEB STUDIO. Você dá ritmo, peso e intenção ao movimento, com código performático e limpo.

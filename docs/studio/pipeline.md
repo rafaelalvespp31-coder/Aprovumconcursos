@@ -50,9 +50,9 @@ brief.md
 | 2 | art-director | brief, concept | art-direction.md | premium-art-direction, premium-typography |
 | 3 | ui-ux-architect | concept, art-direction | ux-architecture.md | premium-ui-ux, responsive-experience, scroll-storytelling |
 | 3b | creative-director | concept, ux-architecture (necessidades de texto), brief | copy.md | — |
-| 4 | motion-engineer | concept, art-direction, ux | motion-spec.md | gsap-motion, immersive-webgl, scroll-storytelling, cinematic-transitions, advanced-interactions |
-| 5 | creative-developer | todas as specs (inclui copy.md) | código | immersive-webgl, premium-ui-ux, responsive-experience, premium-typography |
-| 6 | motion-engineer | motion-spec + código | código `src/motion` | gsap-motion, immersive-webgl, scroll-storytelling, cinematic-transitions, advanced-interactions |
+| 4 | motion-engineer | concept, art-direction, ux | motion-spec.md | gsap-motion, immersive-webgl, scroll-storytelling, cinematic-transitions, advanced-interactions, nexus-immersive-interface-engine |
+| 5 | creative-developer | todas as specs (inclui copy.md) | código | immersive-webgl, premium-ui-ux, responsive-experience, premium-typography, nexus-immersive-interface-engine |
+| 6 | motion-engineer | motion-spec + código | código `src/motion` | gsap-motion, immersive-webgl, scroll-storytelling, cinematic-transitions, advanced-interactions, nexus-immersive-interface-engine |
 | 7 | visual-qa-director | specs + código | qa-report.md | visual-quality-control, responsive-experience |
 | 8 | creative-director | qa-report | veredito em concept.md | — |
 
