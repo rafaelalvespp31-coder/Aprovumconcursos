@@ -18,6 +18,8 @@ export interface ControleVidro {
   apertar: (peca: HTMLElement | null, sim: boolean) => void;
   /** Redesenha a cada quadro por `ms`, enquanto uma peça ou um encaixe anda por animação própria. */
   acompanhar: (ms: number) => void;
+  /** Peças como estão neste instante (com as molas), em px a partir do canto da camada, que começa `folga` px fora do contêiner. */
+  pecas: () => { pecas: Peca[]; folga: number };
 }
 interface Mola { e: number; ve: number; te: number; x: number; vx: number; tx: number; y: number; vy: number; ty: number }
 /** raio do canto em px; porcentagem é da largura da peça */
@@ -26,8 +28,8 @@ const FOLGA = 30; // px em volta do contêiner para a peça poder crescer e a so
 
 export function GlassEffect({ spacing = 14, nascer, ref }: { spacing?: number; /** seletor da peça que brota do vidro na entrada */ nascer?: string; ref?: Ref<ControleVidro> }) {
   const camada = useRef<HTMLDivElement>(null), fundo = useRef<HTMLDivElement>(null), filtro = useRef<SVGFilterElement>(null), id = `gx${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
-  const controle = useRef<ControleVidro>({ apertar: () => {}, acompanhar: () => {} });
-  useImperativeHandle(ref, () => ({ apertar: (p, s) => controle.current.apertar(p, s), acompanhar: (ms) => controle.current.acompanhar(ms) }), []);
+  const controle = useRef<ControleVidro>({ apertar: () => {}, acompanhar: () => {}, pecas: () => ({ pecas: [], folga: FOLGA }) });
+  useImperativeHandle(ref, () => ({ apertar: (p, s) => controle.current.apertar(p, s), acompanhar: (ms) => controle.current.acompanhar(ms), pecas: () => controle.current.pecas() }), []);
 
   useEffect(() => {
     const cx = camada.current!, vidro = fundo.current!, pai = cx.parentElement!, calmo = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -73,7 +75,7 @@ export function GlassEffect({ spacing = 14, nascer, ref }: { spacing?: number; /
     const baixo = (e: PointerEvent) => { com = (e.target as Element).closest?.<HTMLElement>("[data-glass-toque]") ?? null; if (com && !calmo) segue(com, e.clientX, e.clientY); };
     const move = (e: PointerEvent) => { if (com && !calmo) segue(com, e.clientX, e.clientY); }, sobe = () => { if (com) { com = null; solta(); } };
     pai.addEventListener("pointerdown", baixo); window.addEventListener("pointermove", move, { passive: true }); window.addEventListener("pointerup", sobe); window.addEventListener("pointercancel", sobe);
-    controle.current = { apertar: (p, sim) => { if (!p || calmo) return; mola(p).te = sim ? -3.5 : 0; acordar(); }, acompanhar: acordar };
+    controle.current = { apertar: (p, sim) => { if (!p || calmo) return; mola(p).te = sim ? -3.5 : 0; acordar(); }, acompanhar: acordar, pecas: () => ({ pecas: pecas(), folga: FOLGA }) };
 
     const ro = new ResizeObserver(() => acordar(60)); ro.observe(pai); pai.querySelectorAll("[data-glass]").forEach((e) => ro.observe(e));
     const mo = new MutationObserver(() => acordar(520)); mo.observe(document.documentElement, { attributes: true, attributeFilter: ["data-st-compacta", "data-tema"] });

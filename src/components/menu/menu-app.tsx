@@ -9,6 +9,7 @@ import { BookOpenText, ChartNoAxesCombined, ChevronRight, Landmark, Gamepad2, Se
 import "@/components/ui/borda-viva.css";
 import { useBordaViva } from "@/components/ui/borda-viva";
 import { GlassEffect, type ControleVidro } from "@/components/vidro/glass-effect";
+import { ligarVidro4d } from "./vidro-4d";
 import "./menu-app.css";
 
 /** Atalhos do "Mais": tudo o que a home antiga oferecia além dos três acessos, mais o que o menu antigo tinha. */
@@ -75,6 +76,8 @@ export function MenuApp({ basePath = "" }: { basePath?: string }) {
   };
   const cara = (a: (typeof ABAS)[number]) => <><i className="ma-ic" style={{ "--m": `url(${G}/icones/icone_${a.arte}.webp)` } as React.CSSProperties} aria-hidden /><span>{a.nome}</span></>;
 
+  // o vidro calculado (WebGL) assume quando fica pronto; sem ele, continua o vidro em CSS
+  useEffect(() => { if (!raiz.current || !barra.current) return; const v = ligarVidro4d(raiz.current, barra.current, () => vidro.current?.pecas() ?? { pecas: [], folga: 0 }); return () => v?.fim(); }, []);
   // O Mentor só se encaixa no A enquanto o menu está mesmo visível; fora disso ele volta a ser a bolha solta.
   useEffect(() => {
     const el = raiz.current;
