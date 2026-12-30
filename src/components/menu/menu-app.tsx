@@ -4,7 +4,7 @@ import { TemaLinha } from "@/components/tema/tema-toggle";
 import Link from "next/link";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { gsap } from "gsap";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { BookOpenText, ChartNoAxesCombined, ChevronRight, Landmark, Gamepad2, Settings, X } from "lucide-react";
 import "@/components/ui/borda-viva.css";
 import { useBordaViva } from "@/components/ui/borda-viva";
@@ -32,8 +32,8 @@ const G = "/menu/glass";
 /**
  * Menu inferior ÚNICO do app (celular): Início, Redação IA, A (Mentor), Questões e Mais. O Mentor flutuante se encaixa em cima do A
  * (selo de novidades, avisos e painel do Mentor); no computador o menu é o da barra lateral / cabeçalho.
- * É uma peça de vidro líquido (GlassEffect): a barra e a gota do A se fundem. A aba escolhida mora numa bolinha vermelha que voa em arco
- * de uma aba à outra; o vidro fecha quando ela sai e se abre em volta dela quando pousa.
+ * É uma chave de vidro (glass toggle): a barra é o trilho e a aba escolhida é uma cápsula transparente que desliza até ela, estica com a
+ * velocidade e funciona como lente: o ícone que passa por baixo aumenta e fica vermelho. Dá para tocar na aba ou arrastar a cápsula até ela.
  */
 export function MenuApp({ basePath = "" }: { basePath?: string }) {
   const path = usePathname() ?? "";
@@ -43,27 +43,37 @@ export function MenuApp({ basePath = "" }: { basePath?: string }) {
   const raiz = useRef<HTMLElement>(null), gota = useRef<HTMLElement>(null);
   useBordaViva();
   const [pend, setPend] = useState<{ k: string; de: string | null } | null>(null);
-  const ativo = rel === "/painel" || rel.startsWith("/painel/") ? "inicio" : rel.startsWith("/redacao") ? "redacao" : rel.startsWith("/questoes") ? "questoes" : null;
+  const ativo = rel === "/painel" || rel.startsWith("/painel/") || rel === "/trilhas" ? "inicio" : rel.startsWith("/redacao") ? "redacao" : rel.startsWith("/questoes") ? "questoes" : null;
   const sel = mais ? "mais" : pend && pend.de === ativo ? pend.k : ativo;
-  const barra = useRef<HTMLDivElement>(null), vidro = useRef<ControleVidro>(null), antes = useRef<string | null>(null), [naBola, setNaBola] = useState<string | null>(null);
+  const barra = useRef<HTMLDivElement>(null), vidro = useRef<ControleVidro>(null), antes = useRef<string | null>(null), router = useRouter(), arraste = useRef({ vai: false, andou: false, x0: 0, c0: 0 });
 
+  // a cápsula: --cx é o centro e --cw a largura (px); --es estica com a velocidade, --ap é o dedo apertando
+  const lugar = (k: string) => { const a = barra.current!.querySelector<HTMLElement>(`:scope > [data-aba="${k}"]`)!; return { x: a.offsetLeft + a.offsetWidth / 2, w: Math.max(a.offsetWidth, a.querySelector("span")!.offsetWidth * 1.05 + 18) }; };
+  const corrida = useRef<gsap.core.Tween | null>(null);
+  const deslizar = useRef((x: number, w: number, dur: number) => {
+    const el = barra.current!, o = { x: Number(gsap.getProperty(el, "--cx")) }; let ux = o.x, ut = performance.now(); corrida.current?.kill(); gsap.killTweensOf(el, "--cx,--cw");
+    corrida.current = gsap.to(o, { x, duration: dur, ease: "elastic.out(1,.78)", onUpdate: () => { const t = performance.now(), v = Math.abs(o.x - ux) / Math.max(8, t - ut); ux = o.x; ut = t; el.style.setProperty("--cx", o.x.toFixed(2)); gsap.to(el, { "--es": Math.min(1, v / 1.6), duration: 0.12, overwrite: "auto" }); }, onComplete: () => { gsap.to(el, { "--es": 0, duration: 0.2 }); } }); gsap.to(el, { "--cw": w, duration: 0.3, ease: "power2.out" });
+  });
   useLayoutEffect(() => {
-    const el = barra.current; if (!el) return; const de = antes.current, para = sel; antes.current = para;
-    const centro = (k: string) => { const a = el.querySelector<HTMLElement>(`[data-aba="${k}"]`)!; return a.offsetLeft + a.offsetWidth / 2; }, calmo = matchMedia("(prefers-reduced-motion: reduce)").matches, segue = () => vidro.current?.acompanhar(120);
-    gsap.killTweensOf(el);
-    const ro = new ResizeObserver(() => { if (para && !gsap.isTweening(el)) { gsap.set(el, { "--bx": centro(para) }); segue(); } }); ro.observe(el);
-    const tl = gsap.timeline({ onUpdate: segue, onComplete: segue }), fim = () => { ro.disconnect(); if (tl.progress() < 1) tl.kill(); };
-    if (!para) { tl.to(el, { "--by": -34, "--bo": 0, duration: calmo ? 0 : 0.32, ease: "power2.in" }); return fim; } // página sem aba: a bolinha sai e o vidro fecha
-    if (calmo) { setNaBola(para); tl.set(el, { "--bx": centro(para), "--by": 0, "--bo": 1, "--bs": 1, "--bi": 1, "--sq": 0 }); return fim; }
-    if (!de) { // primeira aparição: cai do alto no encaixe
-      setNaBola(para); tl.set(el, { "--bx": centro(para), "--by": -46, "--bo": 0, "--bs": 0.6, "--bi": 1 }).to(el, { "--bo": 1, "--bs": 1, duration: 0.22, ease: "power1.out" }, 0.35).to(el, { "--by": 0, duration: 0.66, ease: "back.out(1.9)" }, 0.35)
-        .fromTo(el, { "--sq": 0 }, { "--sq": 1, duration: 0.1, ease: "power1.out", yoyo: true, repeat: 1 }, 0.56); return fim;
-    }
-    // troca de aba: sobe e esvazia → voa em arco por cima do A → cai no encaixe já com o ícone novo
-    tl.to(el, { "--bo": 1, "--bi": 0, "--bs": 0.92, duration: 0.18, ease: "power2.out" }, 0).to(el, { "--by": -34, duration: 0.3, ease: "power2.out" }, 0).to(el, { "--bx": centro(para), duration: 0.44, ease: "power2.inOut" }, 0.08)
-      .call(() => setNaBola(para), undefined, 0.36).to(el, { "--by": 0, "--bs": 1, duration: 0.5, ease: "back.out(2)" }, 0.38).to(el, { "--bi": 1, duration: 0.18, ease: "power1.out" }, 0.5).fromTo(el, { "--sq": 0 }, { "--sq": 1, duration: 0.1, ease: "power1.out", yoyo: true, repeat: 1 }, 0.54);
-    return fim;
+    const el = barra.current; if (!el) return; const de = antes.current, para = sel; antes.current = para; const calmo = matchMedia("(prefers-reduced-motion: reduce)").matches, por = () => { el.querySelectorAll<HTMLElement>(":scope > .ma-i").forEach((a) => a.style.setProperty("--ox", String(a.offsetLeft))); if (!para) return; const l = lugar(para); gsap.set(el, { "--cx": l.x, "--cw": l.w }); };
+    const ro = new ResizeObserver(() => { if (!arraste.current.vai && !corrida.current?.isActive()) por(); }); ro.observe(el);
+    if (!para) gsap.to(el, { "--co": 0, duration: calmo ? 0 : 0.25, overwrite: "auto" });
+    else if (calmo) { por(); gsap.set(el, { "--co": 1, "--es": 0 }); }
+    else if (!de) { por(); gsap.fromTo(el, { "--co": 0, "--ap": 1 }, { "--co": 1, "--ap": 0, duration: 0.55, ease: "power3.out", overwrite: "auto" }); }
+    else { const l = lugar(para); gsap.to(el, { "--co": 1, duration: 0.15 }); deslizar.current(l.x, l.w, 0.85); }
+    return () => ro.disconnect();
   }, [sel]);
+  useEffect(() => () => { corrida.current?.kill(); }, []);
+  // arrastar a cápsula: ela segue o dedo e, ao soltar, encaixa na aba mais próxima e abre a página
+  const puxar = {
+    onPointerDown: (e: React.PointerEvent) => { if (e.button) return; const x = e.clientX - barra.current!.getBoundingClientRect().left; arraste.current = { vai: true, andou: false, x0: e.clientX, c0: Number(gsap.getProperty(barra.current, "--co")) > 0.5 ? Number(gsap.getProperty(barra.current, "--cx")) : x }; gsap.to(barra.current, { "--ap": 1, duration: 0.16 }); },
+    onPointerMove: (e: React.PointerEvent) => { const a = arraste.current, el = barra.current!; if (!a.vai) return; const dx = e.clientX - a.x0; if (!a.andou) { if (Math.abs(dx) < 8) return; a.andou = true; a.x0 = e.clientX; corrida.current?.kill(); try { el.setPointerCapture(e.pointerId); } catch { /* o gesto já acabou */ } gsap.to(el, { "--co": 1, duration: 0.12 }); return; } const p = lugar("inicio").x, u = lugar("mais").x; gsap.to(el, { "--cx": Math.min(u + 6, Math.max(p - 6, a.c0 + dx)), "--es": Math.min(1, Math.abs(e.movementX) / 14), duration: 0.09, overwrite: "auto" }); },
+    onPointerUp: () => { const a = arraste.current; if (!a.vai) return; a.vai = false; gsap.to(barra.current, { "--ap": 0, "--es": 0, duration: 0.3 }); if (!a.andou) return; const x = Number(gsap.getProperty(barra.current, "--cx")), t = [...ABAS].sort((p, q) => Math.abs(lugar(p.k).x - x) - Math.abs(lugar(q.k).x - x))[0]!, l = lugar(t.k); deslizar.current(l.x, l.w, 0.7); setTimeout(() => { a.andou = false; }, 80); try { navigator.vibrate?.(8); } catch { /* sem vibração neste aparelho */ } if (t.k === "mais") setMais(true); else if (t.k !== ativo || rel !== t.href) { setPend({ k: t.k, de: ativo }); router.push(`${basePath}${t.href}`); } },
+    onPointerLeave: () => { const a = arraste.current; if (!a.vai || a.andou) return; a.vai = false; gsap.to(barra.current, { "--ap": 0, duration: 0.3 }); },
+    onPointerCancel: () => { const a = arraste.current; if (!a.vai) return; a.vai = a.andou = false; gsap.to(barra.current, { "--ap": 0, "--es": 0, duration: 0.3 }); if (sel) { const l = lugar(sel); deslizar.current(l.x, l.w, 0.7); } },
+    onClickCapture: (e: React.MouseEvent) => { if (arraste.current.andou) { e.preventDefault(); e.stopPropagation(); } },
+  };
+  const cara = (a: (typeof ABAS)[number]) => <><i className="ma-ic" style={{ "--m": `url(${G}/icones/icone_${a.arte}.webp)` } as React.CSSProperties} aria-hidden /><span>{a.nome}</span></>;
 
   // O Mentor só se encaixa no A enquanto o menu está mesmo visível; fora disso ele volta a ser a bolha solta.
   useEffect(() => {
@@ -115,17 +125,17 @@ export function MenuApp({ basePath = "" }: { basePath?: string }) {
     <>
       <nav ref={raiz} className="ma" aria-label="Menu principal" data-testid="menu-inferior" onContextMenu={(e) => e.preventDefault()} onPointerDown={() => { try { navigator.vibrate?.(6); } catch { /* sem vibração neste aparelho */ } }}>
         <GlassEffect ref={vidro} spacing={15} nascer=".ma-gota" />
-        <div className="ma-barra" ref={barra} data-glass="" data-glass-toque="">
+        <div className="ma-barra" ref={barra} data-glass="" {...puxar}>
+          <span className="ma-chave" aria-hidden><i className="ma-chave-v" /><span className="ma-lente"><span>{ABAS.map((a) => <span key={a.k} className="ma-i" data-aba={a.k}>{cara(a)}</span>)}</span></span><i className="ma-chave-r" /></span>
           {ABAS.map((a) => {
             const props = { className: "ma-i", "data-aba": a.k, "data-on": sel === a.k ? "" : undefined };
-            const filhos = <><i className="ma-ic" style={{ "--m": `url(${G}/icones/icone_${a.arte}.webp)` } as React.CSSProperties} aria-hidden /><span>{a.nome}</span></>;
+            const filhos = cara(a);
             return a.k === "mais" ? (
               <button key={a.k} type="button" {...props} aria-label="Mais opções" aria-haspopup="dialog" aria-expanded={mais} onClick={() => setMais(true)}>{filhos}</button>
             ) : (
-              <Link key={a.k} href={`${basePath}${a.href}`} {...props} draggable={false} onClick={() => setPend({ k: a.k, de: ativo })} aria-current={ativo === a.k ? "page" : undefined}>{filhos}</Link>
+              <Link key={a.k} href={`${basePath}${a.href}`} {...props} draggable={false} onClick={() => setPend({ k: a.k, de: ativo })} aria-current={ativo === a.k && rel !== "/trilhas" ? "page" : undefined}>{filhos}</Link>
             );
           })}
-          <span className="ma-bola" data-glass-furo="2.6" aria-hidden><i className="ma-ic" style={{ "--m": `url(${G}/icones/icone_${ABAS.find((a) => a.k === naBola)?.arte ?? "inicio"}.webp)` } as React.CSSProperties} /></span>
         </div>
         {/* A gota central: a marca oficial dentro do vidro que se une à barra */}
         <span ref={gota} className="ma-gota" data-glass="" aria-hidden>

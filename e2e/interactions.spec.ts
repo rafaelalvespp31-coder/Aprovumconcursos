@@ -26,7 +26,7 @@ test.describe("galeria: todas as telas carregam sem erro e sem rolagem horizonta
       const errors: string[] = [];
       page.on("pageerror", (e) => errors.push(e.message));
       await page.goto(`${G}/${path}`);
-      await expect(page.getByText("Galeria de desenvolvimento")).toBeVisible();
+      await expect(path === "trilhas" ? page.locator(".ac").first() : page.getByText("Galeria de desenvolvimento")).toBeVisible(); // o Meu Estudo ocupa a tela toda e esconde o cabeçalho
       await noHorizontalScroll(page);
       expect(errors).toEqual([]);
     });
@@ -410,7 +410,7 @@ test.describe("casco pastel", () => {
     await expect(page).toHaveURL(/\/questoes\/cadernos\/11111111-/);
   });
 
-  test("menu inferior (celular): aba ativa, a bolinha voa até a aba tocada e folha Mais", async ({ page }) => {
+  test("menu inferior (celular): aba ativa, a cápsula de vidro desliza até a aba tocada ou arrastada e folha Mais", async ({ page }) => {
     await page.addInitScript(() => localStorage.setItem("na:aviso-cookies:v1", "1"));
     await page.setViewportSize({ width: 390, height: 800 });
     await page.goto(`${G}/questoes`);
@@ -419,13 +419,17 @@ test.describe("casco pastel", () => {
     await expect(bar.locator(".gx")).toHaveAttribute("data-on", "");
     // o vidro cobre a barra e a gota num contorno só
     expect(await bar.locator(".gx-fio").getAttribute("d")).toMatch(/^M[^M]+Z$/);
-    // a bolinha vermelha mora na aba atual, com um encaixe no vidro; o toque a leva para a outra
-    const bola = bar.locator(".ma-bola"), meio = async (l: typeof bola) => { const r = (await l.boundingBox())!; return r.x + r.width / 2; };
+    // a cápsula de vidro mora na aba atual; o toque ou o arraste a levam para a outra
+    const bola = bar.locator(".ma-chave"), meio = async (l: typeof bola) => { const r = (await l.boundingBox())!; return r.x + r.width / 2; };
     const aba = (n: string) => bar.getByRole("link", { name: n });
     await expect.poll(async () => Math.abs((await meio(bola)) - (await meio(aba("Questões"))))).toBeLessThan(2);
     const antes = await meio(aba("Redação IA")); await aba("Redação IA").click();
     await expect.poll(async () => Math.abs((await meio(bola)) - antes)).toBeLessThan(2);
     await expect(page).toHaveURL(new RegExp(`${G}/redacao`), { timeout: 20_000 });
+    await expect.poll(async () => Math.abs((await meio(bola)) - (await meio(aba("Redação IA"))))).toBeLessThan(2);
+    const y = (await bar.boundingBox())!.y + 34;
+    await page.mouse.move(await meio(aba("Redação IA")), y); await page.mouse.down(); await page.mouse.move((await meio(aba("Questões"))) + 6, y, { steps: 12 }); await page.mouse.up();
+    await expect(page).toHaveURL(new RegExp(`${G}/questoes`), { timeout: 20_000 });
     await page.goto(`${G}/trilhas`);
     await bar.getByRole("button", { name: "Mais opções" }).click();
     await expect(page.getByRole("dialog", { name: "Mais opções" })).toBeVisible();
