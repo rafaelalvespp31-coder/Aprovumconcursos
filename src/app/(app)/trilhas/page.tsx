@@ -5,8 +5,8 @@ import { boardDisplayName, type ExamBoardSlug } from "@/domain/trail-input";
 import type { BoardTrail } from "./folder-board";
 import { getStudiesHome } from "@/server/studies-home";
 import { MeuEstudo } from "@/components/meu-estudo/meu-estudo";
-import { getStudySeconds, getStudyWeeks } from "@/server/queries";
-import { tendenciaAulas, variacaoSemanal } from "@/domain/studies/tendencia";
+import { requireUser } from "@/server/auth";
+import { dadosDoMeuEstudo } from "@/server/services/meu-estudo";
 
 export const metadata = { title: "Seus estudos" };
 
@@ -19,9 +19,9 @@ const STATUS: Record<string, BoardTrail["status"]> = {
   failed: { label: "Interrompida", tone: "vermelho" },
 };
 
-export default async function TrailsPage({ searchParams }: { searchParams: Promise<{ arquivadas?: string; pasta?: string }> }) {
-  const { arquivadas, pasta } = await searchParams;
-  const [all, folders, progress, home, studySeconds, semanas] = await Promise.all([listTrails(true), listFolders(), listTrailProgress(), getStudiesHome(), getStudySeconds(), getStudyWeeks(4).catch(() => [] as number[])]);
+export default async function TrailsPage({ searchParams }: { searchParams: Promise<{ arquivadas?: string; pasta?: string; assunto?: string }> }) {
+  const { arquivadas, pasta, assunto } = await searchParams;
+  const [user, all, folders, progress, home] = await Promise.all([requireUser("/trilhas"), listTrails(true), listFolders(), listTrailProgress(), getStudiesHome()]);
   const showArchived = arquivadas === "1";
   const trails = all.filter((t) => (showArchived ? t.archived_at : !t.archived_at));
   const archivedCount = all.filter((t) => t.archived_at).length;
@@ -56,7 +56,7 @@ export default async function TrailsPage({ searchParams }: { searchParams: Promi
       </div>
     );
   const continueHref = home.current ? `/aula/${home.current.lessonId}` : null;
-  const aulas = tendenciaAulas(trails.map((t) => t.created_at));
+  const dados = await dadosDoMeuEstudo(user.id, home.current, trails.map((t) => t.id));
   return (
     <MeuEstudo
       folders={folders.map((f) => ({ id: f.id, name: f.name, color: f.color, icon: f.icon ?? null }))}
@@ -72,9 +72,9 @@ export default async function TrailsPage({ searchParams }: { searchParams: Promi
         updatedAt: t.last_studied_at ?? t.updated_at,
         lastStudiedAt: t.last_studied_at,
       }))}
-      tendencia={{ aulasSerie: aulas.serie, aulasPct30: aulas.pct30, tempoSemanas: semanas, tempoVariacao: variacaoSemanal(semanas) }}
+      dados={dados}
       pastaInicial={pasta ?? null}
-      studySeconds={studySeconds}
+      assuntoInicial={assunto ?? null}
       continueHref={continueHref}
       atual={home.current?.trailId ?? null}
       archivedCount={archivedCount}

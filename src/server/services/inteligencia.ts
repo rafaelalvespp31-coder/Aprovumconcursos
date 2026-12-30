@@ -230,6 +230,12 @@ export async function concluirAtividade(userId: string, id: string, r: { minutos
   if (error) throw new Error(error.message);
 }
 
+/** Desfaz a conclusão (o aluno marcou sem querer): volta a pendente e apaga o registro da execução. */
+export async function reabrirAtividade(userId: string, id: string) {
+  const { error } = await createAdminClient().from("study_activities").update({ status: "pendente", done_at: null, actual_min: null, correct: null, difficulty: null }).eq("id", id).eq("user_id", userId).eq("status", "concluido");
+  if (error) throw new Error(error.message);
+}
+
 export async function reprogramarAtividade(userId: string, id: string) {
   const { error } = await createAdminClient().from("study_activities").update({ status: "reprogramado" }).eq("id", id).eq("user_id", userId).neq("status", "concluido");
   if (error) throw new Error(error.message);

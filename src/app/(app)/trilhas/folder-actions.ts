@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { requireUser } from "@/server/auth";
 import { UserFacingError } from "@/server/services/trails";
 import { createFolder, deleteFolder, moveTrailToFolder, renameTrail, reorderTrail, updateFolder } from "@/server/services/folders";
+import { marcarMissao } from "@/server/services/meu-estudo";
 import { logEvent } from "@/server/observability";
 
 export interface FolderResult {
@@ -52,5 +53,11 @@ export async function renameTrailAction(trailId: string, title: string) {
     revalidatePath(`/trilhas/${trailId}`);
     revalidatePath("/painel");
   }
+  return r;
+}
+/** Missão de hoje: marca ou desmarca um item (gravado no cronograma ou no perfil do aluno). */
+export async function marcarMissaoAction(id: string, feito: boolean) {
+  const r = await run("missao", (u) => marcarMissao(u, String(id), !!feito));
+  if (r.ok) revalidatePath("/meu-plano-de-estudo", "layout");
   return r;
 }
