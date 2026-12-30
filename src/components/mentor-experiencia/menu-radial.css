@@ -15,6 +15,9 @@
 .mr-fio{fill:none;stroke:url(#mr-quina);stroke-width:1.5}html[data-tema="escuro"] .mr-fio{stroke-opacity:.6}
 .mr-placa[data-escolhido] .mr-aceso{fill:url(#mr-brasa);opacity:1!important}.mr-placa[data-escolhido] path{transform:scale(1.05);transition:transform .34s cubic-bezier(.3,1.6,.5,1)}
 @media(prefers-reduced-transparency:reduce){.mr-roda{--fa:.96}.mr-fosco{backdrop-filter:none}}
+/* vidro 4D (roda-4d.ts): placas, moldura e gota desenhadas no canvas; o SVG continua por baixo, invisível, recebendo o toque */
+.mr-4d{position:absolute;left:-16px;top:-16px;pointer-events:none}.mr[data-vidro4d] .mr-vidro{opacity:0}.mr[data-vidro4d] .mr-caixa,.mr[data-vidro4d] :is(.gx-corpo,.gx-fio){display:none}
+.mr[data-vidro4d] .mr-no svg{filter:drop-shadow(0 1.6px 1.2px rgb(20 10 30/.26))}html[data-tema="escuro"] .mr[data-vidro4d] .mr-no svg{filter:drop-shadow(0 1.6px 1.4px rgb(0 0 0/.7))}
 .mr-giro{--g:0;position:absolute;left:50%;top:50%;width:0;height:0;pointer-events:none}.mr-lente{position:absolute;left:0;top:calc(var(--r)*-1);width:calc(var(--tl)*var(--g));height:calc(var(--tl)*var(--g));translate:-50% -50%;border-radius:50%}
 .mr .mr-no{--q:0;position:absolute;left:50%;top:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;width:var(--l);min-height:calc(var(--ic) + var(--letra)*2.24 + 8px);transform:translate(-50%,-50%) translate(var(--x),var(--y));outline:0;pointer-events:auto;touch-action:none;color:var(--tx);transition:color .16s}
 

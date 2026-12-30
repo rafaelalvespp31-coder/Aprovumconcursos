@@ -56,7 +56,7 @@ function Hero({ desk, dados, demo, base }: { desk: boolean } & PropsHero) {
     const mo = new MutationObserver(() => { if (e && e.tela.parentElement === casa.current && document.documentElement.hasAttribute("data-leve")) { mo.disconnect(); trocar(); } }); mo.observe(document.documentElement, { attributes: true, attributeFilter: ["data-leve"] });
     return () => { morta = true; clearTimeout(t); ro.disconnect(); mo.disconnect(); setEsfera(null); e?.destruir(); };
   }, [pousar]);
-  useEffect(() => { const t = setTimeout(() => void carregarExperiencia().then((m) => setExperiencia(() => m.MentorExperiencia)), 2500); return () => clearTimeout(t); }, []);
+  useEffect(() => { const t = setTimeout(() => void carregarExperiencia().then((m) => { setExperiencia(() => m.MentorExperiencia); if ("requestIdleCallback" in window) requestIdleCallback(() => m.prepararRoda(), { timeout: 4000 }); else m.prepararRoda(); }), 2500); return () => clearTimeout(t); }, []);
   const origem = useCallback(() => alvo.current?.getBoundingClientRect() ?? null, []);
   const preparar = () => { void carregarExperiencia().then((m) => { setExperiencia(() => m.MentorExperiencia); if (!demo) m.adiantar(); }); };
   const encostar = (e: React.PointerEvent) => { try { navigator.vibrate?.(12); } catch { /* sem feedback tátil: a interação segue igual */ } esfera?.maquina.entrar("pressao"); esfera?.ponteiro(e.clientX, e.clientY, true); preparar(); };

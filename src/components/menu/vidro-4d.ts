@@ -1,4 +1,5 @@
 import type { Peca } from "@/components/vidro/contorno";
+import { ESTUDIO, programa } from "@/components/vidro/estudio-gl";
 
 /**
  * Vidro 4D do menu: um shader calcula a barra, a gota do A e a cápsula como sólidos de vidro com espessura (normal da borda chanfrada,
@@ -15,11 +16,7 @@ uniform vec2 res; uniform float px, esc, luz, giro; uniform vec4 bar, got, cap; 
 float cx(vec2 p, vec2 c, vec2 h, float r){ vec2 q = abs(p - c) - h + r; return length(max(q, 0.)) + min(max(q.x, q.y), 0.) - r; }
 float trilho(vec2 p){ float a = cx(p, bar.xy, bar.zw, est.w), b = length(p - got.xy) - got.z, k = 30., h = max(k - abs(a - b), 0.) / k; return min(a, b) - h * h * k * .25; }
 float chave(vec2 p){ return cx(p, cap.xy, cap.zw, min(cap.z, cap.w)); }
-void sobre(inout vec4 o, vec3 c, float a){ a = clamp(a, 0., 1.); o = vec4(c * a, a) + o * (1. - a); }
-float faixa(vec2 n, vec2 c, vec2 s, float f){ vec2 q = abs(n - c) - s; return smoothstep(f, 0., max(q.x, 0.) + max(q.y, 0.) * 1.6); }
-// estúdio refletido no chanfro: janela grande em cima, rebote embaixo e duas tiras laterais
-float estudio(vec2 n, float foco){ n.x -= giro * .35; return faixa(n, vec2(-.08, -.74), vec2(.5, .07), .26) * (.42 + .58 * foco) + faixa(n, vec2(.1, .86), vec2(.42, .03), .13) * (.36 + .3 * foco) + faixa(n, vec2(-.86, -.12), vec2(.02, .34), .14) * .5 + faixa(n, vec2(.88, .1), vec2(.02, .3), .13) * .42; }
-vec3 cromo(vec2 n, float foco){ return vec3(estudio(n * 1.03, foco), estudio(n, foco), estudio(n * .97, foco)); }
+${ESTUDIO}
 float tinta(vec2 p){ return texture2D(tex, p / res).a; }
 float borrao(vec2 p){ float s = tinta(p) * 1.4; for (int i = 0; i < 8; i++) { float a = float(i) * .7854; vec2 q = vec2(cos(a), sin(a)); s += tinta(p + q * 1.1) + tinta(p + q * 2.3) * .6; } return s / 14.2; }
 void main(){
@@ -71,7 +68,6 @@ void main(){
   sobre(o, vec3(.1, .1, .2), smoothstep(1.6, 0., dc) * (1. - clamp(.5 - dc * px, 0., 1.)) * .20 * on);
   gl_FragColor = o;
 }`;
-const VERT = "attribute vec2 a; void main(){ gl_Position = vec4(a, 0., 1.); }";
 
 const cor = (s: string): [number, number, number] => { const m = s.match(/[\d.]+/g)?.map(Number) ?? [0, 0, 0]; return [m[0]! / 255, m[1]! / 255, m[2]! / 255]; };
 
@@ -79,11 +75,7 @@ export function ligarVidro4d(nav: HTMLElement, barra: HTMLElement, pecas: () => 
   if (matchMedia("(prefers-reduced-transparency: reduce), (forced-colors: active)").matches) return null;
   const tela = document.createElement("canvas"); tela.className = "ma-4d"; tela.setAttribute("aria-hidden", "true");
   const gl = tela.getContext("webgl", { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, stencil: false, powerPreference: "low-power" }); if (!gl) return null;
-  const prog = gl.createProgram()!, solta = () => gl.getExtension("WEBGL_lose_context")?.loseContext();
-  for (const [t, f] of [[gl.VERTEX_SHADER, VERT], [gl.FRAGMENT_SHADER, FRAG]] as const) { const s = gl.createShader(t)!; gl.shaderSource(s, f); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS) && process.env.NODE_ENV !== "production") console.error(gl.getShaderInfoLog(s)); gl.attachShader(prog, s); }
-  gl.linkProgram(prog); if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) { solta(); return null; }
-  gl.useProgram(prog); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.bindAttribLocation(prog, 0, "a"); gl.vertexAttribPointer(gl.getAttribLocation(prog, "a"), 2, gl.FLOAT, false, 0, 0);
-  const u = Object.fromEntries(["res", "px", "esc", "luz", "giro", "bar", "got", "cap", "est", "tx", "vm"].map((k) => [k, gl.getUniformLocation(prog, k)])) as Record<string, WebGLUniformLocation>;
+  const solta = () => gl.getExtension("WEBGL_lose_context")?.loseContext(), u = programa(gl, FRAG, ["res", "px", "esc", "luz", "giro", "bar", "got", "cap", "est", "tx", "vm"]); if (!u) { solta(); return null; }
   gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); for (const [k, v] of [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR]] as const) gl.texParameteri(gl.TEXTURE_2D, k, v);
 
   const calmo = matchMedia("(prefers-reduced-motion: reduce)").matches, imgs = new Map<string, HTMLImageElement>();
@@ -110,9 +102,9 @@ export function ligarVidro4d(nav: HTMLElement, barra: HTMLElement, pecas: () => 
     const { pecas: ps, folga } = pecas(), b = ps[0], g = ps[1]; if (!b || !g) return false; const escuro = nav.dataset.tom === "escuro" ? 1 : 0, cs = getComputedStyle(nav), T = cor(cs.getPropertyValue("--tx-rgb")), V = cor(cs.getPropertyValue("--vm-rgb"));
     const q = esc < 0 || !dt ? 1 : 1 - Math.exp(-dt * 11); esc = esc < 0 ? escuro : esc + (escuro - esc) * q; tx = tx.map((n, i) => n + (T[i]! - n) * q); vm = vm.map((n, i) => n + (V[i]! - n) * q);
     const es = v("--es"), ap = v("--ap"), on = v("--co"), k = F - folga;
-    gl.viewport(0, 0, tela.width, tela.height); gl.uniform2f(u.res!, W, H); gl.uniform1f(u.px!, tela.width / W); gl.uniform1f(u.esc!, esc); gl.uniform1f(u.luz!, luz); gl.uniform1f(u.giro!, giro);
-    gl.uniform4f(u.bar!, b.x + b.w / 2 + k, b.y + b.h / 2 + k, b.w / 2, b.h / 2); gl.uniform4f(u.got!, g.x + g.w / 2 + k, g.y + g.h / 2 + k, g.w / 2, 0);
-    gl.uniform4f(u.cap!, v("--cx") + F, H / 2 - ap * 1.5, (v("--cw", 70) / 2 + 1) * (1 + es * 0.2 + ap * 0.1), 26 * (1 - es * 0.12 + ap * 0.27)); gl.uniform4f(u.est!, es, ap, on, b.r); gl.uniform3fv(u.tx!, tx); gl.uniform3fv(u.vm!, vm);
+    gl.viewport(0, 0, tela.width, tela.height); gl.uniform2f(u.res, W, H); gl.uniform1f(u.px, tela.width / W); gl.uniform1f(u.esc, esc); gl.uniform1f(u.luz, luz); gl.uniform1f(u.giro, giro);
+    gl.uniform4f(u.bar, b.x + b.w / 2 + k, b.y + b.h / 2 + k, b.w / 2, b.h / 2); gl.uniform4f(u.got, g.x + g.w / 2 + k, g.y + g.h / 2 + k, g.w / 2, 0);
+    gl.uniform4f(u.cap, v("--cx") + F, H / 2 - ap * 1.5, (v("--cw", 70) / 2 + 1) * (1 + es * 0.2 + ap * 0.1), 26 * (1 - es * 0.12 + ap * 0.27)); gl.uniform4f(u.est, es, ap, on, b.r); gl.uniform3fv(u.tx, tx); gl.uniform3fv(u.vm, vm);
     gl.drawArrays(gl.TRIANGLES, 0, 3); return Math.abs(escuro - esc) > 0.004;
   };
   const passo = (t: number) => {

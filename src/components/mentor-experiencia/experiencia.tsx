@@ -19,6 +19,8 @@ import type { Base } from "./estado";
 import { responder, sugestoes, type Item, type Resposta } from "./leitura";
 import { MenuRadial, type ControleMenu } from "./menu-radial";
 import { painel, type RecursoId } from "./recursos";
+import { prepararRoda } from "./roda-4d";
+export { prepararRoda };
 import "@fontsource-variable/mona-sans/wdth.css";
 import "./experiencia.css";
 import "./menu-radial.css";

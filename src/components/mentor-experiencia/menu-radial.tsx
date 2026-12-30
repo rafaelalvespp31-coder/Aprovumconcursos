@@ -7,7 +7,8 @@ import { GlassEffect, type ControleVidro } from "@/components/vidro/glass-effect
 import type { MentorData } from "@/components/mentor/types";
 import { linhaDaAcao } from "./leitura";
 import { RETRATO } from "./retrato";
-import { itensDaRoda, medirRoda, placa, RECURSOS, vencidas, type RecursoId } from "./recursos";
+import { ligarRoda4d } from "./roda-4d";
+import { itensDaRoda, medirRoda, placa, RECURSOS, vencidas, type RecursoId, type Roda } from "./recursos";
 
 /**
  * O menu da esfera, em dois vidros. Oito placas foscas (glassmorphism) formam um anel em volta do cristal e desfocam os nervos ampliados que
@@ -27,13 +28,13 @@ export function MenuRadial({ centro, dados, atraso, aoEscolher, ref }: {
   const placas = () => [...roda.current!.querySelectorAll<SVGGElement>(".mr-placa")];
   const botoes = () => [...roda.current!.querySelectorAll<HTMLButtonElement>(".mr-no")];
   /** a lente está em `ang` graus (0 = alto, horário) com força `g`; os itens perto dela crescem */
-  const lupa = useRef({ ang: 0, g: 0 });
+  const lupa = useRef({ ang: 0, g: 0 }), medidas = useRef<Roda | null>(null);
   const pintar = useCallback(() => {
     const l = lente.current, r = roda.current; if (!l || !r) return; const { ang, g } = lupa.current; l.style.setProperty("--g", String(Math.max(0, g))); l.style.rotate = `${ang}deg`; vidro.current?.acompanhar(80); const pl = placas();
     botoes().forEach((b, i) => { const d = Math.abs(((((ang - i * PASSO) % 360) + 540) % 360) - 180), q = Math.max(0, 1 - d / 40), v = (q * q * (3 - 2 * q) * Math.min(1, g)).toFixed(3); b.style.setProperty("--q", v); pl[i]!.style.setProperty("--q", v); });
   }, []);
   const medir = useCallback(() => {
-    const el = raiz.current, r = roda.current, c = centro.current; if (!el || !r || !c) return; const a = el.getBoundingClientRect(), o = c.getBoundingClientRect(), m = medirRoda(a.width, a.height), s = r.style;
+    const el = raiz.current, r = roda.current, c = centro.current; if (!el || !r || !c) return; const a = el.getBoundingClientRect(), o = c.getBoundingClientRect(), m = medirRoda(a.width, a.height), s = r.style; medidas.current = m;
     s.left = `${o.left - a.left + o.width / 2}px`; s.top = `${o.top - a.top + o.height / 2}px`; for (const [k, v] of [["--d", m.d], ["--furo", m.furo * 2], ["--r", (m.d / 2 + m.r1) / 2], ["--tl", m.lente], ["--l", m.l], ["--letra", m.letra], ["--ic", m.icone]] as const) s.setProperty(k, `${v}px`);
     // o recorte do desfoque é a soma das oito placas; o SVG desenha a luz e as bordas de cada uma
     const canto = m.d * 0.034, c0 = m.d / 2, formas = RECURSOS.map((_, i) => placa(i, m.r0, m.r1, m.vao, canto)); placas().forEach((g, i) => g.querySelectorAll("path").forEach((x) => x.setAttribute("d", formas[i]!)));
@@ -55,6 +56,11 @@ export function MenuRadial({ centro, dados, atraso, aoEscolher, ref }: {
     }, el);
     return () => ctx.revert();
   }, [medir, pintar]);
+  // o vidro calculado (WebGL) assume quando a imagem dos nervos está pronta; sem ele fica o vidro em CSS
+  useLayoutEffect(() => {
+    const v = ligarRoda4d(raiz.current!, roda.current!, { medidas: () => medidas.current, lupa: () => lupa.current, pecas: () => vidro.current?.pecas() ?? { pecas: [], folga: 0 }, escolhida: () => placas().findIndex((p) => p.dataset.escolhido !== undefined) });
+    return () => v?.fim();
+  }, []);
   useEffect(() => { const ro = new ResizeObserver(medir); ro.observe(raiz.current!); return () => ro.disconnect(); }, [medir]);
 
   const recolher = useCallback((dur = 0.26) => {
