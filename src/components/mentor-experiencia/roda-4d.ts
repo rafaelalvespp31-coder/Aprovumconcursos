@@ -1,6 +1,6 @@
 import type { Peca } from "@/components/vidro/contorno";
 import { ESTUDIO, programa } from "@/components/vidro/estudio-gl";
-import { RETRATO } from "./retrato";
+import { NERVOS } from "./retrato";
 import type { Roda } from "./recursos";
 
 /**
@@ -59,7 +59,7 @@ void main(){
   if (tubo > 0.) {
     vec2 e = vec2(.5, 0.), m = normalize(vec2(moldura(p + e.xy) - moldura(p - e.xy), moldura(p + e.yx) - moldura(p - e.yx)) + 1e-5);
     float B = d * .0205 - 3. + gota.z * .25 * step(length(p - gota.xy), gota.z + 6.), u = 1. - clamp(-z / B, 0., 1.); vec2 n = m * u; float nz = sqrt(max(0., 1. - u * u));
-    vec2 dobra = -p / r * d * .035 - n * d * .05; vec4 a = nervo(p + dobra * 1.1, 1.4), b = nervo(p + dobra, 1.4), c = nervo(p + dobra * .9, 1.4); sobre(o, vec3(a.r / max(a.a, .04), b.g / max(b.a, .04), c.b / max(c.a, .04)), min(a.a, min(b.a, c.a)) * .62 * tubo);
+    vec2 dobra = -p / r * d * .075 - n * d * .05; vec4 a = nervo(p + dobra * 1.1, 1.4), b = nervo(p + dobra, 1.4), c = nervo(p + dobra * .9, 1.4); sobre(o, vec3(a.r / max(a.a, .04), b.g / max(b.a, .04), c.b / max(c.a, .04)), min(a.a, min(b.a, c.a)) * .62 * tubo);
     sobre(o, mix(vec3(.14, .13, .2), vec3(0.), esc), (.08 * u + .26 * smoothstep(.2, 1., u) * smoothstep(-.3, 1., m.y)) * tubo);
     sobre(o, vec3(1.), exp(-pow((length(n) - .45) / .22, 2.)) * smoothstep(.1, 1., m.y) * (.20 + .5 * foco) * mix(1., .45, esc) * tubo);
     vec3 k = cromo(n, .25 + .9 * foco) * mix(1., .9, esc) * brilho; float q = max(k.r, max(k.g, k.b)); sobre(o, mix(vec3(1.), k / max(q, .001), .28), q * tubo);
@@ -78,7 +78,7 @@ export function prepararRoda(): Oficina | null {
   const gl = tela.getContext("webgl", { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, stencil: false }), u = gl && programa(gl, FRAG, NOMES); if (!gl || !u) { desistiu = true; return null; }
   const o: Oficina = { tela, gl, u, pronta: false, imagem: Promise.resolve(false) };
   o.imagem = (async () => {
-    const i = new Image(); i.src = RETRATO; await i.decode(); const c = document.createElement("canvas"); c.width = c.height = LADO; c.getContext("2d")!.drawImage(i, 0, 0, LADO, LADO);
+    const i = new Image(); i.src = NERVOS; await i.decode(); const c = document.createElement("canvas"); c.width = c.height = LADO; c.getContext("2d")!.drawImage(i, 0, 0, LADO, LADO);
     gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c); gl.generateMipmap(gl.TEXTURE_2D);
     for (const [k, v] of [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR]] as const) gl.texParameteri(gl.TEXTURE_2D, k, v);
     o.pronta = true; return true;

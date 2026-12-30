@@ -1,5 +1,6 @@
 import type { Peca } from "@/components/vidro/contorno";
 import { ESTUDIO, programa } from "@/components/vidro/estudio-gl";
+import { PASSOS, tabela } from "@/components/vidro/traco";
 
 /**
  * Vidro 4D do menu: um shader calcula a barra, a gota do A e a cápsula como sólidos de vidro com espessura (normal da borda chanfrada,
@@ -11,7 +12,7 @@ export interface Vidro4d { acordar: (ms?: number) => void; fim: () => void }
 const F = 26; // px de folga em volta da barra
 
 const FRAG = `precision highp float;
-uniform vec2 res; uniform float px, esc, luz, giro; uniform vec4 bar, got, cap; uniform vec4 est; uniform vec3 tx, vm; uniform sampler2D tex;
+uniform vec2 res; uniform float px, esc, luz, giro; uniform vec4 bar, got, cap; uniform vec4 est; uniform vec3 tx, vm; uniform sampler2D tex, luzes;
 // est: estica, aperta, opacidade da cápsula, raio da barra
 float cx(vec2 p, vec2 c, vec2 h, float r){ vec2 q = abs(p - c) - h + r; return length(max(q, 0.)) + min(max(q.x, q.y), 0.) - r; }
 float trilho(vec2 p){ float a = cx(p, bar.xy, bar.zw, est.w), b = length(p - got.xy) - got.z, k = 30., h = max(k - abs(a - b), 0.) / k; return min(a, b) - h * h * k * .25; }
@@ -19,6 +20,19 @@ float chave(vec2 p){ return cx(p, cap.xy, cap.zw, min(cap.z, cap.w)); }
 ${ESTUDIO}
 float tinta(vec2 p){ return texture2D(tex, p / res).a; }
 float borrao(vec2 p){ float s = tinta(p) * 1.4; for (int i = 0; i < 8; i++) { float a = float(i) * .7854; vec2 q = vec2(cos(a), sin(a)); s += tinta(p + q * 1.1) + tinta(p + q * 2.3) * .6; } return s / 14.2; }
+// o estúdio em volta (x direita, y para baixo, z para quem olha): janela no alto à esquerda, contraluz atrás, tira à direita e bandeiras escuras
+float caixa(vec3 d, vec3 k, vec3 x, vec2 t, float s){ float z = dot(d, k); if (z <= .05) return 0.; vec2 q = vec2(dot(d, x), dot(d, cross(k, x))) / z, m = q / t; q = smoothstep(t + s, t - s, abs(q)); return q.x * q.y * (.35 + .8 * exp(-dot(m, m))); }
+vec3 ceu(vec3 d, float foco){ float ca = cos(giro * .5), sa = sin(giro * .5); d = vec3(d.x * ca - d.z * sa, d.y, d.x * sa + d.z * ca); float a = length(d.xy), tras = smoothstep(.25, -.2, d.z), aro = smoothstep(.40, .66, a) * smoothstep(1.02, .86, a);
+  vec3 c = mix(mix(vec3(.30, .30, .32), vec3(.97, .97, .985), tras) * (1. - .60 * aro * tras * (.55 + .45 * smoothstep(-.9, .5, d.y))), vec3(.020, .020, .024) + vec3(.10, .10, .115) * aro * tras, esc);
+  c += vec3(2.6, 2.6, 2.7) * mix(.8, .62, esc) * (.35 + .65 * foco) * smoothstep(.10, .0, abs(a - .735) - .035) * smoothstep(.30, -.75, d.y) * tras; // contraluz
+  c += vec3(1.5, 1.45, 1.42) * mix(.6, .55, esc) * (.3 + .7 * foco) * smoothstep(.09, 0., abs(a - .62) - .015) * smoothstep(.2, .95, d.y) * tras; // rebote do chão
+  c += vec3(9., 8.9, 8.7) * caixa(d, normalize(vec3(-.52, -.58, .63)), normalize(vec3(.77, 0., .64)), vec2(.62, .26), .05) * (.45 + .55 * foco); c += vec3(6.5, 6.6, 6.8) * caixa(d, normalize(vec3(.72, .30, .62)), normalize(vec3(-.65, 0., .76)), vec2(.10, .75), .05); return c; }
+vec4 ponto(float x, float l){ return texture2D(luzes, vec2((floor(x * 255.) + .5) / 256., (l + .5) / 4.)); }
+/** luz que o tubo devolve (rgb) e quanto dele tapa a página (a), traçada em quatro pontos por pixel */
+vec4 cristal(float d, vec2 g, float B, float foco, float cor){ vec4 t = vec4(0.); for (int i = 0; i < 4; i++) { float x = clamp((-d + (float(i) - 1.5) * .25 / px) / B, 0., 1.), passa = ponto(x, 3.).r; vec3 c = vec3(0.);
+    for (int l = 0; l < 3; l++) { vec4 q = ponto(x, float(l)); if (q.b < .004) continue; float a = (q.r * 65280. + q.g * 255.) / 65535. * 6.2831853 - 3.1415927; for (int k = 0; k < 3; k++) { float w = a + (float(k) - 1.) * cor; c[k] += ceu(normalize(vec3(-g * cos(w), sin(w))), foco)[k] * q.b; } }
+    c *= smoothstep(.42, .26, x); float u = 1. - x, nz = sqrt(max(0., 1. - u * u)), F = .04 + .96 * pow(1. - nz, 5.); vec3 n = vec3(g * u, nz); c += ceu(reflect(vec3(0., 0., -1.), n), foco) * F * smoothstep(.75, .35, x); t += vec4(c, (1. - passa) * smoothstep(.42, .26, x)); }
+  t *= .25; return vec4(1. - exp(-t.rgb * 1.55), t.a); }
 void main(){
   vec2 p = vec2(gl_FragCoord.x, res.y * px - gl_FragCoord.y) / px; vec4 o = vec4(0.);
   float d = trilho(p), e = .5, dc = chave(p), on = est.z, ap = est.y, foco = exp(-pow((p.x - luz) / 74., 2.));
@@ -27,22 +41,13 @@ void main(){
   if (dentro > 0.) {
     vec2 g = normalize(vec2(trilho(p + vec2(e, 0.)) - trilho(p - vec2(e, 0.)), trilho(p + vec2(0., e)) - trilho(p - vec2(0., e))) + 1e-5);
     float t = clamp(-d / 15., 0., 1.), u = 1. - t; vec2 n = g * u; float nz = sqrt(max(0., 1. - u * u));
-    // corpo: mais denso na borda; escurece do lado oposto à luz, onde o vidro dobra a sombra
-    sobre(o, mix(vec3(.16, .17, .24), vec3(0.), esc), (.17 * smoothstep(.25, 1., u) * smoothstep(-.5, .9, g.y) + .05 * u) * mix(1., 1.9, esc) * dentro);
-    sobre(o, vec3(1.), pow(1. - nz, 2.2) * mix(.62, .2, esc) * dentro);
-    // cáustica: a luz que atravessa se junta na parte de baixo
-    sobre(o, vec3(1.), exp(-pow((d + 13.) / 5.5, 2.)) * smoothstep(.1, 1., g.y) * (.12 + .34 * foco) * mix(1., .4, esc) * dentro);
-    // segunda superfície: o fundo da chapa visto através da frente
-    float f2 = d + 5.2 + g.y * 1.7; sobre(o, vec3(1.), exp(-f2 * f2 * 2.2) * (.16 + .34 * smoothstep(.2, -1., g.y) * foco + .16 * max(0., g.y)) * mix(1., .55, esc) * dentro);
-    sobre(o, mix(vec3(.12, .13, .2), vec3(0.), esc), exp(-pow(f2 - 1.5, 2.) * 1.1) * .09 * dentro);
     // sombra da cápsula pousada na chapa (sobe e abre quando o dedo aperta)
     float s = chave(p - vec2(-giro * 2., 4. + ap * 5.)); sobre(o, vec3(.05, .05, .12), smoothstep(9. + ap * 6., -7., s) * mix(.30, .5, esc) * (1. - kc) * on * dentro);
     // ícones e nomes gravados dentro do vidro, com a sombra caindo na segunda superfície
     float fora = (1. - kc) * dentro; sobre(o, vec3(0., 0., .06), borrao(p - vec2(-giro * 1.4, 2.1)) * mix(.24, .6, esc) * fora);
     float a = tinta(p); sobre(o, tx, a * fora); sobre(o, vec3(1.), max(0., a - tinta(p + vec2(.35 + giro * .5, -.75))) * mix(.2, 0., esc) * fora);
-    // reflexos da frente, com a cor se abrindo nas pontas
-    vec3 r = cromo(n, foco) * mix(1., .8, esc); float m = max(r.r, max(r.g, r.b)); sobre(o, mix(vec3(1.), r / max(m, .001), .34), m * smoothstep(0., .1, u) * dentro);
-    sobre(o, vec3(1.), exp(-pow(d + .7, 2.) * 2.6) * (.34 + .5 * abs(g.y) + .25 * foco) * mix(1., .5, esc) * dentro);
+    // o tubo de cristal, por cima de tudo que está dentro dele
+    vec4 v = cristal(d, g, bar.w, foco, .035); v.a = max(v.a - .16, 0.) / .84 * mix(.80, .92, esc); o = vec4(v.rgb * v.a, v.a) * dentro + o * (1. - v.a * dentro); sobre(o, vec3(1.), max(0., dot(v.rgb, vec3(.333)) - mix(.55, .10, esc)) * (1. - v.a) * dentro);
   }
   if (kc > 0.) {
     vec2 g = normalize(vec2(chave(p + vec2(e, 0.)) - chave(p - vec2(e, 0.)), chave(p + vec2(0., e)) - chave(p - vec2(0., e))) + 1e-5);
@@ -50,19 +55,13 @@ void main(){
     // parada: vidro leitoso, fácil de ler. Apertada: vidro limpo que deixa ver o que passa por baixo
     sobre(o, mix(vec3(.985, .985, .995) - .045 * (1. - y * y), vec3(.62, .63, .70), esc), mix(mix(.84, .30, livre), mix(.17, .10, livre), esc) * kc);
     sobre(o, vec3(1.), exp(-pow(length((p - cap.xy - vec2(giro * 6., cap.w * .72)) / vec2(cap.z * .75, cap.w * .55)), 2.) * 1.6) * mix(.6, .09, esc) * kc);
-    sobre(o, mix(vec3(.20, .21, .32), vec3(0.), esc), (smoothstep(.45, 1., u) * (.10 + .16 * smoothstep(-.2, 1., g.y))) * kc);
     // refração: o miolo amplia e o chanfro puxa para dentro o que está em volta, cada cor num ponto
     vec2 z = cap.xy + (p - cap.xy) / (1.05 + ap * .10), b = g * u * u * u * 22. * livre, c = z + b; float ch = .012 + .045 * livre;
     vec3 a = vec3(tinta(c + b * ch * 1.6 + g * u * ch * 2.), tinta(c), tinta(c - b * ch * 1.6 - g * u * ch * 2.)); float am = max(a.r, max(a.g, a.b));
     sobre(o, vec3(.35, 0., .02), borrao(z - vec2(-giro * 1.6, 2.6 + ap * 2.)) * mix(.26, .5, esc) * kc);
     vec3 tom = mix(vm * 1.1 + .02, vm * mix(.88, 1., esc), smoothstep(-.55, .5, y)); sobre(o, (tom * a + mix(vec3(1.), vec3(.3), esc) * (am - a)) / max(am, .001), am * kc);
     sobre(o, vec3(1., .86, .84), max(0., tinta(c) - tinta(c + vec2(.3 + giro * .6, -.85))) * .42 * smoothstep(.2, -.05, y) * kc);
-    // reflexos
-    float fc = .55 + .45 * exp(-pow((p.x - mix(cap.x, luz, .5)) / 40., 2.));
-    vec3 r = cromo(n, fc) * mix(1., .85, esc); float m = max(r.r, max(r.g, r.b)); sobre(o, mix(vec3(1.), r / max(m, .001), .42), m * smoothstep(0., .12, u) * kc);
-    sobre(o, vec3(1.), pow(1. - nz, 2.4) * mix(.5, .22, esc) * kc);
-    float f2 = dc + 5. + g.y * 1.6; sobre(o, vec3(1.), exp(-f2 * f2 * 2.4) * (.30 + .3 * fc) * mix(1., .4, esc) * kc); sobre(o, vec3(.16, .17, .28), exp(-pow(f2 - 1.5, 2.) * 1.3) * .12 * kc);
-    sobre(o, vec3(1.), exp(-pow(dc + .6, 2.) * 3.) * mix(.95, .55, esc) * kc);
+    float fc = .55 + .45 * exp(-pow((p.x - mix(cap.x, luz, .5)) / 40., 2.)); vec4 v = cristal(dc, g, cap.w, fc, .026 + .03 * livre); v.a = max(v.a - .16, 0.) / .84 * mix(.80, .92, esc); o = vec4(v.rgb * v.a, v.a) * kc + o * (1. - v.a * kc); sobre(o, vec3(1.), max(0., dot(v.rgb, vec3(.333)) - mix(.55, .10, esc)) * (1. - v.a) * kc);
   }
   // contorno de contato da cápsula
   sobre(o, vec3(.1, .1, .2), smoothstep(1.6, 0., dc) * (1. - clamp(.5 - dc * px, 0., 1.)) * .20 * on);
@@ -75,7 +74,9 @@ export function ligarVidro4d(nav: HTMLElement, barra: HTMLElement, pecas: () => 
   if (matchMedia("(prefers-reduced-transparency: reduce), (forced-colors: active)").matches) return null;
   const tela = document.createElement("canvas"); tela.className = "ma-4d"; tela.setAttribute("aria-hidden", "true");
   const gl = tela.getContext("webgl", { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, stencil: false, powerPreference: "low-power" }); if (!gl) return null;
-  const solta = () => gl.getExtension("WEBGL_lose_context")?.loseContext(), u = programa(gl, FRAG, ["res", "px", "esc", "luz", "giro", "bar", "got", "cap", "est", "tx", "vm"]); if (!u) { solta(); return null; }
+  const solta = () => gl.getExtension("WEBGL_lose_context")?.loseContext(), u = programa(gl, FRAG, ["res", "px", "esc", "luz", "giro", "bar", "got", "cap", "est", "tx", "vm", "tex", "luzes"]); if (!u) { solta(); return null; }
+  // a tabela da luz no tubo: direções em 16 bits, por isso sem interpolação
+  gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, PASSOS, 4, 0, gl.RGBA, gl.UNSIGNED_BYTE, tabela()); for (const [k, v] of [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.NEAREST], [gl.TEXTURE_MAG_FILTER, gl.NEAREST]] as const) gl.texParameteri(gl.TEXTURE_2D, k, v); gl.uniform1i(u.luzes, 1); gl.uniform1i(u.tex, 0); gl.activeTexture(gl.TEXTURE0);
   gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); for (const [k, v] of [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR]] as const) gl.texParameteri(gl.TEXTURE_2D, k, v);
 
   const calmo = matchMedia("(prefers-reduced-motion: reduce)").matches, imgs = new Map<string, HTMLImageElement>();

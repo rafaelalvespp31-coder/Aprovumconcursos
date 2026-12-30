@@ -6,7 +6,7 @@ import { gsap } from "@/motion/gsap";
 import { GlassEffect, type ControleVidro } from "@/components/vidro/glass-effect";
 import type { MentorData } from "@/components/mentor/types";
 import { linhaDaAcao } from "./leitura";
-import { RETRATO } from "./retrato";
+import { NERVOS } from "./retrato";
 import { ligarRoda4d } from "./roda-4d";
 import { itensDaRoda, medirRoda, placa, RECURSOS, vencidas, type RecursoId, type Roda } from "./recursos";
 
@@ -105,7 +105,7 @@ export function MenuRadial({ centro, dados, atraso, aoEscolher, ref }: {
         <span className="mr-disco" data-glass="" aria-hidden /><span ref={lente} className="mr-giro" aria-hidden><span className="mr-lente" data-glass="" /></span><span className="mr-furo" data-glass-furo="1" aria-hidden />
         <div className="mr-abre">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img className="mr-nervos" src={RETRATO} alt="" width={1000} height={1000} draggable={false} />
+        <img className="mr-nervos" src={NERVOS} alt="" width={1000} height={1000} draggable={false} />
         <span className="mr-caixa" aria-hidden><span className="mr-fosco" /></span>
         <svg className="mr-vidro" aria-hidden>
           <defs>

@@ -1,5 +1,5 @@
 import { ALVOS, criarMaquina, type Alvo, type Estado, type Maquina } from "./estado";
-import { CHAO_F, DESCE_F, DISCO_V, FUNDO_F, MALHA_V, malhaMarca, MARCA_F, MARCA_V, NFOCOS, POEIRA_F, POEIRA_V, QUADRO, REDE_F, REDE_V, SALA, SOBE_F, TELA_V, VIDRO_F, VIDRO_V, VOLUME_F } from "./cristal";
+import { CASCA, CHAO_F, DESCE_F, DISCO_V, FUNDO_F, MALHA_V, malhaMarca, MARCA_F, MARCA_V, NFOCOS, POEIRA_F, POEIRA_V, QUADRO, REDE_F, REDE_V, SALA, SOBE_F, TELA_V, VIDRO_F, VIDRO_V, VOLUME_F } from "./cristal";
 import { redeNervosa } from "./neuronios";
 
 /**
@@ -55,6 +55,12 @@ export function criarEsferaViva({ aoPronto, aoPerder, aoMudar }: { aoPronto: () 
   // a sala que o vidro reflete chega depois; até lá, um cinza neutro
   const sala = gl.createTexture()!; gl.bindTexture(gl.TEXTURE_2D, sala); gl.texImage2D(gl.TEXTURE_2D, 0, gl.SRGB8_ALPHA8, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([150, 150, 156, 255])); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
   const foto = new Image(); foto.src = SALA; foto.decode().then(() => { if (morto) return; gl.bindTexture(gl.TEXTURE_2D, sala); gl.texImage2D(gl.TEXTURE_2D, 0, gl.SRGB8_ALPHA8, gl.RGBA, gl.UNSIGNED_BYTE, foto); gl.generateMipmap(gl.TEXTURE_2D); if (pronta) desenhar(0); }, () => {});
+
+  // a casca do globo (traçada fora daqui) nas duas luzes; sem ela não há vidro, então a esfera só entra quando chega
+  const cascas = CASCA.map(() => gl.createTexture()!), chegou = Promise.all(CASCA.map(async (src, i) => {
+    const f = new Image(); f.src = src; await f.decode(); if (morto) return; gl.bindTexture(gl.TEXTURE_2D, cascas[i]!); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, f); gl.generateMipmap(gl.TEXTURE_2D);
+    for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]] as const) gl.texParameteri(gl.TEXTURE_2D, k, v);
+  }));
 
   // ---- telas internas em HDR: a cena (com antisserrilhado), o volume e os níveis do bloom
   interface Alvo2 { fb: WebGLFramebuffer; tx: WebGLTexture; n: number }
@@ -112,7 +118,7 @@ export function criarEsferaViva({ aoPronto, aoPerder, aoMudar }: { aoPronto: () 
     const comum = (g: typeof pR) => { usar(g); gl.uniformMatrix3fv(g.u("uGiro"), false, giro); gl.uniformMatrix3fv(g.u("uRede"), false, giroRede); gl.uniform2f(g.u("uTela"), L, L); gl.uniform3f(g.u("uE"), L / 2, L / 2, E); }, quad = () => { gl.bindVertexArray(vazio); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); };
     // 1. o interior, em luz linear
     tex(0, sala); gl.bindFramebuffer(gl.FRAMEBUFFER, cena!.fb); gl.viewport(0, 0, L, L); gl.disable(gl.DEPTH_TEST); gl.clear(gl.DEPTH_BUFFER_BIT); comum(pF); quad(); gl.enable(gl.DEPTH_TEST);
-    comum(pM); gl.bindVertexArray(vM); gl.uniform1f(pM.u("uMarca"), 0.44); gl.uniform1f(pM.u("uAlto"), 0.02); gl.drawArrays(gl.TRIANGLES, 0, marca.length / 7);
+    comum(pM); gl.bindVertexArray(vM); gl.uniform1f(pM.u("uMarca"), 0.49); gl.uniform1f(pM.u("uAlto"), 0.02); gl.drawArrays(gl.TRIANGLES, 0, marca.length / 7);
     comum(pR); gl.bindVertexArray(vR); gl.uniform1f(pR.u("uEsc"), esc); gl.uniform1f(pR.u("uVar"), at.varre); gl.uniform1f(pR.u("uPulso"), liq * 0.42); gl.uniform1f(pR.u("uNv"), calor);
     const d = Math.min(0.95, Math.hypot(p.x, p.y)); gl.uniform3f(pR.u("uDedo"), p.z > 0.05 ? p.x * p.z : 0, p.z > 0.05 ? -p.y * p.z : 0, p.z > 0.05 ? Math.sqrt(1 - d * d) * p.z : 0); gl.drawElements(gl.TRIANGLES, rede.indices.length, gl.UNSIGNED_INT, 0);
     gl.depthMask(false); comum(pP); gl.bindVertexArray(vazio); gl.drawArrays(gl.POINTS, 0, GRAOS);
@@ -129,7 +135,7 @@ export function criarEsferaViva({ aoPronto, aoPerder, aoMudar }: { aoPronto: () 
     // 4. na tela: o chão e o cristal
     gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, tela.width, tela.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
     chao += (chaoAlvo - chao) * (1 - Math.exp(-dt * 7)); if (chao > 0.004) { gl.useProgram(pC.p); gl.uniform2f(pC.u("uTela"), tela.width, tela.height); gl.uniform3f(pC.u("uE"), quadro.cx * dpr, quadro.cy * dpr, quadro.r * dpr); for (const [n, x] of [["uForca", chao], ["uEscuro", escuro ? 1 : 0], ["uAltura", flutua], ["uBri", brilho], ["uT", t]] as const) gl.uniform1f(pC.u(n), x); quad(); }
-    tex(1, limpa!.tx); tex(2, volume!.tx); tex(3, desce[1]!.tx); usar(pV); ["uI", "uVol", "uGlow"].forEach((n, i) => gl.uniform1i(pV.u(n), i + 1)); gl.uniform4fv(pV.u("uOnda"), o);  gl.uniform1f(pV.u("uNivel"), Math.max(0, Math.log2(E / raio)));
+    tex(1, limpa!.tx); tex(2, volume!.tx); tex(3, desce[1]!.tx); usar(pV); ["uI", "uVol", "uGlow"].forEach((n, i) => gl.uniform1i(pV.u(n), i + 1)); gl.uniform4fv(pV.u("uOnda"), o);  tex(4, cascas[0]!); tex(5, cascas[1]!); gl.uniform1i(pV.u("uC0"), 4); gl.uniform1i(pV.u("uC1"), 5); gl.uniform1f(pV.u("uTema"), Math.min(1, Math.max(0, (0.95 - amb) / 0.61))); gl.uniform1f(pV.u("uNivel"), Math.max(0, Math.log2((E * 1.08) / raio)));
     gl.uniform2f(pV.u("uTela"), tela.width, tela.height); gl.uniform3f(pV.u("uE"), quadro.cx * dpr, (quadro.cy - flutua * quadro.r) * dpr, raio); quad();
   };
   const quieta = () => economia && maquina.estado === "repouso" && !ondas.some((w) => w.f) && Math.abs(vel.aperto) < 0.02 && Math.abs(alvoP.x - p.x) + Math.abs(alvoP.y - p.y) < 0.02;
@@ -149,7 +155,7 @@ export function criarEsferaViva({ aoPronto, aoPerder, aoMudar }: { aoPronto: () 
   let visto = true; const io = new IntersectionObserver((es) => { visto = es[es.length - 1]!.isIntersecting; if (!visto) { cancelAnimationFrame(raf); raf = 0; } else pedir(); }); io.observe(tela);
   const ro = new ResizeObserver(medir); ro.observe(tela);
   // tudo é calculado: a esfera está pronta assim que o tamanho é conhecido
-  requestAnimationFrame(() => { if (morto) return; pronta = true; medir(); desenhar(0); aoPronto(); pedir(); });
+  chegou.then(() => requestAnimationFrame(() => { if (morto || parado) return; pronta = true; medir(); desenhar(0); aoPronto(); pedir(); }), () => { if (!morto) aoPerder(); });
   return {
     tela, quadro, maquina, medir,
     chao: (v, ja) => { chaoAlvo = v; if (ja) chao = v; pedir(); },
@@ -159,6 +165,6 @@ export function criarEsferaViva({ aoPronto, aoPerder, aoMudar }: { aoPronto: () 
     nivel: (f) => { ler = f; },
     calma: (s) => { economia = s; },
     pausar: (s) => { parado = s; if (s) { cancelAnimationFrame(raf); raf = 0; } else pedir(); },
-    destruir: () => { morto = true; cancelAnimationFrame(raf); io.disconnect(); ro.disconnect(); window.removeEventListener("scroll", rolar); document.removeEventListener("visibilitychange", vis); tela.removeEventListener("webglcontextlost", perdeu); soltarTelas(); gl.deleteTexture(sala); for (const g of progs) gl.deleteProgram(g.p); for (const v of [vazio, vM, vR]) gl.deleteVertexArray(v); buffers.forEach((b) => gl.deleteBuffer(b)); gl.getExtension("WEBGL_lose_context")?.loseContext(); tela.remove(); },
+    destruir: () => { morto = true; cancelAnimationFrame(raf); io.disconnect(); ro.disconnect(); window.removeEventListener("scroll", rolar); document.removeEventListener("visibilitychange", vis); tela.removeEventListener("webglcontextlost", perdeu); soltarTelas(); gl.deleteTexture(sala); cascas.forEach((c) => gl.deleteTexture(c)); for (const g of progs) gl.deleteProgram(g.p); for (const v of [vazio, vM, vR]) gl.deleteVertexArray(v); buffers.forEach((b) => gl.deleteBuffer(b)); gl.getExtension("WEBGL_lose_context")?.loseContext(); tela.remove(); },
   };
 }
