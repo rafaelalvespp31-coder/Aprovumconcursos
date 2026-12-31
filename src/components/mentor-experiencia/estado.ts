@@ -18,7 +18,7 @@ export interface Alvo {
 }
 
 export const ALVOS: Record<Estado, Alvo> = {
-  repouso: { rede: 1.2, gira: 0.1, fluxo: 0.55, brilho: 0.42, varre: 0, voz: 0, aperto: 0 },
+  repouso: { rede: 1.2, gira: 0.16, fluxo: 0.85, brilho: 0.46, varre: 0, voz: 0, aperto: 0 },
   atencao: { rede: 1.22, gira: 0.16, fluxo: 0.85, brilho: 0.6, varre: 0, voz: 0, aperto: -0.018 },
   pressao: { rede: 1.12, gira: 0.05, fluxo: 1.1, brilho: 0.85, varre: 0.3, voz: 0, aperto: 0.06 },
   despertar: { rede: 1.27, gira: 1.5, fluxo: 1.9, brilho: 1.15, varre: 1, voz: 0, aperto: -0.035 },

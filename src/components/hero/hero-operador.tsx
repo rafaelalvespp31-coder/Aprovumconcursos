@@ -19,6 +19,8 @@ import "./inicio/inicio.css";
  * Celular: arte 941x1672. Desktop (≥1000px): arte 1672x941.
  */
 const IMG = "/hero/n/";
+/** nesta visita a esfera viva não deu conta (aparelho sem placa que acompanhe): fica a imagem dela, sem insistir a cada página */
+const FOTO = "aprovum-esfera-foto", lento = () => { try { return sessionStorage.getItem(FOTO) === "1"; } catch { return false; } };
 const PRE = [`${IMG}caveira.webp`, "/mentor-esfera/campo.webp", `${IMG}logo-nome.webp`, `${IMG}logo-simbolo.webp`];
 
 const carregarExperiencia = () => import("@/components/mentor-experiencia/experiencia");
@@ -42,19 +44,17 @@ function Hero({ desk, dados, demo, base }: { desk: boolean } & PropsHero) {
   const [aberta, setAberta] = useState<{ toque: { x: number; y: number } | null; voz: boolean } | null>(null);
   const pousar = useCallback((e: EsferaViva) => { const c = casa.current, a = alvo.current; if (!c || !a) return; if (e.tela.parentElement !== c) c.append(e.tela); const r = a.offsetWidth / 2; Object.assign(e.quadro, { cx: r - c.offsetLeft, cy: r - c.offsetTop, r }); e.medir(); e.calma(true); e.chao(1); }, []);
   useEffect(() => {
-    if (document.documentElement.hasAttribute("data-leve") || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    // aparelho simples, economia de bateria ou menos movimento não trocam a esfera por uma foto: ela mesma reduz a qualidade e o movimento
     let e: EsferaViva | null = null, morta = false;
     // a imagem assume primeiro e só depois a tela viva sai de cena: sem isso a esfera sumiria por um quadro
     const trocar = () => { const velha = e; e = null; if (!velha) return; velha.pausar(true); setEsfera(null); setTimeout(() => velha.destruir(), 260); };
     const comecar = () => {
-      if (morta || document.documentElement.hasAttribute("data-leve")) return; // o aviso de aparelho lento pode chegar depois da página
-      e = criarEsferaViva({ aoPronto: () => { if (e) { setEsfera(e); if (process.env.NODE_ENV !== "production") Object.assign(window, { __esfera: e, __gsap: gsap }); } }, aoPerder: () => trocar() }); if (e) pousar(e);
+      if (morta || lento()) return;
+      e = criarEsferaViva({ aoPronto: () => { if (e) { setEsfera(e); if (process.env.NODE_ENV !== "production") Object.assign(window, { __esfera: e, __gsap: gsap }); } }, aoPerder: () => { try { sessionStorage.setItem(FOTO, "1"); } catch { /* sem storage */ } trocar(); } }); if (e) pousar(e);
     };
     // a capa abre primeiro; a esfera acorda logo depois
     const t = setTimeout(comecar, 500), ro = new ResizeObserver(() => { if (e && e.tela.parentElement === casa.current) pousar(e); }); if (alvo.current) ro.observe(alvo.current);
-    // o app percebeu que o aparelho está sofrendo: a esfera volta a ser a imagem (se ela estiver em uso, espera a próxima visita)
-    const mo = new MutationObserver(() => { if (e && e.tela.parentElement === casa.current && document.documentElement.hasAttribute("data-leve")) { mo.disconnect(); trocar(); } }); mo.observe(document.documentElement, { attributes: true, attributeFilter: ["data-leve"] });
-    return () => { morta = true; clearTimeout(t); ro.disconnect(); mo.disconnect(); setEsfera(null); e?.destruir(); };
+    return () => { morta = true; clearTimeout(t); ro.disconnect(); setEsfera(null); e?.destruir(); };
   }, [pousar]);
   useEffect(() => { const t = setTimeout(() => void carregarExperiencia().then((m) => { setExperiencia(() => m.MentorExperiencia); if ("requestIdleCallback" in window) requestIdleCallback(() => m.prepararRoda(), { timeout: 4000 }); else m.prepararRoda(); }), 2500); return () => clearTimeout(t); }, []);
   const origem = useCallback(() => alvo.current?.getBoundingClientRect() ?? null, []);

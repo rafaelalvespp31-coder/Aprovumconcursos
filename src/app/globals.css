@@ -78,7 +78,11 @@
 
 html {
   -webkit-text-size-adjust: 100%;
+  /* a página só anda para cima e para baixo: nada que passe da largura da tela pode arrastá-la para o lado. No body é clip, e não hidden, para não quebrar os elementos fixados na rolagem */
+  overflow-x: hidden;
+  overscroll-behavior-x: none;
 }
+body { position: relative; overflow-x: clip; max-width: 100%; } /* relative: sem isso, o que é posicionado direto na página escapa do corte e o celular alarga a tela inteira */
 
 body {
   background: var(--color-papel);

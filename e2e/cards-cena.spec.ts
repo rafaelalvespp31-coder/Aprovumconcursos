@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 test.describe("Início: cards Concursos e Matérias", () => {
-  test.beforeEach(async ({ page }) => { await page.addInitScript(() => { localStorage.setItem("na:aviso-cookies:v1", "1"); localStorage.setItem("aprovum-leve", "0"); }); });
+  test.beforeEach(async ({ page }) => { await page.addInitScript(() => { localStorage.setItem("na:aviso-cookies:v1", "1"); localStorage.setItem("aprovum-leve-2", "0"); sessionStorage.setItem("aprovum-esfera-foto", "1"); }); });
 
   test("o toque abre a página certa e o quadro final está sempre lá", async ({ page }) => {
     await page.goto("/dev/galeria/hero"); const c = page.locator("#acessos").getByRole("link", { name: "Concursos", exact: true }), m = page.locator("#acessos").getByRole("link", { name: "Matérias", exact: true });

@@ -44,7 +44,7 @@ export function criarEsferaViva({ aoPronto, aoPerder, aoMudar }: { aoPronto: () 
     const l = new Map<string, WebGLUniformLocation | null>(); return { p, u: (n: string) => { if (!l.has(n)) l.set(n, gl.getUniformLocation(p, n)); return l.get(n)!; } };
   };
   const pF = montar(DISCO_V, FUNDO_F), pM = montar(MARCA_V, MARCA_F), pR = montar(REDE_V, REDE_F), pP = montar(POEIRA_V, POEIRA_F), pL = montar(DISCO_V, VOLUME_F), pD = montar(TELA_V, DESCE_F), pS = montar(TELA_V, SOBE_F), pV = montar(VIDRO_V, VIDRO_F), pG = montar(MALHA_V, POEIRA_F), pC = montar(VIDRO_V, CHAO_F), pT = montar(PORTA_V, PORTA_F), pA = montar(ARCO_V, ARCO_F), progs = [pT, pA, pG, pC, pF, pM, pR, pP, pL, pD, pS, pV];
-  const movel = matchMedia("(pointer: coarse)").matches;
+  const leve = document.documentElement.hasAttribute("data-leve"), movel = leve || matchMedia("(pointer: coarse)").matches;
   if (falhas.length) { if (process.env.NODE_ENV !== "production") console.error(falhas.join("\n")); return null; }
   const vazio = gl.createVertexArray()!, vM = gl.createVertexArray()!, vR = gl.createVertexArray()!, vT = gl.createVertexArray()!, buffers = [0, 1, 2, 3].map(() => gl.createBuffer()!), marca = malhaMarca(), rede = redeNervosa(11, movel ? 44 : 60, 5, !movel); // no celular o fio tem 4 faces e menos detalhe do que o olho alcança nele
   gl.bindVertexArray(vM); gl.bindBuffer(gl.ARRAY_BUFFER, buffers[0]!); gl.bufferData(gl.ARRAY_BUFFER, marca, gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 28, 0); gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 28, 16);
@@ -65,7 +65,7 @@ export function criarEsferaViva({ aoPronto, aoPerder, aoMudar }: { aoPronto: () 
   // ---- telas internas em HDR: a cena (com antisserrilhado), o volume e os níveis do bloom
   interface Alvo2 { fb: WebGLFramebuffer; tx: WebGLTexture; n: number }
   let nitidez = 1, usada = 1, lento = 0, lado = 0, cena: { fb: WebGLFramebuffer; cor: WebGLRenderbuffer; prof: WebGLRenderbuffer } | null = null, limpa: Alvo2 | null = null, volume: Alvo2 | null = null, desce: Alvo2[] = [];
-  const LMAX = movel ? 576 : 896, amostras = Math.min(4, gl.getParameter(gl.MAX_SAMPLES) as number);
+  const LMAX = leve ? 448 : movel ? 576 : 896, amostras = Math.min(leve ? 2 : 4, gl.getParameter(gl.MAX_SAMPLES) as number);
   const alvo2 = (n: number, mips = false): Alvo2 => {
     const tx = gl.createTexture()!, fb = gl.createFramebuffer()!; gl.bindTexture(gl.TEXTURE_2D, tx); gl.texStorage2D(gl.TEXTURE_2D, mips ? Math.floor(Math.log2(n)) + 1 : 1, gl.RGBA16F, n, n);
     for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, mips ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]] as const) gl.texParameteri(gl.TEXTURE_2D, k, v);
@@ -87,10 +87,10 @@ export function criarEsferaViva({ aoPronto, aoPerder, aoMudar }: { aoPronto: () 
   // ---- atividade: nada aqui se repete. Um disparo nasce num corpo, corre pelos fios, pode soltar um arco até um vizinho e acordar esse vizinho
   type P3 = readonly [number, number, number]; const FIXAS = 3, calmo = matchMedia("(prefers-reduced-motion: reduce)").matches, sorte = Math.random, dist = (a: P3, b: P3) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
   const vizinhos = rede.corpos.map((c) => rede.corpos.map((o, i) => ({ i, d: dist(c, o) })).filter((x) => x.d > 0.17 && x.d < 0.46).sort((a, b) => a.d - b.d).slice(0, 7).map((x) => x.i));
-  const disparos = Array.from({ length: NONDAS }, () => ({ c: 0, s: 0, idade: 9, vel: 1, f: 0, segue: -1, falta: 0 })), arcos = Array.from({ length: NARCOS }, () => ({ de: 0, ate: 0, s: 0, vida: 9, f: 0 })), acesas = [0, 1].map(() => ({ c: 0, idade: 9, f: 0 })); let espera = 0.6, vez = 0, economico = 0;
+  const disparos = Array.from({ length: NONDAS }, () => ({ c: 0, s: 0, idade: 9, vel: 1, f: 0, segue: -1, falta: 0 })), arcos = Array.from({ length: NARCOS }, () => ({ de: 0, ate: 0, s: 0, vida: 9, f: 0 })), acesas = [0, 1].map(() => ({ c: 0, idade: 9, f: 0 })); let espera = 0.6, vez = 0, economico = leve ? 1 : 0;
   const disparar = (c: number, f: number) => {
     const o = disparos.reduce((m, d) => (d.idade * d.vel > m.idade * m.vel ? d : m)), v = vizinhos[c]!; Object.assign(o, { c, s: sorte() * 90, idade: 0, vel: 0.42 + sorte() * 0.4, f, segue: -1 }); const l = acesas[vez++ % 2]!; if (l.f * Math.exp(-l.idade * 1.7) < f) Object.assign(l, { c, idade: 0, f });
-    if (!v.length) return; const alvo = v[Math.floor(sorte() * v.length)]!, a = arcos.find((x) => x.vida > 1.1); if (f > 0.5 && !economico && a && sorte() < 0.5) Object.assign(a, { de: c, ate: alvo, s: sorte() * 60, vida: 0, f: 0.55 + f * 0.45 });
+    if (!v.length) return; const alvo = v[Math.floor(sorte() * v.length)]!, a = arcos.find((x) => x.vida > 1.1); if (f > 0.5 && !economico && !calmo && a && sorte() < 0.5) Object.assign(a, { de: c, ate: alvo, s: sorte() * 60, vida: 0, f: 0.55 + f * 0.45 });
     if (f > 0.45 && sorte() < 0.6) { o.segue = alvo; o.falta = dist(rede.corpos[c]!, rede.corpos[alvo]!); }
   };
   // partículas que andam pelas rotas: ao chegar, seguem por outra que comece ali perto
@@ -103,15 +103,16 @@ export function criarEsferaViva({ aoPronto, aoPerder, aoMudar }: { aoPronto: () 
   if (PORTADORES) { gl.bindVertexArray(vT); gl.bindBuffer(gl.ARRAY_BUFFER, buffers[3]!); gl.bufferData(gl.ARRAY_BUFFER, carga.byteLength, gl.DYNAMIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 0, 0); }
   /** passa o tempo da atividade; `vivo` é a energia do momento (repouso perto de 0,4; acordada ou falando, mais) */
   const agir = (dt: number, vivo: number) => {
-    if (calmo) return; espera -= dt * (0.55 + vivo); if (espera <= 0) { espera = 0.35 + sorte() * 1.25 + (sorte() < 0.18 ? 1.1 : 0); disparar(Math.floor(sorte() * rede.corpos.length), sorte() < 0.2 ? 1.25 : 0.4 + sorte() * 0.5); }
+    espera -= dt * (0.55 + vivo) * (calmo ? 0.45 : 1); // com menos movimento, só a luz percorre os fios, sem pressa
+     if (espera <= 0) { espera = 0.22 + sorte() * 0.75 + (sorte() < 0.15 ? 0.8 : 0); disparar(Math.floor(sorte() * rede.corpos.length), sorte() < 0.28 ? 1.4 : 0.6 + sorte() * 0.55); }
     for (const d of disparos) { d.idade += dt; if (d.segue >= 0 && d.idade * d.vel > d.falta) { const c = d.segue, f = d.f * 0.72; d.segue = -1; disparar(c, f); } }
-    for (const a of arcos) a.vida += dt; for (const l of acesas) l.idade += dt; andar(dt, 0.7 + vivo * 1.1);
+    for (const a of arcos) a.vida += dt; for (const l of acesas) l.idade += dt; if (PORTADORES) andar(dt, 0.7 + vivo * 1.1);
   };
   const GRAOS = movel ? 260 : 520, PONTOS = movel ? 1100 : 1700, focos = new Float32Array(NFOCOS * 4), orig = new Float32Array(NONDAS * 4), frente = new Float32Array(NONDAS * 2), deA = new Float32Array(NARCOS * 4), ateA = new Float32Array(NARCOS * 4), vidaA = new Float32Array(NARCOS * 2), html = document.documentElement;
 
   const quadro: Quadro = { cx: 0, cy: 0, r: 1 }, maquina = criarMaquina(aoMudar);
   const at: Alvo = { ...ALVOS.repouso }, vel = { aperto: 0, rede: 0 }, ondas = [0, 1, 2].map(() => ({ x: 0, y: 0, t: 0, f: 0 })), choque = { x: 0, y: 0, v: 0, w: 0 }, alvoP = { x: 0, y: 0, z: 0 }, p = { x: 0, y: 0, z: 0 };
-  let chao = 1, chaoAlvo = 1, amb = 0, raf = 0, parado = false, ant = 0, t = 0, liq = 0, volta = 0, nv = 0, calor = 0, dpr = 1, ler: (() => number) | null = null, economia = true, prox = 0, media = 16, ritmo30 = false, mexeu = performance.now();
+  let chao = 1, chaoAlvo = 1, amb = 0, raf = 0, parado = false, ant = 0, t = 0, liq = 0, volta = 0, nv = 0, calor = 0, dpr = 1, ler: (() => number) | null = null, economia = true, prox = 0, media = 16, ritmo30 = leve, mexeu = performance.now();
 
   const medir = () => {
     const w = tela.clientWidth, h = tela.clientHeight; if (!w || !h) return;
@@ -124,11 +125,11 @@ export function criarEsferaViva({ aoPronto, aoPerder, aoMudar }: { aoPronto: () 
     // tamanho da rede e compressão são molas: passam um pouco do ponto e assentam
     for (const [c, r, m] of [["rede", 90, 11], ["aperto", 260, 17]] as const) { vel[c] += ((a[c] - at[c]) * r - vel[c] * m) * dt; at[c] += vel[c] * dt; }
     for (const [c, v] of [["x", "v"], ["y", "w"]] as const) { choque[v] += (-choque[c] * 120 - choque[v] * 9) * dt; choque[c] += choque[v] * dt; }
-    t += dt; agir(dt, at.brilho + nv * at.voz * 1.4 + at.varre * 0.5); liq += dt * at.fluxo * 1.6; volta += dt * at.gira; const v = ler ? Math.min(1, Math.max(0, ler())) : 0; nv += (v - nv) * (v > nv ? 0.5 : 0.14); calor += (nv * at.voz - calor) * (1 - Math.exp(-dt * 2.2)); // a luz segue a voz devagar: sobe e desce, sem piscar
+    t += dt; agir(dt, at.brilho + nv * at.voz * 1.4 + at.varre * 0.5); liq += dt * at.fluxo * 1.6; volta += dt * at.gira * (calmo ? 0 : 1); const v = ler ? Math.min(1, Math.max(0, ler())) : 0; nv += (v - nv) * (v > nv ? 0.5 : 0.14); calor += (nv * at.voz - calor) * (1 - Math.exp(-dt * 2.2)); // a luz segue a voz devagar: sobe e desce, sem piscar
     const kp = 1 - Math.exp(-dt * 6); p.x += (alvoP.x - p.x) * kp; p.y += (alvoP.y - p.y) * kp; p.z += (alvoP.z - p.z) * (1 - Math.exp(-dt * 12));
     const resp = Math.sin(t * 0.95), som = nv * at.voz, raio = quadro.r * dpr * (1 - at.aperto + som * 0.02);
     // olha para o ponteiro; sem ninguém, vagueia devagar
-    const orbX = Math.sin(t * 0.37) * 0.075 + Math.sin(t * 0.83 + 2) * 0.016, orbY = Math.cos(t * 0.31 + 1) * 0.055 + Math.sin(t * 0.71) * 0.012, yaw = p.x * 0.42 + orbX + choque.x, tilt = p.y * 0.38 + orbY + choque.y;
+    const anda = calmo ? 0 : 1, orbX = anda * (Math.sin(t * 0.37) * 0.075 + Math.sin(t * 0.83 + 2) * 0.016), orbY = anda * (Math.cos(t * 0.31 + 1) * 0.055 + Math.sin(t * 0.71) * 0.012), yaw = p.x * 0.42 + orbX + choque.x, tilt = p.y * 0.38 + orbY + choque.y;
     // a câmera orbita de leve em volta do globo; a marca sente só uma fração disso e continua estável
     const ym = yaw - orbX * 0.72, tm = tilt - orbY * 0.72, cy = Math.cos(ym), sy = Math.sin(ym), cx = Math.cos(tm), sx = Math.sin(tm);
     const giro = [cy, sx * sy, -cx * sy, 0, cx, sx, sy, -sx * cy, cx * cy];
@@ -137,9 +138,9 @@ export function criarEsferaViva({ aoPronto, aoPerder, aoMudar }: { aoPronto: () 
     const brilho = at.brilho * (1 + resp * 0.025) + calor * 0.4, esc = at.rede + resp * 0.006 + som * 0.03, o: number[] = []; for (const w of ondas) { if (w.f) { w.t += dt; if (w.t > 2.4) w.f = 0; } o.push(w.x, w.y, w.t, w.f); }
     // onde cada lâmpada está agora, já com a ampliação do vidro
     lampadas.forEach((fixa, i) => { const e = i < FIXAS ? null : acesas[i - FIXAS]!, c = e ? rede.corpos[e.c]! : fixa, pulso = e ? (1 - Math.exp(-e.idade * 13)) * Math.exp(-e.idade * 1.7) * e.f * 1.55 : 0; const g = giroRede, x = (g[0]! * c[0] + g[3]! * c[1] + g[6]! * c[2]) * esc, y = (g[1]! * c[0] + g[4]! * c[1] + g[7]! * c[2]) * esc, z = (g[2]! * c[0] + g[5]! * c[1] + g[8]! * c[2]) * esc, l = 1.16 - 0.17 * (x * x + y * y); focos.set([x * l, y * l, z, (e ? pulso : 0.44 + 0.09 * Math.sin(t * 0.31 + i * 2.1) + 0.05 * Math.sin(t * 0.87 + i * 4.3) + calor * 0.7) * (0.55 + brilho * 0.55)], i * 4); });
-    telas(raio); const L = lado, E = L / 2 / QUADRO, escuro = html.dataset.tema === "escuro", ambAlvo = escuro ? 0.34 : 0.95, flutua = 0.034 * Math.sin(t * 0.85) * chao; // flutua na página; no menu, assenta no centro da roda
+    telas(raio); const L = lado, E = L / 2 / QUADRO, escuro = html.dataset.tema === "escuro", ambAlvo = escuro ? 0.34 : 0.95, flutua = anda * 0.034 * Math.sin(t * 0.85) * chao; // flutua na página; no menu, assenta no centro da roda
     amb += (ambAlvo - amb) * (dt && amb ? 1 - Math.exp(-dt * 6) : 1);
-    const tex = (i: number, x: WebGLTexture) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, x); }, usar = (g: typeof pR) => { gl.useProgram(g.p); gl.uniform1f(g.u("uBri"), brilho); gl.uniform1f(g.u("uT"), t); gl.uniform1f(g.u("uNv"), som); gl.uniform1i(g.u("uSala"), 0); gl.uniform1f(g.u("uAmb"), amb); gl.uniform4fv(g.u("uFoco"), focos); };
+    const tex = (i: number, x: WebGLTexture) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, x); }, usar = (g: typeof pR) => { gl.useProgram(g.p); gl.uniform1f(g.u("uBri"), brilho); gl.uniform1f(g.u("uT"), t); gl.uniform1f(g.u("uSolto"), anda); gl.uniform1f(g.u("uNv"), som); gl.uniform1i(g.u("uSala"), 0); gl.uniform1f(g.u("uAmb"), amb); gl.uniform4fv(g.u("uFoco"), focos); };
     const comum = (g: typeof pR) => { usar(g); gl.uniformMatrix3fv(g.u("uGiro"), false, giro); gl.uniformMatrix3fv(g.u("uRede"), false, giroRede); gl.uniform2f(g.u("uTela"), L, L); gl.uniform3f(g.u("uE"), L / 2, L / 2, E); }, quad = () => { gl.bindVertexArray(vazio); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); };
     // 1. o interior, em luz linear
     tex(0, sala); gl.bindFramebuffer(gl.FRAMEBUFFER, cena!.fb); gl.viewport(0, 0, L, L); gl.disable(gl.DEPTH_TEST); gl.clear(gl.DEPTH_BUFFER_BIT); comum(pF); quad(); gl.enable(gl.DEPTH_TEST);
@@ -173,7 +174,7 @@ export function criarEsferaViva({ aoPronto, aoPerder, aoMudar }: { aoPronto: () 
     // 60 quadros enquanto o aparelho acompanha; quieta há um tempo, ou se ele não acompanha, 30 bastam e poupam bateria
     if (quieta() && (ritmo30 || agora - mexeu > 25_000) && agora < prox && prox - agora < 60) return; prox = agora + 30; if (ant && agora - ant < 200 && !ritmo30) { media += ((agora - ant) - media) * 0.04; if (media > 23) ritmo30 = true; }
     // aparelho que não acompanha: o interior passa a ser desenhado menor (o vidro e a borda continuam na resolução da tela)
-    if (ant && agora - ant < 400) { lento += (agora - ant > 46 ? 1 : -1); lento = Math.max(0, lento); if (lento > 24 && nitidez > 0.5) { nitidez *= 0.75; lento = 0; economico = 1; } }
+    if (ant && agora - ant < 400) { lento += (agora - ant > 46 ? 1 : -1); lento = Math.max(0, lento); if (lento > 24 && nitidez > 0.5) { nitidez *= 0.75; lento = 0; economico = 1; } else if (lento > 260) { parado = true; aoPerder(); return; /* nem no mínimo ele acompanha: aí sim fica a imagem */ } }
     const dt = Math.min(0.05, Math.max(0, ant ? (agora - ant) / 1000 : 0.016)); ant = agora; desenhar(dt);
   };
   const pedir = () => { if (!raf && !morto && !parado && pronta) { ant = 0; raf = requestAnimationFrame(laco); } };

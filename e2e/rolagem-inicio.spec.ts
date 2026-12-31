@@ -1,6 +1,8 @@
 import { expect, test } from "@playwright/test";
 
 /** A página inicial travava no celular: um `overflow-x: hidden` criava uma segunda área de rolagem e o dedo ficava preso nela. */
+// a placa de vídeo do teste é simulada: com a esfera viva a página inteira anda a dois quadros por segundo. Aqui o assunto é a rolagem
+test.beforeEach(async ({ page }) => { await page.addInitScript(() => sessionStorage.setItem("aprovum-esfera-foto", "1")); });
 test("página inicial rola no primeiro toque, em qualquer ponto (inclusive sobre a esfera)", async ({ page, isMobile }) => {
   test.skip(!isMobile, "gesto de toque");
   await page.goto("/dev/galeria/hero");

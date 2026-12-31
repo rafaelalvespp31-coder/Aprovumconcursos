@@ -49,8 +49,8 @@ vec4 projeta(vec3 w){ float k = D/(D - w.z)*.985; vec2 px = uE.xy + vec2(w.x, -w
  * De onde a rede está para o mundo: ela cresce, respira e se torce de leve (a camada de fora anda diferente da de dentro), com as raízes
  * presas ao cristal. Tudo o que vive nos fios (sinal, arcos, partículas) usa a mesma conta, por isso não se descola deles.
  */
-const MUNDO = `uniform float uT, uEsc; uniform mat3 uRede;
-vec3 mundo(vec3 a, vec3 q){ float l = length(a), preso = smoothstep(.56, ${PAREDE.toFixed(3)}, l), g = (.085*sin(uT*.21) + .04*sin(uT*.13 + 2.))*(l - .50)*3.; q += (1. - preso)*(.0062*sin(a.yzx*7. + uT*vec3(.35, .45, .3)) + .0034*sin(a.zxy*15. + uT*vec3(.83, .67, .97)));
+const MUNDO = `uniform float uT, uEsc, uSolto; uniform mat3 uRede;
+vec3 mundo(vec3 a, vec3 q){ float l = length(a), preso = smoothstep(.56, ${PAREDE.toFixed(3)}, l), g = uSolto*(.17*sin(uT*.33) + .08*sin(uT*.19 + 2.))*(l - .50)*3.; q += uSolto*(1. - preso)*(.0170*sin(a.yzx*6. + uT*vec3(.75, .92, .66)) + .0085*sin(a.zxy*14. + uT*vec3(1.60, 1.35, 1.85))); // os fios ondulam como algas numa corrente lenta
   q = vec3(q.x*cos(g) + q.z*sin(g), q.y, q.z*cos(g) - q.x*sin(g)); vec3 w = uRede*q*mix(uEsc, 1.2, preso); w.xy *= 1.16 - .17*dot(w.xy, w.xy); return w; }
 /* na frente da marca não passa nada */
 float foraDaMarca(vec3 w){ return 1. - smoothstep(-.16, .02, w.z)*smoothstep(.66, .46, length(w.xy*vec2(1., 1.35))); }`;
@@ -212,7 +212,7 @@ float a1(float n){ return fract(sin(n*12.9898)*43758.5453); }
 /* sobe e desce sem período, diferente para cada semente */
 float vagar(float x){ float i = floor(x), f = x - i; return mix(a1(i), a1(i + 1.), f*f*(3. - 2.*f)); }
 /* pacotes de sinal num fio: cabeça curta e cauda longa; x = cauda, y = cabeça */
-vec2 pacote(float s, float id, float L){ float n = floor(s/L), f = s/L - n, k = a1(n*7.31 + id*311.7), on = smoothstep(.40, .55, k)*(.35 + .9*a1(n + id*53.)); return on*vec2(pow(f, 5.)*(1. - smoothstep(.985, 1., f)), smoothstep(.90, .965, f)*(1. - smoothstep(.985, 1., f))); }
+vec2 pacote(float s, float id, float L){ float n = floor(s/L), f = s/L - n, k = a1(n*7.31 + id*311.7), on = smoothstep(.40, .55, k)*(.35 + .9*a1(n + id*53.)); return on*vec2(f*f*f*(1. - smoothstep(.985, 1., f)), smoothstep(.84, .95, f)*(1. - smoothstep(.985, 1., f))); }
 void main(){
   vec3 V = normalize(vec3(0., 0., ${DIST.toFixed(2)}) - vP), n = normalize(vN); if (dot(n, V) < 0.) n = -n; float corpo = vK.z*step(vK.z, 1.), trilho = step(2.5, vK.z), peca = step(3.5, vK.z)*step(vK.z, 4.5), no = step(4.5, vK.z), raiz = step(1.5, vK.z)*(1. - trilho);
   // relevo da membrana: dobras largas e um grão fino, que somem quando a esfera fica pequena
@@ -240,7 +240,7 @@ void main(){
   // a luz interna: constante, com uma variação larga e lenta que desliza pelo fio
   float onda = .5 + .5*sin(vK.x*7.5 - uPulso*2.2 + vK.y*6.2832), vivo = .80 + mix(.12, .26, uVar)*(onda - .5) + uVar*.22 + uNv*.45; c += vec3(.95, .11, .035)*uBri*vivo*(.040 + .062*fino*(1. - raiz*.4))*(.45 + .55*nv_);
   // sinal: cada fio leva pacotes próprios, uns fracos e outros fortes, em velocidades diferentes; a ponta é quase branca
-  if (corpo < .5 && peca < .5 && no < .5) { float id = fract(vK.y*13.7 + .31*trilho), L = .42 + .46*a1(id*17.); vec2 pk = pacote(vK.x - uPulso*(.42 + 1.15*a1(id*29.)) + id*9., id, L); float fo = .42 + .70*uBri + .8*uNv + .5*uVar;
+  if (corpo < .5 && peca < .5 && no < .5) { float id = fract(vK.y*13.7 + .31*trilho), L = .42 + .46*a1(id*17.); vec2 pk = pacote(vK.x - uPulso*(.42 + 1.15*a1(id*29.)) + id*9., id, L); float fo = .72 + .80*uBri + .8*uNv + .5*uVar;
     c += (vec3(1.50, .070, .030)*pk.x*1.25 + vec3(3.3, 1.9, 1.55)*pk.y*pk.y*(.40 + .60*trilho))*fo*pow(nv_, 1.3); }
   // o disparo que passa: a frente clareia o fio, o rastro fica em brasa e esfria
   c += (vec3(3.6, 1.55, 1.15)*vEl.x*vEl.x*(.55 + .45*trilho) + vec3(1.45, .060, .026)*(vEl.x*.9 + vEl.y*.55))*(1. - peca)*(.35 + .65*nv_)*(corpo > .5 ? .55 : 1.);

@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 
-/** A placa de vídeo do teste é simulada e lenta: a maior parte roda com a esfera parada (modo leve); a viva tem o teste dela. */
-const leve = (page: Page) => page.addInitScript(() => localStorage.setItem("aprovum-leve", String(Date.now() + 9e8)));
+/** A placa de vídeo do teste é simulada e lenta: a maior parte roda com a esfera parada (a imagem dela); a viva tem o teste dela. */
+const leve = (page: Page) => page.addInitScript(() => { localStorage.setItem("aprovum-leve-2", String(Date.now() + 9e8)); sessionStorage.setItem("aprovum-esfera-foto", "1"); });
 const abrir = async (page: Page, q = "") => { await leve(page); await page.goto(`/dev/galeria/hero${q}`); await page.waitForTimeout(900); await page.getByTestId("inicio-esfera").click(); const d = page.getByTestId("mentor-experiencia"); await expect(d.getByRole("button", { name: "Dicas do Mentor" })).toBeVisible(); await page.waitForTimeout(1500); return d; };
 const OITO = [["conversar", "Conversar com o Mentor", ""], ["plano", "Meu plano de estudos", "/meu-plano-de-estudo"], ["questoes", "Questões recomendadas", "/questoes"], ["revisao", "Revisão inteligente", "/revisoes"], ["desempenho", "Meu desempenho", "/desempenho"], ["planejamento", "Planejamento", "/meu-plano-de-estudo/cronograma"], ["objetivos", "Meus objetivos", "/desempenho"], ["dicas", "Dicas do Mentor", "/trilhas"]] as const;
 
@@ -44,7 +44,7 @@ test("as setas andam em volta da esfera", async ({ page }) => {
 });
 test("a esfera viva e o chão dela vão da página ao menu e voltam, sem erro", async ({ page }) => {
   test.slow(); const erros: string[] = []; page.on("pageerror", (e) => erros.push(e.message)); page.on("console", (m) => { if (m.type() === "error" && /shader|webgl|GLSL|uniform/i.test(m.text())) erros.push(m.text()); });
-  await page.addInitScript(() => { Object.defineProperty(navigator, "hardwareConcurrency", { value: 8 }); localStorage.setItem("aprovum-leve", "0"); }); await page.goto("/dev/galeria/hero"); await page.evaluate(() => document.documentElement.removeAttribute("data-leve")); await expect(page.locator(".hx-viva canvas.esfera-viva")).toBeAttached({ timeout: 20_000 });
+  await page.addInitScript(() => { Object.defineProperty(navigator, "hardwareConcurrency", { value: 8 }); localStorage.setItem("aprovum-leve-2", "0"); }); await page.goto("/dev/galeria/hero"); await page.evaluate(() => document.documentElement.removeAttribute("data-leve")); await expect(page.locator(".hx-viva canvas.esfera-viva")).toBeAttached({ timeout: 20_000 });
   await page.getByTestId("inicio-esfera").click(); const d = page.getByTestId("mentor-experiencia"); await expect(d.locator("canvas.esfera-viva")).toBeAttached(); await expect(d.getByRole("button", { name: "Dicas do Mentor" })).toBeVisible({ timeout: 40_000 });
   await page.keyboard.press("Escape"); await expect(d).toHaveCount(0, { timeout: 40_000 }); await expect(page.locator(".hx-viva canvas.esfera-viva")).toBeAttached(); expect(erros).toEqual([]);
 });
@@ -72,4 +72,14 @@ test.describe("menos movimento", () => { test.use({ contextOptions: { reducedMot
 test("sem WebGL, a imagem da esfera assume", async ({ page }) => {
   await page.addInitScript(() => { const g = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, t: string, ...a: unknown[]) { return t.startsWith("webgl") ? null : (g as (...x: unknown[]) => unknown).call(this, t, ...a); } as typeof g; });
   await abrir(page); await expect(page.locator(".mx-figura img")).toBeVisible();
+});
+test("nem o modo leve nem o pedido de menos movimento trocam a esfera viva por uma foto", async ({ page }) => {
+  test.slow(); await page.emulateMedia({ reducedMotion: "reduce" }); await page.addInitScript(() => localStorage.setItem("aprovum-leve-2", String(Date.now() + 9e8))); await page.goto("/dev/galeria/hero"); await expect(page.locator("html[data-leve]")).toBeAttached(); await expect(page.locator(".hx-viva canvas.esfera-viva")).toBeAttached({ timeout: 30_000 });
+});
+test("a página não anda para o lado", async ({ page, isMobile }) => {
+  test.skip(!isMobile, "gesto de toque"); await leve(page); await page.goto("/dev/galeria/hero"); await page.waitForTimeout(1200);
+  // mesmo que algo passe da largura da tela, arrastar para o lado não move a página; para baixo, continua rolando
+  await page.evaluate(() => { const d = document.createElement("div"); d.style.cssText = "position:absolute;top:0;left:0;width:300vw;height:10px"; document.body.append(d); });
+  const c = await page.context().newCDPSession(page), arrastar = async (x: number, y: number, dx: number, dy: number) => { const t = (type: "touchStart" | "touchMove" | "touchEnd", k = 0) => c.send("Input.dispatchTouchEvent", { type, touchPoints: type === "touchEnd" ? [] : [{ x: x + dx * k, y: y + dy * k }] }); await t("touchStart"); for (let i = 1; i <= 12; i++) { await t("touchMove", i / 12); await page.waitForTimeout(16); } await t("touchEnd"); await page.waitForTimeout(500); return page.evaluate(() => [window.scrollX + window.visualViewport!.offsetLeft, window.scrollY] as const); };
+  expect(await arrastar(330, 200, -250, 0)).toEqual([0, 0]); const [x, y] = await arrastar(195, 500, 0, -240); expect(x).toBe(0); expect(y).toBeGreaterThan(100);
 });

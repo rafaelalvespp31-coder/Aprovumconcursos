@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 
-const CHAVE = "aprovum-leve";
+const CHAVE = "aprovum-leve-2"; // o nome novo descarta marcas antigas, dadas por engano a aparelhos em economia de bateria
 
 /**
  * Mantém a plataforma leve em qualquer aparelho: mede os quadros por segundo logo após abrir e, se o aparelho estiver
@@ -28,9 +28,11 @@ export function PerfGuard() {
         t.push(n - ult); ult = n;
         if (t.length < 70) { raf = requestAnimationFrame(f); return; }
         const s = t.slice(5).sort((a, b) => a - b); const mediana = s[Math.floor(s.length / 2)]!; const p90 = s[Math.floor(s.length * 0.9)]!;
-        if (mediana > 24 || p90 > 45) {
+        // 30 quadros cravados é o limite que a economia de bateria impõe, não um aparelho sofrendo
+        const limitado = mediana > 30 && mediana < 37 && p90 < 42;
+        if (!limitado && (mediana > 24 || p90 > 45)) {
           html.setAttribute("data-leve", "");
-          try { localStorage.setItem(CHAVE, String(Date.now() + 7 * 864e5)); } catch { /* sem storage */ }
+          try { localStorage.setItem(CHAVE, String(Date.now() + 864e5)); } catch { /* sem storage */ }
         }
       };
       raf = requestAnimationFrame(f);
