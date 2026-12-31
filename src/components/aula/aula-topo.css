@@ -60,3 +60,9 @@ html[data-st-compacta] .at-ferr { --h: 56px; --vao: 15px; } html[data-st-compact
 }
 @media (min-width: 640px) and (max-width: 999px) { .mv-cabecalho .at-ferr { max-width: 600px; margin-inline: auto; } }
 @media (prefers-reduced-motion: reduce) { .at-ferr, .at-ferr * { transition: none !important; } }
+
+/* caneta ligada: o texto deixa de ser selecionável e recebe a tinta; o marca-texto anda embaixo do dedo */
+html[data-caneta] .ap-secao { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; cursor: text; } html[data-caneta] .ap-secao :is(input, textarea) { -webkit-user-select: text; user-select: text; }
+.cn-folha { position: absolute; z-index: 5; left: 0; top: 0; width: 0; height: 0; pointer-events: none; mix-blend-mode: multiply; } html[data-tema="escuro"] .cn-folha { mix-blend-mode: normal; } .cn-folha .ej-tinta { mix-blend-mode: normal; background: linear-gradient(177deg, rgb(255 205 40 / .8), rgb(255 188 0 / .72)); } html[data-tema="escuro"] .cn-folha .ej-tinta { opacity: .5; }
+.cn-pena { position: fixed; z-index: 91; left: 0; top: 0; width: 96px; height: 96px; max-width: none; pointer-events: none; filter: drop-shadow(0 12px 9px rgb(10 10 20 / .34)); }
+html[data-riscando] :is(.st-dica, .st-aviso) { opacity: 0 !important; pointer-events: none; } html[data-riscando] .at-obj[data-obj="marcar"] { visibility: hidden; }

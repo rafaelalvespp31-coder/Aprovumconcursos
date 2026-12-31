@@ -68,7 +68,7 @@
 .is-lateral .pi-secao { font-size: 9.5px; }
 .st-pop { position: absolute; left: 0; top: 0; z-index: 57; animation: st-cola 220ms ease-out both; }
 .st-dica { position: fixed; z-index: 79; left: 50%; translate: -50% 0; top: calc(var(--st-base, 70px) + 6px); display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 12px; max-width: min(92vw, 520px); padding: 10px 14px; border-radius: 14px; background: #111; color: #fff; font-size: 13px; font-weight: 600; box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4); border: 1px solid rgba(255, 217, 26, 0.6); }
-.st-dica button { min-height: 32px; padding: 0 10px; border-radius: 9px; background: rgba(255, 255, 255, 0.14); font-weight: 700; }
+.st-dica button { min-height: 44px; padding: 0 10px; border-radius: 9px; background: rgba(255, 255, 255, 0.14); font-weight: 700; }
 .st-dica button:focus-visible { outline: 2px solid #ffd91a; }
 
 /* ---------------------------------------------------------------- post-it (papel) */
@@ -312,3 +312,9 @@ body:has(.st-bar) .mentor-flut { display: none !important; }
 
 /* enquanto o marca-texto está passando, a marca é a tinta dele (aula-topo.css); a definitiva aparece quando ele termina */
 html[data-marcando] ::highlight(postit-foco) { background-color: transparent; }
+
+/* aviso da caneta: uma linha perto do polegar, longe do texto que se quer marcar */
+.st-dica { top: auto; bottom: calc(env(safe-area-inset-bottom, 0px) + 112px); flex-wrap: nowrap; width: max-content; max-width: calc(100vw - 20px); padding: 5px 5px 5px 18px; gap: 8px; border: 0; border-radius: 99px; font-size: 14px; white-space: nowrap; transition: opacity .18s; } .st-dica button { border-radius: 99px; padding: 0 15px; font-size: 14px; } .st-dica:not(:has(span)) { padding-left: 5px; }
+html[data-caneta] .st-aviso { bottom: calc(env(safe-area-inset-bottom, 0px) + 176px); }
+@media (min-width: 1000px) { .st-dica { bottom: 32px; } html[data-caneta] .st-aviso { bottom: 98px; } }
+@media (max-width: 379px) { .st-dica:has(span):has(button + button) button:not(:last-child) { display: none; } }

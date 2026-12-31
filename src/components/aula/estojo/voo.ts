@@ -6,10 +6,15 @@ import { gsap } from "@/motion/gsap";
  */
 export interface Trecho { texto: string; linhas: Array<{ x: number; y: number; w: number; h: number }>; fonte: string }
 
-/** As linhas do trecho selecionado, em coordenadas da tela. */
+/** As linhas ocupadas por um trecho, em coordenadas da tela. */
+export function linhasDe(r: Range): Trecho["linhas"] {
+  const linhas: Trecho["linhas"] = [];
+  for (const b of r.getClientRects()) { if (b.width < 3 || b.height < 6) continue; const u = linhas.at(-1); if (u && Math.abs(u.y - b.top) < b.height * 0.6 && b.left <= u.x + u.w + 14) { const x = Math.min(u.x, b.left); u.w = Math.max(u.x + u.w, b.right) - x; u.x = x; } else linhas.push({ x: b.left, y: b.top, w: b.width, h: b.height }); }
+  return linhas;
+}
+/** O trecho selecionado agora. */
 export function trechoAtual(): Trecho | null {
-  const s = getSelection(); if (!s || s.isCollapsed || !s.rangeCount) return null; const r = s.getRangeAt(0), linhas: Trecho["linhas"] = [];
-  for (const b of r.getClientRects()) { if (b.width < 3 || b.height < 6) continue; const u = linhas.at(-1); if (u && Math.abs(u.y - b.top) < b.height * 0.6) { const x = Math.min(u.x, b.left); u.w = Math.max(u.x + u.w, b.right) - x; u.x = x; } else linhas.push({ x: b.left, y: b.top, w: b.width, h: b.height }); }
+  const s = getSelection(); if (!s || s.isCollapsed || !s.rangeCount) return null; const r = s.getRangeAt(0), linhas = linhasDe(r);
   const e = r.startContainer.parentElement; return linhas.length ? { texto: s.toString().replace(/\s+/g, " ").trim(), linhas, fonte: e ? getComputedStyle(e).font : "" } : null;
 }
 const pode = () => document.documentElement.dataset.nivel !== "performance" && !matchMedia("(prefers-reduced-motion: reduce)").matches;

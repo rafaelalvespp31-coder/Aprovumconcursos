@@ -30,7 +30,11 @@ export function cleanQuote(s: string): string {
 export function readSelection(): ReadResult {
   const sel = window.getSelection();
   if (!sel || sel.isCollapsed || sel.rangeCount === 0) return null;
-  const range = sel.getRangeAt(0);
+  return readRange(sel.getRangeAt(0), sel.toString());
+}
+
+/** O mesmo para um intervalo qualquer (o traço da caneta). `texto` é a reserva quando não dá para ler a estrutura. */
+export function readRange(range: Range, texto = range.toString()): ReadResult {
   const a = elOf(range.startContainer)?.closest(SECTION_SELECTOR) ?? null;
   const b = elOf(range.endContainer)?.closest(SECTION_SELECTOR) ?? null;
   if (!a && !b) return null;
@@ -48,7 +52,7 @@ export function readSelection(): ReadResult {
     blocks = [];
   }
   // O trecho é o texto da aula sem os botões da página (Esclarecer, Anotar…) que ficam entre os blocos.
-  const quote = cleanQuote(blocks.length ? textOfBlocks(blocks) : sel.toString());
+  const quote = cleanQuote(blocks.length ? textOfBlocks(blocks) : texto);
   if (quote.length < 2) return null;
   if (quote.length > POSTIT_QUOTE_MAX_CLIENT) return { error: "Trecho enorme: marque a seção em partes." };
   const pre = document.createRange();
@@ -146,7 +150,7 @@ function tableOf(rows: Element[]): QuoteBlock | null {
 }
 
 /** Botões, ícones e textos só de leitura de tela não fazem parte do texto da aula. */
-const CHROME = "button, [data-sem-explicar], [data-st], .sr-only, svg, script, style, [aria-hidden='true']";
+export const CHROME = "button, [data-sem-explicar], [data-st], .sr-only, svg, script, style, [aria-hidden='true']";
 function stripChrome(root: ParentNode) {
   root.querySelectorAll(CHROME).forEach((e) => e.remove());
 }

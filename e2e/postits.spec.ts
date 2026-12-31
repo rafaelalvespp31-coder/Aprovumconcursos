@@ -139,23 +139,6 @@ test.describe("barra de estudo e post-its", () => {
     await expect(page.getByTestId("st-aviso")).toContainText("PDF excluído");
   });
 
-  test("tocar na barra e selecionar cola o post-it ao lado da folha", async ({ page, isMobile }) => {
-    await abrirModulo(page);
-    await page.getByTestId("st-postit").click();
-    await expect(page.getByTestId("st-dica")).toBeVisible();
-    await selecionar(page, await primeiroTrecho(page));
-    await expect(page.getByTestId("postit-card")).toBeVisible();
-    await expect(page.getByTestId("st-dica")).toHaveCount(0);
-    if (!isMobile) {
-      // selinho na margem da folha, fora do texto
-      await page.keyboard.press("Escape");
-      const aba = page.getByTestId("postit-aba");
-      await expect(aba).toBeVisible();
-      const [a, t] = await Promise.all([aba.boundingBox(), page.locator(".ap-secao").first().boundingBox()]);
-      expect(a!.x).toBeGreaterThanOrEqual(t!.x + t!.width - 2);
-    }
-  });
-
   test("a explicação do trecho acompanha o post-it (antes ou depois de criá-lo)", async ({ page }) => {
     await abrirModulo(page);
     const trecho = await primeiroTrecho(page);

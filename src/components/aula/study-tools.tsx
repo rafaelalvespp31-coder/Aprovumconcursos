@@ -4,7 +4,7 @@ import { MentorLousa } from "@/components/mentor/mentor-lousa";
 import { QuadroBranco } from "@/components/mentor/quadro-branco";
 import { materiaTemLousa } from "@/domain/mentor/quadro-perfil";
 import { lousaSchema, type Lousa } from "@/domain/mentor/lousa";
-import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { Download, FileText, Loader2, PenLine, Trash2, X } from "lucide-react";
 import { VozOrbRepouso } from "@/components/mentor/voz-orb-solo";
@@ -14,10 +14,11 @@ import type { StudyContext } from "@/domain/mentor/study-context";
 import { createPostitAction, deletePostitAction, listPostitsAction, deletePostitPdfAction, generatePostitPdfAction, updatePostitNoteAction } from "@/app/(app)/aula/[id]/postit-actions";
 import { ToolsHint } from "./tools-hint";
 import { trechoAtual } from "./estojo/voo";
+import { ligarCaneta } from "./estojo/caneta";
 import { AulaFerramentas } from "./aula-topo";
 import { PostitCard, type PostitView } from "./postit-card";
 import { matchKey } from "@/domain/study/postit-quote";
-import { caretAt, locateRange, readSelection, type Capture } from "./postit-dom";
+import { caretAt, locateRange, readRange, readSelection, type Capture } from "./postit-dom";
 
 type PdfInfo = { id: string; pdfVersion: number; createdAt: string; items: number };
 type PostitDto = { structure?: PostitView["structure"]; explanation?: string; id: string; sectionId: string | null; sectionTitle: string | null; quote: string; quoteStart: number; note: string; createdAt: string };
@@ -153,6 +154,7 @@ export function StudyTools({
   const levelRef = useRef<(() => Bands) | null>(null);
   const [openId, setOpenId] = useState<string | null>(null);
   const [armed, setArmed] = useState(false);
+  const [marcas, setMarcas] = useState(0);
   const [focusId, setFocusId] = useState<string | null>(null);
   const [toast, setToast] = useState<{ text: string; tone: "ok" | "erro" } | null>(null);
   const [busyPdf, setBusyPdf] = useState(false);
@@ -170,7 +172,6 @@ export function StudyTools({
   const host = useSyncExternalStore(assinarLargura, () => (matchMedia(DESKTOP).matches ? null : document.querySelector(".mv-cabecalho")), () => null);
   const armedRef = useRef(false);
   const openRef = useRef<string | null>(null);
-  const armT = useRef<ReturnType<typeof setTimeout> | null>(null);
   const panelRef = useRef<Panel>(null);
   const focusRef = useRef<string | null>(null);
   const raf = useRef(0);
@@ -390,20 +391,9 @@ export function StudyTools({
         const r = readSelection();
         if (r && "cap" in r) lastCap.current = r.cap;
       }, 150);
-      // Modo post-it ligado: quando a seleção "assenta" (soltou o mouse/dedo), o post-it é colado.
-      if (armedRef.current) {
-        if (armT.current) clearTimeout(armT.current);
-        armT.current = setTimeout(() => {
-          const r = readSelection();
-          if (!r) return;
-          if ("error" in r) return say(r.error, "erro");
-          setArmed(false);
-          void createRef.current(r.cap);
-        }, 450);
-      }
     };
     document.addEventListener("selectionchange", on);
-    return () => { clearTimeout(t); if (armT.current) clearTimeout(armT.current); document.removeEventListener("selectionchange", on); };
+    return () => { clearTimeout(t); document.removeEventListener("selectionchange", on); };
   }, [say]);
 
   /** Seleção viva ou, se o toque na barra a desfez, a última de poucos segundos atrás. */
@@ -416,6 +406,7 @@ export function StudyTools({
     return {};
   }, []);
   const abrirMentor = () => {
+    setArmed(false);
     if (panel === "mentor") { setMentorFala(false); setPanel(null); return; }
     currentCapture();
     setPanel("mentor");
@@ -441,10 +432,11 @@ export function StudyTools({
     setTimeout(() => setFocusId((f) => (f === p.id ? null : f)), 3200);
   }, [refresh]);
 
-  const createFromCapture = useCallback(async (cap: Capture) => {
+  const createFromCapture = useCallback(async (cap: Capture, riscado = false) => {
     const dup = postitsRef.current.find((x) => !x.pending && x.sectionId === cap.sectionId && x.quote === cap.quote && Math.abs(x.quoteStart - cap.quoteStart) < 2);
     if (dup) { setFocusId(dup.id); say("Esse trecho já tem um post-it."); return; }
-    window.dispatchEvent(new CustomEvent("aprovum:marcou", { detail: trechoAtual() }));
+    // riscado com a caneta, o trecho já está pintado; por seleção, o marca-texto vai até ele
+    if (!riscado) window.dispatchEvent(new CustomEvent("aprovum:marcou", { detail: trechoAtual() }));
     const tmp: PostitView = { id: `tmp-${Date.now()}`, sectionId: cap.sectionId, sectionTitle: cap.sectionTitle || null, quote: cap.quote, structure: cap.structure ?? null, quoteStart: cap.quoteStart, note: "", createdAt: new Date().toISOString(), pending: true };
     setPostits((l) => sortPostits([...l, tmp]));
     window.getSelection()?.removeAllRanges();
@@ -468,23 +460,26 @@ export function StudyTools({
     setFocusId(real.id);
     say(r.duplicate ? "Esse trecho já tinha um post-it." : "Post-it criado.");
     setTimeout(() => setFocusId((f) => (f === real.id ? null : f)), 2600);
-    if (window.innerWidth >= 768) setOpenId(real.id);
+    if (window.innerWidth >= 768 && !armedRef.current) setOpenId(real.id);
   }, [lessonId, say, sortPostits, api]);
 
   useEffect(() => { createRef.current = createFromCapture; }, [createFromCapture]);
 
   const onPostitButton = () => {
     if (armedRef.current) return setArmed(false);
+    // já havia um trecho selecionado (ou recém-explicado): marca. Na tela larga o cartão dele abre; no celular a caneta segue ligada.
     const { cap, error } = currentCapture();
-    if (cap) return void createFromCapture(cap);
     if (error) return say(error, "erro");
-    setPanel(null);
-    setArmed(true);
+    if (cap) { void createFromCapture(cap); if (window.innerWidth >= 768) return; }
+    setPanel(null); setOpenId(null); setMarcas(0); setArmed(true);
   };
+  // caneta ligada: passar o dedo pinta, soltar marca
+  const riscou = useEffectEvent((faixa: Range) => { const lido = readRange(faixa); if (!lido) return; if ("error" in lido) return say(lido.error, "erro"); setMarcas((n) => n + 1); void createFromCapture(lido.cap, true); });
+  useEffect(() => (armed ? ligarCaneta((f) => riscou(f)) : undefined), [armed]);
 
   // Botão "Post-it" que aparece junto da seleção (ao lado de "Explicar").
   useEffect(() => {
-    const on = () => onPostitButton();
+    const on = () => { const { cap, error } = currentCapture(); if (cap) void createFromCapture(cap); else if (error) say(error, "erro"); };
     window.addEventListener("aprovum:postit", on);
     return () => window.removeEventListener("aprovum:postit", on);
   });
@@ -594,6 +589,7 @@ export function StudyTools({
   }, [getStudy, lessonId, lessonTitle, materiaLousa, temLousa]);
 
   const explain = () => {
+    setArmed(false);
     window.dispatchEvent(new CustomEvent("aprovum:explicar"));
   };
 
@@ -630,12 +626,12 @@ export function StudyTools({
           mentorAtivo={panel === "mentor"}
           mentorFala={mentorFala}
           onMentor={abrirMentor}
-          postit={{ icone: "marcar", titulo: "Marcar trecho", sub: "Post-it", ligado: armed || panel === "lista", badge: count, aria: "Post-it de revisão", tip: "Post-it: toque e selecione o trecho", testid: "st-postit", onClick: onPostitButton }}
+          postit={{ icone: "marcar", titulo: "Marcar trecho", sub: "Post-it", ligado: armed || panel === "lista", badge: count, aria: "Post-it de revisão", tip: "Marca-texto: ligue e passe sobre o trecho", testid: "st-postit", onClick: onPostitButton }}
           explicar={{ icone: "duvida", titulo: "Tirar dúvida", sub: "Explicar o trecho selecionado", aria: "Explicar o trecho selecionado", tip: "Explicar com IA: selecione uma palavra ou trecho", testid: "st-explicar", onClick: explain }}
-          pdf={{ icone: "revisao", titulo: "Gerar revisão", sub: "Meu PDF de Revisão", ligado: panel === "pdf", expandido: panel === "pdf", aria: "Meu PDF de Revisão", tip: "Meu PDF de Revisão", testid: "st-pdf", onClick: () => setPanel((p) => (p === "pdf" ? null : "pdf")) }}
+          pdf={{ icone: "revisao", titulo: "Gerar revisão", sub: "Meu PDF de Revisão", ligado: panel === "pdf", expandido: panel === "pdf", aria: "Meu PDF de Revisão", tip: "Meu PDF de Revisão", testid: "st-pdf", onClick: () => { setArmed(false); setPanel((p) => (p === "pdf" ? null : "pdf")); } }}
           lousas={temLousa
-            ? { icone: "caneta", titulo: "Abrir lousa", sub: "Quadro de treino", ligado: quadro, aria: "Abrir lousa de treino", tip: "Lousa para treinar cálculos: escreva à mão e ela vira letra de máquina", testid: "st-lousas", onClick: () => { setPanel(null); abrirQuadro(); } }
-            : { icone: "caneta", titulo: "Rever explicação", sub: "Lousas do Mentor", ligado: panel === "lousas", expandido: panel === "lousas", aria: "Lousas do Mentor salvas", tip: "Explicações do Mentor na lousa, salvas para rever", testid: "st-lousas", onClick: () => setPanel((p) => (p === "lousas" ? null : "lousas")) }}
+            ? { icone: "caneta", titulo: "Abrir lousa", sub: "Quadro de treino", ligado: quadro, aria: "Abrir lousa de treino", tip: "Lousa para treinar cálculos: escreva à mão e ela vira letra de máquina", testid: "st-lousas", onClick: () => { setArmed(false); setPanel(null); abrirQuadro(); } }
+            : { icone: "caneta", titulo: "Rever explicação", sub: "Lousas do Mentor", ligado: panel === "lousas", expandido: panel === "lousas", aria: "Lousas do Mentor salvas", tip: "Explicações do Mentor na lousa, salvas para rever", testid: "st-lousas", onClick: () => { setArmed(false); setPanel((p) => (p === "lousas" ? null : "lousas")); } }}
           mentor={panel === "mentor"
             ? <MentorVoz getStudy={getStudy} autoStart orbOnly orbSize={70} onSpeaking={setMentorFala} onLousa={(dados, sync, vivo) => setLousa((a) => (dados === "fechar" ? null : dados === null ? (a?.dados ? a : { id: a?.id ?? Date.now(), dados: LOUSA_ERRO }) : dados === "pendente" ? (a?.dados ? a : { id: Date.now(), dados: null }) : { id: a?.id ?? Date.now(), dados, sync, vivo }))} onLevel={(fn) => { levelRef.current = fn; }} onClose={() => { setMentorFala(false); setPanel(null); }} />
             : <VozOrbRepouso size={70} onStart={abrirMentor} />}
@@ -669,9 +665,9 @@ export function StudyTools({
       )}
       {armed && (
         <div className="st-dica" role="status" data-st data-testid="st-dica">
-          <span>Selecione o trecho na leitura: o post-it é colado ao lado da folha.</span>
+          {!marcas && <span>Passe o dedo no texto e solte</span>}
           {count > 0 && <button type="button" onClick={() => { setArmed(false); setPanel("lista"); }}>Meus post-its ({count})</button>}
-          <button type="button" onClick={() => setArmed(false)}>Cancelar</button>
+          <button type="button" onClick={() => setArmed(false)}>Guardar caneta</button>
         </div>
       )}
 
