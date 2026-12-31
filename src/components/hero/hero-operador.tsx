@@ -5,6 +5,7 @@ import type { MentorPanelState } from "@/components/mentor/types";
 import { criarEsferaViva, type EsferaViva } from "@/components/mentor-experiencia/esfera-gl";
 import { releaseStaleScrollLock, watchStuckScroll } from "@/lib/scroll-lock";
 import { Acessos, type AgoraDoAluno } from "./inicio/acessos";
+import { FalarMentor } from "./inicio/falar";
 import { FundoArte } from "@/components/fundo/fundo-arte";
 import { gsap } from "@/motion/gsap";
 import { ART, LAY } from "./hero-layout";
@@ -117,14 +118,14 @@ function Hero({ desk, dados, demo, base }: { desk: boolean } & PropsHero) {
   );
   const mask = (n: string, sd: number) => ({ "--m": `url(${IMG}${n}.webp)`, "--sd": `${sd}s` }) as CSSProperties;
   // posições da voz e da descida, em unidades de arte
-  const pos = desk ? { voz: { x: 960, y: 716 }, vl: { x: 110, y: 254, w: 143 }, dv: { x: 272, y: 74, h: 80 } } : { voz: { x: 465, y: 1418 }, vl: { x: 75, y: 322, w: 129 }, dv: { x: 219, y: 114, h: 98 } };
+  const pos = desk ? { voz: { x: 960, y: 716 }, vl: { x: 110, y: 254, w: 143 }, dv: { x: 272, y: 74, h: 80 } } : { voz: { x: 465, y: 1263 }, vl: { x: 75, y: 322, w: 129 }, dv: { x: 219, y: 114, h: 98 } };
 
   return (
     <main className="ho in" data-m={k}>
       <FundoArte arte="sala" centro="[data-esfera]" />
       {PRE.map((n) => <link key={n} rel="preload" as="image" href={n} />)}
       <div className="ho-hero" data-m={k} ref={wrap} data-viva={esfera ? "" : undefined} data-aberta={aberta && MentorExperiencia ? "" : undefined}>
-        <div className="hx" style={{ aspectRatio: `${W} / ${desk ? 806 : 1548}` }}>
+        <div className="hx" style={{ aspectRatio: `${W} / ${desk ? 806 : 1440}` }}>
           {el("caveira", "fade", 0.1, 1)}
           {/* esfera: abre a experiência do Mentor */}
           {el("esfera", "pop", 0.25, 4, "", (
@@ -154,10 +155,7 @@ function Hero({ desk, dados, demo, base }: { desk: boolean } & PropsHero) {
             <p className="hx-slg"><span>Estude. Evolua.</span><strong>Conquiste.</strong></p>
           </div>
           {/* o botão da conversa: logo abaixo da esfera; abre a experiência já na voz */}
-          <button type="button" className="in-falar" aria-haspopup="dialog" onClick={(e) => abrir(e, true)} onPointerDown={preparar} onFocus={preparar} aria-label="Falar com o Mentor IA" style={{ "--x": pos.voz.x, "--y": pos.voz.y } as CSSProperties}>
-            <i className="in-onda" aria-hidden="true"><b /><b /><b /><b /><b /></i>
-            <span><strong>Falar com o Mentor</strong><small>Conversa por voz</small></span>
-          </button>
+          <FalarMentor x={pos.voz.x} y={pos.voz.y} aoAbrir={(e) => abrir(e, true)} aoPreparar={preparar} />
           <h1 className="hx-sr">Seu futuro começa aqui. Estude. Evolua. Conquiste. Fale com seu Mentor IA.</h1>
         </div>
         {aberta && MentorExperiencia && <MentorExperiencia esfera={esfera} origem={origem} toque={aberta.toque} vozJa={aberta.voz} demo={demo} base={base ?? ""} aoFechar={fechou} />}

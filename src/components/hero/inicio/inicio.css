@@ -16,26 +16,11 @@ html[data-tema="escuro"] .in .hx-aq b{color:#ff2a1f}
 .in .hx-slg{font-family:var(--f);font-stretch:100%;letter-spacing:-.02em;text-transform:none;font-size:calc(var(--u)*37*var(--s));gap:.12em}
 .in .hx-slg span{font-weight:450}.in .hx-slg strong{font-weight:760}
 
-/* ---------- falar com o Mentor ---------- */
-.in-falar{position:absolute;z-index:7;left:calc(var(--u)*var(--x));top:calc(var(--u)*var(--y));translate:-50% 0;display:flex;align-items:center;gap:12px;height:58px;padding:0 24px 0 6px;border:0;border-radius:29px;color:#fff;text-align:left;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent;opacity:0;
-  background:linear-gradient(180deg,#f3150d,#d80600 52%,#b90500);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),inset 0 0 0 1px rgba(255,255,255,.1),inset 0 -12px 20px -10px rgba(80,0,0,.6),0 1px 2px rgba(90,4,0,.4),0 22px 34px -16px rgba(170,8,0,.8);transition:scale .22s cubic-bezier(.2,.8,.2,1)}
-.in-falar:active{scale:.965;transition-duration:.08s}
-.in-falar:focus-visible{outline:3px solid var(--tinta);outline-offset:3px}
-.in-falar:disabled{cursor:progress}
-.in-falar strong{display:block;font-size:17.5px;font-weight:720;font-stretch:108%;letter-spacing:-.035em;line-height:1.1}
-.in-falar small{display:block;margin-top:1px;font-size:14px;font-weight:450;letter-spacing:-.01em;line-height:1.1;color:#ffe3e0}
-.in-onda{flex:none;display:flex;align-items:center;justify-content:center;gap:3px;width:46px;height:46px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(80,0,0,.4),0 6px 12px -6px rgba(80,0,0,.6)}
-.in-onda b{width:3px;height:20px;border-radius:2px;background:#c00500;scale:1 var(--a,.4);transition:scale .3s}
-.in-onda b:nth-child(2),.in-onda b:nth-child(4){--a:.72}.in-onda b:nth-child(3){--a:1}
-.in-falar:is([data-estado="ouve"],[data-estado="fala"],[data-estado="conectando"]) .in-onda b{animation:in-onda .8s ease-in-out infinite alternate}
-.in-falar[data-estado="conectando"] .in-onda b{animation-duration:.42s}
-.in-onda b:nth-child(2){animation-delay:-.3s!important}.in-onda b:nth-child(3){animation-delay:-.55s!important}.in-onda b:nth-child(4){animation-delay:-.15s!important}.in-onda b:nth-child(5){animation-delay:-.7s!important}
-@keyframes in-onda{from{scale:1 .22}to{scale:1 1}}
 .in-aviso{position:absolute;z-index:7;left:50%;top:calc(var(--u)*var(--y));translate:-50% 0;width:min(88%,420px);text-align:center;font-size:15px;line-height:1.35;color:var(--tinta)}
 .in-descer{position:absolute;z-index:7;left:calc(var(--u)*var(--x));top:calc(var(--u)*var(--y));translate:-50% 0;display:grid;place-items:center;width:46px;height:46px;border:0;border-radius:50%;color:var(--tinta);cursor:pointer;opacity:0;-webkit-tap-highlight-color:transparent;background:rgba(255,255,255,.62);box-shadow:inset 0 1px 0 #fff,inset 0 0 0 1px rgba(12,12,16,.08),0 12px 20px -14px rgba(12,12,16,.6)}
 html[data-tema="escuro"] .in-descer{background:rgba(60,61,70,.6);box-shadow:inset 0 1px 0 rgba(255,255,255,.22)}
 .in-descer svg{animation:in-desce 2.6s ease-in-out infinite}@keyframes in-desce{0%,55%,100%{translate:0 0}28%{translate:0 5px}}
-.ho-hero[data-ok] .in-falar{animation:in-sobe .7s .75s cubic-bezier(.2,.9,.2,1) both}.ho-hero[data-ok] .in-descer{animation:in-sobe .7s 1.05s cubic-bezier(.2,.9,.2,1) both}
+.ho-hero[data-ok] .in-descer{animation:in-sobe .7s 1.05s cubic-bezier(.2,.9,.2,1) both}
 @keyframes in-sobe{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
 
 /* ---------- agora e os destinos: quatro placas de laca preta, a mesma da esfera e do palco ---------- */
@@ -97,7 +82,7 @@ body:has(.in) .as-faixa{background:none}
   .in-q{padding:24px 24px 22px}.in-cel h3{font-size:22px}.in-q p{margin-top:7px;font-size:16.5px}.in-q .in-lente,.in-largo .in-lente{right:18px;width:40px;height:40px}.in-q .in-lente{bottom:18px}.in-largo .in-lente{margin-top:-20px}
   .in-largo{grid-column:1;grid-row:2;min-height:122px;padding:24px 80px 10px 28px}.in-extras a{font-size:15.5px}.in-extras{gap:0 22px}
 }
-@media(hover:hover) and (pointer:fine){.in-cel:hover .in-lente svg{translate:2px 0}.in-lente svg{transition:translate .3s cubic-bezier(.2,.8,.2,1)}.in-falar:hover{scale:1.02}}
+@media(hover:hover) and (pointer:fine){.in-cel:hover .in-lente svg{translate:2px 0}.in-lente svg{transition:translate .3s cubic-bezier(.2,.8,.2,1)}}
 @media(prefers-reduced-motion:reduce){.in *,.in *::before,.in *::after{animation-duration:.01s!important;animation-iteration-count:1!important;transition:none!important}}
 
 /* esfera viva: o alvo é o contorno exato da esfera na arte; a tela tem folga em volta para o vidro poder se deformar */

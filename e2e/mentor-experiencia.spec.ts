@@ -83,3 +83,8 @@ test("a página não anda para o lado", async ({ page, isMobile }) => {
   const c = await page.context().newCDPSession(page), arrastar = async (x: number, y: number, dx: number, dy: number) => { const t = (type: "touchStart" | "touchMove" | "touchEnd", k = 0) => c.send("Input.dispatchTouchEvent", { type, touchPoints: type === "touchEnd" ? [] : [{ x: x + dx * k, y: y + dy * k }] }); await t("touchStart"); for (let i = 1; i <= 12; i++) { await t("touchMove", i / 12); await page.waitForTimeout(16); } await t("touchEnd"); await page.waitForTimeout(500); return page.evaluate(() => [window.scrollX + window.visualViewport!.offsetLeft, window.scrollY] as const); };
   expect(await arrastar(330, 200, -250, 0)).toEqual([0, 0]); const [x, y] = await arrastar(195, 500, 0, -240); expect(x).toBe(0); expect(y).toBeGreaterThan(100);
 });
+test("o botão de falar com o Mentor chega inteiro e nenhum aviso fica por cima dele", async ({ page, isMobile }) => {
+  await leve(page); await page.goto("/dev/galeria/hero"); const b = page.getByRole("button", { name: "Falar com o Mentor IA" }); await expect(b).toBeVisible(); await expect(b).toContainText("Conversa por voz"); await page.waitForTimeout(2500);
+  const r = (await b.boundingBox())!; expect(r.height).toBeGreaterThanOrEqual(44); const w = page.viewportSize()!.width; expect(r.x).toBeGreaterThanOrEqual(0); expect(r.x + r.width).toBeLessThanOrEqual(w);
+  if (isMobile) for (const a of await page.locator(".mentor-aviso").all()) { const q = await a.boundingBox(); if (q) expect(q.y + q.height <= r.y || q.y >= r.y + r.height).toBe(true); }
+});
