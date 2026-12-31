@@ -1,190 +1,114 @@
+"use client";
 import Link from "next/link";
-import { ButtonLink, Card, EmptyState, SectionTitle } from "@/components/ui";
-import { MiniBars } from "@/components/progress";
-import { Icon } from "@/components/icons";
-import type { Bucket, PerformanceSummary } from "@/domain/progress/performance";
+import { usePathname } from "next/navigation";
+import { useLayoutEffect, useMemo, useRef, useState } from "react";
+import { ArrowRight, BookOpen } from "lucide-react";
+import "@fontsource-variable/mona-sans/wdth.css";
+import { gsap } from "@/motion/gsap";
+import { Chave } from "@/components/desempenho/chave";
+import { Letras } from "@/components/desempenho/letras";
+import { Palco } from "@/components/desempenho/palco";
+import { quadroDe, VISTAS, type Leitura, type Modo, type Vista } from "@/domain/progress/painel";
+import type { PerformanceSummary, RecurringError } from "@/domain/progress/performance";
+import "@/components/desempenho/desempenho.css";
 
 export interface PerformanceData {
   summary: PerformanceSummary;
   daily: Array<{ day: string; correct: number; wrong: number }>;
   truncated: boolean;
 }
+const TITULO: Record<Modo, string> = { hoje: "Até aqui", tudo: "Até aqui", "30": "Nos 30 dias", "7": "Nos 7 dias", materia: "Por matéria", assunto: "Assuntos com mais dificuldade", nivel: "Por dificuldade", banca: "Por estilo de banca" };
+const EXPLICA: Partial<Record<Modo, string>> = { materia: "Primeiro as que mais precisam de atenção. Toque para praticar.", assunto: "Itens do conteúdo com pelo menos 2 questões respondidas. Toque para praticar.", nivel: "Toque para praticar cada nível." };
+const nf = (n: number) => n.toLocaleString("pt-BR");
+const menos = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-const pct = (v: number | null) => (v === null ? "—" : `${Math.round(v * 100)}%`);
-const WEEKDAY = ["d", "s", "t", "q", "q", "s", "s"];
+/** Canaleta de vidro com laca até a proporção certa. */
+const Fileira = ({ certas, total }: { certas: number; total: number }) => <span className="dp-fio" style={{ "--q": total ? certas / total : 0 } as React.CSSProperties} aria-hidden />;
 
-function Stat({ value, label, detail }: { value: string; label: string; detail?: string }) {
-  return (
-    <div className="rounded-lg border border-linha bg-superficie p-4">
-      <p className="text-[1.75rem] font-bold leading-none tabular-nums">{value}</p>
-      <p className="mt-2 t-small font-semibold">{label}</p>
-      {detail && <p className="mt-0.5 t-tiny text-tinta-fraca">{detail}</p>}
-    </div>
-  );
-}
-
-/** Barras horizontais de acerto atual: uma cor, valor em texto de tinta, n sempre visível. */
-function AccuracyList({ buckets, hrefOf, empty }: { buckets: Bucket[]; hrefOf?: (b: Bucket) => string; empty: string }) {
-  if (buckets.length === 0) return <p className="t-small text-tinta-suave">{empty}</p>;
-  return (
-    <ul className="flex flex-col gap-3">
-      {buckets.map((b) => {
-        const v = b.currentAccuracy ?? 0;
-        const title = `${b.label}: ${b.currentCorrect} de ${b.questions} questão(ões) certas na última tentativa; ${b.attempts} tentativa(s) no total`;
-        const row = (
-          <>
-            <div className="flex items-baseline justify-between gap-3 t-small">
-              <span className="min-w-0 truncate font-semibold">{b.label}</span>
-              <span className="shrink-0 tabular-nums">
-                <span className="font-semibold">{pct(b.currentAccuracy)}</span>
-                <span className="text-tinta-fraca"> · {b.currentCorrect}/{b.questions}</span>
-              </span>
-            </div>
-            <div className="mt-1.5 h-2 w-full rounded-sm bg-linha" aria-hidden>
-              <div className="h-full rounded-sm bg-praticado" style={{ width: `${Math.max(v * 100, v > 0 ? 2 : 0)}%` }} />
-            </div>
-          </>
-        );
-        return (
-          <li key={b.key} title={title}>
-            {hrefOf ? (
-              <Link href={hrefOf(b)} className="block rounded-md p-1 -m-1 hover:bg-nevoa" aria-label={`${title}. Abrir questões`}>
-                {row}
-              </Link>
-            ) : (
-              <div aria-label={title}>{row}</div>
-            )}
-          </li>
-        );
-      })}
-    </ul>
-  );
+/** Filhos com data-gira entram virando quando `sinal` muda. */
+function useGiro(sinal: string) {
+  const ref = useRef<HTMLDivElement>(null), estreia = useRef(true);
+  useLayoutEffect(() => { const el = ref.current; if (!el || menos()) return; if (estreia.current) { estreia.current = false; return; } const c = gsap.context(() => { gsap.fromTo("[data-gira]", { rotateX: -58, y: 16, opacity: 0, transformPerspective: 900, transformOrigin: "50% 0%" }, { rotateX: 0, y: 0, opacity: 1, duration: 0.6, ease: "power3.out", stagger: 0.045, clearProps: "transform,opacity" }); }, el); return () => c.revert(); }, [sinal]);
+  return ref;
 }
 
 export function PerformanceView({ data }: { data: PerformanceData }) {
-  const { summary: s, daily } = data;
-  if (s.attempts === 0) {
-    return (
-      <div>
-        <h1 className="sr-only">Desempenho</h1>
-        <div className="mt-6">
-          <EmptyState title="Ainda não há respostas para analisar" action={<ButtonLink href="/questoes">Resolver questões</ButtonLink>}>
-            Seus indicadores aparecem aqui a partir das questões que você responder nas aulas ou no modo de questões.
-          </EmptyState>
-        </div>
-      </div>
-    );
-  }
-  const totalDaily = daily.reduce((n, d) => n + d.correct + d.wrong, 0);
-
+  const { summary: s, daily } = data, prefixo = usePathname().startsWith("/dev/galeria") ? "/dev/galeria" : "";
+  const [vista, setVista] = useState<Vista>("agora"), [modos, setModos] = useState<Record<Vista, Modo>>({ agora: "hoje", ritmo: "30", conteudo: "materia", prova: "nivel" }), modo = modos[vista];
+  const quadro = useMemo(() => quadroDe(s, daily, modo), [s, daily, modo]), [foco, setFoco] = useState<number | null>(null), marcado = quadro.geral ? foco : quadro.itens.length ? Math.min(foco ?? 0, quadro.itens.length - 1) : null;
+  const lista = useGiro(modo);
+  if (s.attempts === 0) return <Vazio />;
   return (
-    <div className="flex flex-col gap-8">
-      <div>
-        <h1 className="sr-only">Desempenho</h1>
-        <p className="mt-1 max-w-2xl text-tinta-suave">
-          Calculado só a partir das suas respostas. &quot;Acerto atual&quot; considera a última tentativa de cada questão, ou seja, o que você sabe hoje.
-        </p>
-      </div>
-
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-        <Stat value={pct(s.currentAccuracy)} label="Acerto atual" detail={`em ${s.questions} questão(ões)`} />
-        <Stat value={String(s.questions)} label="Questões respondidas" />
-        <Stat value={String(s.attempts)} label="Tentativas" detail={`${pct(s.activityAccuracy)} de acerto em todas`} />
-        <Stat value={String(s.recurringErrors.filter((e) => !e.lastCorrect).length)} label="Erros a corrigir" detail="errada na última tentativa" />
-      </div>
-      {data.truncated && <p className="t-tiny text-tinta-fraca">Considerando suas 5.000 tentativas mais recentes.</p>}
-
-      <Card>
-        <SectionTitle title="Últimos 30 dias" />
-        <p className="mb-3 t-small text-tinta-suave">{totalDaily} resposta(s) no período.</p>
-        <MiniBars
-          label={`Respostas por dia nos últimos 30 dias: ${totalDaily} no total`}
-          data={daily.map((d) => ({
-            key: d.day,
-            label: WEEKDAY[new Date(`${d.day}T12:00:00`).getDay()]!,
-            hint: new Date(`${d.day}T12:00:00`).toLocaleDateString("pt-BR"),
-            value: d.correct,
-            secondary: d.wrong,
-          }))}
-        />
-      </Card>
-
-      <div className="grid gap-4 lg:grid-cols-2">
-        <Card>
-          <SectionTitle title="Por matéria" />
-          <p className="mb-4 t-tiny text-tinta-fraca">As que mais precisam de atenção aparecem primeiro. Toque para praticar.</p>
-          <AccuracyList buckets={s.bySubject} hrefOf={(b) => `/questoes?materia=${b.key}`} empty="Sem dados." />
-        </Card>
-        <Card>
-          <SectionTitle title="Assuntos com mais dificuldade" />
-          <p className="mb-4 t-tiny text-tinta-fraca">Itens do conteúdo com pelo menos 2 questões respondidas.</p>
-          <AccuracyList
-            buckets={s.byTopic.slice(0, 6)}
-            hrefOf={(b) => `/questoes?assunto=${encodeURIComponent(b.label)}`}
-            empty="Responda mais questões para ver os assuntos."
-          />
-        </Card>
-        <Card>
-          <SectionTitle title="Por dificuldade" />
-          <div className="mt-3">
-            <AccuracyList buckets={s.byDifficulty} hrefOf={(b) => `/questoes?dificuldade=${b.key}`} empty="Sem dados." />
+    <div className="dp">
+      <div className="dp-fundo" aria-hidden />
+      <h1 className="sr-only">Desempenho</h1>
+      <Palco vista={vista} modo={modo} quadro={quadro} foco={marcado} prefixo={prefixo} aoFoco={setFoco} aoVista={(v) => { setFoco(null); setVista(v); }} aoModo={(m) => { setFoco(null); setModos((x) => ({ ...x, [vista]: m })); }} />
+      <div className="dp-corpo">
+        <section className="dp-bloco" aria-labelledby="dp-lista">
+          <h2 id="dp-lista"><Letras>{TITULO[modo]}</Letras></h2>
+          {EXPLICA[modo] && <p className="dp-nota">{EXPLICA[modo]}</p>}
+          <div ref={lista} key={modo}>
+            {quadro.geral ? <Numeros itens={vista === "agora" ? doTotal(s) : doPeriodo(quadro.itens, quadro.geral)} /> : quadro.itens.length ? <ul className="dp-lista">{quadro.itens.map((i) => <Linha key={i.id} i={i} prefixo={prefixo} />)}</ul> : <p className="dp-nota">{quadro.vazio}</p>}
           </div>
-        </Card>
-        <Card>
-          <SectionTitle title="Por estilo de banca" />
-          <div className="mt-3">
-            <AccuracyList buckets={s.byBoard} empty="Sem dados." />
-          </div>
-        </Card>
+        </section>
+        <Erros erros={s.recurringErrors} prefixo={prefixo} />
+        <Certeza c={s.calibration} />
+        <p className="dp-rodape">Calculado só com as suas respostas.{data.truncated && " Considera as 5.000 tentativas mais recentes."}</p>
       </div>
-
-      <Card>
-        <SectionTitle title="Erros recorrentes" action={<Link href="/questoes?situacao=erradas" className="t-small font-semibold text-destaque underline underline-offset-2">Refazer as erradas</Link>} />
-        {s.recurringErrors.length === 0 ? (
-          <p className="t-small text-tinta-suave">Nenhum erro recorrente.</p>
-        ) : (
-          <ul className="mt-2 divide-y divide-linha">
-            {s.recurringErrors.map((e) => (
-              <li key={e.questionId} className="flex flex-wrap items-start justify-between gap-2 py-3">
-                <div className="min-w-0 flex-1">
-                  <p className="line-clamp-2 t-small">{e.statement}</p>
-                  <Link href={`/aula/${e.lessonId}`} className="t-tiny text-destaque underline-offset-2 hover:underline">{e.lessonTitle}</Link>
-                </div>
-                <span className={`shrink-0 t-tiny font-semibold ${e.lastCorrect ? "text-dominado" : "text-erro"}`}>
-                  {e.lastCorrect ? `Corrigida após ${e.wrongCount} erro(s)` : `Errada${e.wrongCount > 1 ? ` ${e.wrongCount} vezes` : ""}`}
-                </span>
-              </li>
-            ))}
-          </ul>
-        )}
-      </Card>
-
-      <Card>
-        <SectionTitle title="Sua confiança nas respostas" />
-        {s.calibration.declared === 0 ? (
-          <p className="t-small text-tinta-suave">Ao responder, você pode dizer o quanto está seguro. Isso ajuda a achar acertos frágeis.</p>
-        ) : (
-          <>
-            <dl className="mt-2 grid gap-4 sm:grid-cols-2">
-              <div className="flex gap-3">
-                <Icon name="alerta" className="mt-0.5 size-5 shrink-0 text-erro" />
-                <div>
-                  <dt className="t-small font-semibold">{s.calibration.confidentErrors} erro(s) com certeza</dt>
-                  <dd className="t-small text-tinta-suave">Você tinha certeza e errou: sinal de conceito aprendido de forma equivocada.</dd>
-                </div>
-              </div>
-              <div className="flex gap-3">
-                <Icon name="duvida" className="mt-0.5 size-5 shrink-0 text-alerta" />
-                <div>
-                  <dt className="t-small font-semibold">{s.calibration.luckyGuesses} acerto(s) no chute</dt>
-                  <dd className="t-small text-tinta-suave">Você acertou, mas disse que chutou: vale revisar.</dd>
-                </div>
-              </div>
-            </dl>
-            <p className="mt-3 t-tiny text-tinta-fraca">A confiança declarada não altera seu domínio: ele depende só dos acertos.</p>
-          </>
-        )}
-      </Card>
     </div>
   );
+}
+
+const doTotal = (s: PerformanceSummary) => [{ n: nf(s.questions), t: s.questions === 1 ? "questão respondida" : "questões respondidas" }, { n: nf(s.attempts), t: s.attempts === 1 ? "tentativa" : "tentativas" }, { n: nf(s.recurringErrors.filter((e) => !e.lastCorrect).length), t: "erros a corrigir", v: true }];
+function doPeriodo(dias: Leitura[], g: Leitura) { const com = dias.filter((d) => d.total > 0), maior = com.reduce<Leitura | null>((m, d) => (!m || d.total > m.total ? d : m), null); return [{ n: nf(com.length), t: com.length === 1 ? "dia com resposta" : "dias com resposta" }, { n: nf(maior?.total ?? 0), t: maior ? `no melhor dia, ${maior.titulo}` : "no melhor dia" }, { n: g.total ? `${Math.round((g.certas / g.total) * 100)}%` : "0", t: "de acerto no período" }]; }
+const Numeros = ({ itens }: { itens: Array<{ n: string; t: string; v?: boolean }> }) => <dl className="dp-numeros">{itens.map((i) => <div key={i.t} data-gira="" data-v={i.v ? "" : undefined}><dd>{i.n}</dd><dt>{i.t}</dt></div>)}</dl>;
+
+function Linha({ i, prefixo }: { i: Leitura; prefixo: string }) {
+  const dentro = <><span className="dp-l-nome">{i.titulo}</span><span className="dp-l-num">{i.numero}</span><Fileira certas={i.certas} total={i.total} /><span className="dp-l-det">{i.certas} de {i.total}</span></>, dito = `${i.titulo}: ${i.numero}, ${i.apoio}`;
+  return <li data-gira="">{i.href ? <Link href={`${prefixo}${i.href}`} className="dp-linha" aria-label={`${dito}. Abrir questões`}>{dentro}</Link> : <div className="dp-linha"><span className="sr-only">{dito}</span><span aria-hidden className="dp-l-tudo">{dentro}</span></div>}</li>;
+}
+
+function Erros({ erros, prefixo }: { erros: RecurringError[]; prefixo: string }) {
+  const pend = erros.filter((e) => !e.lastCorrect), ok = erros.filter((e) => e.lastCorrect), [aba, setAba] = useState<"pend" | "ok">(pend.length || !ok.length ? "pend" : "ok"), [tudo, setTudo] = useState(false), todos = aba === "pend" ? pend : ok, itens = tudo ? todos : todos.slice(0, 3), ref = useGiro(aba);
+  return (
+    <section className="dp-bloco" aria-labelledby="dp-erros">
+      <h2 id="dp-erros">Erros recorrentes</h2>
+      {erros.length === 0 ? <p className="dp-nota">Nenhum erro recorrente.</p> : <>
+        <Chave id="erros" rotulo="Quais erros ver" className="dc-solta" opcoes={[{ id: "pend", nome: "A corrigir", n: pend.length }, { id: "ok", nome: "Corrigidos", n: ok.length }] as const} valor={aba} aoMudar={setAba} />
+        <div ref={ref}>{itens.length ? <ol className="dp-erros" key={aba}>{itens.map((e) => <Erro key={e.questionId} e={e} prefixo={prefixo} />)}</ol> : <p className="dp-nota">{aba === "pend" ? "Nenhuma questão pendente: você acertou todas na última tentativa." : "Nenhum erro corrigido ainda. Refaça as erradas para trazê-las para cá."}</p>}</div>
+        <div className="dp-acoes">{pend.length > 0 && <Link href={`${prefixo}/questoes?situacao=erradas`} className="dp-ir">Refazer as erradas<ArrowRight aria-hidden /></Link>}{todos.length > 3 && <button type="button" className="dp-mais" aria-expanded={tudo} onClick={() => setTudo(!tudo)}>{tudo ? "Mostrar menos" : `Ver os ${todos.length}`}</button>}</div>
+      </>}
+    </section>
+  );
+}
+function Erro({ e, prefixo }: { e: RecurringError; prefixo: string }) {
+  const [aberto, setAberto] = useState(false), n = Math.min(6, e.wrongCount);
+  return (
+    <li data-gira="">
+      <p className="dp-e-pts"><span aria-hidden>{Array.from({ length: n }, (_, i) => <i key={i} data-t="2" />)}{e.lastCorrect && <i data-t="1" />}</span>{e.lastCorrect ? `Corrigida após ${e.wrongCount} ${e.wrongCount === 1 ? "erro" : "erros"}` : `Errada ${e.wrongCount} ${e.wrongCount === 1 ? "vez" : "vezes"}`}</p>
+      <button type="button" className="dp-e-txt" aria-expanded={aberto} onClick={() => setAberto(!aberto)}><span>{e.statement}</span></button>
+      <Link href={`${prefixo}/aula/${e.lessonId}`} className="dp-e-aula"><BookOpen aria-hidden />{e.lessonTitle}</Link>
+    </li>
+  );
+}
+function Certeza({ c }: { c: PerformanceSummary["calibration"] }) {
+  return (
+    <section className="dp-bloco" aria-labelledby="dp-cert">
+      <h2 id="dp-cert">Sua confiança nas respostas</h2>
+      {c.declared === 0 ? <p className="dp-nota">Ao responder, você pode dizer o quanto está seguro. Isso ajuda a achar acertos frágeis.</p> : <>
+        <dl className="dp-cert">
+          <div data-v=""><dd>{nf(c.confidentErrors)}</dd><dt>{c.confidentErrors === 1 ? "erro" : "erros"} com certeza</dt><p>Você tinha certeza e errou: sinal de conceito aprendido de forma equivocada.</p></div>
+          <div><dd>{nf(c.luckyGuesses)}</dd><dt>{c.luckyGuesses === 1 ? "acerto" : "acertos"} no chute</dt><p>Você acertou, mas disse que chutou: vale revisar.</p></div>
+        </dl>
+        <p className="dp-nota">Em {nf(c.declared)} respostas com confiança informada. A confiança declarada não altera seu domínio: ele depende só dos acertos.</p>
+      </>}
+    </section>
+  );
+}
+
+const NADA = { summary: { attempts: 0, questions: 0, activityAccuracy: null, currentAccuracy: null, bySubject: [], byBoard: [], byDifficulty: [], byTopic: [], recurringErrors: [], calibration: { declared: 0, luckyGuesses: 0, confidentErrors: 0 } } satisfies PerformanceSummary };
+function Vazio() {
+  const q = useMemo(() => { const x = quadroDe(NADA.summary, [], "hoje"); return { ...x, geral: { ...x.geral!, titulo: "Seu painel começa na primeira resposta", apoio: "Cada questão que você responder nas aulas ou no modo de questões aparece aqui." } }; }, []), [v, setV] = useState<Vista>("agora"), [m, setM] = useState<Modo>("hoje");
+  const prefixo = usePathname().startsWith("/dev/galeria") ? "/dev/galeria" : "";
+  return <div className="dp"><div className="dp-fundo" aria-hidden /><h1 className="sr-only">Desempenho</h1><Palco vista={v} modo={m} quadro={q} foco={null} prefixo={prefixo} aoFoco={() => {}} aoVista={(x) => { setV(x); setM(VISTAS.find((y) => y.id === x)!.modos[0].id); }} aoModo={setM} /><div className="dp-corpo dp-vazio"><Link href={`${prefixo}/questoes`} className="dp-ir">Resolver questões<ArrowRight aria-hidden /></Link></div></div>;
 }

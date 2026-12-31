@@ -357,7 +357,7 @@ test.describe("painel e trilha", () => {
 test.describe("desempenho", () => {
   test("indicadores e atalhos para praticar", async ({ page }) => {
     await page.goto(`${G}/desempenho`);
-    await expect(page.getByText("Acerto atual", { exact: true })).toBeVisible();
+    await expect(page.getByTestId("dp-numero")).toHaveText("50%: 20 de 40 questões certas"); await page.getByRole("radio", { name: "Conteúdo" }).click();
     await expect(page.getByRole("heading", { name: "Por matéria" })).toBeVisible();
     await expect(page.getByRole("link", { name: /Poderes administrativos.*Abrir questões/ })).toHaveAttribute("href", /\/questoes\?materia=/);
     await expect(page.getByText(/A confiança declarada não altera seu domínio/)).toBeVisible();
