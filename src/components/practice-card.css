@@ -1,6 +1,6 @@
 /* Na prática: situação, resolução, entendi. Usa os tokens da aula quando está nela e os próprios fora dela. */
 .np{--np-i:var(--ap-ink,#0b0b0e);--np-m:var(--ap-muted,#4a4c55);--np-l:var(--ap-line,rgb(11 11 20/.1));--np-s:var(--ap-soft,#f2f4f7);--np-f:var(--folha,#fff);--np-ok:var(--certo,#0a6e3a);--np-e:cubic-bezier(.2,.8,.2,1);
-  margin-top:34px;border-radius:28px;color:var(--np-i);background:var(--np-s);font-family:"Mona Sans Variable","Archivo Variable",system-ui,sans-serif;scroll-margin-top:124px}
+  margin-top:34px;border-radius:28px;color:var(--np-i);background:var(--np-s);font-family:"Mona Sans Variable","Archivo Variable",system-ui,sans-serif;scroll-margin-top:78px}
 html[data-tema="escuro"] .np{--np-i:#f2f2f4;--np-m:#bdbfc8;--np-l:rgb(255 255 255/.13);--np-s:#212228;--np-f:#17181c;--np-ok:#63d99a}
 .np-topo{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:22px 22px 0}.np-topo p{margin:0;font-size:21px;font-weight:720;font-stretch:104%;letter-spacing:-.035em}.np-topo span{font-size:14px;color:var(--np-m)}
 .np-etapas{position:relative;display:grid;grid-template-columns:repeat(3,1fr);margin:16px 22px 0;padding:0;list-style:none;font-size:14px;font-weight:560;letter-spacing:-.012em}
