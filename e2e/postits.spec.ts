@@ -7,6 +7,7 @@ import { expect, test, type Page } from "@playwright/test";
 const URL = "/dev/galeria/aula";
 
 async function abrirModulo(page: Page, n = 1) {
+  await page.addInitScript(([k, v]) => { localStorage.setItem(k!, v!); localStorage.setItem("na:dica-ferramentas:v1", "1"); }, ["na:aviso-cookies:v1", "1"]); // aviso de cookies e dica já dispensados
   await page.goto(URL);
   const btn = page.getByRole("navigation", { name: "Páginas da aula" }).getByRole("button", { name: `Módulo ${n}` });
   await btn.scrollIntoViewIfNeeded();

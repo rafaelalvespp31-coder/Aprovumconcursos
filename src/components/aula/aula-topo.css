@@ -54,39 +54,3 @@ html[data-st-compacta] .at-ferr { --h: 50px; --vao: 17px; } html[data-st-compact
   .at-ferr.is-solta .at-cartao b { min-height: 0; max-width: none; font-size: 14px; } body:has(.at-ferr.is-solta) #conteudo { padding-top: 102px; }
 }
 @media (prefers-reduced-motion: reduce) { .at-ferr, .at-ferr * { transition: none !important; } }
-
-/* ═════ Tempo de estudo ═════ */
-.at-tempo { font-family: Inter, system-ui, sans-serif; color: var(--txt); }
-.at-tempo img { display: block; user-select: none; -webkit-user-drag: none; }
-.at-tempo a { -webkit-tap-highlight-color: transparent; }
-.at-tempo { position: relative; isolation: isolate; display: grid; grid-template-columns: 92px minmax(0, 1fr); align-items: center; width: 100%; max-width: 440px; margin: 0 0 14px; padding: 6px 18px 6px 0; border-radius: 20px; overflow: hidden; background: linear-gradient(115deg, #fff 0%, #f4f4f6 60%, #ececef 100%); border: 1px solid #e6e6e9; box-shadow: 0 12px 22px -16px rgb(0 0 0 / 0.35), inset 0 1px 0 #fff; }
-.at-tempo::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: linear-gradient(112deg, transparent 68%, rgb(0 0 0 / 0.04) 68.2% 78%, transparent 78.2%); }
-.at-tempo::after { content: ""; position: absolute; right: 10%; bottom: 0; width: 22%; height: 4px; background: linear-gradient(90deg, #e10600 0 24%, transparent 24% 30%, #0a0a0a 30% 100%); clip-path: polygon(4% 0, 100% 0, 96% 100%, 0 100%); pointer-events: none; }
-.at-ampulheta { width: 92px; height: auto; margin: -4px 0 -4px 0; mix-blend-mode: multiply; -webkit-mask-image: linear-gradient(90deg, #000 78%, transparent); mask-image: linear-gradient(90deg, #000 78%, transparent); }
-.at-relogio { min-width: 0; padding: 6px 0; }
-.at-rot { display: flex; align-items: center; gap: 6px; margin: 0; font-size: 11px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: #3a3a3e; }
-.at-rot svg { width: 15px; height: 15px; flex: none; }
-.at-hora { margin: 1px 0 5px; font-size: 32px; font-weight: 800; line-height: 1; letter-spacing: -0.025em; font-variant-numeric: tabular-nums; color: var(--txt); white-space: nowrap; }
-.at-barra { display: block; height: 4px; max-width: 220px; background: #dcdce0; border-radius: 99px; overflow: hidden; box-shadow: inset 0 1px 1px rgb(0 0 0 / 0.08); }
-.at-barra i { display: block; height: 100%; background: linear-gradient(90deg, #b50500, #ff2a1c); border-radius: 99px; box-shadow: 0 0 6px rgb(225 6 0 / 0.6); transition: width 1s linear; }
-.at-chip { display: inline-flex; align-items: center; gap: 6px; margin: 7px 0 0; padding: 3px 11px 3px 9px; font-size: 11.5px; font-weight: 500; color: #1d1d1f; background: #ebebee; border-radius: 99px; box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.08), 0 1px 0 #fff; }
-.at-chip i { width: 7px; height: 7px; background: #e10600; border-radius: 50%; box-shadow: 0 0 6px rgb(255 30 20 / 0.8); animation: at-pulsa 1.8s ease-in-out infinite; }
-.at-chip.is-pausa i { background: #f5b301; box-shadow: none; animation: none; }
-@keyframes at-pulsa { 50% { transform: scale(0.72); opacity: 0.65; } }
-@media (max-width: 640px) { .at-tempo { max-width: none; grid-template-columns: 78px minmax(0, 1fr); border-radius: 16px; } .at-ampulheta { width: 78px; } .at-hora { font-size: 28px; } }
-@media (prefers-reduced-motion: reduce) { .at-chip i, .at-barra i { animation: none; transition: none; } }
-.at-tempo { grid-template-columns: 68px minmax(0, 1fr); max-width: 340px; margin: 0 0 10px; padding: 3px 14px 3px 0; border-radius: 15px; }
-.at-ampulheta { width: 68px; margin: -3px 0; }
-.at-relogio { padding: 3px 0; }
-.at-rot { font-size: 9.5px; gap: 5px; }
-.at-rot svg { width: 12px; height: 12px; }
-.at-hora { font-size: 24px; margin: 1px 0 4px; }
-.at-barra { height: 3px; max-width: 170px; }
-.at-chip { margin: 4px 0 0; padding: 2px 9px 2px 7px; font-size: 10px; }
-@media (max-width: 640px) { .at-tempo { max-width: none; grid-template-columns: 58px minmax(0, 1fr); border-radius: 13px; } .at-ampulheta { width: 58px; } .at-hora { font-size: 21px; } }
-.at-tempo { margin: 0 0 26px; box-shadow: 0 12px 22px -16px rgb(0 0 0 / 0.25); }
-@media (max-width: 640px) { .at-tempo { margin: -29px -8px 12px -8px; width: calc(100% + 16px); max-width: none; border-radius: 0 0 14px 14px; } }
-@media (min-width: 641px) { .at-tempo { margin-left: -20px; } }
-@media (min-width: 1024px) { .at-tempo { margin-left: -40px; } }
-.at-tempo { color: #161616; --txt: #161616; }
-@media (max-width: 640px) { .at-tempo { margin-top: -14px; border-radius: 18px; } }

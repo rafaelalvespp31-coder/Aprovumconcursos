@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { seloDaSecao } from "./section-kind";
+import { familiaDaSecao, seloDaSecao } from "./section-kind";
 
 describe("selo da seção", () => {
   it("dá rótulo legível aos tipos conhecidos", () => {
@@ -13,3 +13,4 @@ describe("selo da seção", () => {
     expect(seloDaSecao("")).toBeNull();
   });
 });
+it("família visual da seção", () => { expect(familiaDaSecao("texto_legal")).toBe("lei"); expect(familiaDaSecao("jurisprudencia")).toBe("juris"); expect(familiaDaSecao("explicacao")).toBe("texto"); expect(familiaDaSecao(null)).toBe("texto"); });

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { CHAVE_NIVEL, EVENTO_NIVEL, lerEscolha, nivelDoAparelho } from "@/domain/experiencia";
 
 const CHAVE = "aprovum-leve-2"; // o nome novo descarta marcas antigas, dadas por engano a aparelhos em economia de bateria
 
@@ -16,7 +17,11 @@ export function PerfGuard() {
     let leve = false;
     try { const g = Number(localStorage.getItem(CHAVE) ?? 0); leve = g > Date.now(); } catch { /* sem storage */ }
     if (nav.connection?.saveData || (nav.deviceMemory !== undefined && nav.deviceMemory <= 2) || nav.hardwareConcurrency <= 2) leve = true;
-    if (leve) html.setAttribute("data-leve", "");
+    // nível de efeitos: automático pelo aparelho, ou o que o aluno fixou em "Ajustes de leitura"
+    const calmo = matchMedia("(prefers-reduced-motion: reduce)"); let sofreu = leve;
+    const escolha = () => { try { return lerEscolha(localStorage.getItem(CHAVE_NIVEL)); } catch { return lerEscolha(null); } };
+    const aplicar = () => { const e = escolha(); html.toggleAttribute("data-leve", e === "performance" || (e === "auto" && sofreu)); html.dataset.nivel = nivelDoAparelho({ escolha: e, leve: sofreu, menosMovimento: calmo.matches, nucleos: nav.hardwareConcurrency || 4, memoria: nav.deviceMemory }); };
+    aplicar(); window.addEventListener(EVENTO_NIVEL, aplicar); calmo.addEventListener("change", aplicar);
 
     // Sonda de desempenho: 60 quadros depois que a página assentou
     let raf = 0, tm = 0, vivo = true;
@@ -31,18 +36,18 @@ export function PerfGuard() {
         // 30 quadros cravados é o limite que a economia de bateria impõe, não um aparelho sofrendo
         const limitado = mediana > 30 && mediana < 37 && p90 < 42;
         if (!limitado && (mediana > 24 || p90 > 45)) {
-          html.setAttribute("data-leve", "");
+          sofreu = true; aplicar();
           try { localStorage.setItem(CHAVE, String(Date.now() + 864e5)); } catch { /* sem storage */ }
         }
       };
       raf = requestAnimationFrame(f);
     };
-    if (!leve) tm = window.setTimeout(sondar, 2500);
+    if (!leve && escolha() === "auto") tm = window.setTimeout(sondar, 2500);
 
     // Aba em segundo plano: pausa as animações (volta ao retornar)
     const vis = () => html.toggleAttribute("data-oculto", document.hidden);
     document.addEventListener("visibilitychange", vis);
-    return () => { vivo = false; cancelAnimationFrame(raf); clearTimeout(tm); document.removeEventListener("visibilitychange", vis); };
+    return () => { vivo = false; cancelAnimationFrame(raf); clearTimeout(tm); document.removeEventListener("visibilitychange", vis); window.removeEventListener(EVENTO_NIVEL, aplicar); calmo.removeEventListener("change", aplicar); };
   }, []);
   return null;
 }

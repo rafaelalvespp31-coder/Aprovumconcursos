@@ -25,12 +25,8 @@ export const CALLOUT: Record<CalloutKind, { Icon: LucideIcon; tone: string; name
   fundamento: { Icon: ScrollText, tone: "#2A2D33", name: "Fundamento" },
 };
 
-/** Ícone redondo da explicação (decorativo: o texto já diz o tipo). */
+/** Ícone da explicação, na cor da categoria (decorativo: o texto já diz o tipo). */
 export function CalloutIcon({ kind, size = 16 }: { kind: CalloutKind; size?: number }) {
-  const { Icon, tone } = CALLOUT[kind];
-  return (
-    <span className="ap-ico" style={{ background: tone }} aria-hidden>
-      <Icon size={size} strokeWidth={2.2} />
-    </span>
-  );
+  const { Icon } = CALLOUT[kind];
+  return <Icon className="ap-ico-l" size={size} strokeWidth={1.9} aria-hidden />;
 }

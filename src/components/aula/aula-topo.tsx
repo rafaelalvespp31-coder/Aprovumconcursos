@@ -1,8 +1,6 @@
 "use client";
 
 import { forwardRef, useCallback, useEffect, useId, useLayoutEffect, useRef, type MouseEventHandler, type MutableRefObject, type ReactNode } from "react";
-import { formatHMS } from "@/domain/study-clock";
-import { useStudyClock } from "@/components/pastel/use-study-clock";
 import type { Bands } from "@/components/mentor/skull-orb-fx";
 import { iniciarVozRadio } from "./voz-radio";
 import { gsap } from "@/motion/gsap";
@@ -38,11 +36,6 @@ export interface AulaFerramentasProps {
   onMentor: () => void;
   level: MutableRefObject<(() => Bands) | null>;
 }
-
-const Img = ({ n, className }: { n: string; className?: string }) => (
-  // eslint-disable-next-line @next/next/no-img-element -- recortes do layout aprovado (WebP em public/home/aula-topo)
-  <img className={className} src={`/home/aula-topo/${n}.webp`} alt="" decoding="async" draggable={false} />
-);
 
 function Cartao({ f, i, radio }: { f: Ferr; i: number; radio?: boolean }) {
   return (
@@ -149,25 +142,3 @@ export const AulaFerramentas = forwardRef<HTMLDivElement, AulaFerramentasProps>(
     </div>
   );
 });
-
-/** Tempo de estudo do dia (ampulheta, cronômetro, barra da hora e situação), em tamanho compacto. */
-export function AulaTempo() {
-  const rel = useStudyClock();
-  const hora = formatHMS(rel.seconds);
-  // a barra enche a cada hora de estudo líquido (volta a zero na hora cheia)
-  const pct = Math.max(3, Math.min(100, ((rel.seconds % 3600) / 3600) * 100));
-  return (
-    <section className="at-tempo" aria-label="Tempo de estudo" data-aula-topo data-testid="estudo-relogio" data-pausado={rel.paused || undefined}>
-      <Img n="ampulheta" className="at-ampulheta" />
-      <div className="at-relogio" role="timer" aria-live="off" aria-label={`Estudo líquido hoje: ${hora}${rel.paused ? ", pausado por inatividade" : ""}`}>
-        <p className="at-rot">
-          <svg viewBox="0 0 24 24" aria-hidden><circle cx="12" cy="12" r="9.2" fill="none" stroke="#161616" strokeWidth="2.2" /><path d="M12 12 V4.6 A7.4 7.4 0 0 1 18.2 8 Z" fill="#e10600" /><circle cx="12" cy="12" r="1.6" fill="#161616" /></svg>
-          Tempo de estudo
-        </p>
-        <p className="at-hora">{hora}</p>
-        <span className="at-barra" aria-hidden><i style={{ width: `${pct}%` }} /></span>
-        <p className={`at-chip ${rel.paused ? "is-pausa" : ""}`}><i aria-hidden />{rel.paused ? "Pausado (inativo)" : "Estudando agora"}</p>
-      </div>
-    </section>
-  );
-}

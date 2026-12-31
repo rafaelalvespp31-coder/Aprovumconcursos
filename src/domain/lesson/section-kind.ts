@@ -28,3 +28,8 @@ const SELOS: Record<string, SeloSecao> = {
 export function seloDaSecao(kind: string | null | undefined): SeloSecao | null {
   return (kind && SELOS[kind]) || null;
 }
+
+/** Família visual da seção: cada categoria tem cor e ícone próprios na leitura. */
+export type Familia = "lei" | "doutrina" | "juris" | "prova" | "memoria" | "texto";
+const FAMILIAS: Record<string, Familia> = { texto_legal: "lei", doutrina: "doutrina", aprofundamento: "doutrina", jurisprudencia: "juris", pegadinhas: "prova", excecoes: "prova", interpretacao_banca: "prova", resumo: "memoria", flashcards: "memoria", checklist: "memoria", esquema: "memoria" };
+export const familiaDaSecao = (kind: string | null | undefined): Familia => (kind && FAMILIAS[kind]) || "texto";
