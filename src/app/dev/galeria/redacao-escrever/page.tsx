@@ -12,7 +12,7 @@ export default function Page() {
   const acoes = useMemo<AcoesRedacao>(() => ({
     rota: "/dev/galeria/redacao-escrever?r=",
     salvar: async (x) => { await espera(200); sessionStorage.setItem(CH, JSON.stringify(x)); return { ok: true, id: "exemplo" }; },
-    enviar: async (x) => { sessionStorage.setItem(`${CH}-enviado`, JSON.stringify(x)); await espera(900); return { ok: true, id: "exemplo" }; },
+    enviar: async (x) => { sessionStorage.setItem(`${CH}-enviado`, JSON.stringify(x)); await espera(1600); return { ok: true, id: "exemplo" }; },
     extrair: async (f) => { await espera(700); const a = f.get("arquivo") as File; return a.name.endsWith(".pdf") ? { ok: true, texto: "Texto lido do arquivo de exemplo.", truncado: false } : { ok: false, error: "Por enquanto só aceitamos PDF com texto selecionável." }; },
   }), []);
   const pronto = useSyncExternalStore(nada, () => true, () => false); if (!pronto) return null;

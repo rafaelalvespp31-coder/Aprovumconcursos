@@ -151,8 +151,10 @@ export function Editor({ inicial, temaDaProposta, cobrar = false, pago = false, 
     const f = folhaRef.current;
     if (!f || !enviando || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const y = scrollY + innerHeight * 0.42 - f.offsetTop;
+    // só o trecho à vista entra na cena: a folha inteira, inclinada, passaria da tela
+    f.style.clipPath = `inset(${Math.max(0, scrollY - f.offsetTop - 60)}px 0 ${Math.max(0, f.offsetHeight - (scrollY - f.offsetTop + innerHeight + 260))}px 0)`;
     const t = gsap.to(f, { transformPerspective: 1150, transformOrigin: `50% ${y}px`, rotateX: 24, z: -300, y: -20, duration: 0.8, ease: "power3.inOut" });
-    return () => { t.kill(); gsap.to(f, { rotateX: 0, z: 0, y: 0, duration: 0.5, ease: "power3.out", clearProps: "transform,transformOrigin" }); };
+    return () => { t.kill(); f.style.clipPath = ""; gsap.to(f, { rotateX: 0, z: 0, y: 0, duration: 0.5, ease: "power3.out", clearProps: "transform,transformOrigin" }); };
   }, [enviando]);
   useEffect(() => { const t = setTimeout(() => setSom(somLigado()), 0); return () => clearTimeout(t); }, []);
 

@@ -22,10 +22,11 @@ export function Abertura({ folha, aoFim }: { folha: () => HTMLElement | null; ao
     f.dataset.pronta = ""; if (reduz) { fim.current.aoFim(); return; } scrollTo({ top: 0, behavior: "instant" });
     const q = f.getBoundingClientRect(), W = q.width, y0 = q.top, H = Math.max(320, innerHeight - y0), ox = W / 2, oy = innerHeight / 2 - y0, livro = r.querySelector<HTMLElement>(".fa-livro")!, curta = vista || leve;
     Object.assign(livro.style, { left: `${q.left}px`, top: `${y0}px`, width: `${W}px`, height: `${H}px`, transformOrigin: `${ox}px ${oy}px` }); f.style.transformOrigin = `${ox}px ${oy}px`; f.style.clipPath = `inset(-40px -60px calc(100% - ${H}px) -60px)`; f.style.willChange = "transform";
+    let feito = false;
     // uma câmera só para o caderno e para a folha real
     const c = curta ? { rx: 34, rz: -5, x: 0, y: 26, z: -430 } : { rx: 57, rz: -24, x: W * 0.06, y: H * 0.05, z: -820 };
-    const filmar = () => { const t = `perspective(${P}px) translate3d(${c.x}px,${c.y}px,${c.z}px) rotateX(${c.rx}deg) rotateZ(${c.rz}deg)`; livro.style.transform = t; f.style.transform = t; };
-    let feito = false; const acabar = () => { if (feito) return; feito = true; try { sessionStorage.setItem(VISTA, "1"); } catch { /* modo privado */ } f.style.transform = f.style.transformOrigin = f.style.clipPath = f.style.willChange = ""; delete html.dataset.abrindo; largar(); fim.current.aoFim(); };
+    const filmar = () => { if (feito) return; const t = `perspective(${P}px) translate3d(${c.x}px,${c.y}px,${c.z}px) rotateX(${c.rx}deg) rotateZ(${c.rz}deg)`; livro.style.transform = t; f.style.transform = t; };
+    const acabar = () => { if (feito) return; feito = true; tl.kill(); try { sessionStorage.setItem(VISTA, "1"); } catch { /* modo privado */ } f.style.transform = f.style.transformOrigin = f.style.clipPath = f.style.willChange = ""; delete html.dataset.abrindo; largar(); fim.current.aoFim(); };
     html.dataset.abrindo = ""; filmar(); const $ = (s: string) => r.querySelectorAll<HTMLElement>(s);
     const tl = gsap.timeline({ defaults: { ease: "power2.inOut" }, onUpdate: filmar, onComplete: acabar, paused: true });
     if (curta) { gsap.set($(".fa-capa, .fa-leaf, .fa-frase"), { display: "none" }); tl.to(c, { rx: 0, rz: 0, x: 0, y: 0, z: 0, duration: 0.95, ease: "power3.inOut" }, 0).to($(".fa-ceu"), { opacity: 0, duration: 0.4 }, 0.5); }

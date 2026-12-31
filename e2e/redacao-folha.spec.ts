@@ -9,6 +9,10 @@ test("a abertura termina na folha de verdade, de frente e pronta para escrever; 
   await abrir(page); const f = page.locator(".fr-folha"); expect(await f.evaluate((e) => [(e as HTMLElement).style.transform, (e as HTMLElement).style.clipPath])).toEqual(["", ""]); await expect(page.locator("html[data-abrindo]")).toHaveCount(0);
   await page.getByTestId("redacao-texto").fill("Oi"); await expect(page.getByTestId("redacao-contagem")).toContainText("1 palavra"); await page.reload(); await expect(page.getByTestId("redacao-barra")).toBeVisible({ timeout: 15000 });
 });
+test("aparelho travado: a trava de segurança encerra a abertura e a folha fica reta", async ({ page }) => {
+  await page.addInitScript(() => { const s = window.setTimeout.bind(window); window.setTimeout = ((f: TimerHandler, ms?: number, ...a: unknown[]) => s(f, ms === 9000 ? 700 : ms, ...a)) as typeof window.setTimeout; });
+  await page.goto(U); await expect(page.getByTestId("redacao-barra")).toBeVisible({ timeout: 20000 }); await page.waitForTimeout(1200); expect(await page.locator(".fr-folha").evaluate((e) => [(e as HTMLElement).style.transform, (e as HTMLElement).style.clipPath])).toEqual(["", ""]); await expect(page.locator("html[data-abrindo]")).toHaveCount(0);
+});
 test("escrever, linha atual, 30 linhas, contagem, desfazer, salvar e reencontrar o texto depois de recarregar", async ({ page }) => {
   await abrir(page); const t = page.getByTestId("redacao-texto"); await t.click(); await t.fill(TEXTO); await expect(page.locator(".fr-pauta li")).toHaveCount(30); await expect(page.locator(".fr-pauta li").first()).toHaveText("01");
   // a última linha visual do texto é a linha marcada
@@ -29,7 +33,7 @@ test("proposta e critérios ficam no painel; limite de linhas marca o excesso; E
   await abrir(page); await page.getByTestId("redacao-abrir-proposta").click(); const p = page.getByTestId("redacao-painel-proposta"); await p.getByTestId("redacao-tema").fill("Segurança nas fronteiras"); await p.getByTestId("redacao-limite").fill("20"); await page.keyboard.press("Escape"); await expect(p).toBeHidden(); await expect(page.getByTestId("redacao-quadro")).toContainText("Segurança nas fronteiras"); await expect(page.getByTestId("redacao-quadro")).toContainText("20 linhas"); await expect(page.locator(".fr-pauta li[data-fora]")).toHaveCount(10);
 });
 test("enviar valida o mínimo e manda exatamente o texto da folha", async ({ page }) => {
-  await abrir(page); await page.getByTestId("redacao-enviar").click(); await expect(page.locator(".fd-aviso")).toContainText("60 palavras"); await page.getByTestId("redacao-texto").fill(TEXTO); await page.getByTestId("redacao-enviar").click(); await expect.poll(() => page.evaluate(() => (JSON.parse(sessionStorage.getItem("galeria-redacao-enviado") ?? "{}") as { body?: string }).body)).toBe(TEXTO);
+  await abrir(page); await page.getByTestId("redacao-enviar").click(); await expect(page.locator(".fd-aviso")).toContainText("60 palavras"); await page.getByTestId("redacao-texto").fill(TEXTO); const w = await page.evaluate(() => innerWidth); await page.getByTestId("redacao-enviar").click(); await page.waitForTimeout(800); expect(await page.evaluate(() => [innerWidth, document.documentElement.scrollWidth])).toEqual([w, w]); await expect.poll(() => page.evaluate(() => (JSON.parse(sessionStorage.getItem("galeria-redacao-enviado") ?? "{}") as { body?: string }).body)).toBe(TEXTO);
 });
 test("acompanhamento mostra a etapa real; o resultado mostra a nota real", async ({ page }) => {
   await page.goto(`${U}?etapa=3`); await expect(page.getByTestId("redacao-processando")).toContainText("Etapa 3 de 6"); await expect(page.locator(".ac-etapas li[data-e=feita]")).toHaveCount(2);
