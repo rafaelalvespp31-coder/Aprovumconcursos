@@ -2,14 +2,20 @@
 
 import { useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Loader2, RotateCcw } from "lucide-react";
+import { RotateCcw } from "lucide-react";
 import { reenviarAction } from "@/app/(app)/redacao/actions";
+import { Letras } from "@/components/desempenho/letras";
 import { Aviso } from "./ui";
+import "@fontsource-variable/mona-sans/wdth.css";
+import "./escrita/correcao.css";
 
 const ETAPAS = ["Identificando a modalidade e os critérios", "Interpretando o tema e analisando estrutura, coesão e argumentação", "Revisando gramática, ortografia e pontuação linha por linha", "Aplicando a rubrica de avaliação", "Revisando a consistência da pontuação", "Elaborando o diagnóstico final e o plano de evolução"];
 
-/** Acompanhamento do processamento: atualiza a página até a correção concluir ou falhar. */
-export function Acompanhar({ etapa }: { etapa: string | null }) {
+/**
+ * Acompanhamento do processamento: atualiza a página até a correção concluir ou falhar. A câmera recuou da folha; a luz da análise para na
+ * altura da etapa em que o servidor está de verdade (nada de porcentagem inventada).
+ */
+export function Acompanhar({ etapa, texto = "" }: { etapa: string | null; texto?: string }) {
   const router = useRouter();
   const [seg, setSeg] = useState(0);
   useEffect(() => {
@@ -23,22 +29,14 @@ export function Acompanhar({ etapa }: { etapa: string | null }) {
   }, [router]);
   const i = etapa ? ETAPAS.indexOf(etapa) : -1;
   return (
-    <section className="pc flex flex-col gap-4 p-5" role="status" aria-live="polite" data-testid="redacao-processando">
-      <div className="flex items-center gap-3">
-        <Loader2 className="h-5 w-5 animate-spin text-[var(--rd-vm)]" aria-hidden />
-        <div>
-          <h2 className="text-[16px] font-extrabold text-[var(--rd-tx)]">O professor está corrigindo sua redação</h2>
-          <p className="text-[14.5px] text-[var(--rd-tx2)]">Pode levar alguns minutos ({seg}s). Você pode sair e voltar: a correção continua e fica no histórico.</p>
-        </div>
+    <section className="ac" role="status" aria-live="polite" data-testid="redacao-processando">
+      <div className="ac-cena" aria-hidden>
+        <div className="ac-folha" style={{ "--e": (Math.max(0, i) + 0.5) / ETAPAS.length } as React.CSSProperties}><p>{texto.slice(0, 900)}</p><i className="ac-luz" /></div>
       </div>
-      <ol className="flex flex-col gap-2">
-        {ETAPAS.map((e, n) => (
-          <li key={e} className={`flex items-center gap-2 text-[15px] ${n < i ? "text-[var(--rd-ok)]" : n === i ? "font-bold text-[var(--rd-tx)]" : "text-[var(--rd-tx3)]"}`}>
-            <span aria-hidden className={`h-2 w-2 rounded-full ${n < i ? "bg-[#047857]" : n === i ? "animate-pulse bg-[#E50914]" : "bg-[#D9DBE0]"}`} />
-            {e}
-          </li>
-        ))}
-      </ol>
+      <h2><Letras>Avaliando sua redação</Letras></h2>
+      <p className="ac-agora"><b>{i >= 0 ? `Etapa ${i + 1} de ${ETAPAS.length}` : "Na fila"}</b><Letras>{i >= 0 ? ETAPAS[i]! : "O professor começa em instantes"}</Letras></p>
+      <ol className="ac-etapas" aria-hidden>{ETAPAS.map((e, n) => <li key={e} data-e={n < i ? "feita" : n === i ? "agora" : undefined} />)}</ol>
+      <p className="ac-nota">Pode levar alguns minutos ({seg} s). Você pode sair e voltar: a correção continua e fica no histórico.</p>
     </section>
   );
 }

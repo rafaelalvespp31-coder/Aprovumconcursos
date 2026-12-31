@@ -3,12 +3,20 @@
 import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { FileUp, Send, Trash2, Save } from "lucide-react";
+import { ChevronLeft, ChevronRight, FileText, LoaderCircle } from "lucide-react";
+import "@fontsource-variable/mona-sans/wdth.css";
 import { MODALIDADES, BANCAS } from "@/domain/redacao/rubricas";
 import { MAX_CHARS, MIN_WORDS, contar, linhasEstimadas, validarParaEnvio } from "@/domain/redacao/texto";
 import { enviarAction, extrairArquivoAction, salvarRascunhoAction } from "@/app/(app)/redacao/actions";
 import { Aviso } from "./ui";
-import { Folha, LINHA_PX } from "./folha";
+import { gsap } from "@/motion/gsap";
+import { Abertura } from "./escrita/abertura";
+import { Barra } from "./escrita/barra";
+import { andar, anotar, novoHistorico, podeDesfazer, podeRefazer } from "./escrita/historico";
+import { Painel } from "./escrita/painel";
+import { Pauta } from "./escrita/pauta";
+import { ligarSom, somLigado, tocar } from "./escrita/som";
+import "./escrita/escrita.css";
 
 export interface EditorInicial {
   id: string | null;
@@ -26,9 +34,13 @@ export interface EditorInicial {
 }
 
 const campo = "rd-campo";
+/** As ações reais do servidor. A galeria de desenvolvimento troca por versões de exemplo; o app usa sempre estas. */
+export interface AcoesRedacao { salvar: typeof salvarRascunhoAction; enviar: typeof enviarAction; extrair: typeof extrairArquivoAction; rota: string }
+const REAIS: AcoesRedacao = { salvar: salvarRascunhoAction, enviar: enviarAction, extrair: extrairArquivoAction, rota: "/redacao" };
+interface Anexo { nome: string; kb: number; estado: "lendo" | "pronto" | "erro"; erro?: string; truncado?: boolean; antes: string }
 
 /** cobrar = plano gratuito (R$ 5,00 por correção); pago = esta redação já tem o PIX aprovado. */
-export function Editor({ inicial, temaDaProposta, cobrar = false, pago = false }: { inicial: EditorInicial; temaDaProposta: boolean; cobrar?: boolean; pago?: boolean }) {
+export function Editor({ inicial, temaDaProposta, cobrar = false, pago = false, acoes = REAIS }: { inicial: EditorInicial; temaDaProposta: boolean; cobrar?: boolean; pago?: boolean; acoes?: AcoesRedacao }) {
   const router = useRouter();
   const [s, setS] = useState(inicial);
   const [msg, setMsg] = useState<{ tom: "info" | "erro" | "alerta"; texto: string } | null>(null);
@@ -39,6 +51,8 @@ export function Editor({ inicial, temaDaProposta, cobrar = false, pago = false }
   const versao = useRef(0);
   const arquivoRef = useRef<HTMLInputElement>(null);
   const taRef = useRef<HTMLTextAreaElement>(null);
+  const folhaRef = useRef<HTMLElement>(null), propostaRef = useRef<HTMLButtonElement>(null), anexoRef = useRef<HTMLButtonElement>(null);
+  const [aberta, setAberta] = useState(false), [painel, setPainel] = useState<"proposta" | "anexo" | null>(null), [anexo, setAnexo] = useState<Anexo | null>(null), [hist, setHist] = useState(() => novoHistorico(inicial.body)), [som, setSom] = useState(false);
 
   const c = contar(s.body);
   const linhas = linhasEstimadas(s.body);
@@ -52,7 +66,7 @@ export function Editor({ inicial, temaDaProposta, cobrar = false, pago = false }
   const salvar = useCallback(
     async (x: EditorInicial): Promise<string | null> => {
       setSalvo("salvando");
-      const r = await salvarRascunhoAction(payload(x)).catch(() => null);
+      const r = await acoes.salvar(payload(x)).catch(() => null);
       if (!r || !r.ok) {
         setSalvo("erro");
         if (r && !r.ok) setMsg({ tom: "erro", texto: r.error });
@@ -60,10 +74,10 @@ export function Editor({ inicial, temaDaProposta, cobrar = false, pago = false }
       }
       idRef.current = r.id;
       setSalvo("salvo");
-      window.history.replaceState(null, "", `/redacao/escrever?id=${r.id}`);
+      window.history.replaceState(null, "", `${acoes.rota}/escrever?id=${r.id}`);
       return r.id;
     },
-    [payload],
+    [payload, acoes],
   );
 
   // Salvamento automático do rascunho (2,5 s depois da última alteração).
@@ -83,6 +97,9 @@ export function Editor({ inicial, temaDaProposta, cobrar = false, pago = false }
     setS((p) => ({ ...p, ...patch }));
   };
 
+  const escrever = (texto: string, avulso = false) => { setHist((h) => anotar(h, texto, Date.now(), avulso)); mudar({ body: texto }); };
+  const passo = (d: 1 | -1) => { const h = andar(hist, d); setHist(h); mudar({ body: h.passos[h.i]! }); };
+
   const salvarAgora = () =>
     start(async () => {
       const id = await salvar(s);
@@ -93,155 +110,134 @@ export function Editor({ inicial, temaDaProposta, cobrar = false, pago = false }
     const v = validarParaEnvio(s.body);
     if (!v.ok) return setMsg({ tom: "alerta", texto: v.error });
     setMsg(null);
+    tocar("enviar");
     if (cobrar && !pago) {
       // Plano gratuito: salva e abre a página do PIX (o QR Code é gerado ao abrir).
       start(async () => {
         const novoId = await salvar(s);
-        if (novoId) router.push(`/redacao/pagar/${novoId}`);
+        if (novoId) router.push(`${acoes.rota}/pagar/${novoId}`);
       });
       return;
     }
     start(async () => {
-      const r = await enviarAction(payload(s)).catch(() => null);
+      const r = await acoes.enviar(payload(s)).catch(() => null);
       if (!r || !r.ok) return setMsg({ tom: "erro", texto: r && !r.ok ? r.error : "Não foi possível enviar agora." });
-      router.push(`/redacao/${r.id}`);
+      router.push(`${acoes.rota}/${r.id}`);
     });
   };
 
+  // Importa o texto de um PDF. O estado mostrado é o do envio real; "Remover" devolve o texto de antes.
   const arquivo = (f: File | undefined) => {
     if (!f) return;
+    setPediuEnvio(false);
     const form = new FormData();
     form.set("arquivo", f);
+    const a: Anexo = { nome: f.name, kb: Math.max(1, Math.round(f.size / 1024)), estado: "lendo", antes: anexo?.estado === "pronto" ? anexo.antes : s.body };
+    setAnexo(a);
+    setPainel("anexo");
     start(async () => {
-      const r = await extrairArquivoAction(form).catch(() => null);
-      if (!r || !r.ok) return setMsg({ tom: "erro", texto: r && !r.ok ? r.error : "Não foi possível ler o arquivo." });
-      mudar({ body: r.texto });
-      setMsg({ tom: "alerta", texto: `Texto extraído do PDF${r.truncado ? " (cortado em 12.000 caracteres)" : ""}. Confira e corrija o conteúdo abaixo antes de enviar.` });
+      const r = await acoes.extrair(form).catch(() => null);
+      if (!r || !r.ok) return setAnexo({ ...a, estado: "erro", erro: r && !r.ok ? r.error : "Não foi possível ler o arquivo." });
+      escrever(r.texto, true);
+      setAnexo({ ...a, estado: "pronto", truncado: r.truncado });
+      tocar("ok");
     });
     if (arquivoRef.current) arquivoRef.current.value = "";
   };
 
-  // A folha cresce com o texto (sem barra de rolagem interna) para a numeração das linhas acompanhar.
+  // Enquanto o envio real acontece, a câmera recua da folha; se falhar, volta.
+  const [pediuEnvio, setPediuEnvio] = useState(false), enviando = pediuEnvio && pend;
   useEffect(() => {
-    const el = taRef.current;
-    if (!el) return;
-    const ajustar = () => {
-      el.style.height = "auto";
-      el.style.height = `${el.scrollHeight}px`;
-    };
-    ajustar();
-    const ro = new ResizeObserver(ajustar);
-    ro.observe(el.parentElement ?? el);
-    return () => ro.disconnect();
-  }, [s.body]);
+    const f = folhaRef.current;
+    if (!f || !enviando || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const y = scrollY + innerHeight * 0.42 - f.offsetTop;
+    const t = gsap.to(f, { transformPerspective: 1150, transformOrigin: `50% ${y}px`, rotateX: 24, z: -300, y: -20, duration: 0.8, ease: "power3.inOut" });
+    return () => { t.kill(); gsap.to(f, { rotateX: 0, z: 0, y: 0, duration: 0.5, ease: "power3.out", clearProps: "transform,transformOrigin" }); };
+  }, [enviando]);
+  useEffect(() => { const t = setTimeout(() => setSom(somLigado()), 0); return () => clearTimeout(t); }, []);
 
+  const precisaPagar = cobrar && !pago, modalidade = MODALIDADES.find((m) => m.id === s.modality)?.label ?? "", proposta = s.themeTitle?.trim();
+  const estado = { salvando: "Salvando…", salvo: "Salvo", erro: "Falha ao salvar", alterado: "Salvar" }[salvo];
   return (
-    <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_320px]" data-testid="redacao-editor">
-      <section className="pc flex min-w-0 flex-col gap-3 p-4 sm:p-5">
-        {s.parentId && <Aviso>Você está reescrevendo uma redação já corrigida. A versão anterior continua guardada no histórico.</Aviso>}
-        <label className="block">
-          <span className="mb-1 block text-[14px] font-bold text-[var(--rd-tx2)]">Título</span>
-          <input className={campo} value={s.title} maxLength={200} onChange={(e) => mudar({ title: e.target.value })} placeholder="Título da redação (opcional)" data-testid="redacao-titulo" />
-        </label>
-        <label className="block">
-          <span className="mb-1 flex items-center justify-between text-[14px] font-bold text-[var(--rd-tx2)]">
-            <span>Sua redação</span>
-            <span className="font-medium normal-case tracking-normal text-[var(--rd-tx3)]">
-              {salvo === "salvando" ? "Salvando…" : salvo === "salvo" ? "Rascunho salvo" : salvo === "erro" ? "Falha ao salvar" : "Alterações não salvas"}
-            </span>
-          </span>
-          <Folha minLinhas={24} testId="redacao-folha">
-            <textarea
-              ref={taRef}
-              rows={1}
-              className="block w-full resize-none overflow-hidden border-0 bg-transparent p-0 text-[15px] text-[var(--rd-tx)] outline-none placeholder:text-[var(--rd-tx3)]"
-              style={{ lineHeight: `${LINHA_PX}px`, minHeight: LINHA_PX * 24 }}
-              value={s.body}
-              onChange={(e) => mudar({ body: e.target.value })}
-              placeholder="Escreva aqui. Separe os parágrafos com uma linha em branco ou quebra de linha."
-              data-testid="redacao-texto"
-              aria-describedby="redacao-contagem"
-            />
-          </Folha>
-        </label>
-        <div id="redacao-contagem" className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[14.5px] text-[var(--rd-tx2)]" data-testid="redacao-contagem">
-          <span><b>{c.words}</b> palavras</span>
-          <span><b>{c.chars.toLocaleString("pt-BR")}</b> / {MAX_CHARS.toLocaleString("pt-BR")} caracteres</span>
-          <span title="Estimativa: não é a contagem oficial de linhas de nenhuma prova"><b>~{linhas}</b> linhas (estimado)</span>
-          {c.words < MIN_WORDS && <span className="text-[var(--rd-am)]">Mínimo de {MIN_WORDS} palavras para corrigir</span>}
-          {s.lineLimit ? <span>Limite informado: {s.lineLimit} linhas</span> : null}
+    <div className="fr" data-testid="redacao-editor" data-aberta={aberta ? "" : undefined}>
+      <div className="fr-ceu" aria-hidden />
+      <article ref={folhaRef} className="fr-folha">
+        <i className="fr-marca" aria-hidden /><i className="fr-marca" aria-hidden />
+        <header className="fr-cab">
+          <Link href="/redacao" className="fr-volta"><ChevronLeft aria-hidden />Redação</Link>
+          {/* eslint-disable-next-line @next/next/no-img-element -- logo oficial */}
+          <img src="/images/aprovum-logo-novo.png" alt="Aprovum Concursos" width={1000} height={542} className="fr-logo" />
+        </header>
+        <h1>Folha de redação</h1>
+        <button type="button" className="fr-quadro" onClick={() => setPainel("proposta")} aria-label={`Proposta: ${proposta || "tema livre"}. Avaliação: ${modalidade}. Abrir`} data-testid="redacao-quadro">
+          <span className="fr-q-tema"><small>Proposta</small><b>{proposta || "Tema livre"}</b></span>
+          <span><small>Avaliação</small><b>{modalidade}</b></span>
+          <span><small>{s.lineLimit ? "Limite" : "Pauta"}</small><b>{s.lineLimit ?? 30} linhas</b></span>
+          <ChevronRight aria-hidden />
+        </button>
+        <div className="fr-instr">
+          {s.parentId && <p>Você está reescrevendo uma redação já corrigida. A versão anterior continua no histórico.</p>}
+          <p>Escreva pelo menos {MIN_WORDS} palavras. Separe os parágrafos com uma quebra de linha.</p>
+          {precisaPagar && <p data-testid="redacao-aviso-preco">No plano gratuito, a correção custa <b>R$ 5,00 por redação</b>, paga por PIX. Escrever e salvar é grátis.</p>}
+          {pago && <p><b>Correção já paga.</b> É só enviar.</p>}
         </div>
-        {msg && <Aviso tom={msg.tom}>{msg.texto}</Aviso>}
-        {cobrar && !pago && <p className="text-[14.5px] text-[var(--rd-tx2)]" data-testid="redacao-aviso-preco">No plano gratuito a correção por IA custa <b>R$ 5,00 por redação</b>, paga por PIX. Escrever e salvar rascunhos continua grátis.</p>}
-        {pago && <Aviso>Correção já paga. É só enviar.</Aviso>}
-        <div className="flex flex-wrap items-center gap-2">
-          <button type="button" onClick={enviar} disabled={pend} className="pc-botao" data-testid="redacao-enviar">
-            <Send className="h-4 w-4" aria-hidden /> {pend ? "Aguarde…" : cobrar && !pago ? "Pagar R$ 5,00 e corrigir" : "Enviar para correção"}
-          </button>
-          <button type="button" onClick={salvarAgora} disabled={pend} className="mentor-sec inline-flex items-center gap-1.5">
-            <Save className="h-4 w-4" aria-hidden /> Salvar
-          </button>
-          <button type="button" onClick={() => arquivoRef.current?.click()} disabled={pend} className="mentor-sec inline-flex items-center gap-1.5">
-            <FileUp className="h-4 w-4" aria-hidden /> Importar PDF
-          </button>
-          <input ref={arquivoRef} type="file" accept="application/pdf,.pdf" className="sr-only" onChange={(e) => arquivo(e.target.files?.[0])} aria-label="Importar PDF" />
+        <input className="fr-titulo" value={s.title} maxLength={200} onChange={(e) => mudar({ title: e.target.value })} placeholder="Título (opcional)" aria-label="Título da redação" data-testid="redacao-titulo" />
+        <Pauta taRef={taRef} valor={s.body} aoMudar={escrever} minimo={Math.max(30, Math.min(s.lineLimit ?? 30, 60))} limite={s.lineLimit} descritoPor="redacao-contagem" />
+        <footer className="fr-pe">
+          <p>{c.chars.toLocaleString("pt-BR")} de {MAX_CHARS.toLocaleString("pt-BR")} caracteres. O número de linhas é uma estimativa, não a contagem oficial da prova.</p>
           {!confirmaLimpar ? (
-            <button type="button" onClick={() => setConfirmaLimpar(true)} disabled={!s.body} className="mentor-dispensar ml-auto">
-              <Trash2 className="h-3.5 w-3.5" aria-hidden /> Limpar texto
-            </button>
+            <button type="button" onClick={() => setConfirmaLimpar(true)} disabled={!s.body}>Limpar texto</button>
           ) : (
-            <span className="ml-auto flex items-center gap-2 text-[15px]" role="alertdialog" aria-label="Confirmar limpeza">
-              Apagar todo o texto?
-              <button type="button" className="font-bold text-[var(--rd-vm)]" onClick={() => { mudar({ body: "" }); setConfirmaLimpar(false); }}>Sim, limpar</button>
-              <button type="button" className="font-semibold text-[var(--rd-tx2)]" onClick={() => setConfirmaLimpar(false)}>Cancelar</button>
+            <span role="alertdialog" aria-label="Confirmar limpeza">Apagar todo o texto?
+              <button type="button" onClick={() => { escrever("", true); setConfirmaLimpar(false); }}>Sim, limpar</button>
+              <button type="button" onClick={() => setConfirmaLimpar(false)}>Cancelar</button>
             </span>
           )}
-        </div>
-      </section>
+        </footer>
+      </article>
 
-      <aside className="flex min-w-0 flex-col gap-3">
-        <section className="pc p-4">
-          <h2 className="mb-2 text-[15px] font-extrabold text-[var(--rd-tx)]">Modalidade de avaliação</h2>
-          <select className={campo} value={s.modality} onChange={(e) => mudar({ modality: e.target.value })} aria-label="Modalidade" data-testid="redacao-modalidade">
-            {MODALIDADES.map((m) => <option key={m.id} value={m.id}>{m.label}</option>)}
-          </select>
-          {!enem && (
-            <div className="mt-3 flex flex-col gap-2">
-              <select className={campo} value={s.board ?? ""} onChange={(e) => mudar({ board: e.target.value || null })} aria-label="Banca">
-                <option value="">Banca (opcional)</option>
-                {BANCAS.map((b) => <option key={b} value={b}>{b}</option>)}
-              </select>
-              <input className={campo} value={s.contest ?? ""} maxLength={160} onChange={(e) => mudar({ contest: e.target.value || null })} placeholder="Concurso e cargo (opcional)" />
-              <input className={campo} type="number" min={1} max={200} value={s.lineLimit ?? ""} onChange={(e) => mudar({ lineLimit: e.target.value ? Number(e.target.value) : null })} placeholder="Limite de linhas da prova (opcional)" />
-              <details className="rounded-[10px] border border-[var(--rd-fio)] p-2">
-                <summary className="cursor-pointer text-[14.5px] font-semibold text-[var(--rd-tx2)]">Critérios do edital / espelho de correção</summary>
-                <p className="mt-2 text-[14px] text-[var(--rd-tx2)]">Cole os critérios oficiais com a pontuação de cada um. Quando informados, a correção segue o que está escrito ali.</p>
-                <textarea className={`${campo} mt-2 min-h-[120px] text-[15px]`} value={s.criteriaText ?? ""} maxLength={8000} onChange={(e) => mudar({ criteriaText: e.target.value || null })} placeholder="Ex.: Domínio do tema — 10 pontos…" />
-              </details>
-            </div>
-          )}
-          {!enem && !s.criteriaText && <p className="mt-2 text-[14px] text-[var(--rd-tx2)]">Sem os critérios do edital, a nota é uma <b>estimativa pedagógica</b> e pode não reproduzir a correção oficial da banca.</p>}
-          {enem && <p className="mt-2 text-[14px] text-[var(--rd-tx2)]">As 5 competências do ENEM (0 a 200 cada). Nota pedagógica, não a oficial do INEP.</p>}
-        </section>
-        <section className="pc p-4" data-testid="redacao-tema-box">
-          <h2 className="mb-2 text-[15px] font-extrabold text-[var(--rd-tx)]">Tema</h2>
+      <input ref={arquivoRef} type="file" accept="application/pdf,.pdf" className="sr-only" tabIndex={-1} onChange={(e) => arquivo(e.target.files?.[0])} aria-label="Escolher arquivo PDF" data-testid="redacao-arquivo" />
+      {aberta && <Barra palavras={c.words} minimo={MIN_WORDS} linhas={linhas} estado={estado} tomEstado={salvo === "erro" ? "erro" : salvo === "salvo" ? "ok" : "espera"} desfazer={() => passo(-1)} refazer={() => passo(1)} podeDesfazer={podeDesfazer(hist)} podeRefazer={podeRefazer(hist)} abrirProposta={() => setPainel("proposta")} propostaRef={propostaRef} anexar={() => (anexo ? setPainel("anexo") : arquivoRef.current?.click())} anexoRef={anexoRef} lendo={anexo?.estado === "lendo"} salvar={() => { setPediuEnvio(false); salvarAgora(); }} enviar={() => { if (validarParaEnvio(s.body).ok) setPediuEnvio(true); enviar(); }} ocupado={pend} rotuloEnviar={enviando ? "Enviando…" : precisaPagar ? "Pagar R$ 5,00 e corrigir" : "Enviar para correção"} rotuloCurto={enviando ? "Enviando…" : precisaPagar ? "Corrigir R$ 5" : "Corrigir"}
+        aviso={msg && <div className="fd-aviso"><Aviso tom={msg.tom}>{msg.texto}</Aviso><button type="button" onClick={() => setMsg(null)}>Entendi</button></div>} />}
+      <Abertura folha={() => folhaRef.current} aoFim={() => setAberta(true)} />
+
+      <Painel aberto={painel === "anexo"} titulo="Anexar arquivo" origem={() => anexoRef.current} aoFechar={() => setPainel(null)} testId="redacao-painel-anexo">
+        {anexo && <div className="fp-arq" data-estado={anexo.estado} data-pp=""><span className="fp-arq-ic" aria-hidden>{anexo.estado === "lendo" ? <LoaderCircle className="fd-gira" /> : <FileText />}</span><span><b>{anexo.nome}</b><small>{anexo.kb.toLocaleString("pt-BR")} KB</small></span></div>}
+        <p role="status" className="fp-nota" data-pp="">{!anexo ? "PDF com texto selecionável, até 5 MB." : anexo.estado === "lendo" ? "Enviando e lendo o arquivo…" : anexo.estado === "erro" ? anexo.erro : `O texto já está na folha${anexo.truncado ? ", cortado em 12.000 caracteres" : ""}. Confira e corrija antes de enviar.`}</p>
+        <div className="fp-acoes" data-pp="">
+          {anexo?.estado === "pronto" && <button type="button" className="fp-bt fp-bt-v" onClick={() => setPainel(null)}>Conferir na folha</button>}
+          <button type="button" className="fp-bt" disabled={pend} onClick={() => arquivoRef.current?.click()}>{anexo ? "Trocar arquivo" : "Escolher arquivo"}</button>
+          {anexo && anexo.estado !== "lendo" && <button type="button" className="fp-bt" onClick={() => { if (anexo.estado === "pronto") escrever(anexo.antes, true); setAnexo(null); setPainel(null); }}>Remover{anexo.estado === "pronto" && anexo.antes.trim() ? " e voltar ao meu texto" : ""}</button>}
+        </div>
+      </Painel>
+
+      <Painel aberto={painel === "proposta"} titulo="Proposta e avaliação" origem={() => propostaRef.current} aoFechar={() => setPainel(null)} testId="redacao-painel-proposta">
+        <section data-pp="" data-testid="redacao-tema-box">
           {temaDaProposta ? (
-            <>
-              <p className="text-[16px] font-bold leading-snug text-[var(--rd-tx)]">{s.themeTitle}</p>
-              <details className="mt-2">
-                <summary className="cursor-pointer text-[14.5px] font-semibold text-[var(--rd-vm)]">Ler a proposta completa</summary>
-                <p className="mt-2 whitespace-pre-line text-[15px] leading-relaxed text-[var(--rd-tx)]">{s.themeText}</p>
-              </details>
-            </>
+            <><h3>{s.themeTitle}</h3><p className="fp-texto">{s.themeText}</p></>
           ) : (
             <>
-              <input className={campo} value={s.themeTitle ?? ""} maxLength={300} onChange={(e) => mudar({ themeTitle: e.target.value || null })} placeholder="Tema livre (recomendado)" />
-              <textarea className={`${campo} mt-2 min-h-[90px] text-[15px]`} value={s.themeText ?? ""} maxLength={6000} onChange={(e) => mudar({ themeText: e.target.value || null })} placeholder="Cole aqui a proposta/comando da prova, se houver." />
-              <Link href="/redacao/temas" className="mt-2 inline-block text-[14.5px] font-semibold text-[var(--rd-vm)]">Pedir um tema ao professor →</Link>
+              <label>Tema<input className={campo} value={s.themeTitle ?? ""} maxLength={300} onChange={(e) => mudar({ themeTitle: e.target.value || null })} placeholder="Tema livre (recomendado)" data-testid="redacao-tema" /></label>
+              <label>Proposta da prova<textarea className={campo} rows={4} value={s.themeText ?? ""} maxLength={6000} onChange={(e) => mudar({ themeText: e.target.value || null })} placeholder="Cole aqui a proposta ou o comando da prova, se houver." /></label>
+              <Link href="/redacao/temas" className="fp-link">Pedir um tema ao professor<ChevronRight aria-hidden /></Link>
             </>
           )}
         </section>
-      </aside>
+        <section data-pp="">
+          <label>Modalidade de avaliação<select className={campo} value={s.modality} onChange={(e) => mudar({ modality: e.target.value })} aria-label="Modalidade" data-testid="redacao-modalidade">{MODALIDADES.map((m) => <option key={m.id} value={m.id}>{m.label}</option>)}</select></label>
+          {!enem && (
+            <>
+              <label>Banca<select className={campo} value={s.board ?? ""} onChange={(e) => mudar({ board: e.target.value || null })} aria-label="Banca"><option value="">Banca (opcional)</option>{BANCAS.map((b) => <option key={b} value={b}>{b}</option>)}</select></label>
+              <label>Concurso e cargo<input className={campo} value={s.contest ?? ""} maxLength={160} onChange={(e) => mudar({ contest: e.target.value || null })} placeholder="Opcional" /></label>
+              <label>Limite de linhas da prova<input className={campo} type="number" inputMode="numeric" min={1} max={200} value={s.lineLimit ?? ""} onChange={(e) => mudar({ lineLimit: e.target.value ? Number(e.target.value) : null })} placeholder="Opcional" data-testid="redacao-limite" /></label>
+              <label>Critérios do edital ou espelho de correção<textarea className={campo} rows={4} value={s.criteriaText ?? ""} maxLength={8000} onChange={(e) => mudar({ criteriaText: e.target.value || null })} placeholder="Cole os critérios oficiais com a pontuação de cada um. A correção segue o que estiver aqui." /></label>
+            </>
+          )}
+          {!enem && !s.criteriaText && <p className="fp-nota">Sem os critérios do edital, a nota é uma <b>estimativa pedagógica</b> e pode não reproduzir a correção oficial da banca.</p>}
+          {enem && <p className="fp-nota">As 5 competências do ENEM (0 a 200 cada). Nota pedagógica, não a oficial do INEP.</p>}
+        </section>
+        <label className="fp-som" data-pp="">Sons da folha<input type="checkbox" role="switch" checked={som} onChange={(e) => { setSom(e.target.checked); ligarSom(e.target.checked); }} /></label>
+      </Painel>
     </div>
   );
 }

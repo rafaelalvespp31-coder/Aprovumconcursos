@@ -15,7 +15,7 @@ export default async function RelatorioPage({ params }: { params: Promise<{ id: 
   if (["rascunho"].includes(sub.status)) redirect(`/redacao/escrever?id=${sub.id}`);
   const ev = await getEvaluation(user.id, id);
   if (!ev) redirect(`/redacao/escrever?id=${sub.id}`);
-  if (ev.status === "processando") return <Acompanhar etapa={ev.stage} />;
+  if (ev.status === "processando") return <Acompanhar etapa={ev.stage} texto={sub.body} />;
   if (ev.status === "falhou") return <Falhou id={sub.id} mensagem={ev.error} />;
   const cmp = await getComparison(user.id, id).catch(() => null);
   return <Relatorio sub={sub} ev={ev} cmp={cmp} />;

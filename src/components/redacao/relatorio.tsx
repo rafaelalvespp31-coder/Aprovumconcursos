@@ -8,6 +8,7 @@ import type { ComparisonView, EvaluationView, ErroView, SubmissionView } from "@
 import type { Analise, Diagnostico } from "@/domain/redacao/schemas";
 import { categoriaLabel, classeDoProblema, CLASSES_PROBLEMA, tipoLabel } from "@/domain/redacao/rubricas";
 import { Folha, LINHA_PX } from "./folha";
+import { Nota } from "./escrita/nota";
 import { linhaDe } from "@/domain/redacao/texto";
 import { compararAction, reescreverAction } from "@/app/(app)/redacao/actions";
 import { Aviso, Lista, MODALIDADE_LABEL, Secao, dataBR } from "./ui";
@@ -93,20 +94,8 @@ export function Relatorio({ sub, ev, cmp }: { sub: SubmissionView; ev: Evaluatio
   return (
     <div className="flex flex-col gap-4" data-testid="redacao-relatorio">
       {/* A. Resultado geral */}
-      <section className="pc overflow-hidden p-0" data-testid="redacao-resultado">
-        <div className="flex flex-wrap items-center gap-5 rd-laca p-5 text-white sm:p-7">
-          <div>
-            <p className="text-[14px] font-bold text-white/60">Nota obtida</p>
-            <p className="rd-numero" data-testid="redacao-nota">
-              {ev.score}<span className="text-[20px] font-bold text-white/60"> / {ev.max}</span>
-            </p>
-          </div>
-          <div className="min-w-[160px] flex-1">
-            <p className="text-[15px] font-semibold">{pct}% de aproveitamento · <span className="text-[#FF6B73]">{ev.classification}</span></p>
-            <span className="pc-barra pc-barra-escura mt-2" role="img" aria-label={`${pct}% de aproveitamento`}><span style={{ width: `${pct}%` }} /></span>
-            <p className="mt-2 text-[14px] text-white/70">{MODALIDADE_LABEL[ev.modality] ?? ev.modality} · {dataBR(ev.createdAt)}{sub.board ? ` · ${sub.board}` : ""}</p>
-          </div>
-        </div>
+      <section className="pc nt-folha p-0" data-testid="redacao-resultado">
+        <Nota id={ev.id} nota={ev.score ?? 0} max={ev.max ?? 0} pct={pct} classe={ev.classification} rotulo={`${MODALIDADE_LABEL[ev.modality] ?? ev.modality} · ${dataBR(ev.createdAt)}${sub.board ? ` · ${sub.board}` : ""}`} />
         <div className="flex flex-col gap-2 p-4">
           <p className="text-[14.5px] text-[var(--rd-tx2)]">
             <b className="text-[var(--rd-tx2)]">{sub.title || sub.themeTitle || "Redação"}</b> · {sub.wordCount} palavras · rubrica <code>{ev.rubricKey}</code> v{ev.rubricVersion}{ev.model ? ` · modelo ${ev.model}` : ""}
