@@ -1,11 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useRef } from "react";
+import { createPortal } from "react-dom";
 import { ChevronLeft, ChevronUp, NotebookPen, X } from "lucide-react";
 import { formatHMS } from "@/domain/study-clock";
 import { useStudyClock } from "@/components/pastel/use-study-clock";
 import { Ajustes } from "./ajustes";
+import { useVaga } from "../estojo/vaga";
 
 export interface ParteDaAula { id: string; titulo: string; familia: string; categoria: string }
 
@@ -16,19 +18,18 @@ function Relogio() {
 }
 
 /**
- * Cabeçalho da aula em três estados: aberto ao entrar; ao rolar, vira uma faixa fina sob as ferramentas; e, ao passar de uma parte
- * para outra, a faixa mostra onde o aluno está. Tocar nela abre o índice do módulo.
+ * Cabeçalho da aula em três estados: aberto ao entrar; ao rolar, vira um anel de progresso dentro da barra de ferramentas; e, ao
+ * passar de uma parte para outra, o nome dela aparece por um instante. Tocar no anel abre o índice do módulo.
  */
 export function Cabecalho({ trilha, trilhaHref, materia, aula, posicao, anotacoes, aoAnotacoes, progresso, pagina, partes, atual, aoIr }: {
   trilha: string; trilhaHref: string; materia: string | null; aula: string; posicao: { index: number; total: number } | null; anotacoes: number; aoAnotacoes: () => void; progresso: number;
   /** nome da página aberta ("Módulo 2 · Repouso noturno") */ pagina: string; partes: ParteDaAula[]; atual: number; aoIr: (id: string) => void;
 }) {
-  const topo = useRef<HTMLElement>(null), indice = useRef<HTMLDialogElement>(null), [compacto, setCompacto] = useState(false), parte = partes[atual];
-  useEffect(() => { const e = topo.current; if (!e) return; const o = new IntersectionObserver(([x]) => setCompacto(!x!.isIntersecting && x!.boundingClientRect.top < 0), { rootMargin: "-64px 0px 0px" }); o.observe(e); return () => o.disconnect(); }, []);
+  const indice = useRef<HTMLDialogElement>(null), vaga = useVaga(), parte = partes[atual], volta = partes.length ? ((atual + 1) / partes.length) * 100 : progresso;
   const ir = (id: string) => { indice.current?.close(); aoIr(id); };
   return (
     <>
-      <header ref={topo} className="es-cab">
+      <header className="es-cab">
         <div className="es-cab-l">
           <Link href={trilhaHref} className="es-volta"><ChevronLeft size={20} aria-hidden /><span><small>{materia ?? "Estudo"}</small>{trilha}</span></Link>
           <div className="es-cab-a">
@@ -44,13 +45,15 @@ export function Cabecalho({ trilha, trilhaHref, materia, aula, posicao, anotacoe
         <span className="es-linha" role="progressbar" aria-label="Progresso da aula" aria-valuenow={progresso} aria-valuemin={0} aria-valuemax={100}><i style={{ transform: `scaleX(${progresso / 100})` }} /></span>
       </header>
 
-      <div className="es-faixa" data-on={compacto ? "" : undefined} inert={!compacto} data-testid="faixa-aula">
-        <button type="button" onClick={() => partes.length ? indice.current?.showModal() : window.scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" })} aria-label={partes.length ? `Você está em ${parte?.titulo}. Abrir o índice do módulo` : `${pagina}. Voltar ao topo`}>
-          <span className="es-fx-t"><small>{partes.length ? pagina : aula}</small><b key={parte?.id ?? pagina}>{parte?.titulo ?? pagina}</b></span>
-          {partes.length > 1 && <span className="es-fx-n">{atual + 1}/{partes.length}</span>}<ChevronUp size={18} aria-hidden />
-        </button>
-        <span className="es-fx-p" aria-hidden>{(partes.length ? partes : [null]).map((_, i) => <i key={i} data-ok={partes.length ? (i <= atual ? "" : undefined) : ""} />)}</span>
-      </div>
+      {vaga && createPortal(
+        <span className="es-anel-v" data-testid="faixa-aula">
+          <button type="button" onClick={() => partes.length ? indice.current?.showModal() : window.scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" })} aria-label={partes.length ? `Você está em ${parte?.titulo}, parte ${atual + 1} de ${partes.length}. Abrir o índice do módulo` : `${pagina}. Voltar ao topo`}>
+            <svg viewBox="0 0 44 44" aria-hidden><circle cx="22" cy="22" r="18" pathLength={100} /><circle cx="22" cy="22" r="18" pathLength={100} strokeDasharray={`${volta} 100`} /></svg>
+            <b aria-hidden>{partes.length ? <>{atual + 1}<small>/{partes.length}</small></> : <ChevronUp size={18} />}</b>
+          </button>
+          {/* ao entrar numa parte, o nome dela aparece sob a barra por um instante, sem tapar o toque */}
+          <span key={parte?.id ?? pagina} className="es-etq" aria-hidden><small>{partes.length ? pagina : aula}</small>{parte?.titulo ?? pagina}</span>
+        </span>, vaga)}
 
       <dialog ref={indice} className="es-folha-b" aria-label="Índice do módulo" onClick={(e) => { if (e.target === e.currentTarget) e.currentTarget.close(); }}>
         <div className="es-fb-in">

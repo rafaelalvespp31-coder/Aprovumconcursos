@@ -16,3 +16,8 @@
 
 ## Cores por categoria
 Lei laranja, doutrina roxo, jurisprudência azul, atenção vermelho, memória e conclusão verde, texto grafite. O nome da categoria está sempre escrito.
+
+## Barra de ferramentas: o estojo
+Quatro instrumentos renderizados no Blender (`public/estojo`, 9 ângulos cada) numa bandeja de cristal (GlassEffect). `src/components/aula/estojo/`:
+- `giro.ts`: ângulo segue dedo, rolagem e inclinação. `voo.ts`: marca-texto e lupa vão até o trecho e voltam (fora do nível performance e de movimento reduzido).
+- `vaga.ts`: ao rolar, a barra abre lugar para o anel de progresso, que substitui a antiga faixa e abre o índice do módulo.

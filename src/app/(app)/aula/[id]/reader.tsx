@@ -206,7 +206,7 @@ export function LessonReader(props: ReaderProps) {
   };
   // Troca de página: a folha atual sai, a nova entra já no alto; o módulo guardado muda na hora em que o conteúdo muda.
   const folhaRef = useRef<HTMLDivElement>(null);
-  const trocar = useCallback((p: ApostilaPage) => { void sair(folhaRef.current).then(() => { setStoredPage(pageKey(p)); requestAnimationFrame(() => { const f = folhaRef.current; if (!f) return; const y = f.getBoundingClientRect().top + scrollY; if (scrollY > y - 40 || y > scrollY + innerHeight * 0.5) window.scrollTo({ top: Math.max(0, y - 128), behavior: "instant" }); }); }); }, [setStoredPage]);
+  const trocar = useCallback((p: ApostilaPage) => { void sair(folhaRef.current).then(() => { setStoredPage(pageKey(p)); requestAnimationFrame(() => { const f = folhaRef.current; if (!f) return; const y = f.getBoundingClientRect().top + scrollY; if (scrollY > y - 40 || y > scrollY + innerHeight * 0.5) window.scrollTo({ top: Math.max(0, y - 76), behavior: "instant" }); }); }); }, [setStoredPage]);
   const paginaVista = useRef<string | null>(null), chaveAtual = pageKey(current);
   useLayoutEffect(() => { const primeira = paginaVista.current === null; if (paginaVista.current === chaveAtual) return; paginaVista.current = chaveAtual; return entrar(folhaRef.current, primeira); }, [chaveAtual]);
   const goIdx = (i: number) => pages[i] && go(pages[i]!);

@@ -30,7 +30,7 @@ body:has(.au) .pastel{background:none}body:has(.au) .pastel>.fixed.inset-0.point
 .au .ap-folha [role="status"].border{border-radius:18px}
 
 /* ---------- leitura ---------- */
-.au .ap-secao{margin-top:64px;padding-top:0;border:0;scroll-margin-top:124px}.au .ap-secao:first-child{margin-top:0}
+.au .ap-secao{margin-top:64px;padding-top:0;border:0;scroll-margin-top:78px}.au .ap-secao:first-child{margin-top:0}
 .au .ap-sub{margin:0;font-size:clamp(24px,3vw,31px);font-weight:720;font-stretch:104%;letter-spacing:-.036em;line-height:1.13;text-wrap:balance;color:var(--ap-ink)}.au .ap-sub::before{display:none}
 .au .ap-md,.au .leitura{font-family:inherit!important;font-size:var(--lt)!important;font-weight:420;line-height:1.68;letter-spacing:-.003em;color:var(--ap-ink)}
 @media(min-width:900px){.au :is(.ap-md,.ap-nota)>:is(p,ul,ol){max-width:70ch}}

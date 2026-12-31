@@ -1,31 +1,36 @@
 /* ═════ Barra de ferramentas da aula: vidro líquido (GlassEffect). Cores pelo fundo: data-tom="escuro" em .at-ferr. ═════ */
 .at-so-leitor { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.at-ferr { --tx: #131316; --vm: #cf0a04; --h: 70px; --vao: 5px; position: relative; isolation: isolate; font-family: "Mona Sans Variable", "Archivo Variable", system-ui, sans-serif; color: var(--tx); -webkit-user-select: none; user-select: none; }
+.at-ferr { --tx: #131316; --vm: #cf0a04; --h: 86px; --vao: 5px; position: relative; isolation: isolate; font-family: "Mona Sans Variable", "Archivo Variable", system-ui, sans-serif; color: var(--tx); -webkit-user-select: none; user-select: none; }
 .at-ferr[data-tom="escuro"] { --tx: #fff; --vm: #ff6a60; }
 .at-ferr img { display: block; -webkit-user-drag: none; } .at-ferr button { -webkit-tap-highlight-color: transparent; }
 .at-grade { display: flex; gap: var(--vao); transition: gap .5s cubic-bezier(.22, 1, .36, 1); }
-.at-pecas { position: relative; flex: 1; min-width: 0; height: var(--h); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); padding: 0 5px; border-radius: 26px; touch-action: pan-y; transition: height .4s cubic-bezier(.22, 1, .36, 1); }
+.at-pecas { position: relative; flex: 1; min-width: 0; height: var(--h); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)) auto; padding: 0 5px; border-radius: 26px; touch-action: pan-y; transition: height .4s cubic-bezier(.22, 1, .36, 1); }
 /* a lente de vidro debaixo do dedo: some quando --g é 0 */
 .at-lupa { --g: 0; position: absolute; left: 0; top: 50%; width: calc(var(--g) * 88px); height: calc(var(--g) * 88px); margin: calc(var(--g) * -44px) 0 0 calc(var(--g) * -44px); border-radius: 50%; pointer-events: none; }
 .at-cartao { --q: 0; position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-width: 0; padding: 0; border: 0; border-radius: 22px; font: inherit; color: inherit; background: none; cursor: pointer; transition: color .2s; }
 .at-cartao:focus-visible, .at-mentor-b:focus-visible { outline: 2.5px solid var(--tx); outline-offset: -3px; }
-.at-arte { position: relative; z-index: 2; width: 29px; height: 29px; flex: none; transform: scale(calc(1 + var(--q) * .30)); transition: transform .22s cubic-bezier(.2, .8, .2, 1); }
-.at-ic { display: block; width: 100%; height: 100%; overflow: visible; } .at-ic .v { stroke: var(--vm); transition: stroke .2s; } .at-ic .fio { stroke-width: 1.9; }
+/* o instrumento: 9 ângulos lado a lado na imagem, escolhidos por --f; ele é mais alto que a bandeja e passa da borda */
+.at-arte { position: relative; z-index: 2; width: 58px; height: 41px; flex: none; transform-origin: 50% 80%; transform: scale(calc(1 + var(--q) * .12)); transition: transform .22s cubic-bezier(.2, .8, .2, 1); }
+.at-obj { --f: 4; position: absolute; left: 0; bottom: -1px; width: 58px; height: 58px; background-size: 900% 100%; background-position: calc(var(--f) * 12.5%) 0; filter: drop-shadow(0 5px 4px rgb(10 10 20 / .30)); transition: width .4s cubic-bezier(.22, 1, .36, 1), height .4s cubic-bezier(.22, 1, .36, 1), transform .35s cubic-bezier(.3, 1.6, .5, 1), opacity .25s; }
+.at-ferr[data-tom="escuro"] .at-obj { filter: drop-shadow(0 0 .7px rgb(255 255 255 / .75)) drop-shadow(0 5px 5px rgb(0 0 0 / .6)); }
 .at-cartao b { position: relative; z-index: 1; max-width: 76px; min-height: 28px; max-height: 28px; overflow: hidden; font-size: 12.4px; font-weight: 640; letter-spacing: -.03em; line-height: 1.1; text-align: center; text-wrap: balance; transition: max-height .4s cubic-bezier(.22, 1, .36, 1), opacity .16s; }
-.at-pecas[data-lupa] .at-arte { transform: translateY(calc(var(--q) * 9px)) scale(calc(1 + var(--q) * .46)); } .at-pecas[data-lupa] .at-cartao b { opacity: calc(1 - var(--q) * 1.3); } .at-cartao[data-alvo] { color: var(--vm); }
-/* em uso: a ferramenta vira uma gota vermelha que empurra o vidro para fora da barra */
+.at-pecas[data-lupa] .at-arte { transform: translateY(calc(var(--q) * 10px)) scale(calc(1 + var(--q) * .34)); } .at-pecas[data-lupa] .at-cartao b { opacity: calc(1 - var(--q) * 1.3); } .at-cartao[data-alvo] { color: var(--vm); }
+/* em uso: a bandeja incha em volta de um poço preto e o instrumento se levanta dele */
 .at-gota, .at-sol { position: absolute; left: 50%; top: 50%; width: 0; height: 0; translate: -50% -50%; border-radius: 50%; pointer-events: none; }
-.is-on .at-gota { width: calc(var(--h) + 13px); height: calc(var(--h) + 13px); } .at-gota { transition: width .42s cubic-bezier(.3, 1.5, .5, 1), height .42s cubic-bezier(.3, 1.5, .5, 1); }
-.at-sol { z-index: 1; width: calc(var(--h) - 7px); height: calc(var(--h) - 7px); opacity: 0; scale: .4; background: radial-gradient(circle at 34% 24%, #ff5a4c, #ee1a10 34%, #b90500 82%); box-shadow: inset 0 1.4px 0 rgb(255 255 255 / .55), inset 0 -8px 14px -6px rgb(80 0 0 / .6), 0 9px 16px -7px rgb(170 8 0 / .8); transition: scale .42s cubic-bezier(.3, 1.6, .5, 1), opacity .16s; }
-.is-on .at-sol { opacity: 1; scale: 1; } .at-cartao.is-on { color: #fff; } .at-cartao.is-on .at-ic .v { stroke: #fff; } .at-cartao.is-on b { min-height: 0; max-height: 0; opacity: 0; } .at-cartao.is-on { gap: 0; }
+.is-on .at-gota { width: calc(var(--h) + 10px); height: calc(var(--h) + 10px); } .at-gota { transition: width .42s cubic-bezier(.3, 1.5, .5, 1), height .42s cubic-bezier(.3, 1.5, .5, 1); }
+.at-sol { z-index: 1; width: calc(var(--h) - 8px); height: calc(var(--h) - 8px); opacity: 0; scale: .4; background: radial-gradient(circle at 50% 118%, #e0140c, #5c0502 34%, #131317 66%); box-shadow: inset 0 3px 9px rgb(0 0 0 / .8), inset 0 -1px 0 rgb(255 255 255 / .22); transition: scale .42s cubic-bezier(.3, 1.6, .5, 1), opacity .16s; }
+.is-on .at-sol { opacity: 1; scale: 1; } .at-cartao.is-on { color: #fff; gap: 0; } .at-cartao.is-on b { min-height: 0; max-height: 0; opacity: 0; } .is-on .at-obj { transform: translateY(-7px) scale(1.1); }
+/* há um trecho selecionado: quem trabalha com trecho se levanta, o resto espera */
+@media (prefers-reduced-motion: no-preference) { .at-ferr[data-trecho] [data-obj="marcar"] { animation: at-salta .62s cubic-bezier(.3, 1.4, .5, 1); } .at-ferr[data-trecho] [data-obj="duvida"] { animation: at-salta .62s .1s cubic-bezier(.3, 1.4, .5, 1); } } .at-ferr[data-trecho] :is([data-obj="marcar"], [data-obj="duvida"]) { transform: translateY(-6px) scale(1.1); } .at-ferr[data-trecho] :is([data-obj="revisao"], [data-obj="caneta"]) { opacity: .42; }
+@keyframes at-salta { 0% { transform: none; } 45% { transform: translateY(-15px) scale(1.16) rotate(-7deg); } 100% { transform: translateY(-6px) scale(1.1); } }
+/* lugar do anel de progresso: só existe com a barra encolhida */
+.at-vaga { align-self: center; display: block; width: 0; height: 46px; opacity: 0; visibility: hidden; overflow: hidden; transition: width .45s cubic-bezier(.22, 1, .36, 1), opacity .25s; } html[data-st-compacta] .at-vaga:not(:empty) { width: 50px; opacity: 1; visibility: visible; overflow: visible; }
+/* o voo até o texto */
+.ej-palco { position: fixed; inset: 0; z-index: 90; overflow: hidden; pointer-events: none; } .ej-obj { position: absolute; left: 0; top: 0; will-change: transform; } .ej-obj img { position: relative; display: block; width: 100%; height: 100%; max-width: none; filter: drop-shadow(0 14px 10px rgb(10 10 20 / .32)); }
+.ej-tinta { position: absolute; border-radius: 3px 6px 4px 7px; background: linear-gradient(177deg, rgb(255 190 20 / .46), rgb(255 176 0 / .38)); mix-blend-mode: multiply; transform-origin: 0 50%; } html[data-tema="escuro"] .ej-tinta { mix-blend-mode: normal; opacity: .55; }
+.ej-vidro { position: absolute; border-radius: 50%; overflow: hidden; display: flex; align-items: center; color: #0b0b0e; background: radial-gradient(circle at 34% 26%, #fff, #f3f5f9 70%, #dfe3ea); } .ej-vidro span { white-space: nowrap; } html[data-tema="escuro"] .ej-vidro { color: #fff; background: radial-gradient(circle at 34% 26%, #34363d, #1d1e23 74%); }
 .at-badge { position: absolute; z-index: 3; top: 7px; left: calc(50% + 9px); min-width: 19px; height: 19px; padding: 0 5px; display: grid; place-items: center; font-size: 12px; font-weight: 740; color: #fff; background: #d00a03; border-radius: 99px; transition: top .3s, left .3s; } .is-on .at-badge { top: 0; left: calc(50% + 15px); color: #b90500; background: #fff; }
 .at-radio { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-/* cada ícone encena a sua função: na abertura da barra, sob a lente e quando entra em uso */
-.at-ic :is(.traco, .ok1, .ok2, .fio) { stroke-dasharray: 1; } .at-ic .ponta { transform-box: fill-box; transform-origin: 0 100%; } .at-ic .raios { transform-box: fill-box; transform-origin: 50% 80%; }
-:is(.at-cartao:hover, .at-cartao[data-alvo], .at-cartao:active, .at-cartao.is-on) .at-ic .traco { animation: at-risca .62s cubic-bezier(.5, 0, .2, 1) both; } :is(.at-cartao:hover, .at-cartao[data-alvo], .at-cartao:active, .at-cartao.is-on) .at-ic .ponta { animation: at-ponta .62s cubic-bezier(.5, 0, .2, 1) both; }
-:is(.at-cartao:hover, .at-cartao[data-alvo], .at-cartao:active, .at-cartao.is-on) .at-ic .fio { animation: at-risca .4s ease-out both; } :is(.at-cartao:hover, .at-cartao[data-alvo], .at-cartao:active, .at-cartao.is-on) .at-ic .raios { animation: at-raios .55s .16s cubic-bezier(.2, 1.5, .4, 1) both; }
-:is(.at-cartao:hover, .at-cartao[data-alvo], .at-cartao:active, .at-cartao.is-on) .at-ic .ok1 { animation: at-risca .3s ease-out both; } :is(.at-cartao:hover, .at-cartao[data-alvo], .at-cartao:active, .at-cartao.is-on) .at-ic .ok2 { animation: at-risca .3s .22s ease-out both; }
-@keyframes at-risca { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } } @keyframes at-ponta { from { transform: translateX(-11px) rotate(-7deg); } 70% { transform: translateX(1px) rotate(3deg); } to { transform: none; } } @keyframes at-raios { from { opacity: 0; transform: scale(.55); } to { opacity: 1; transform: none; } }
 /* a gota do Mentor: o cristal escurece atrás do nome; encolhida, só o cristal */
 .at-globo::after { content: ""; position: absolute; inset: 0; background: radial-gradient(closest-side, rgb(8 3 4 / .82) 38%, rgb(8 3 4 / .45) 66%, transparent); transition: opacity .25s; } html[data-st-compacta] .at-globo::after { opacity: 0; }
 .at-mentor { position: relative; flex: none; width: var(--h); height: var(--h); border-radius: 50%; transition: width .4s cubic-bezier(.22, 1, .36, 1), height .4s cubic-bezier(.22, 1, .36, 1); }
@@ -36,21 +41,22 @@
 .at-mentor-b { position: absolute; inset: 0; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; font: inherit; color: #fff; background: none; cursor: pointer; }
 .at-mentor-b b { font-size: 12px; font-weight: 700; letter-spacing: -.025em; text-shadow: 0 0 5px #000, 0 0 9px #000, 0 1px 3px #000; transition: opacity .2s; }
 
-@media (max-width: 359px) { .at-ferr { --h: 62px; } .at-cartao b { font-size: 11px; letter-spacing: -.045em; } .at-arte { width: 26px; height: 26px; } }
+@media (max-width: 359px) { .at-ferr { --h: 72px; } .at-cartao b { font-size: 11px; letter-spacing: -.045em; } .at-arte { width: 52px; height: 40px; } .at-obj { width: 52px; height: 52px; } }
 
 /* encolhida ao rolar: só os ícones; a gota se solta da barra */
-html[data-st-compacta] .at-ferr { --h: 50px; --vao: 17px; } html[data-st-compacta] .at-cartao b { min-height: 0; max-height: 0; opacity: 0; } html[data-st-compacta] .at-cartao { gap: 0; } html[data-st-compacta] .at-mentor-b b { opacity: 0; } html[data-st-compacta] .at-badge { top: 2px; } html[data-st-compacta] .at-lupa { width: calc(var(--g) * 68px); height: calc(var(--g) * 68px); margin: calc(var(--g) * -34px) 0 0 calc(var(--g) * -34px); } html[data-st-compacta] .at-cartao.is-on .at-arte { width: 24px; height: 24px; }
+html[data-st-compacta] .at-ferr { --h: 56px; --vao: 15px; } html[data-st-compacta] .at-cartao b { min-height: 0; max-height: 0; opacity: 0; } html[data-st-compacta] .at-cartao { gap: 0; } html[data-st-compacta] .at-arte { width: 48px; height: 46px; } html[data-st-compacta] .at-obj { width: 48px; height: 48px; } html[data-st-compacta] .at-mentor-b b { opacity: 0; } html[data-st-compacta] .at-badge { top: 1px; } html[data-st-compacta] .at-lupa { width: calc(var(--g) * 74px); height: calc(var(--g) * 74px); margin: calc(var(--g) * -37px) 0 0 calc(var(--g) * -37px); }
 /* Mentor falando: o vidro inteiro fica vermelho e pulsa com a voz */
-.at-ferr.is-fala { --tx: #fff; --vm: #fff; } .at-ferr.is-ativo .at-arte { opacity: .9; } .at-ferr.is-fala > .gx { --gx-tinta: rgb(205 6 0 / calc(.62 + var(--v, 0) * .3)); }
+.at-ferr.is-fala { --tx: #fff; --vm: #fff; }  .at-ferr.is-fala > .gx { --gx-tinta: rgb(205 6 0 / calc(.62 + var(--v, 0) * .3)); }
 
 /* encaixe: solta das bordas da tela, fixa no topo; em volta dela o toque passa para a aula */
-.mv-cabecalho .at-ferr { margin: 8px 10px 0; }
+.mv-cabecalho .at-ferr { margin: 17px 10px 0; }
 .mv-cabecalho:has(.at-ferr) { position: sticky !important; top: calc(env(safe-area-inset-top, 0px) + 6px - var(--st-cab-off, 0px)) !important; z-index: 40; animation: none; box-shadow: none; pointer-events: none; }
 .mv-cabecalho:has(.at-ferr) > * { pointer-events: auto; }
 .at-ferr.is-solta { position: fixed; z-index: 55; top: 6px; left: 8px; right: 8px; }
 @media (min-width: 1000px) {
-  .at-ferr.is-solta { z-index: 30; top: 104px; left: 50%; right: auto; translate: -50% 0; width: min(680px, calc(100% - 96px)); transition: width .5s cubic-bezier(.22, 1, .36, 1); }
-  html[data-st-compacta] .at-ferr.is-solta { width: 400px; }
-  .at-ferr.is-solta .at-cartao b { min-height: 0; max-width: none; font-size: 14px; } body:has(.at-ferr.is-solta) #conteudo { padding-top: 102px; }
+  .at-ferr.is-solta { z-index: 30; top: 114px; left: 50%; right: auto; translate: -50% 0; width: min(680px, calc(100% - 96px)); transition: width .5s cubic-bezier(.22, 1, .36, 1); }
+  html[data-st-compacta] .at-ferr.is-solta { width: 440px; }
+  .at-ferr.is-solta .at-cartao b { min-height: 0; max-width: none; font-size: 14px; } body:has(.at-ferr.is-solta) #conteudo { padding-top: 116px; }
 }
+@media (min-width: 640px) and (max-width: 999px) { .mv-cabecalho .at-ferr { max-width: 600px; margin-inline: auto; } }
 @media (prefers-reduced-motion: reduce) { .at-ferr, .at-ferr * { transition: none !important; } }

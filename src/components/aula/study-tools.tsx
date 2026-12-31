@@ -13,6 +13,7 @@ import { MentorVoz } from "@/components/mentor/mentor-voz";
 import type { StudyContext } from "@/domain/mentor/study-context";
 import { createPostitAction, deletePostitAction, listPostitsAction, deletePostitPdfAction, generatePostitPdfAction, updatePostitNoteAction } from "@/app/(app)/aula/[id]/postit-actions";
 import { ToolsHint } from "./tools-hint";
+import { trechoAtual } from "./estojo/voo";
 import { AulaFerramentas } from "./aula-topo";
 import { PostitCard, type PostitView } from "./postit-card";
 import { matchKey } from "@/domain/study/postit-quote";
@@ -443,6 +444,7 @@ export function StudyTools({
   const createFromCapture = useCallback(async (cap: Capture) => {
     const dup = postitsRef.current.find((x) => !x.pending && x.sectionId === cap.sectionId && x.quote === cap.quote && Math.abs(x.quoteStart - cap.quoteStart) < 2);
     if (dup) { setFocusId(dup.id); say("Esse trecho já tem um post-it."); return; }
+    window.dispatchEvent(new CustomEvent("aprovum:marcou", { detail: trechoAtual() }));
     const tmp: PostitView = { id: `tmp-${Date.now()}`, sectionId: cap.sectionId, sectionTitle: cap.sectionTitle || null, quote: cap.quote, structure: cap.structure ?? null, quoteStart: cap.quoteStart, note: "", createdAt: new Date().toISOString(), pending: true };
     setPostits((l) => sortPostits([...l, tmp]));
     window.getSelection()?.removeAllRanges();

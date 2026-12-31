@@ -309,3 +309,6 @@ body:has(.st-bar) .mentor-flut { display: none !important; }
   .st-pilula .st-mentor-wrap { padding: 2px 12px 1px; }
   .st-mentor { width: 44px; height: 44px; }
 }
+
+/* enquanto o marca-texto está passando, a marca é a tinta dele (aula-topo.css); a definitiva aparece quando ele termina */
+html[data-marcando] ::highlight(postit-foco) { background-color: transparent; }

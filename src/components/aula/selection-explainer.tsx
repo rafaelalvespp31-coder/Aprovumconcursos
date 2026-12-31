@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { trechoAtual } from "./estojo/voo";
 import { Lightbulb, StickyNote, X } from "lucide-react";
 
 type Explain = (input: { lessonId: string; selection: string; around: string }) => Promise<{ ok: true; meaning: string } | { ok: false; error: string }>;
@@ -59,6 +60,7 @@ export function SelectionExplainer({ lessonId, explain }: { lessonId: string; ex
     const b = from ?? box;
     if (!b) return;
     const id = ++seq.current;
+    window.dispatchEvent(new CustomEvent("aprovum:explicando", { detail: trechoAtual() }));
     const at = { x: b.x, y: b.y };
     setBalloon({ ...at, text: b.text, state: "loading", body: "" });
     setBox(null);

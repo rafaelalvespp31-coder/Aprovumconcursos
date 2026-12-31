@@ -20,10 +20,10 @@ test("módulos: o seguinte só abre depois do atual; estado por texto, progresso
   await expect(paginas(page).getByRole("button", { name: /Módulo 1/ })).toHaveAttribute("data-concluida", "1"); await expect(m2).toHaveAttribute("aria-current", "page"); await semSobra(page);
   await page.reload(); await expect(page.getByText("Módulo 2 de 3", { exact: true })).toBeVisible(); await expect(paginas(page).getByRole("button", { name: /Módulo 1/ })).toContainText("Concluído");
 });
-test("cabeçalho vira faixa ao rolar e o índice leva à parte escolhida", async ({ page, isMobile }) => {
-  test.skip(!isMobile, "no computador o índice fica ao lado"); await abrir(page); const f = page.getByTestId("faixa-aula"); await expect(f).toHaveAttribute("inert", ""); await comecar(page);
-  await page.getByRole("heading", { name: "Texto legal", level: 3 }).scrollIntoViewIfNeeded(); await page.evaluate(() => scrollBy(0, 300)); await expect(f).toHaveAttribute("data-on", ""); await expect(f).toContainText("Texto legal");
-  await f.getByRole("button").click(); const d = page.getByRole("dialog", { name: "Índice do módulo" }); await d.getByRole("button", { name: /Introdução/ }).click(); await expect(d).toBeHidden(); await expect(page.getByRole("heading", { name: "Introdução", level: 3 })).toBeInViewport();
+test("ao rolar, a barra ganha o anel de progresso; o índice leva à parte escolhida", async ({ page }) => {
+  await abrir(page); const a = page.getByTestId("faixa-aula").getByRole("button"); await expect(a).toBeHidden(); await comecar(page);
+  await page.evaluate(() => { const h = [...document.querySelectorAll("h3")].find((x) => x.textContent === "Texto legal")!; scrollTo({ top: h.getBoundingClientRect().top + scrollY - 160, behavior: "instant" }); }); await expect(a).toBeVisible(); await expect(a).toHaveAccessibleName(/Texto legal, parte 2 de 2/);
+  await a.click(); const d = page.getByRole("dialog", { name: "Índice do módulo" }); await d.getByRole("button", { name: /Introdução/ }).click(); await expect(d).toBeHidden(); await expect(page.getByRole("heading", { name: "Introdução", level: 3 })).toBeInViewport();
 });
 test("na prática: situação, resolução e entendi; o que foi feito fica guardado", async ({ page }) => {
   await comecar(page); const c = page.getByTestId("na-pratica").first(), etapa = c.getByRole("listitem").filter({ has: page.locator("xpath=self::*[@aria-current='step']") }); await expect(etapa).toContainText("Situação"); await c.getByRole("button", { name: /Pensei/ }).click(); await expect(etapa).toContainText("Resolução"); await c.getByRole("button", { name: "Entendi" }).click(); await expect(c.getByText("Boa! Você aplicou o tema.")).toBeVisible();

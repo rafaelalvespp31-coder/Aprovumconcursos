@@ -6,11 +6,14 @@ import { iniciarVozRadio } from "./voz-radio";
 import { gsap } from "@/motion/gsap";
 import { GlassEffect, type ControleVidro } from "@/components/vidro/glass-effect";
 import { RETRATO } from "@/components/mentor-experiencia/retrato";
-import { IconeDaFerramenta, type IconeFerramenta } from "./ferramenta-icones";
+import { abrirVaga } from "./estojo/vaga";
+import { ligarGiro } from "./estojo/giro";
+import { trechoAtual, voarLupa, voarMarcador, type Trecho } from "./estojo/voo";
 import "./aula-topo.css";
 
+/** cada ferramenta é um instrumento em 3D (public/estojo): marca-texto, lupa, prancheta e lousa */
 type Ferr = {
-  icone: IconeFerramenta;
+  icone: "marcar" | "duvida" | "revisao" | "caneta";
   titulo: string;
   sub: string;
   ligado?: boolean;
@@ -42,7 +45,7 @@ function Cartao({ f, i, radio }: { f: Ferr; i: number; radio?: boolean }) {
     <button type="button" className={`at-cartao ${f.ligado ? "is-on" : ""}`} style={{ "--bi": `var(--b${i}, 0)` } as React.CSSProperties} onMouseDown={(e) => e.preventDefault()} onClick={f.onClick} aria-label={f.aria} aria-expanded={f.expandido} title={f.tip} data-testid={f.testid} data-ferr="">
       {radio ? <canvas className="at-radio" aria-hidden /> : null}
       <span className="at-gota" data-glass={f.ligado ? "" : undefined} aria-hidden /><i className="at-sol" aria-hidden />
-      <span className="at-arte" aria-hidden><IconeDaFerramenta n={f.icone} /></span>
+      <span className="at-arte" aria-hidden><i className="at-obj" data-obj={f.icone} style={{ backgroundImage: `url(/estojo/${f.icone}.webp)` }} /></span>
       <b>{f.titulo}</b>
       <small className="at-so-leitor">{f.sub}</small>
       {f.badge ? <span className="at-badge" aria-hidden>{f.badge}</span> : null}
@@ -66,6 +69,19 @@ export const AulaFerramentas = forwardRef<HTMLDivElement, AulaFerramentasProps>(
     if (typeof ref === "function") ref(el); else if (ref) ref.current = el;
   }, [ref]);
 
+  // os instrumentos giram com o dedo, a rolagem e a inclinação do aparelho
+  useEffect(() => { const p = pecas.current; return p ? ligarGiro(p, [...p.querySelectorAll<HTMLElement>(".at-obj")]) : undefined; }, []);
+  // e saem da barra para trabalhar no texto: o marca-texto passa pelo trecho, a lupa o percorre
+  useEffect(() => {
+    const obj = (n: string) => pecas.current?.querySelector<HTMLElement>(`[data-obj="${n}"]`) ?? null, marcou = (e: Event) => voarMarcador(obj("marcar"), (e as CustomEvent<Trecho | null>).detail), explica = (e: Event) => voarLupa(obj("duvida"), (e as CustomEvent<Trecho | null>).detail);
+    window.addEventListener("aprovum:marcou", marcou); window.addEventListener("aprovum:explicando", explica); return () => { window.removeEventListener("aprovum:marcou", marcou); window.removeEventListener("aprovum:explicando", explica); };
+  }, []);
+  // com um trecho selecionado, o marca-texto e a lupa se levantam: são eles que trabalham com trecho
+  useEffect(() => {
+    let t = 0; const ver = () => { clearTimeout(t); t = window.setTimeout(() => { const s = getSelection(), e = s && !s.isCollapsed && s.toString().trim().length > 1 ? s.anchorNode?.parentElement : null; raiz.current?.toggleAttribute("data-trecho", !!e?.closest(".ap-md, .ap-secao") && !!trechoAtual()); }, 160); };
+    document.addEventListener("selectionchange", ver); return () => { clearTimeout(t); document.removeEventListener("selectionchange", ver); };
+  }, []);
+
   // com o Mentor em conversa: a esfera, o sinal de rádio e os cartões seguem a voz (energia real do áudio)
   useEffect(() => {
     if (!mentorAtivo || !raiz.current) return;
@@ -78,7 +94,7 @@ export const AulaFerramentas = forwardRef<HTMLDivElement, AulaFerramentasProps>(
     const ctx = gsap.context(() => {
       gsap.timeline({ delay: 0.25, onUpdate: () => vidro.current?.acompanhar(90), onComplete: () => vidro.current?.acompanhar(400) })
         .fromTo(p, { marginLeft: "66%" }, { marginLeft: "0%", duration: 0.95, ease: "power3.inOut", clearProps: "marginLeft" }, 0)
-        .fromTo(".at-arte", { opacity: 0, scale: 0.4, y: 14 }, { opacity: 1, scale: 1, y: 0, duration: 0.6, stagger: { each: 0.06, from: "end" }, ease: "back.out(1.9)", clearProps: "opacity,transform" }, 0.34)
+        .fromTo(".at-arte", { opacity: 0, y: -54, rotate: -26 }, { opacity: 1, y: 0, rotate: 0, duration: 0.85, stagger: { each: 0.09, from: "end" }, ease: "bounce.out", clearProps: "opacity,transform" }, 0.4)
         .fromTo(".at-cartao b", { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.4, stagger: { each: 0.06, from: "end" }, ease: "power2.out", clearProps: "opacity,transform" }, 0.5);
     }, p);
     return () => ctx.revert();
@@ -130,6 +146,8 @@ export const AulaFerramentas = forwardRef<HTMLDivElement, AulaFerramentasProps>(
           <Cartao f={explicar} i={1} radio={mentorAtivo} />
           <Cartao f={pdf} i={2} radio={mentorAtivo} />
           <Cartao f={lousas} i={3} radio={mentorAtivo} />
+          {/* ao rolar, abre-se aqui o lugar do anel de progresso da leitura */}
+          <span className="at-vaga" ref={abrirVaga} />
         </div>
         {/* o mesmo cristal da página inicial; com o Mentor falando ele pulsa e se deforma com a voz */}
         <div className="at-mentor" data-glass="" data-glass-toque="">
