@@ -25,6 +25,8 @@ import { SILENCE } from "./voz-orbe";
 import type { MentorPanelState } from "./types";
 import { textoAviso } from "@/domain/concursos-aviso";
 import { brDay } from "@/domain/plans/limits";
+import { CartaoAvisos } from "@/components/menu/cartao-avisos";
+import { ABRIR_MENTOR, lerPonte, porPonte, usePonte } from "@/components/menu/ponte";
 
 const BUBBLE = 64;
 const MARGIN = 8;
@@ -192,6 +194,12 @@ export function MentorFloat({ base = "", demos, loginId }: { base?: string; /** 
   const dispensarConc = () => { setConcVisto(hoje); save(KEY_CONC, hoje); };
   const pending = (data?.state === "ok" && !data.result.insufficientData ? data.visible.filter((r) => r.kind !== "manutencao" && (!chaves || chaves.includes(r.key))).length : 0) + avisos + concNovo;
 
+  // No celular o menu inferior desenha o vidro da gota e do card; aqui ficam o número e o conteúdo.
+  const naBarra = usePonte().menu, gota = pending + (equipeAviso ? 1 : 0), comGota = naBarra && !hidden && !open;
+  useEffect(() => { porPonte(comGota ? { n: gota } : { n: 0, aberto: false }); }, [comGota, gota]);
+  useEffect(() => () => porPonte({ n: 0, aberto: false }), []);
+  const abrirAvisos = () => { if (naBarra && gota > 0 && data?.state === "ok") { setTeaser(false); setPing(null); porPonte({ aberto: true }); } else setOpenSaved(true); };
+
   // Selo no ícone do app instalado: novidades do Mentor + concursos abertos e previstos (some quando zera).
   const concAtivos = data?.state === "ok" && data.concursos ? data.concursos.abertos + data.concursos.previstos : 0;
   const seloTotal = pending - concNovo + concAtivos;
@@ -289,6 +297,11 @@ export function MentorFloat({ base = "", demos, loginId }: { base?: string; /** 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [loginId]);
 
+  // Leque do botão central (menu inferior): abre direto na área escolhida.
+  useEffect(() => {
+    if (hidden) return; const abrir = (e: Event) => { const t = (e as CustomEvent<Tab>).detail; if (!ABAS.includes(t)) return; e.preventDefault(); setOpenSaved(true); setTab(t); save(KEY_TAB, t); };
+    window.addEventListener(ABRIR_MENTOR, abrir); return () => window.removeEventListener(ABRIR_MENTOR, abrir);
+  });
   const setTabSaved = (t: Tab) => {
     setTab(t);
     save(KEY_TAB, t);
@@ -353,7 +366,7 @@ export function MentorFloat({ base = "", demos, loginId }: { base?: string; /** 
 
   // Arrastar (bolha sempre; painel pelo topo no computador).
   const onDown = (e: React.PointerEvent) => {
-    if ((e.target as HTMLElement).closest("a,[data-sem-arrastar]")) return;
+    if ((e.target as HTMLElement).closest("a,[data-sem-arrastar]")) return; if (naBarra && !open) return; // encaixada no menu ela não sai do lugar, e um toque com leve deslize continua sendo toque
     drag.current = { x: e.clientX, y: e.clientY, start: pos, moved: false, id: e.pointerId };
   };
   const onMove = (e: React.PointerEvent) => {
@@ -420,13 +433,13 @@ export function MentorFloat({ base = "", demos, loginId }: { base?: string; /** 
       {!open && (
         <div className={`mentor-flut ${vw - pos.dx - BUBBLE / 2 < vw / 2 ? "is-esquerda" : ""}`} style={{ right: pos.dx, bottom: pos.dy }} data-testid="mentor-flutuante" data-estado={data?.state ?? "carregando"}>
           {equipeAviso && (
-            <button type="button" className="mentor-aviso mentor-aviso-equipe" onClick={() => setOpenSaved(true)} data-testid="mentor-aviso-equipe">
+            <button type="button" className="mentor-aviso mentor-aviso-equipe" onClick={abrirAvisos} data-testid="mentor-aviso-equipe">
               <b>Fale com a nossa Equipe</b>
               <span>Precisou de ajuda? É só abrir o chat do Mentor e mandar a sua dúvida.</span>
             </button>
           )}
           {!equipeAviso && concNovo > 0 && concTexto && (
-            <button type="button" className="mentor-aviso mentor-aviso-conc" onClick={() => setOpenSaved(true)} data-testid="mentor-aviso-concurso">
+            <button type="button" className="mentor-aviso mentor-aviso-conc" onClick={abrirAvisos} data-testid="mentor-aviso-concurso">
               <span className="mentor-conc-ponto" aria-hidden /> {concTexto.title}
             </button>
           )}
@@ -436,7 +449,7 @@ export function MentorFloat({ base = "", demos, loginId }: { base?: string; /** 
             </button>
           )}
           {!equipeAviso && !(concNovo > 0 && concTexto) && teaser && pending > 0 && (
-            <button type="button" className="mentor-aviso" onClick={() => setOpenSaved(true)} data-testid="mentor-aviso">
+            <button type="button" className="mentor-aviso" onClick={abrirAvisos} data-testid="mentor-aviso">
               {fraseTeaser({ nome: data?.state === "ok" ? data.name : null, raiox: avisos > 0, pending, sorteio })}
             </button>
           )}
@@ -451,12 +464,12 @@ export function MentorFloat({ base = "", demos, loginId }: { base?: string; /** 
             onPointerUp={onUp}
             onPointerCancel={onUp}
             onClick={() => {
-              if (!wasDrag()) setOpenSaved(true);
+              if (wasDrag()) return; if (naBarra) { setTeaser(false); setPing(null); porPonte({ radial: !lerPonte().radial, aberto: false }); } else setOpenSaved(true);
             }}
             data-testid="mentor-bolha"
           >
             <MentorIcone size={BUBBLE} />
-            {pending > 0 && (
+            {pending > 0 && !naBarra && (
               <span className="mentor-badge" aria-hidden>
                 <span className="mentor-badge-n" key={pending}>{pending > 99 ? "99+" : pending}</span>
               </span>
@@ -464,9 +477,15 @@ export function MentorFloat({ base = "", demos, loginId }: { base?: string; /** 
             {data === null && <span className="mentor-bolha-carregando" aria-hidden />}
             <span className="mentor-minicard" data-testid="mentor-minicard">Mentor</span>
           </button>
+          {naBarra && gota > 0 && <button type="button" className="mentor-gota" onClick={abrirAvisos} aria-haspopup="dialog" aria-label={`Ver ${gota} ${gota === 1 ? "novidade" : "novidades"}`} data-testid="mentor-gota">{gota > 9 ? "9+" : gota}</button>}
         </div>
       )}
 
+      {comGota && data?.state === "ok" && (
+        <CartaoAvisos key={demo ? params.get("mentor") ?? "ok" : loadId} base={base} demo={Boolean(demo)} result={data.result} visible={chaves ? data.visible.filter((r) => chaves.includes(r.key)) : data.visible} notices={noticesVis} onVisibleChange={setChaves}
+          onClearNotices={(ids) => { const novo = [...new Set([...avisosLimpos, ...ids])]; setAvisosLimpos(novo); save(KEY_AVISOS_LIMPOS, novo.slice(-100)); dispensarConc(); }} onExpired={() => setData({ state: "sessao" })}
+          concurso={concNovo && concTexto ? { titulo: concTexto.title, texto: concTexto.body.replace(" Toque para ver.", ""), ok: dispensarConc } : null} equipe={equipeAviso ? { ok: () => {} } : null} aoMentor={() => setOpenSaved(true)} />
+      )}
       {open && (
         <div
           ref={panelRef}

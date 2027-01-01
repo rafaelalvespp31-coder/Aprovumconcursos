@@ -410,26 +410,23 @@ test.describe("casco pastel", () => {
     await expect(page).toHaveURL(/\/questoes\/cadernos\/11111111-/);
   });
 
-  test("menu inferior (celular): aba ativa, o globo de vidro vai até a aba tocada ou arrastada e folha Mais", async ({ page }) => {
+  test("menu inferior (celular): aba ativa, a lente de vidro vai até a aba tocada ou arrastada e folha Mais", async ({ page }) => {
     await page.addInitScript(() => localStorage.setItem("na:aviso-cookies:v1", "1"));
     await page.setViewportSize({ width: 390, height: 800 });
     await page.goto(`${G}/questoes`);
     const bar = page.getByTestId("menu-inferior");
     await expect(bar.getByRole("link", { name: "Questões" })).toHaveAttribute("aria-current", "page");
-    await expect(bar.locator(".gx")).toHaveAttribute("data-on", "");
-    // o vidro cobre a barra e a gota num contorno só
-    expect(await bar.locator(".gx-fio").getAttribute("d")).toMatch(/^M[^M]+Z$/);
-    // o globo de cristal mora na aba atual; o toque ou o arraste o levam para a outra
-    const bola = bar.locator(".ma-globo"), meio = async (l: typeof bola) => { const r = (await l.boundingBox())!; return r.x + r.width / 2; };
+    // a lente de vidro mora na aba atual; o toque ou o arraste a levam para a outra
+    const bola = bar.locator(".ma-lente"), meio = async (l: typeof bola) => { const r = await l.boundingBox(); return r ? r.x + r.width / 2 : -99; };
     const aba = (n: string) => bar.getByRole("link", { name: n });
     await expect.poll(async () => Math.abs((await meio(bola)) - (await meio(aba("Questões"))))).toBeLessThan(2);
-    const antes = await meio(aba("Redação IA")); await aba("Redação IA").click();
-    await expect.poll(async () => Math.abs((await meio(bola)) - antes)).toBeLessThan(2);
+    await aba("Redação IA").click();
     await expect(page).toHaveURL(new RegExp(`${G}/redacao`), { timeout: 20_000 });
-    await expect.poll(async () => Math.abs((await meio(bola)) - (await meio(aba("Redação IA"))))).toBeLessThan(2);
+    // na folha de escrita o menu sai de cena; de volta às Questões, arrastar a lente até Início navega
+    await page.goto(`${G}/questoes`); await expect.poll(async () => Math.abs((await meio(bola)) - (await meio(aba("Questões"))))).toBeLessThan(2);
     const y = (await bar.boundingBox())!.y + 34;
-    await page.mouse.move(await meio(aba("Redação IA")), y); await page.mouse.down(); await page.mouse.move((await meio(aba("Questões"))) + 6, y, { steps: 12 }); await page.mouse.up();
-    await expect(page).toHaveURL(new RegExp(`${G}/questoes`), { timeout: 20_000 });
+    await page.mouse.move(await meio(aba("Questões")), y); await page.mouse.down(); await page.mouse.move((await meio(aba("Início"))) + 6, y, { steps: 12 }); await page.mouse.up();
+    await expect(page).toHaveURL(new RegExp(`${G}/painel`), { timeout: 20_000 });
     await page.goto(`${G}/trilhas`);
     await bar.getByRole("button", { name: "Mais opções" }).click();
     await expect(page.getByRole("dialog", { name: "Mais opções" })).toBeVisible();

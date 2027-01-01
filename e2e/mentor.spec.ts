@@ -1,21 +1,24 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 
 /**
  * Mentor APROVUM: o Mentor flutuante (bolha/painel), página com prioridades e o assistente guiado
  * (galeria de desenvolvimento, dados fictícios calculados pelo motor real; nada é gravado).
  */
 const G = "/dev/galeria";
+/** No celular o botão central abre o leque; daqui se entra no painel do Mentor por "Meu plano". */
+const abrirPainel = async (page: Page) => { await page.getByTestId("mentor-bolha").click(); await page.getByTestId("menu-leque").getByRole("button", { name: "Meu plano" }).click(); };
 
 // O aviso de cookies cobre a bolha no primeiro acesso; aqui ele já foi lido.
 test.beforeEach(async ({ page }) => { await page.addInitScript(() => { localStorage.setItem("na:aviso-cookies:v1", "1"); localStorage.setItem("na:dica-ferramentas:v1", "1"); }); });
 
 test.describe("Mentor flutuante (em todas as telas)", () => {
+  test.skip(({ isMobile }) => !isMobile, "no computador o Mentor fica no menu do topo");
   test("bolha com o número de prioridades; abre, mostra motivo/progresso e minimiza", async ({ page }) => {
     await page.goto(`${G}/painel?mentor=ok`);
     const bolha = page.getByTestId("mentor-bolha");
     await expect(bolha).toBeVisible();
     await expect(bolha).toHaveAccessibleName(/3 prioridades/);
-    await bolha.click();
+    await abrirPainel(page);
     const painel = page.getByTestId("mentor-painel");
     await expect(painel).toHaveAttribute("data-estado", "ok");
     await page.getByRole("tab", { name: /Prioridades/ }).click();
@@ -26,14 +29,14 @@ test.describe("Mentor flutuante (em todas as telas)", () => {
     await expect(painel).toBeHidden();
     await expect(bolha).toBeFocused();
     // Esc também minimiza.
-    await bolha.click();
+    await abrirPainel(page);
     await page.keyboard.press("Escape");
     await expect(page.getByTestId("mentor-painel")).toBeHidden();
   });
 
   test("acompanha a navegação e lembra se estava aberto (na aba Voz)", async ({ page, isMobile }) => {
     await page.goto(`${G}/painel?mentor=ok`);
-    await page.getByTestId("mentor-bolha").click();
+    await abrirPainel(page);
     await expect(page.getByRole("tab", { name: "Conversar" })).toHaveCount(0);
     await page.getByRole("tab", { name: "Voz" }).click();
     await expect(page.getByTestId("mentor-voz")).toBeVisible();
@@ -50,35 +53,17 @@ test.describe("Mentor flutuante (em todas as telas)", () => {
     await expect(page.getByRole("tab", { name: "Voz" })).toHaveAttribute("aria-selected", "true");
   });
 
-  test("arrastar a bolha muda a posição (e não abre); a posição é lembrada", async ({ page, isMobile }) => {
+  test("encaixada no menu, a bolha não sai do lugar e um toque com leve deslize abre o leque", async ({ page }) => {
     await page.goto(`${G}/painel?mentor=ok`);
-    const bolha = page.getByTestId("mentor-bolha");
-    const a = (await bolha.boundingBox())!;
-    const cx = a.x + a.width / 2;
-    const cy = a.y + a.height / 2;
-    if (isMobile) {
-      await bolha.dispatchEvent("pointerdown", { pointerId: 1, clientX: cx, clientY: cy, isPrimary: true });
-      await bolha.dispatchEvent("pointermove", { pointerId: 1, clientX: cx - 120, clientY: cy - 150, isPrimary: true });
-      await bolha.dispatchEvent("pointerup", { pointerId: 1, clientX: cx - 120, clientY: cy - 150, isPrimary: true });
-    } else {
-      await page.mouse.move(cx, cy);
-      await page.mouse.down();
-      await page.mouse.move(cx - 60, cy - 80, { steps: 4 });
-      await page.mouse.move(cx - 120, cy - 150, { steps: 4 });
-      await page.mouse.up();
-    }
-    const b = (await bolha.boundingBox())!;
-    expect(a.x - b.x).toBeGreaterThan(100);
-    expect(a.y - b.y).toBeGreaterThan(120);
-    await expect(page.getByTestId("mentor-painel")).toBeHidden();
-    await page.reload();
-    const c = (await page.getByTestId("mentor-bolha").boundingBox())!;
-    expect(Math.abs(c.x - b.x)).toBeLessThan(6); // a bolha cresce um pouco sob o mouse
+    const bolha = page.getByTestId("mentor-bolha"), a = (await bolha.boundingBox())!, x = a.x + a.width / 2, y = a.y + a.height / 2;
+    await page.mouse.move(x, y); await page.mouse.down(); await page.mouse.move(x - 12, y - 6, { steps: 4 }); await page.mouse.up();
+    await expect(page.getByTestId("menu-inferior")).toHaveAttribute("data-radial", "");
+    expect((await bolha.boundingBox())!.x).toBeCloseTo(a.x, 0);
   });
 
   test("dispensar tira a recomendação e avisa", async ({ page }) => {
     await page.goto(`${G}/painel?mentor=ok`);
-    await page.getByTestId("mentor-bolha").click();
+    await abrirPainel(page);
     const painel = page.getByTestId("mentor-painel");
     await page.getByRole("tab", { name: /Prioridades/ }).click();
     await expect(painel.getByTestId("mentor-lista").locator("li")).toHaveCount(3);
@@ -95,7 +80,7 @@ test.describe("Mentor flutuante (em todas as telas)", () => {
   ] as const) {
     test(`estado: ${estado}`, async ({ page }) => {
       await page.goto(`${G}/painel?mentor=${estado}`);
-      await page.getByTestId("mentor-bolha").click();
+      await abrirPainel(page);
       if (estado === "em_dia" || estado === "sem_dados") await page.getByRole("tab", { name: /Prioridades/ }).click();
       await expect(page.getByTestId("mentor-painel").getByText(texto)).toBeVisible();
     });
@@ -103,7 +88,7 @@ test.describe("Mentor flutuante (em todas as telas)", () => {
 
   test("o painel aberto cabe na tela e não cria rolagem lateral", async ({ page }) => {
     await page.goto(`${G}/trilhas?mentor=ok`);
-    await page.getByTestId("mentor-bolha").click();
+    await abrirPainel(page);
     const box = (await page.getByTestId("mentor-painel").boundingBox())!;
     const vp = page.viewportSize()!;
     // 1 px de folga: a medida vem com arredondamento da densidade da tela.
@@ -154,7 +139,7 @@ test.describe("página do Mentor e assistente guiado", () => {
     await input.fill("qual a capital da França?");
     await input.press("Enter");
     await expect(page.getByTestId("mentor-resposta").last()).toHaveAttribute("data-intencao", "fallback");
-    await page.getByRole("button", { name: "Limpar" }).click();
+    await page.getByRole("button", { name: "Limpar", exact: true }).click();
     await expect(page.getByTestId("mentor-resposta")).toHaveCount(0);
   });
 
