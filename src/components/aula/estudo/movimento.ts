@@ -18,6 +18,7 @@ export function entrar(el: HTMLElement | null, primeira: boolean): () => void {
     if (!primeira) tl.fromTo(el, { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.34, clearProps: "opacity,transform" }, 0);
     if (q("[data-pal]").length) tl.fromTo(q("[data-pal]"), { yPercent: 108, rotate: cine ? 3 : 0 }, { yPercent: 0, rotate: 0, duration: cine ? 0.85 : 0.55, stagger: { amount: 0.22 }, ease: "power4.out", clearProps: "transform" }, 0.04);
     if (q("[data-mv]").length) tl.fromTo(q("[data-mv]"), { y: 16, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5, stagger: 0.055, clearProps: "opacity,transform" }, 0.12);
+    if (q("[data-placa]").length) tl.fromTo(q("[data-placa]"), { clipPath: "inset(0% 9% 62% 9% round 44px)", y: 26 }, { clipPath: "inset(0% 0% 0% 0% round 28px)", y: 0, duration: cine ? 0.95 : 0.6, ease: "power4.out", clearProps: "clipPath,transform" }, 0);
     if (q("[data-num]").length) tl.fromTo(q("[data-num]"), { xPercent: 14, opacity: 0 }, { xPercent: 0, opacity: 1, duration: 0.9, clearProps: "opacity,transform" }, 0);
     if (cine && q("[data-cena]").length) { tl.fromTo(q("[data-cena]"), { scale: 1.12 }, { scale: 1, duration: 1.5, ease: "power2.out" }, 0); }
   }, el);

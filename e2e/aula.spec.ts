@@ -2,7 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 
 const URL = "/dev/galeria/aula", paginas = (p: Page) => p.getByRole("navigation", { name: "Páginas da aula" });
 const semSobra = async (p: Page) => expect(await p.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
-const abrir = async (p: Page) => { await p.addInitScript(() => localStorage.setItem("na:dica-ferramentas:v1", "1")); await p.goto(URL); };
+const abrir = async (p: Page) => { await p.addInitScript(() => { localStorage.setItem("na:dica-ferramentas:v1", "1"); localStorage.setItem("na:aviso-cookies:v1", "1"); }); await p.goto(URL); };
 const comecar = async (p: Page) => { await abrir(p); await p.getByTestId("comecar-aula").click(); await expect(p.getByText("Módulo 1 de 3", { exact: true })).toBeVisible(); };
 /** cada módulo com exemplo pede o "Pensei — ver a resposta" antes de avançar */
 const concluir = async (p: Page, n: number) => { const b = p.getByTestId("na-pratica").getByRole("button", { name: /Pensei/ }); while (await b.count()) await b.first().click(); await p.getByTestId(`concluir-modulo-${n}`).click(); };
@@ -53,4 +53,21 @@ for (const w of [360, 768, 1280, 1920]) test(`largura ${w}: nada sobra nem é co
 test("revisão e fontes: referências, conteúdo e mapa mental; o menu do celular continua com a árvore da aula", async ({ page, isMobile }) => {
   await abrir(page); await paginas(page).getByRole("button", { name: /Revisão e fontes/ }).click(); await expect(page.getByRole("cell", { name: /STF, Súmula 473/ })).toBeVisible(); await expect(page.locator("section#pdf")).toBeVisible(); await semSobra(page);
   if (isMobile) { await page.evaluate(() => scrollTo(0, 0)); await page.getByRole("button", { name: "Abrir menu" }).click(); await expect(page.getByRole("navigation", { name: "Aulas deste estudo" }).filter({ visible: true })).toHaveCount(1); }
+});
+test("mesa de leitura: a placa lista as partes, cada parte é uma folha com objeto 3D que gira, e 'A seguir' leva à próxima", async ({ page }) => {
+  const falhas: string[] = []; page.on("response", (r) => { if (r.url().includes("/estudo/partes/") && !r.ok()) falhas.push(r.url()); }); await page.addInitScript(() => { localStorage.setItem("aprovum-nivel", "equilibrado"); localStorage.setItem("aprovum-leve-2", "0"); }); await comecar(page);
+  const partes = page.getByRole("list", { name: /Partes deste módulo/ }); if (await partes.isVisible()) { await expect(partes.getByRole("button")).toHaveCount(2); await partes.getByRole("button", { name: /Texto legal/ }).click(); await expect(page.getByRole("heading", { name: "Texto legal", level: 3 })).toBeInViewport(); }
+  const o = page.locator(".es-obj3").first(), f = () => o.evaluate((e) => getComputedStyle(e).getPropertyValue("--f").trim()); await o.evaluate((e) => scrollTo({ top: e.getBoundingClientRect().top + scrollY - innerHeight * 0.8, behavior: "instant" })); await page.waitForTimeout(250); const a = await f();
+  await page.evaluate(() => scrollBy({ top: innerHeight * 0.4, behavior: "instant" })); await expect.poll(f).not.toBe(a);
+  await page.getByRole("button", { name: /A seguir\s*1\.2 Texto legal/ }).click(); await expect(page.getByRole("heading", { name: "Texto legal", level: 3 })).toBeInViewport(); await semSobra(page); expect(falhas).toEqual([]);
+});
+test("fecho do módulo: mostra o exemplo que falta, leva até ele e libera o avanço", async ({ page }) => {
+  await comecar(page); const fecho = page.getByRole("region", { name: "Fim do módulo" }); await expect(fecho.getByRole("heading")).toHaveText("Falta pouco para fechar"); await fecho.getByRole("button", { name: "Introdução" }).click(); const b = page.getByTestId("na-pratica").getByRole("button", { name: /Pensei/ }).first(); await expect(b).toBeInViewport(); await b.click(); await expect(fecho.getByRole("heading")).toHaveText("Fim do Módulo 1");
+  await fecho.getByRole("button", { name: "Página anterior" }).click(); await expect(page.getByTestId("comecar-aula")).toBeVisible();
+});
+test("lendo no celular, o menu se recolhe ao descer e volta ao subir e ao sair do módulo", async ({ page, isMobile }) => {
+  test.skip(!isMobile, "só existe no celular"); await comecar(page); const ini = page.getByTestId("menu-inferior").getByRole("link", { name: "Início" }); await expect(ini).toBeVisible();
+  const rolar = async (d: number) => { for (let i = 0; i < 6; i++) { await page.evaluate((v) => scrollBy({ top: v, behavior: "instant" }), d / 6); await page.waitForTimeout(40); } };
+  await rolar(900); await expect(ini).toBeHidden(); await page.getByTestId("mentor-bolha").click(); await expect(page.getByTestId("menu-leque").getByRole("button", { name: "Voz" })).toBeVisible(); await page.keyboard.press("Escape"); await rolar(-240); await expect(ini).toBeVisible();
+  await rolar(700); await expect(ini).toBeHidden(); await paginas(page).getByRole("button", { name: /Início/ }).evaluate((e: HTMLElement) => e.click()); await expect(ini).toBeVisible();
 });

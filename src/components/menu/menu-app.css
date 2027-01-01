@@ -98,3 +98,6 @@ html[data-leve] .ma-fosco { -webkit-backdrop-filter: none; backdrop-filter: none
 html[data-menu-app] .mentor-flut .mentor-aviso:not(.mentor-aviso-conc):not(.mentor-aviso-equipe) { background: rgb(255 255 255 / 0.82); border: 1px solid rgb(255 255 255 / 0.9); color: #0d0e12; text-shadow: none; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); box-shadow: 0 6px 16px -10px rgb(0 0 0 / 0.35) !important; }
 /* Aviso "Fale com a nossa Equipe": fundo escuro com texto claro (no vidro branco o texto sumia) */
 html[data-menu-app] .mentor-flut .mentor-aviso.mentor-aviso-equipe { background: #0b0b0d; border: 2px solid #e10600; color: #fff; -webkit-backdrop-filter: none; backdrop-filter: none; }
+/* lendo a aula: recolhida na esfera, ela ainda afunda na borda da tela para não cobrir o texto; um toque abre o leque */
+@media (max-width: 999.98px) { .ma, html[data-menu-app] .mentor-flut { transition: translate .42s cubic-bezier(.22, 1, .36, 1); } html[data-ma-funda] .ma, html[data-ma-funda] .mentor-flut { translate: 0 36px; } }
+@media (prefers-reduced-motion: reduce) { .ma, html[data-menu-app] .mentor-flut { transition: none; } }

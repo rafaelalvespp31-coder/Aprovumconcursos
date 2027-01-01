@@ -30,9 +30,9 @@ import { PracticeCtx, practiceDone, type PracticeProgress, type PracticeState } 
 import { iconeAutomatico } from "@/components/meu-estudo/base";
 import { Cabecalho, Indice, type ParteDaAula } from "@/components/aula/estudo/cabecalho";
 import { Trilho, type PaginaDoTrilho } from "@/components/aula/estudo/trilho";
-import { Capa, Capitulo, Percurso, TituloDePagina, type Parada } from "@/components/aula/estudo/abertura";
+import { Capa, Capitulo, Fecho, Percurso, TituloDePagina, type Parada } from "@/components/aula/estudo/abertura";
 import { BarraDaSecao } from "@/components/aula/estudo/ferramentas-secao";
-import { IconeFamilia } from "@/components/aula/editorial/icones";
+import { useGiro } from "@/components/aula/estudo/giro";
 import { useSecaoAtual } from "@/components/aula/estudo/secao-atual";
 import { entrar, nivelAtual, sair } from "@/components/aula/estudo/movimento";
 import "@fontsource-variable/mona-sans/wdth.css";
@@ -186,7 +186,6 @@ export function LessonReader(props: ReaderProps) {
   /** Seções do módulo com exemplo "Na prática" em que o aluno ainda não clicou em "Pensei — ver a resposta". */
   const practiceMissing = (i: number) => (readingDone || moduleDone(i) ? [] : modules[i]!.sections.filter((s) => hasPractice(s) && !practiceDone(practice, s.id)));
   const [gateOpen, setGateOpen] = useState<number | null>(null);
-  const [gateHidden, setGateHidden] = useState<number | null>(null);
   // Página guardada que ainda está trancada (ex.: veio de outro aparelho): abre o módulo pendente.
   const current: ApostilaPage = isUnlocked(storedP) ? storedP : firstPending >= 0 ? { kind: "modulo", index: firstPending } : pages[0]!;
   const currentIdx = pages.findIndex((p) => pageKey(p) === pageKey(current));
@@ -209,6 +208,10 @@ export function LessonReader(props: ReaderProps) {
   const trocar = useCallback((p: ApostilaPage) => { void sair(folhaRef.current).then(() => { setStoredPage(pageKey(p)); requestAnimationFrame(() => { const f = folhaRef.current; if (!f) return; const y = f.getBoundingClientRect().top + scrollY; if (scrollY > y - 40 || y > scrollY + innerHeight * 0.5) window.scrollTo({ top: Math.max(0, y - 76), behavior: "instant" }); }); }); }, [setStoredPage]);
   const paginaVista = useRef<string | null>(null), chaveAtual = pageKey(current);
   useLayoutEffect(() => { const primeira = paginaVista.current === null; if (paginaVista.current === chaveAtual) return; paginaVista.current = chaveAtual; return entrar(folhaRef.current, primeira); }, [chaveAtual]);
+  useGiro(folhaRef, chaveAtual);
+  // dentro de um módulo o menu do celular se recolhe enquanto o aluno lê
+  const emModulo = current.kind === "modulo";
+  useEffect(() => { if (!emModulo) return; const h = document.documentElement; h.dataset.leitura = ""; return () => { delete h.dataset.leitura; window.dispatchEvent(new Event("aprovum:menu-volta")); }; }, [emModulo]);
   const goIdx = (i: number) => pages[i] && go(pages[i]!);
 
   // Retomar de onde parou: página/módulo, seções lidas e rolagem ficam gravados neste aparelho e no servidor (vale em qualquer aparelho).
@@ -313,7 +316,6 @@ export function LessonReader(props: ReaderProps) {
     const missing = practiceMissing(i);
     if (missing.length) {
       setGateOpen(i);
-      setGateHidden(null);
       return;
     }
     setGateOpen(null);
@@ -377,6 +379,7 @@ export function LessonReader(props: ReaderProps) {
   const partes: ParteDaAula[] = abertas.map((s) => ({ id: sectionDomId(s.id), titulo: s.title, familia: familiaDaSecao(s.kind), categoria: seloDaSecao(s.kind)?.rotulo ?? "Conteúdo" }));
   const parteAtual = useSecaoAtual(partes.map((p) => p.id));
   const irParaParte = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+  const irParaExemplo = (id: string) => (document.querySelector(`#${CSS.escape(id)} .ap-pratica`) ?? document.getElementById(id))?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "center" });
   const progresso = Math.round((((readingDone ? 1 : sections.length ? seenCount / sections.length : 0) + levelsPassed) / 4) * 100);
 
   const pageLabel = (p: ApostilaPage) => (p.kind === "inicio" ? "Início" : p.kind === "modulo" ? `Módulo ${p.index + 1}` : p.kind === "questoes" ? "Questões" : "Revisão e fontes");
@@ -385,14 +388,15 @@ export function LessonReader(props: ReaderProps) {
   // ---------------------------------------------------------------- páginas
   const startTarget = modules.findIndex((_, i) => !moduleDone(i));
   const grupos: Array<{ nome: string; paradas: Parada[] }> = [
-    { nome: "Teoria", paradas: modules.map((m, i) => { const p: ApostilaPage = { kind: "modulo", index: i }; return { chave: `m${i}`, numero: i + 1, titulo: m.title, detalhe: moduleDone(i) ? "Concluído" : !isUnlocked(p) ? "Bloqueado: conclua o anterior" : `${m.sections.length} ${m.sections.length === 1 ? "parte" : "partes"}, ${minutosDeLeitura(m.sections.map((s) => s.body_markdown).join("\n"))} min`, estado: moduleDone(i) ? "feita" as const : isUnlocked(p) ? "livre" as const : "presa" as const, proxima: i === startTarget, testid: `sumario-modulo-${i + 1}`, abrir: () => go(p) }; }) },
+    { nome: "Teoria", paradas: modules.map((m, i) => { const p: ApostilaPage = { kind: "modulo", index: i }; return { chave: `m${i}`, numero: i + 1, titulo: m.title, detalhe: moduleDone(i) ? "Concluído" : !isUnlocked(p) ? "Bloqueado: conclua o anterior" : `${m.sections.length} ${m.sections.length === 1 ? "parte" : "partes"}, ${minutosDeLeitura(m.sections.map((s) => s.body_markdown).join("\n"))} min`, estado: moduleDone(i) ? "feita" as const : isUnlocked(p) ? "livre" as const : "presa" as const, proxima: i === startTarget, testid: `sumario-modulo-${i + 1}`, partes: m.sections.map((x) => x.title), abrir: () => go(p) }; }) },
     { nome: "Questões", paradas: LEVELS.map((l) => { const st = levelStatus(levelsPassed, l.n); return { chave: l.key, numero: null, titulo: LEVEL_TITLE[l.key], detalhe: st === "aprovado" ? "Aprovado" : st === "bloqueado" ? "Bloqueado" : theoryDone ? "Liberado" : "Abre depois da teoria", estado: st === "aprovado" ? "feita" as const : st === "bloqueado" || !theoryDone ? "presa" as const : "livre" as const, proxima: startTarget < 0 && l.key === firstOpenLevel && !finished, abrir: () => { setLevelTab(l.key); go({ kind: "questoes" }); } }; }) },
     { nome: "Fechamento", paradas: [{ chave: "rev", numero: null, titulo: "Pontos de revisão e referências", detalhe: wrong.length ? `${wrong.length} ${wrong.length === 1 ? "ponto" : "pontos"} para rever` : "Erros, fontes e mapa mental", estado: "livre" as const, proxima: false, abrir: () => go({ kind: "revisao" }) }] },
   ];
+  const cena = `/estudo/cenas/${iconeAutomatico(`${props.meta?.subject ?? ""} ${props.meta?.subject ? "" : lesson.trailTitle}`)}.webp`;
   const inicio = (
     <>
       <Capa
-        cena={`/estudo/cenas/${iconeAutomatico(`${props.meta?.subject ?? ""} ${props.meta?.subject ? "" : lesson.trailTitle}`)}.webp`}
+        cena={cena}
         faixa={props.meta?.banner ?? null} materia={props.meta?.subject ?? null} titulo={lesson.title} progresso={progresso}
         dados={[...(props.meta?.board ? [["Banca", props.meta.board] as [string, string]] : []), ["Tipo", props.meta?.contentType ?? (legal ? "Artigo ou trecho de lei" : "Tema")], ["Leitura", `${minutosDeLeitura(sections.map((s) => s.body_markdown).join("\n"))} min`]]}
         botao={seenCount === 0 ? "Começar a aula" : startTarget >= 0 ? `Continuar: Módulo ${startTarget + 1}` : "Ir para as questões"}
@@ -418,13 +422,14 @@ export function LessonReader(props: ReaderProps) {
     const last = i === modules.length - 1;
     return (
       <>
-        <Capitulo n={i + 1} total={modules.length} titulo={m.title} partes={m.sections.length} minutos={minutosDeLeitura(m.sections.map((s) => s.body_markdown).join("\n"))} objetivo={i === 0 ? lesson.objective : null} />
+        <Capitulo n={i + 1} total={modules.length} titulo={m.title} cena={cena} partes={partes} aoIr={irParaParte} minutos={minutosDeLeitura(m.sections.map((s) => s.body_markdown).join("\n"))} objetivo={i === 0 ? lesson.objective : null} />
         <div className="ap-secoes">
           {m.sections.map((s, si) => (
             <ApostilaSection
               key={s.id}
               section={s}
               numero={`${i + 1}.${si + 1}`}
+              proxima={m.sections[si + 1] ? { numero: `${i + 1}.${si + 2}`, titulo: m.sections[si + 1]!.title, ir: () => irParaParte(sectionDomId(m.sections[si + 1]!.id)) } : null}
               caderno={i === 0 && si === 0 ? secaoCaderno(props.meta?.subject, lesson.title) : ""}
               subject={`${props.meta?.subject ?? ""} ${lesson.title} ${lesson.trailTitle}`}
               lessonTitle={lesson.title}
@@ -435,33 +440,9 @@ export function LessonReader(props: ReaderProps) {
             />
           ))}
         </div>
-        {(() => {
-          const missing = practiceMissing(i);
-          if (!missing.length || gateHidden === i) return null;
-          const total = m.sections.filter(hasPractice).length;
-          return (
-            <div className={`ap-trava-exemplos ${gateOpen === i ? "is-alerta" : ""}`} role="status" data-testid="trava-exemplos">
-              <p className="ap-trava-txt">
-                <Icon name="cadeado" className="size-3.5 shrink-0" />
-                <span>Para avançar: faça o “Pensei — ver a resposta” nos exemplos ({total - missing.length}/{total}).</span>
-                <button type="button" className="ap-trava-x" aria-label="Fechar aviso" onClick={() => setGateHidden(i)} data-testid="trava-exemplos-fechar">×</button>
-              </p>
-              <div className="ap-trava-chips">
-                {missing.map((s) => (
-                  <button key={s.id} type="button" onClick={() => document.getElementById(sectionDomId(s.id))?.scrollIntoView({ behavior: "smooth", block: "center" })}>{s.title}</button>
-                ))}
-              </div>
-            </div>
-          );
-        })()}
-        <div className="ap-fim">
-          <button type="button" className="ap-btn ap-btn-contorno" onClick={() => goIdx(currentIdx - 1)}>
-            <Icon name="setaEsquerda" className="size-4" /> <span className="sr-only sm:not-sr-only">Anterior</span>
-          </button>
-          <button type="button" className="ap-btn ap-btn-vermelho" data-feito={fechando === i ? "" : undefined} disabled={completing || fechando === i} aria-disabled={practiceMissing(i).length > 0 || undefined} style={practiceMissing(i).length > 0 ? { opacity: 0.55 } : undefined} onClick={() => concludeModule(i)} data-testid={`concluir-modulo-${i + 1}`}>
-            {fechando === i ? `Módulo ${i + 1} concluído` : completing ? "Salvando…" : last ? "Concluir a teoria e ir às questões" : `Concluir e ir ao Módulo ${i + 2}`} <Icon name="setaDireita" className="size-4" />
-          </button>
-        </div>
+        <Fecho n={i + 1} faltam={practiceMissing(i).map((s) => ({ id: sectionDomId(s.id), titulo: s.title }))} totalExemplos={m.sections.filter(hasPractice).length} alerta={gateOpen === i} feito={fechando === i} salvando={completing}
+          // eslint-disable-next-line react-hooks/refs -- concluir só roda no toque; o ref da folha não é lido ao desenhar
+          rotulo={last ? "Concluir a teoria e ir às questões" : `Concluir e ir ao Módulo ${i + 2}`} aoIr={irParaExemplo} onVoltar={() => goIdx(currentIdx - 1)} onConcluir={() => concludeModule(i)} />
       </>
     );
   };
@@ -664,8 +645,8 @@ export function LessonReader(props: ReaderProps) {
       )}
       {props.outline && <LessonTreePortal trailId={lesson.trailId} trailTitle={lesson.trailTitle} outline={props.outline} currentId={lesson.id} />}
 
-      <Cabecalho trilha={lesson.trailTitle} trilhaHref={`/trilhas/${lesson.trailId}`} materia={props.meta?.subject ?? null} aula={lesson.title} posicao={props.position ?? null} anotacoes={annotations.length} aoAnotacoes={() => notesRef.current?.showModal()} progresso={progresso}
-        pagina={current.kind === "modulo" ? `Módulo ${current.index + 1}: ${modules[current.index]!.title}` : pageLabel(current)} partes={partes} atual={parteAtual} aoIr={irParaParte} />
+      <Cabecalho trilha={lesson.trailTitle} trilhaHref={`/trilhas/${lesson.trailId}`} materia={props.meta?.subject ?? null} posicao={props.position ?? null} anotacoes={annotations.length} aoAnotacoes={() => notesRef.current?.showModal()} progresso={progresso}
+        pagina={current.kind === "modulo" ? `Módulo ${current.index + 1}: ${modules[current.index]!.title}` : pageLabel(current)} curto partes={partes} atual={parteAtual} aoIr={irParaParte} />
       <Trilho atual={currentIdx} concluidos={modulesDone} total={modules.length} aoAbrir={(i) => go(pages[i]!)} paginas={pages.map((p, i): PaginaDoTrilho => ({
         chave: pageKey(p), tipo: p.kind, numero: p.kind === "modulo" ? p.index + 1 : null, nome: pageLabel(p), titulo: p.kind === "modulo" ? modules[p.index]!.title : pageLabel(p), feita: pageDone(p), livre: isUnlocked(p),
         progresso: p.kind !== "modulo" ? 0 : moduleDone(p.index) ? 1 : i === currentIdx && partes.length ? (parteAtual + 1) / (partes.length + 1) : 0,
@@ -707,6 +688,7 @@ export function LessonReader(props: ReaderProps) {
 function ApostilaSection({
   section: s,
   numero,
+  proxima,
   caderno = "",
   subject,
   lessonTitle,
@@ -717,6 +699,8 @@ function ApostilaSection({
 }: {
   section: ReaderSection;
   numero: string;
+  /** Parte seguinte do módulo, para continuar sem procurar. */
+  proxima: { numero: string; titulo: string; ir: () => void } | null;
   /** Markdown "Vamos fazer no caderno" (exemplos de conta fáceis → difíceis), só na 1ª seção de aula de Matemática. */
   caderno?: string;
   subject?: string | null;
@@ -736,9 +720,9 @@ function ApostilaSection({
   return (
     <section id={sectionDomId(s.id)} className="ap-secao" aria-labelledby={`h-${s.id}`} data-fam={familia} data-kind={s.kind}>
       <header className="es-sec">
-        <span className="es-sec-i" aria-hidden><IconeFamilia familia={familia} size={22} /></span>
-        <div className="es-sec-c"><span>{numero}</span> {selo?.rotulo ?? "Conteúdo"}</div>
+        <div className="es-sec-c"><span>{numero}</span>{selo && selo.rotulo !== s.title ? ` ${selo.rotulo}` : ""}</div>
         <h3 id={`h-${s.id}`} className="ap-sub">{s.title}</h3>
+        <i className="es-obj3" data-giro="" aria-hidden style={{ backgroundImage: `url(/estudo/partes/${familia}.webp)` }} />
       </header>
       {flash ? <Flashcards markdown={md} /> : tree ? (
         <>
@@ -755,6 +739,7 @@ function ApostilaSection({
         </div>
       )}
       <SectionActions section={s} lessonId={lessonId} annotations={annotations} clarifications={clarifications} onAnnotation={onAnnotation} />
+      {proxima && <button type="button" className="es-prox" onClick={proxima.ir}><span>A seguir</span><b>{proxima.numero} {proxima.titulo}</b><Icon name="setaDireita" className="size-5 rotate-90" /></button>}
     </section>
   );
 }

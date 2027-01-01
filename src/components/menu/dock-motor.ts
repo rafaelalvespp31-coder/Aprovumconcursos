@@ -17,7 +17,7 @@ export function ligarMotor(nav: HTMLElement, o: Ouvintes): Motor {
   const $ = <T extends HTMLElement>(s: string) => nav.querySelector<T>(s)!, barra = $(".ma-barra"), folha = $(".ma-folha"), conteudo = $(".ma-folha-in"), fosco = $(".ma-fosco"), foscoC = $(".ma-fosco-card"), foscoO = $(".ma-fosco-orbe"), foscoD = $(".ma-fosco-disco"), arco = $(".ma-arco"), ops = [...arco.querySelectorAll<HTMLElement>(".ma-op")], dados = new Float32Array(20), lenteCss = $(".ma-lente"), abas = [...barra.querySelectorAll<HTMLElement>("[data-aba]")];
   const calmo = matchMedia("(prefers-reduced-motion: reduce)").matches, html = document.documentElement;
   const lx = new Mola(0, 0, 330, 27), lw = new Mola(70, 70, 260, 26), lon = new Mola(0, 0, 300, 24), p = new Mola(0, 0, 250, 25), c = new Mola(0, 0, 210, 23), ap = new Mola(0, 0, 420, 20), gi = new Mola(0, 0, 90, 12), lu = new Mola(110, 110, 70, 14), es = new Mola(-1, 0, 60, 16), su = new Mola(0, 0, 270, 29), ra = new Mola(0, 0, 150, 17), tq = Array.from({ length: 5 }, () => new Mola(0, 0, 320, 26));
-  let W = nav.offsetWidth, painel = 0, raf = 0, antes = 0, ate = 0, vivo = true, gl: DockGl | null = null, aba: string | null = null, aberto = false, incl = 0, radial = false, rolou = scrollY, visto = lerPonte();
+  let W = nav.offsetWidth, painel = 0, raf = 0, antes = 0, ate = 0, vivo = true, gl: DockGl | null = null, aba: string | null = null, aberto = false, incl = 0, radial = false, recolhe = false, rumo = 0, rolou = scrollY, visto = lerPonte();
   const centro = (a: HTMLElement) => a.offsetLeft + a.offsetWidth / 2, qual = (k: string) => abas.find((a) => a.dataset.aba === k)!;
   const tela = document.createElement("canvas"); tela.className = "ma-tela"; tela.setAttribute("aria-hidden", "true"); nav.insertBefore(tela, barra);
   const cx = (el: HTMLElement, b: Caixa) => { const s = el.style, w = `${b.w}px`, h = `${b.h}px`; if (s.width !== w || s.height !== h) s.removeProperty("--dobra"); s.left = `${b.x}px`; s.bottom = `${b.y}px`; s.width = w; s.height = h; s.borderRadius = `${b.r}px`; };
@@ -43,8 +43,8 @@ export function ligarMotor(nav: HTMLElement, o: Ouvintes): Motor {
     gl?.pintar({ barra: B, card: K, cardCor: 1 - Math.min(1, C * 3), cardOn, lente: { x: lx.x + (W / 2 - lx.x) * S, w: lw.x, on: on * Math.max(0, 1 - S * 1.3), est }, aperto: ap.x, giro: gi.x + incl, luz: lu.x, escuro: Math.max(0, es.x), aberto: P, disco: rd, sumiu: S, opcoes: dados });
   };
   const passo = (t: number) => {
-    const dt = Math.min(0.032, (t - (antes || t - 16)) / 1000); antes = t; su.a = radial || ra.x > 0.35 ? 1 : 0; ra.a = radial && su.x > 0.55 ? 1 : 0; const ms = [lx, lw, lon, p, c, ap, gi, lu, es, su, ra, ...tq]; ms.forEach((m) => m.anda(dt)); gi.a *= Math.exp(-dt * 5);
-    pintar(); const quieto = lx.quieta(0.1) && lw.quieta(0.1) && lu.quieta(0.3) && [lon, p, c, ap, gi, es, su, ra, ...tq].every((m) => m.quieta()) && ra.a === (radial ? 1 : 0) && su.a === ra.a;
+    const dt = Math.min(0.032, (t - (antes || t - 16)) / 1000); antes = t; su.a = radial || recolhe || ra.x > 0.35 ? 1 : 0; ra.a = radial && su.x > 0.55 ? 1 : 0; const ms = [lx, lw, lon, p, c, ap, gi, lu, es, su, ra, ...tq]; ms.forEach((m) => m.anda(dt)); gi.a *= Math.exp(-dt * 5);
+    pintar(); const quieto = lx.quieta(0.1) && lw.quieta(0.1) && lu.quieta(0.3) && [lon, p, c, ap, gi, es, su, ra, ...tq].every((m) => m.quieta()) && ra.a === (radial ? 1 : 0) && su.a === (radial || recolhe ? 1 : 0);
     if (quieto && t >= ate && !g) { [lx, lw, lon, p, c, ap, lu, es, su, ra, ...tq].forEach((m) => m.para()); moldura(); pintar(); raf = antes = 0; dobra(); } else raf = requestAnimationFrame(passo);
   };
   const acordar = (ms = 0) => { if (!vivo) return; ate = Math.max(ate, performance.now() + ms); if (!raf && !document.hidden && nav.offsetParent !== undefined) raf = requestAnimationFrame(passo); };
@@ -84,13 +84,18 @@ export function ligarMotor(nav: HTMLElement, o: Ouvintes): Motor {
   arco.addEventListener("pointerdown", arcoBaixo); window.addEventListener("pointermove", arcoMove); window.addEventListener("pointerup", arcoSobe); window.addEventListener("pointercancel", arcoCancela); arco.addEventListener("click", arcoClique, true); arco.addEventListener("pointerleave", arcoSai); arco.addEventListener("focusin", arcoFoco);
 
   // ---------- luz: rolagem, inclinação do aparelho e dedo na esfera ----------
-  const rola = () => { const dy = scrollY - rolou; rolou = scrollY; if (calmo) return; gi.a = Math.max(-0.9, Math.min(0.9, gi.a + dy * 0.006)); lu.a = W * (0.5 + 0.36 * Math.sin(scrollY * 0.0042 - 0.6)); acordar(); };
+  // na leitura da aula (html[data-leitura]) a barra se recolhe na esfera ao descer e volta ao subir, no alto ou no fim da página
+  const afundar = () => html.toggleAttribute("data-ma-funda", recolhe && !radial);
+  const recolher = (sim: boolean) => { if (sim === recolhe) return; recolhe = sim; afundar(); if (calmo) su.a = radial || recolhe ? 1 : 0; assenta(); acordar(); }, volta1 = () => { rumo = 0; recolher(false); };
+  const lendo = (dy: number) => { if (html.dataset.leitura === undefined || p.a > 0 || c.a > 0) return recolher(false); rumo = Math.sign(dy) === Math.sign(rumo) ? rumo + dy : dy; if (scrollY < 260 || scrollY + innerHeight > html.scrollHeight - 200 || rumo < -46) recolher(false); else if (rumo > 70) recolher(true); };
+  window.addEventListener("aprovum:menu-volta", volta1);
+  const rola = () => { const dy = scrollY - rolou; rolou = scrollY; if (dy) lendo(dy); if (calmo) return; gi.a = Math.max(-0.9, Math.min(0.9, gi.a + dy * 0.006)); lu.a = W * (0.5 + 0.36 * Math.sin(scrollY * 0.0042 - 0.6)); acordar(); };
   const inclinar = (e: DeviceOrientationEvent) => { if (calmo || e.gamma === null) return; const n = Math.max(-0.8, Math.min(0.8, e.gamma / 45)); if (Math.abs(n - incl) > 0.03) { incl = n; acordar(); } };
   const alvo = (e: Event) => (e.target instanceof Element ? e.target.closest(".ma-a, .mentor-bolha") : null), aperta = (e: PointerEvent) => { if (!alvo(e)) return; html.dataset.maPress = ""; ap.a = 1; acordar(120); try { navigator.vibrate?.(10); } catch { /* sem vibração */ } }, larga = () => { if (html.dataset.maPress === undefined) return; delete html.dataset.maPress; ap.a = 0; acordar(); };
   window.addEventListener("scroll", rola, { passive: true }); window.addEventListener("deviceorientation", inclinar); window.addEventListener("pointerdown", aperta, true); for (const t of ["pointerup", "pointercancel", "blur"]) window.addEventListener(t, larga, true); const volta = () => acordar(100); document.addEventListener("visibilitychange", volta);
   const tom = () => { es.a = nav.dataset.tom === "escuro" ? 1 : 0; if (es.x < 0) es.para(); acordar(); }, mo = new MutationObserver(tom); mo.observe(nav, { attributes: true, attributeFilter: ["data-tom"] });
   // a gota e o card de novidades; quando chega algo novo, a lente dá um pulinho
-  const ponte = () => { const n = lerPonte(); const chegou = n.n > visto.n; visto = n; if (n.radial !== radial) { radial = n.radial; ap.v += calmo ? 0 : 7; if (!radial) { dedo = null; mirar(-1); } if (calmo) su.a = ra.a = radial ? 1 : 0; } c.a = n.aberto && n.h ? 1 : 0; moldura(); if (chegou && !calmo) ap.v += 9; assenta(); acordar(); }, sai = ouvirPonte(ponte);
+  const ponte = () => { const n = lerPonte(); const chegou = n.n > visto.n; visto = n; if (n.radial !== radial) { radial = n.radial; afundar(); ap.v += calmo ? 0 : 7; if (!radial) { dedo = null; mirar(-1); } if (calmo) { su.a = radial || recolhe ? 1 : 0; ra.a = radial ? 1 : 0; } } c.a = n.aberto && n.h ? 1 : 0; moldura(); if (chegou && !calmo) ap.v += 9; assenta(); acordar(); }, sai = ouvirPonte(ponte);
 
   gl = criarDockGl(tela, () => { nav.dataset.vidro4d = ""; acordar(400); }, () => { gl = null; delete nav.dataset.vidro4d; tela.remove(); });
   if (!gl) tela.remove(); const desliga = ligarTom(nav); tom(); const ro = new ResizeObserver(medir); ro.observe(nav); ro.observe(conteudo); ponte(); void document.fonts?.ready.then(() => { if (vivo) medir(); });
@@ -99,7 +104,7 @@ export function ligarMotor(nav: HTMLElement, o: Ouvintes): Motor {
     fim: () => {
       vivo = false; cancelAnimationFrame(raf); ro.disconnect(); mo.disconnect(); arco.removeEventListener("pointerdown", arcoBaixo); window.removeEventListener("pointermove", arcoMove); window.removeEventListener("pointerup", arcoSobe); window.removeEventListener("pointercancel", arcoCancela); arco.removeEventListener("click", arcoClique, true); arco.removeEventListener("pointerleave", arcoSai); arco.removeEventListener("focusin", arcoFoco); desliga(); sai(); gl?.fim(); tela.remove(); delete nav.dataset.vidro4d; delete html.dataset.maPress; html.style.removeProperty("--card-c"); html.style.removeProperty("--ma-p"); html.style.removeProperty("--ma-s"); html.style.removeProperty("--card-clip");
       barra.removeEventListener("pointerdown", baixo); nav.querySelector<HTMLElement>(".ma-puxador")?.removeEventListener("pointerdown", baixo); nav.removeEventListener("pointermove", move); window.removeEventListener("pointerup", sobe); window.removeEventListener("pointercancel", cancela); nav.removeEventListener("click", clique, true);
-      window.removeEventListener("scroll", rola); window.removeEventListener("deviceorientation", inclinar); window.removeEventListener("pointerdown", aperta, true); for (const t of ["pointerup", "pointercancel", "blur"]) window.removeEventListener(t, larga, true); document.removeEventListener("visibilitychange", volta);
+      html.removeAttribute("data-ma-funda"); window.removeEventListener("aprovum:menu-volta", volta1); window.removeEventListener("scroll", rola); window.removeEventListener("deviceorientation", inclinar); window.removeEventListener("pointerdown", aperta, true); for (const t of ["pointerup", "pointercancel", "blur"]) window.removeEventListener(t, larga, true); document.removeEventListener("visibilitychange", volta);
     },
   };
 }

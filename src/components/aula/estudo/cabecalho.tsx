@@ -18,18 +18,18 @@ function Relogio() {
 }
 
 /**
- * Cabeçalho da aula em três estados: aberto ao entrar; ao rolar, vira um anel de progresso dentro da barra de ferramentas; e, ao
- * passar de uma parte para outra, o nome dela aparece por um instante. Tocar no anel abre o índice do módulo.
+ * Cabeçalho da aula em dois estados: aberto ao entrar; ao rolar, vira um anel de progresso dentro da barra de ferramentas.
+ * Tocar no anel abre o índice do módulo.
  */
-export function Cabecalho({ trilha, trilhaHref, materia, aula, posicao, anotacoes, aoAnotacoes, progresso, pagina, partes, atual, aoIr }: {
-  trilha: string; trilhaHref: string; materia: string | null; aula: string; posicao: { index: number; total: number } | null; anotacoes: number; aoAnotacoes: () => void; progresso: number;
-  /** nome da página aberta ("Módulo 2 · Repouso noturno") */ pagina: string; partes: ParteDaAula[]; atual: number; aoIr: (id: string) => void;
+export function Cabecalho({ trilha, trilhaHref, materia, posicao, anotacoes, aoAnotacoes, progresso, pagina, curto, partes, atual, aoIr }: {
+  trilha: string; trilhaHref: string; materia: string | null; posicao: { index: number; total: number } | null; anotacoes: number; aoAnotacoes: () => void; progresso: number;
+  /** cabeçalho numa linha só: o conteúdo começa antes */ curto?: boolean | undefined; /** nome da página aberta ("Módulo 2 · Repouso noturno") */ pagina: string; partes: ParteDaAula[]; atual: number; aoIr: (id: string) => void;
 }) {
   const indice = useRef<HTMLDialogElement>(null), vaga = useVaga(), parte = partes[atual], volta = partes.length ? ((atual + 1) / partes.length) * 100 : progresso;
   const ir = (id: string) => { indice.current?.close(); aoIr(id); };
   return (
     <>
-      <header className="es-cab">
+      <header className="es-cab" data-curto={curto ? "" : undefined}>
         <div className="es-cab-l">
           <Link href={trilhaHref} className="es-volta"><ChevronLeft size={20} aria-hidden /><span><small>{materia ?? "Estudo"}</small>{trilha}</span></Link>
           <div className="es-cab-a">
@@ -51,8 +51,6 @@ export function Cabecalho({ trilha, trilhaHref, materia, aula, posicao, anotacoe
             <svg viewBox="0 0 44 44" aria-hidden><circle cx="22" cy="22" r="18" pathLength={100} /><circle cx="22" cy="22" r="18" pathLength={100} strokeDasharray={`${volta} 100`} /></svg>
             <b aria-hidden>{partes.length ? <>{atual + 1}<small>/{partes.length}</small></> : <ChevronUp size={18} />}</b>
           </button>
-          {/* ao entrar numa parte, o nome dela aparece sob a barra por um instante, sem tapar o toque */}
-          <span key={parte?.id ?? pagina} className="es-etq" aria-hidden><small>{partes.length ? pagina : aula}</small>{parte?.titulo ?? pagina}</span>
         </span>, vaga)}
 
       <dialog ref={indice} className="es-folha-b" aria-label="Índice do módulo" onClick={(e) => { if (e.target === e.currentTarget) e.currentTarget.close(); }}>
@@ -67,5 +65,5 @@ export function Cabecalho({ trilha, trilhaHref, materia, aula, posicao, anotacoe
 
 /** As partes do módulo aberto, com a categoria de cada uma. Na folha do celular e na lateral do computador. */
 export function Indice({ partes, atual, aoIr }: { partes: ParteDaAula[]; atual: number; aoIr: (id: string) => void }) {
-  return <ol className="es-ind">{partes.map((p, i) => <li key={p.id} data-fam={p.familia}><button type="button" aria-current={i === atual ? "location" : undefined} data-lida={i < atual ? "" : undefined} onClick={() => aoIr(p.id)}><i aria-hidden /><span><b>{p.titulo}</b><small>{p.categoria}</small></span></button></li>)}</ol>;
+  return <ol className="es-ind">{partes.map((p, i) => <li key={p.id} data-fam={p.familia}><button type="button" aria-current={i === atual ? "location" : undefined} data-lida={i < atual ? "" : undefined} onClick={() => aoIr(p.id)}><i aria-hidden /><span><b>{p.titulo}</b>{p.categoria !== p.titulo && <small>{p.categoria}</small>}</span></button></li>)}</ol>;
 }

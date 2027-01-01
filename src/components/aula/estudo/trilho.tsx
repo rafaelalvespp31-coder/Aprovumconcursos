@@ -13,7 +13,7 @@ export function Trilho({ paginas, atual, concluidos, total, aoAbrir }: { paginas
   useEffect(() => { const n = nav.current; if (!n) return; const ver = () => setPonta({ a: n.scrollLeft < 8, z: n.scrollLeft > n.scrollWidth - n.clientWidth - 8 }); ver(); n.addEventListener("scroll", ver, { passive: true }); const o = new ResizeObserver(ver); o.observe(n); return () => { n.removeEventListener("scroll", ver); o.disconnect(); }; }, []);
   const rolar = (d: number) => nav.current?.scrollBy({ left: d * nav.current.clientWidth * 0.7, behavior: "smooth" });
   return (
-    <section className="es-tri" aria-label="Módulos da aula" data-testid="aula-modulos" data-mini={atual === 0 ? "" : undefined}>
+    <section className="es-tri" aria-label="Módulos da aula" data-testid="aula-modulos" data-mini="">
       <div className="es-tri-t"><h2>Módulos</h2><p>{concluidos} de {total} concluídos</p><div aria-hidden={ponta.a && ponta.z}><button type="button" className="ed-redondo" aria-label="Ver módulos anteriores" disabled={ponta.a} onClick={() => rolar(-1)}><ChevronLeft size={18} aria-hidden /></button><button type="button" className="ed-redondo" aria-label="Ver próximos módulos" disabled={ponta.z} onClick={() => rolar(1)}><ChevronRight size={18} aria-hidden /></button></div></div>
       <nav ref={nav} className="es-tri-n" aria-label="Páginas da aula" data-a={ponta.a ? "" : undefined} data-z={ponta.z ? "" : undefined}>
         {paginas.map((p, i) => {

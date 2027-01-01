@@ -76,10 +76,7 @@ body:has(.au) .pastel{background:none}body:has(.au) .pastel>.fixed.inset-0.point
 .au .ap-folha :is(.border-linha,.border-linha-forte):is(div,section){border-color:var(--ap-line)}
 .au .ap-itens+div{margin-top:28px}
 
-/* aviso de exemplos pendentes e trava */
-.au .ap-trava-exemplos{margin-top:30px;padding:14px 16px;border:0;border-radius:18px;font-size:15px;color:var(--ap-ink);background:color-mix(in srgb,#e08a00 15%,var(--folha))}.au .ap-trava-exemplos.is-alerta{color:var(--ap-ink);background:color-mix(in srgb,var(--ap-red) 14%,var(--folha))}
-.au .ap-trava-txt{font-weight:600;gap:10px}.au .ap-trava-x{width:44px;height:44px;margin:-10px -12px -10px 0}
-.au .ap-trava-chips{gap:8px;margin-top:10px}.au .ap-trava-chips button{min-height:40px;padding:0 14px;border:0;font-size:14px;color:var(--ap-ink);background:var(--folha)}
+/* aviso de módulo trancado */
 .au .ap-aviso{border-radius:18px;background:#121215;color:#fff;font-size:15px}
 
 /* ---------- botões ---------- */
